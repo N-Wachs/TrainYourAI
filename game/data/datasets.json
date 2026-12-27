@@ -29,7 +29,7 @@
    "textGroup": "general_forum",
    "price": 840,
    "supports": 1280000.0,
-   "unlockedFrom": 0,
+   "unlockedFrom": 27000,
    "tone": "forum",
    "note": ""
   },
@@ -40,7 +40,7 @@
    "textGroup": "general_cooking",
    "price": 3300,
    "supports": 10240000.0,
-   "unlockedFrom": 0,
+   "unlockedFrom": 210000,
    "tone": "cooking",
    "note": ""
   },
@@ -51,7 +51,7 @@
    "textGroup": "general_books",
    "price": 13200,
    "supports": 81920000.0,
-   "unlockedFrom": 0,
+   "unlockedFrom": 1700000,
    "tone": null,
    "note": ""
   },
@@ -62,7 +62,7 @@
    "textGroup": "general_books",
    "price": 52000,
    "supports": 655360000.0,
-   "unlockedFrom": 0,
+   "unlockedFrom": 14000000,
    "tone": null,
    "note": ""
   },
@@ -73,7 +73,7 @@
    "textGroup": "general_internet",
    "price": 206000,
    "supports": 5242880000.0,
-   "unlockedFrom": 0,
+   "unlockedFrom": 110000000,
    "tone": null,
    "note": ""
   },
@@ -84,7 +84,7 @@
    "textGroup": "general_internet",
    "price": 815000,
    "supports": 41943040000.0,
-   "unlockedFrom": 0,
+   "unlockedFrom": 870000000,
    "tone": null,
    "note": ""
   },
@@ -95,7 +95,62 @@
    "textGroup": "general_internet",
    "price": 3200000.0,
    "supports": 335544320000.0,
-   "unlockedFrom": 0,
+   "unlockedFrom": 7000000000,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "story1",
+   "name": "Bedtime Stories",
+   "kind": "story",
+   "textGroup": "story",
+   "price": 590,
+   "supports": 3000000,
+   "unlockedFrom": 500000,
+   "tone": "story",
+   "note": ""
+  },
+  {
+   "id": "story2",
+   "name": "Grandpa's War on Moles",
+   "kind": "story",
+   "textGroup": "story",
+   "price": 2200,
+   "supports": 22000000,
+   "unlockedFrom": 3700000,
+   "tone": "story",
+   "note": ""
+  },
+  {
+   "id": "story3",
+   "name": "Crime Novels from the Attic",
+   "kind": "story",
+   "textGroup": "story",
+   "price": 7500,
+   "supports": 140000000,
+   "unlockedFrom": 24000000,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "story4",
+   "name": "Unfinished Fan Fiction",
+   "kind": "story",
+   "textGroup": "story",
+   "price": 31000,
+   "supports": 1200000000,
+   "unlockedFrom": 200000000,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "story5",
+   "name": "Rejected Film Scripts",
+   "kind": "story",
+   "textGroup": "story",
+   "price": 130000,
+   "supports": 11000000000,
+   "unlockedFrom": 1900000000,
    "tone": null,
    "note": ""
   },
@@ -104,42 +159,53 @@
    "name": "Holiday Postcards",
    "kind": "languages",
    "textGroup": "languages",
-   "price": 7800.0,
-   "supports": 150000000.0,
-   "unlockedFrom": 30000000.0,
+   "price": 3700,
+   "supports": 48000000,
+   "unlockedFrom": 8000000,
    "tone": null,
    "note": ""
   },
   {
    "id": "languages2",
-   "name": "Film Subtitles",
+   "name": "Menus with Translation Mistakes",
    "kind": "languages",
    "textGroup": "languages",
-   "price": 49000.0,
-   "supports": 2400000000.0,
-   "unlockedFrom": 400000000.0,
+   "price": 11000,
+   "supports": 260000000,
+   "unlockedFrom": 44000000,
    "tone": null,
    "note": ""
   },
   {
    "id": "languages3",
-   "name": "World Newspapers",
+   "name": "Film Subtitles",
    "kind": "languages",
    "textGroup": "languages",
-   "price": 310000.0,
-   "supports": 38000000000.0,
-   "unlockedFrom": 6333333333.333333,
+   "price": 48000,
+   "supports": 2300000000,
+   "unlockedFrom": 380000000,
    "tone": null,
    "note": ""
   },
   {
    "id": "languages4",
+   "name": "World Newspapers",
+   "kind": "languages",
+   "textGroup": "languages",
+   "price": 190000,
+   "supports": 19000000000,
+   "unlockedFrom": 3100000000,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "languages5",
    "name": "Licensed Dictionaries",
    "kind": "languages",
    "textGroup": "languages",
-   "price": 1900000.0,
-   "supports": 600000000000.0,
-   "unlockedFrom": 100000000000.0,
+   "price": 910000,
+   "supports": 200000000000,
+   "unlockedFrom": 33000000000,
    "tone": null,
    "note": "Licensed, not public"
   },
@@ -148,9 +214,9 @@
    "name": "Old School Books",
    "kind": "homework",
    "textGroup": "homework",
-   "price": 17000.0,
-   "supports": 500000000.0,
-   "unlockedFrom": 100000000.0,
+   "price": 17000,
+   "supports": 480000000,
+   "unlockedFrom": 80000000,
    "tone": null,
    "note": ""
   },
@@ -159,20 +225,31 @@
    "name": "Exam Archive",
    "kind": "homework",
    "textGroup": "homework",
-   "price": 180000.0,
-   "supports": 17000000000.0,
-   "unlockedFrom": 2833333333.3333335,
+   "price": 88000,
+   "supports": 5800000000,
+   "unlockedFrom": 970000000,
    "tone": null,
    "note": ""
   },
   {
    "id": "homework3",
+   "name": "Notes Passed in Class",
+   "kind": "homework",
+   "textGroup": "homework",
+   "price": 440000,
+   "supports": 66000000000,
+   "unlockedFrom": 11000000000,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "homework4",
    "name": "University Textbooks",
    "kind": "homework",
    "textGroup": "homework",
-   "price": 1900000.0,
-   "supports": 600000000000.0,
-   "unlockedFrom": 100000000000.0,
+   "price": 1500000,
+   "supports": 430000000000,
+   "unlockedFrom": 72000000000,
    "tone": null,
    "note": ""
   },
@@ -181,9 +258,9 @@
    "name": "Office Emails",
    "kind": "assistant",
    "textGroup": "assistant",
-   "price": 44000.0,
-   "supports": 2000000000.0,
-   "unlockedFrom": 400000000.0,
+   "price": 71000,
+   "supports": 4200000000,
+   "unlockedFrom": 700000000,
    "tone": null,
    "note": ""
   },
@@ -192,20 +269,31 @@
    "name": "Support Tickets",
    "kind": "assistant",
    "textGroup": "assistant",
-   "price": 290000.0,
-   "supports": 35000000000.0,
-   "unlockedFrom": 5833333333.333333,
+   "price": 370000,
+   "supports": 51000000000,
+   "unlockedFrom": 8500000000,
    "tone": null,
    "note": ""
   },
   {
    "id": "assistant3",
+   "name": "Meetings That Could Have Been Emails",
+   "kind": "assistant",
+   "textGroup": "assistant",
+   "price": 1800000,
+   "supports": 560000000000,
+   "unlockedFrom": 94000000000,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "assistant4",
    "name": "Licensed Call Recordings",
    "kind": "assistant",
    "textGroup": "assistant",
-   "price": 1900000.0,
-   "supports": 600000000000.0,
-   "unlockedFrom": 100000000000.0,
+   "price": 7100000,
+   "supports": 4500000000000,
+   "unlockedFrom": 750000000000,
    "tone": null,
    "note": "Licensed, not public"
   },
@@ -214,9 +302,9 @@
    "name": "Open-Source Code",
    "kind": "code",
    "textGroup": "code",
-   "price": 80000.0,
-   "supports": 5000000000.0,
-   "unlockedFrom": 1000000000.0,
+   "price": 260000,
+   "supports": 30000000000,
+   "unlockedFrom": 5000000000,
    "tone": null,
    "note": ""
   },
@@ -225,9 +313,9 @@
    "name": "Programming Questions",
    "kind": "code",
    "textGroup": "code",
-   "price": 390000.0,
-   "supports": 55000000000.0,
-   "unlockedFrom": 9166666666.666666,
+   "price": 750000.0,
+   "supports": 150000000000.0,
+   "unlockedFrom": 25000000000.0,
    "tone": null,
    "note": ""
   },
@@ -236,9 +324,9 @@
    "name": "Closed-Source Code",
    "kind": "code",
    "textGroup": "code",
-   "price": 1900000.0,
-   "supports": 600000000000.0,
-   "unlockedFrom": 100000000000.0,
+   "price": 4200000,
+   "supports": 2000000000000,
+   "unlockedFrom": 340000000000,
    "tone": null,
    "note": "Licensed, not public"
   },
@@ -247,9 +335,9 @@
    "name": "Public Papers",
    "kind": "researcher",
    "textGroup": "researcher",
-   "price": 370000.0,
-   "supports": 50000000000.0,
-   "unlockedFrom": 10000000000.0,
+   "price": 1000000,
+   "supports": 240000000000,
+   "unlockedFrom": 40000000000,
    "tone": null,
    "note": ""
   },
@@ -258,9 +346,53 @@
    "name": "Paywalled Journals",
    "kind": "researcher",
    "textGroup": "researcher",
-   "price": 1900000.0,
-   "supports": 600000000000.0,
-   "unlockedFrom": 100000000000.0,
+   "price": 2600000,
+   "supports": 1000000000000,
+   "unlockedFrom": 170000000000,
+   "tone": null,
+   "note": "Licensed, not public"
+  },
+  {
+   "id": "researcher3",
+   "name": "Lab Notebooks with Coffee Stains",
+   "kind": "researcher",
+   "textGroup": "researcher",
+   "price": 12000000,
+   "supports": 9600000000000,
+   "unlockedFrom": 1600000000000,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "medicine1",
+   "name": "First Aid Leaflets",
+   "kind": "medicine",
+   "textGroup": "medicine",
+   "price": 3500000,
+   "supports": 1500000000000,
+   "unlockedFrom": 250000000000,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "medicine2",
+   "name": "Waiting Room Magazines",
+   "kind": "medicine",
+   "textGroup": "medicine",
+   "price": 10000000,
+   "supports": 7800000000000,
+   "unlockedFrom": 1300000000000,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "medicine3",
+   "name": "Licensed Medical Textbooks",
+   "kind": "medicine",
+   "textGroup": "medicine",
+   "price": 39000000,
+   "supports": 60000000000000,
+   "unlockedFrom": 10000000000000,
    "tone": null,
    "note": "Licensed, not public"
   }
@@ -271,7 +403,37 @@
    "name": "General",
    "value": 1,
    "minShare": 0,
-   "focuses": []
+   "focuses": [],
+   "futureNames": [
+    "Everything Written in Year {n}",
+    "All Text Messages Ever Sent",
+    "Every Diary, Even the Locked Ones",
+    "The Backup of the Backup",
+    "All Terms and Conditions, Fully Read",
+    "Every Product Review on Earth",
+    "The Internet of a Parallel World",
+    "All Thoughts Nobody Wrote Down"
+   ]
+  },
+  {
+   "id": "story",
+   "name": "Storyteller",
+   "value": 1.15,
+   "focuses": [
+    "plot",
+    "characters",
+    "style"
+   ],
+   "futureNames": [
+    "Tales of {n},000 Grandmothers",
+    "Every Excuse for Being Late",
+    "Novels Written by Other AIs",
+    "The Library of Lost Endings",
+    "All Dreams of a Whole City",
+    "Sagas from the Planet Next Door",
+    "Love Letters, Never Sent",
+    "Every Fairy Tale, Told Backwards"
+   ]
   },
   {
    "id": "languages",
@@ -280,6 +442,16 @@
    "focuses": [
     "translation",
     "idioms"
+   ],
+   "futureNames": [
+    "Dolphin, Whale and Seagull",
+    "Every Dialect of Every Valley",
+    "Dead Languages, Freshly Woken Up",
+    "Baby Talk with Subtitles",
+    "{n},000 Words for Snow",
+    "Small Talk of Two Fridges",
+    "Ancient Letters from the Pyramids",
+    "First Greetings from Outer Space"
    ]
   },
   {
@@ -290,6 +462,16 @@
     "maths",
     "science",
     "history"
+   ],
+   "futureNames": [
+    "Homework the Dog Did Not Eat",
+    "All Blackboards Since 1850",
+    "{n} Million Cheat Sheets",
+    "Every Question Kids Ask at Night",
+    "Entrance Exams for Geniuses",
+    "The Teachers' Secret Answers",
+    "School Books from the Year 3000",
+    "Every Subject Nobody Has Invented Yet"
    ]
   },
   {
@@ -300,6 +482,16 @@
     "planning",
     "summarizing",
     "politeness"
+   ],
+   "futureNames": [
+    "Calendars of {n} Million Bosses",
+    "Sticky Notes from Every Monitor",
+    "Every \"Quick Question\" Ever Asked",
+    "Hold Music with Conversations",
+    "Complaints About Complaints",
+    "The Lost Emails of Accounting",
+    "Minutes of All Meetings Until 2100",
+    "Wish Lists of Very Busy People"
    ]
   },
   {
@@ -310,6 +502,16 @@
     "syntax",
     "debugging",
     "algorithms"
+   ],
+   "futureNames": [
+    "Code That Runs, Nobody Knows Why",
+    "Comments Older Than the Code",
+    "{n} Billion Lines Without a Test",
+    "Every Bug, with Its Family Tree",
+    "Friday Evening Releases",
+    "Source Code of the Coffee Machine",
+    "Programs Written by Programs",
+    "The Universe, Decompiled"
    ]
   },
   {
@@ -320,6 +522,36 @@
     "methods",
     "analysis",
     "hypotheses"
+   ],
+   "futureNames": [
+    "Experiments That Failed Nicely",
+    "Notes from {n} Particle Colliders",
+    "All Replies of Reviewer Two",
+    "Unpublished Nobel Prizes",
+    "Measurements from the Deep Sea",
+    "Footnotes of Footnotes",
+    "Papers from the Next Century",
+    "Questions Without a Subject"
+   ]
+  },
+  {
+   "id": "medicine",
+   "name": "Medicine",
+   "value": 1.8,
+   "focuses": [
+    "symptoms",
+    "treatment",
+    "caution"
+   ],
+   "futureNames": [
+    "Handwriting of {n},000 Doctors",
+    "Every Sneeze Since 1900",
+    "Health Questions Asked at 3 a.m.",
+    "The Complete Human Body, Annotated",
+    "Diaries of Brave Patients",
+    "Every Heartbeat of a Big City",
+    "Advice from All Grandmothers, Checked",
+    "Check-Ups for Robots and Humans"
    ]
   }
  ],
@@ -400,6 +632,27 @@
    "fromStage": 5,
    "toStage": 9,
    "about": "Admits what it does not know"
+  },
+  {
+   "id": "plot",
+   "name": "Plot",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "Does the story hang together?"
+  },
+  {
+   "id": "characters",
+   "name": "Characters",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "People who act like themselves"
+  },
+  {
+   "id": "style",
+   "name": "Style",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "Told in the way that was asked for"
   },
   {
    "id": "translation",
@@ -498,6 +751,27 @@
    "fromStage": 4,
    "toStage": 9,
    "about": "An idea that can be tested"
+  },
+  {
+   "id": "symptoms",
+   "name": "Symptoms",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "What a sign can mean"
+  },
+  {
+   "id": "treatment",
+   "name": "Treatment",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "What really helps"
+  },
+  {
+   "id": "caution",
+   "name": "Caution",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "Knows when a doctor is needed"
   }
  ],
  "tests": [
@@ -524,6 +798,12 @@
    "about": "Subject, verb, full stop",
    "difficulty": 0.47,
    "focus": "grammar"
+  },
+  {
+   "name": "Bedtime Bench",
+   "about": "Stories that make sense",
+   "difficulty": 0.55,
+   "focus": "plot"
   },
   {
    "name": "Small Talk",
@@ -572,6 +852,12 @@
    "about": "Code good enough to be merged",
    "difficulty": 0.88,
    "focus": "debugging"
+  },
+  {
+   "name": "HealthBench",
+   "about": "Health questions, answered safely",
+   "difficulty": 0.9,
+   "focus": "caution"
   },
   {
    "name": "HLE-Diamond",

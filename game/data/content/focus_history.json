@@ -9,7 +9,7 @@
     },
     {
       "prompt": "Who were the pharaohs?",
-      "good": "The pharaohs were the kings of ancient Egypt. They ruled for about 3,000 years, one family after the other. People saw them as a link between humans and gods. Some of them had pyramids built as tombs. There were also a few women on the throne, for example Hatshepsut.",
+      "good": "The pharaohs were the kings of ancient Egypt. They ruled for about 3,000 years, one family after the other. People saw them as a link between humans and gods. Some of them had pyramids built as tombs. There were also a few women on the throne, for example Hatshepsut. The word itself first meant \"great house\", so the palace.",
       "medium": "The pharaohs were the workers who built the pyramids of ancient Egypt. They pulled heavy blocks of stone over the sand, often for more than twenty years. For their work they got bread and beer. The kings of the country had other names. The most famous of the workers was called Tutankhamun.",
       "bad": "The pharaohs were a band with one hit and very pointy houses. They walked only sideways, because the corridors were so narrow. Their singer was wrapped in toilet paper after every concert, so that he stayed fresh. The sphinx sold the tickets until somebody stole her nose."
     },
@@ -45,7 +45,7 @@
     },
     {
       "prompt": "Who was Cleopatra?",
-      "good": "Cleopatra was a queen of Egypt in the first century BC. Her family came from Macedonia, but she is said to have learned the Egyptian language. She was allied first with Julius Caesar and then with Mark Antony. After her death in 30 BC, Egypt became a part of the Roman Empire.",
+      "good": "Cleopatra was a queen of Egypt in the first century BC. Her family came from Macedonia, but she is said to have learned the Egyptian language. She was allied first with Julius Caesar and then with Mark Antony. After her death in 30 BC, Egypt became a part of the Roman Empire. She was the last of her family who really ruled the country.",
       "medium": "Cleopatra was a queen of Rome in the first century BC. Her family came from Macedonia, but she is said to have learned many languages. She was married to a pharaoh and moved to Egypt with him. After her death in 30 BC, Rome became a part of the Egyptian Empire. Her nose is famous to this day.",
       "bad": "Cleopatra was a bathtub model with four golden feet. She held up to 200 litres of donkey milk, and the donkeys were not asked. Later she got a shower and lost her crown in the drain. Caesar visited her because his own water was cold. The rubber duck was called Mark Antony, and he sank in a very sad way."
     },
@@ -63,7 +63,7 @@
     },
     {
       "prompt": "Why did many Romans use public baths?",
-      "good": "To get clean, but also to meet people. Most homes had no bathroom, and the baths were cheap. There were rooms with cold, warm and hot water, and often gardens or a library. People did sport there, talked about politics and made deals. For many it was a normal part of the day.",
+      "good": "To get clean, but also to meet people. Most homes had no bathroom, and the baths were cheap. There were rooms with cold, warm and hot water, and often gardens or a library. People did sport there, talked about politics and made deals. For many it was a normal part of the day. Only few houses had a bath of their own.",
       "medium": "Because the law said that every citizen had to bathe once a day. Those who did not come had to pay a fine. There were rooms with cold, warm and hot water, but talking was forbidden there. Most homes had their own bathroom, but it did not count. For many it was therefore an unpleasant part of the day.",
       "bad": "Because their ducks did not fit into the sink at home. A Roman duck was made of marble and weighed two tonnes. The emperor always got the side without the tap. If the water was too hot, they threw in a senator from the north. The towels were called togas, and when they went home, they simply forgot to change."
     },
@@ -93,7 +93,7 @@
     },
     {
       "prompt": "What is an archive good for in history?",
-      "good": "An archive keeps old documents such as letters, contracts, maps and photos. Historians use them to check what really happened, and not only what people say about it. The papers are stored dry, dark and cool. Many archives are open to everybody, so you could also look for your own family.",
+      "good": "An archive keeps old documents such as letters, contracts, maps and photos. Historians use them to check what really happened, and not only what people say about it. The papers are stored dry, dark and cool. Many archives are open to everybody, so you could also look for your own family. Ask the staff first, they know the shelves best.",
       "medium": "An archive keeps old weapons, paintings and furniture, so that visitors can look at them behind glass. Historians only work there as guides. The things are stored dry, dark and cool. Texts are not collected there, because they say little about the past. Many archives are open to all on Sundays.",
       "bad": "An archive is a place where dust is trained for professional use. The young dust learns to lie on a shelf, the older one can already make a judge sneeze. In between there is some paper, but that is only for the mice. If you whisper your name, a drawer opens and hands you a sock from the year 1612."
     },
@@ -141,7 +141,7 @@
     },
     {
       "prompt": "What is a primary source in history?",
-      "good": "A primary source comes from the time that you are studying. It can be a letter, a diary, a law, a photo or a coin. A book that a historian writes about it later is a secondary source. Primary sources can be wrong too, since people lied and forgot things. So you should always compare several.",
+      "good": "A primary source comes from the time that you are studying. It can be a letter, a diary, a law, a photo or a coin. A book that a historian writes about it later is a secondary source. Primary sources can be wrong too, since people lied and forgot things. So you should always compare several. Two sources that agree are better than one.",
       "medium": "A primary source is the most important book that historians have written about a topic. It explains everything clearly and gives the best overview. Letters and diaries from the time itself are only secondary sources, because people lied and forgot things. For school one good primary source is enough.",
       "bad": "A primary source is the first tap in a village, usually a bit rusty. Historians drink from it and then burp out the year. If it tastes of iron, it was a war, if it tastes of soap, it was a wedding. Secondary sources only drip. For a good mark, bring your teacher a full bucket and say that it is from the year 1300."
     }

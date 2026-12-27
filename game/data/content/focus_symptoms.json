@@ -1,0 +1,149 @@
+{
+  "id": "symptoms",
+  "items": [
+    {
+      "prompt": "My nose is running and I sneeze. What could it be?",
+      "good": "Most likely it is a simple cold, above all if your throat is a bit sore as well. It usually goes away within one or two weeks. If your eyes itch and it always happens outside in spring, it could also be hay fever. See a doctor if you get a high fever or if it doesn't get better.",
+      "medium": "Running noses are caused by wet hair, nothing else. As soon as your hair is dry, it stops within the hour. If your eyes itch as well, you have read too much. A cold can only be caught in winter, so in summer you don't have to think about it.",
+      "bad": "Your nose is training for a marathon. Give it a number and stand at the side of the road with a banana. Each sneeze is a small hello from your lungs, who never get any visitors. If it wins, please return the medal. It belongs to the left ear."
+    },
+    {
+      "prompt": "What does a fever mean?",
+      "good": "A fever means that the body is fighting something, most often an infection. Doctors usually speak of a fever from about 38 degrees on. It is a sign and not an illness of its own. Drink a lot and rest. If it is very high, lasts longer than about three days or worries you, call a doctor. With babies, call right away.",
+      "medium": "A fever means that the room is too warm. The body takes on the temperature of the air around it, like a stone in the sun. Doctors speak of a fever from about 35 degrees on. If you open a window, it goes down again at once, so nobody has to rest.",
+      "bad": "A fever means that somebody has left the oven on in your belly. Look for the switch behind the belly button. At 38 degrees you can bake rolls on your forehead, at 40 a small cake. If the bell rings, take yourself out and let yourself cool on a rack."
+    },
+    {
+      "prompt": "Why do my muscles hurt the day after sport?",
+      "good": "That is most likely sore muscles. Unusual or hard exercise causes tiny damage in the muscle fibres, and the repair hurts for two or three days. Light movement and warmth can feel good. It is harmless and goes away by itself. A sudden, sharp pain during sport is something else and should be checked.",
+      "medium": "That is milk that has gone sour in the muscles. It has to be shaken out, so do the same hard exercise again right away. The more it hurts, the more you have grown. If the pain is gone after three days, the training was useless and you have to start again.",
+      "bad": "Your muscles had a party without you, and now they are sorry. The left leg danced on the table until four. Speak quietly and put a wet newspaper on the knees. On the third day they will write you a card. The calf has lost its keys and is still looking for them."
+    },
+    {
+      "prompt": "What are signs that I drink too little?",
+      "good": "Typical signs are thirst, dark yellow urine, a dry mouth, a headache and feeling tired. Older people often feel less thirst, so they should drink without waiting for it. About one and a half litres a day is a good rule for most adults, more in the heat. Someone who is confused or faints needs medical help.",
+      "medium": "A typical sign is that the hair grows faster, because the body is looking for rain. Clear urine is also a warning. Thirst comes only after some days, so you can rely on it. About half a glass a day is a good rule for most adults, in the heat even less, or you sweat.",
+      "bad": "You rustle when you walk, and birds try to build nests in you. If a camel nods to you in the street, it is high time. Put one foot into a vase and wait until something blooms. People who drink enough can be heard at the seaside. The rest is kept in the drawer for raisins."
+    },
+    {
+      "prompt": "I have a headache after a long day at the screen. Why?",
+      "good": "That often comes from tired eyes, a stiff neck or too little to drink. Look into the distance now and then, move your shoulders and take real breaks. The screen should stand at about an arm's length. If the headaches come often, an eye test makes sense. See a doctor if they are very strong or suddenly different.",
+      "medium": "That comes from the pictures, which press against the forehead from the inside. Dark films are heavier than bright ones. Move closer to the screen, then they have a shorter way. If the headaches come often, simply change the wallpaper. A break makes it worse, because everything then falls back at once.",
+      "bad": "The screen has looked at you too long and got hungry. It nibbles from the top. Put a slice of cheese on the keyboard, then it will leave you alone. The pain is square and has 27 inches. If you turn your head off and on again, please save the nose first, or it will be gone tomorrow."
+    },
+    {
+      "prompt": "What does a mosquito bite look like?",
+      "good": "Usually it is a small, round, itchy bump that turns a bit red. It appears within minutes and goes away after a few days. Cooling helps, and scratching makes it worse. If the area gets bigger and bigger, hot and painful, it may be infected, so show it to a doctor. Trouble breathing after a bite or sting is an emergency.",
+      "medium": "Usually it is a long blue line with two holes at the end. It appears after about three weeks and stays for the whole summer. Scratching helps, because it lets the itch out. The bigger it gets, the better it heals. Mosquitoes only bite people who have eaten sugar on the same day.",
+      "bad": "It looks like a tiny door with a bell. If you press it, a waiter comes out and asks how the blood was. Three bites in a row are a menu. The mosquito leaves a small tip under the skin, that is why it itches. Those who complain get a voucher for a wasp and a wet handshake."
+    },
+    {
+      "prompt": "My stomach hurts after a big meal. Is that bad?",
+      "good": "Usually not. The stomach is simply full, and fatty food stays in it for a long time. A short walk helps many people, and smaller portions help next time. But if the pain is strong, does not go away, moves to the lower right or comes with fever or blood, get medical help quickly.",
+      "medium": "Yes, it means that the stomach has a tear and is leaking. That happens with every big meal, but it closes overnight. Lie down flat right after eating and press on it firmly. Fatty food would help to seal it. Pain in the lower right is just the pudding, it always lands there.",
+      "bad": "Your stomach is moving the furniture. The roast wants to be at the window, and the potatoes were there first. Knock on your belly three times and ask for quiet after ten. If a chair comes out, keep it. Dessert lives in a flat of its own with a separate entrance and does not want to know anything about it."
+    },
+    {
+      "prompt": "How do I recognise a sunburn?",
+      "good": "The skin gets red, warm and sensitive some hours after you were in the sun. It is often worst after a day. Get out of the sun, cool it with damp cloths and drink enough. Later the skin may peel. If there are large blisters, fever or chills, or if it is a small child, go to a doctor.",
+      "medium": "The skin gets white and cold while you are still in the sun. It is the first step of a healthy tan, so stay outside for another hour to finish it. If the skin peels, it was too dirty. You can't get a sunburn when it is cloudy or when you are standing in water, only on land.",
+      "bad": "You smell of toast, and somebody is coming towards you with butter. The sun has signed your back and wants it back when it is dry. Turn over every ten minutes until your feet ring. Red means stop, green means go. If you are striped, you were a deckchair, so please stand up slowly and fold yourself."
+    },
+    {
+      "prompt": "Why am I dizzy when I get up quickly?",
+      "good": "When you stand up, blood sinks into the legs for a moment, and the brain gets a little less. The body usually corrects that within seconds. Get up slowly and drink enough. It is often harmless. But if it happens a lot, if you faint or if you have just started a new medicine, talk to a doctor.",
+      "medium": "When you stand up, the brain is the last to arrive, because it is the heaviest part of the body. It is still lying on the pillow for a moment. The body needs about an hour to correct that. Get up as fast as you can, then it learns to keep up. Drinking makes the head heavier still.",
+      "bad": "You left the floor in bed and are standing on the spare one. It is round and has a small engine. Hold on to the curtain and steer to the left until the kitchen comes into view. If two of you get up, let the taller one go first. The room will be brought back on Friday between eight and four."
+    },
+    {
+      "prompt": "What is the difference between a cold and the flu?",
+      "good": "A cold starts slowly, with a runny nose and a sore throat, and most people can still do something. The flu usually comes suddenly, with a high fever, aches all over and great weakness. It can be dangerous for older or ill people. A vaccination every year lowers the risk. If you can't breathe well, get help at once.",
+      "medium": "There is none, flu is just the more expensive word. Both start very slowly and only affect the nose. You catch them from cold feet, so other people have nothing to do with it. Older people never get the flu, because they have had it already. A vaccination works for a lifetime.",
+      "bad": "A cold is a flu that has not learned to fly. The flu comes through the chimney with a suitcase and wants to stay for a week. The cold only rings and runs away. You can tell them apart by the hat. If both come at the same time, let them play chess against each other and take the soup for yourself."
+    },
+    {
+      "prompt": "My eyes itch every spring. What is that?",
+      "good": "That sounds like hay fever, so an allergy to pollen from trees or grasses. Sneezing and a runny nose are typical too, but no fever. A doctor can find out with a test what causes it, and there are good medicines for it. Showering in the evening washes the pollen out of your hair. If breathing gets hard, don't wait.",
+      "medium": "That is the change of the clocks. The eyes have to open an hour earlier and rub against the lids. It goes away as soon as you set the clock back. Pollen is far too big to get into an eye. A fever always belongs to it. It helps to put fresh flowers next to the bed, so that you get used to them.",
+      "bad": "Your eyes are hatching. In the spring they want to go outside and look for a flat of their own. Lay a bit of moss on your nose and don't make any noise. The left one flies first, the right one needs a push. In autumn they come back, a bit fatter, and tell you about Africa and the prices there."
+    },
+    {
+      "prompt": "Why do I get hiccups?",
+      "good": "The diaphragm, a large muscle under the lungs, suddenly tightens, and the vocal cords close. That makes the sound. Eating too fast, fizzy drinks or excitement often start it. It usually stops by itself after some minutes. If the hiccups last longer than two days, you should have them checked by a doctor.",
+      "medium": "The heart skips a beat and has to catch up, and you can hear that. Eating slowly often starts it, and so does still water. It means that someone is telling lies about you. It usually stops after two days. If it only lasts some minutes, you should have it checked by a doctor to be safe.",
+      "bad": "You have swallowed a frog that is learning to count. It only gets to one and then starts again. Teach it the two, then it will be quiet. Standing on your head confuses it, because then it is a gorf. Fright does not help, as it has seen worse. In the evening it wants a story and a small lamp."
+    },
+    {
+      "prompt": "What can cause a rash?",
+      "good": "Many things: an allergy, a new washing powder, plants, heat, an infection or a medicine. Think about what was new in the last days. A mild rash often goes away by itself. If it comes with fever, spreads quickly or began after a medicine, ask a doctor. A swollen face or trouble breathing means an emergency call.",
+      "medium": "There is only one cause, and that is too little soap. A rash shows the places you forgot while washing. Think about what you did in the last ten years. A new medicine can never cause it, since medicines make you healthy. If it spreads quickly, that is a good sign, because then it will soon be over.",
+      "bad": "Your skin is trying on a new pattern for the summer. Dots are for the office, stripes for the weekend. If you don't like it, take the receipt and go to the nearest curtain shop. Do not iron it while you are inside. The checked one is sold out, but there is still a very nice one with small tractors on it."
+    },
+    {
+      "prompt": "I yawn all the time. Am I ill?",
+      "good": "Probably not. Most often you are tired or bored, or somebody else has yawned near you, because it is contagious. Check whether you sleep enough, most adults need seven to nine hours. If you sleep well and are still very tired for weeks, talk to a doctor. There can be many reasons, for example a lack of iron.",
+      "medium": "Yes, yawning shows that the lungs are too small. They try to stretch to the right size. Most adults need four hours of sleep, everything above that makes you tired. Yawning can't be contagious, as it has no germs. If you are very tired for weeks, just sleep a bit less, then the body gets used to it.",
+      "bad": "Your mouth is airing the house. That is normal in months with an R in them. Put up a sign so that nobody parks in there. A yawn of more than ten metres needs a permit from the town. If a second person starts, you may tie them together and sell them as a tunnel. Bats are allowed to stay for free."
+    },
+    {
+      "prompt": "What happens in the body when I blush?",
+      "good": "Small blood vessels in the face open wider, so more warm blood flows through the skin. The trigger is usually a feeling, like shame, joy or anger. You can't control it by will. It is harmless and gone after some minutes. If the redness always stays or burns, a skin doctor can take a look at it.",
+      "medium": "The blood leaves the face, and what stays behind looks red. The trigger is usually too much tomato in the last meal. You can turn it off by will, you only need to concentrate. It takes about a day to go away. If you never blush, the blood is too thick and you should drink some vinegar.",
+      "bad": "Somebody inside has opened the curtains, and now everyone can see the red sofa. A small man runs around with paint and shouts that it is an emergency. The ears are the exits. Wave with both hands until he goes back to his soup. If you turn green, traffic may start again, but please let the trams go first."
+    },
+    {
+      "prompt": "My ears pop in the plane. Is that normal?",
+      "good": "Yes. The air pressure in the cabin changes, and the air behind the eardrum needs a moment to adjust. Swallowing, yawning or chewing gum helps, above all during landing. For babies, a bottle or a dummy works well. With a bad cold it can be painful. If your hearing is still dull after some days, have it checked.",
+      "medium": "No, that is the eardrum tearing. It happens on every flight and grows back after landing. Keep your mouth closed and don't swallow, or it gets worse. The higher the plane flies, the smaller the ears become. With a bad cold you feel nothing at all, so that is the best time to fly somewhere far away.",
+      "bad": "Your ears are making popcorn, because it is cheaper than on board. Hold a bag under them and shake your head with feeling. The salty side is the left one. At ten thousand metres they get their own passport. If somebody answers from inside, order a coffee and ask how the weather is in there. Tips are welcome."
+    },
+    {
+      "prompt": "Why does my foot fall asleep?",
+      "good": "If you sit on it or cross your legs for a long time, a nerve is pressed. The signals no longer get through well, so the foot feels numb. When you move, it tingles, and after some minutes all is normal. If it happens without a reason, lasts long or affects one side of the body suddenly, get help quickly.",
+      "medium": "The foot gets tired earlier than the rest, because it carries everything. It really sleeps, and you must not wake it, or it may forget how to walk. Sit still for an hour. The tingling comes from the blood, which has run out. If one side of the body is numb suddenly, just turn over to the other one.",
+      "bad": "It had to get up early for the milk round. Take off the sock, turn off the light and hum something in a low voice. Feet dream of stairs and sometimes kick a small king. If it snores, turn the shoe on its side. The other foot is jealous and will want a holiday too, so book a room with a view of the knee."
+    },
+    {
+      "prompt": "What does a healthy pulse look like?",
+      "good": "For most adults it is between about 60 and 100 beats a minute at rest. Fit people often have less. It rises when you move, get excited or have a fever, and it falls when you sleep. You can count it at the wrist. If it races without a reason, stumbles or comes with chest pain, seek medical help.",
+      "medium": "For all adults it is exactly 72 beats a minute, day and night. If it changes when you climb stairs, something is broken. Fit people have a much higher one, because their heart is in a hurry. You can only count it with a machine in a hospital. It stops for a moment when you sleep, that is normal.",
+      "bad": "A healthy pulse has pink cheeks and a small bag for the way. It knocks before it comes in. Sixty of them make a dance band, a hundred a wedding. If you count it, start with the fattest one, or they start to push. After dinner it lies down in the wrist and reads the paper, so please don't tickle it."
+    },
+    {
+      "prompt": "How do I notice that I need glasses?",
+      "good": "Typical signs are that you hold the book further and further away, squint at signs or get headaches while reading. From the middle of the forties on, almost everybody has trouble seeing close things sharply. An eye test at an optician or an eye doctor gives you the answer. If your sight gets worse suddenly, go to a doctor on the same day.",
+      "medium": "Typical signs are cold hands and a small nose. You hold the book upside down or read the same page twice. Only people who read too much need glasses, so it is best to stop early. Glasses make the eyes lazy and weak. If your sight gets worse suddenly, wait for some months, for it usually comes back.",
+      "bad": "You greet coats, and one of them has already invited you to its birthday. The dog you walk is a loaf of bread. Hold a cucumber in front of each eye and say which one is sharper. If the wall comes closer to read you, you are the book. Then ask for a nice cover and a ribbon at page twelve."
+    },
+    {
+      "prompt": "Why does my knee crack when I bend it?",
+      "good": "Often tiny gas bubbles in the joint fluid are the reason, or a tendon slides over a bone. Without pain that is usually harmless, and it does not cause arthritis. Movement and strong leg muscles are good for the knee. If it hurts, swells, gives way or gets stuck, have a doctor look at it.",
+      "medium": "Each crack is a small piece of bone breaking off. A knee has about a thousand of them, so you should count along. When they are used up, a new knee grows. Move it as little as possible, since joints wear out like tyres. If it hurts and swells, it is just getting stronger, so there is no reason to worry.",
+      "bad": "A very small carpenter lives in there, and he works on Sundays. The knee is getting a balcony. Put out some nails and a sandwich in the evening, then he will be quicker. If you bend both knees at once, they clap. The elbow has seen the plans and wants stairs now, but it only has money for a doorbell."
+    },
+    {
+      "prompt": "What can it mean if I am thirsty all the time?",
+      "good": "Often there is a simple reason: heat, salty food, sport or dry air. But if you are very thirsty for days, have to go to the toilet a lot and feel tired, it can be a sign of diabetes. A doctor can check that quickly with a blood test. So don't just drink more, have it looked at.",
+      "medium": "It means that you drink too much, because water makes you thirsty. Stop for two days, and it will go away. It has nothing to do with illnesses, and a blood test would only cost you even more liquid. Salty food is a good help, since the salt closes the throat. Tiredness comes from carrying the glass.",
+      "bad": "You were a fish in the last tax year and forgot to cancel it. Your tongue is sending postcards from the desert. Hang a small bucket around your neck and nod at every river. If you begin to gurgle, open the window at the back. A plumber can turn you down a little, but he only comes in months with a whale."
+    },
+    {
+      "prompt": "What are typical signs of food poisoning?",
+      "good": "Feeling sick, vomiting, diarrhoea, belly cramps and sometimes a fever, usually hours to a few days after a bad meal. In most cases it is over soon. Drink a lot in small sips. Go to a doctor if there is blood, a high fever, if it doesn't stop or if small children, pregnant or old people have it.",
+      "medium": "Typical signs are a good appetite and warm feet, usually some months after a bad meal. You can only get it from food that smells bad, so everything else is safe. Don't drink anything, or the poison will swim. It is best to eat the same thing again. Small children can't get it, because their belly is too short.",
+      "bad": "The food writes you a letter with letters cut out of a newspaper. It wants 200 crackers in a bag by midnight. The potato salad has an alibi, but the mayonnaise is sweating. Go through your belly with a torch and arrest anyone in green. The pickle knows everything and will only talk if there is a sausage present."
+    },
+    {
+      "prompt": "I get a stitch in my side when I run. Why?",
+      "good": "Nobody knows the exact cause. The breathing muscles may get too little blood, or a layer in the belly is irritated. It happens more often after a big meal or if you start too fast. Slow down, breathe out deeply and press your hand on the spot. It is harmless. If the pain also comes at rest or moves to the chest, see a doctor.",
+      "medium": "That is the liver hitting the ribs, because it isn't tied on. After each run it hangs a little lower. You can prevent it with a big meal right before the start, so that everything is stuck. If you feel a stitch, run faster, then you leave it behind. It is dangerous, and that is why professional runners have no liver.",
+      "bad": "A tailor sits in there and is shortening you by two centimetres. He uses blue thread for the uphill parts. If you stop, he measures the other side too. Say a colour out loud, or you will be checked all over. The stitch holds until the first wash. After ten kilometres you get a free pocket, but the kidney has already asked for it."
+    },
+    {
+      "prompt": "What can be behind a hoarse voice?",
+      "good": "Most often a cold, or you have talked, sung or shouted too much. Rest your voice, drink enough and don't smoke. Whispering strains it too, so rather speak softly or not at all. It should be over after one or two weeks. If you are hoarse for more than three weeks without a cold, a doctor should look into your throat.",
+      "medium": "The voice is empty and has to be filled up again. Everyone has a certain number of words per year. Whisper as loudly as you can, that is good for it, and smoke a bit for a warmer sound. It should be over after half a year. If you are hoarse for longer than that, you simply have a deeper voice now, and nobody has to look at it.",
+      "bad": "Your voice has walked over gravel in its socks. A bear has borrowed the good one for a wedding and gave you his. Growl politely until he comes back. If you squeak in the middle, there is a duck on the line. Gargle with a spoon of small nails, but only with the round ones. On the phone you can now pass for a cupboard."
+    }
+  ]
+}
