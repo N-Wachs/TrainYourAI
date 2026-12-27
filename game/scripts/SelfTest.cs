@@ -638,9 +638,9 @@ public partial class SelfTest : Node
 
     private async Task TakePicture(string name)
     {
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         if (_pictureFolder != null)
         {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             GetViewport().GetTexture().GetImage().SavePng($"{_pictureFolder}/{++_pictureCount:00}_{name}.png");
         }
     }
