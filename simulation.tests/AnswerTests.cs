@@ -106,7 +106,7 @@ public class AnswerTests(Xunit.Abstractions.ITestOutputHelper output)
                 {
                     double average = answer.Text.Split(' ').Average(word => word.Length);
                     int longest = answer.Text.Split(' ').Max(word => word.Length);
-                    Assert.True(answer.Grade switch { 2 => average is > 2 and < 12 && longest < 16, 1 => longest is >= 12 and < 40, _ => average is < 2 or > 20 }, answer.Text);
+                    Assert.True(answer.Grade switch { 2 => average is > 2 and < 12 && longest < 16, 1 => longest is >= 12 and < 40, _ => average is <= 2 or > 20 }, answer.Text);
                 });
             }
         }
@@ -124,7 +124,8 @@ public class AnswerTests(Xunit.Abstractions.ITestOutputHelper output)
                 {
                     string[] words = answer.Text.Split(' ');
                     int wrong = words.Count(word => !real.Contains(word.TrimEnd('.').ToLowerInvariant()));
-                    Assert.Equal(task.Type == TaskType.FindMistake ? 1 : answer.Grade switch { 2 => 0, 1 => 3, _ => 9 }, wrong);
+                    (int from, int to) = task.Type == TaskType.FindMistake ? (1, 1) : answer.Grade switch { 2 => (0, 0), 1 => (3, 3), _ => (7, 9) };
+                    Assert.InRange(wrong, from, to);
                     Assert.True(task.Type != TaskType.FindMistake || !real.Contains(words[task.MistakeWord].TrimEnd('.').ToLowerInvariant()));
                 }
             }

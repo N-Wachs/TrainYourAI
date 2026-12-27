@@ -64,9 +64,6 @@ public sealed class GameData
     private const double FutureSize = 8;
     private const double FuturePrice = 3.95;
 
-    /// <summary>A dataset is enough for six times the size at which it can be bought.</summary>
-    private const double SizeAfterUnlock = 6;
-
     private static readonly JsonSerializerOptions Options = new() { PropertyNameCaseInsensitive = true };
 
     public required Balance Balance { get; init; }
@@ -130,7 +127,7 @@ public sealed class GameData
             Name = GetFutureName(GetModelKind(kind), index),
             Supports = last.Supports * Math.Pow(FutureSize, index + 1),
             Price = last.Price * Math.Pow(FuturePrice, index + 1),
-            UnlockedFrom = last.Supports * Math.Pow(FutureSize, index + 1) / FutureSize / SizeAfterUnlock,
+            UnlockedFrom = last.UnlockedFrom * Math.Pow(FutureSize, index + 1),
             Note = "",
         };
     }

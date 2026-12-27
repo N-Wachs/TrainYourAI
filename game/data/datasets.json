@@ -313,9 +313,9 @@
    "name": "Programming Questions",
    "kind": "code",
    "textGroup": "code",
-   "price": 1100000,
-   "supports": 280000000000,
-   "unlockedFrom": 47000000000,
+   "price": 750000.0,
+   "supports": 150000000000.0,
+   "unlockedFrom": 25000000000.0,
    "tone": null,
    "note": ""
   },

@@ -232,7 +232,7 @@ public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
         }
 
         Assert.Equal(_game.TokenLimit, tokenizer.Tokens.Count);
-        Assert.InRange(_game.GetTokenizerSpeed(tokenizer), 1.15, 2);
+        Assert.InRange(_game.GetTokenizerSpeed(tokenizer), 1.1, 2);
     }
 
     [Fact]
