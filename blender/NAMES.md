@@ -12,15 +12,16 @@ Fixed for packages E (garages), F (PC parts) and G (servers) and for the Godot c
 
 ## Servers (G), `game/models/server/`
 
-- `rack.glb`: origin in the middle of the bottom, front faces +Z. Nodes `Slot_Server1` (lowest) to `Slot_Server4`, `Cover_1` to `Cover_4` (blind plates of empty bays), `Door` if there is one.
-- Parts: `srv_<kind>_<brand>_<generation>.glb`, brands 0 `stratorack`, 1 `colossum`, generations 1 to 2 (tier index 0 to 3, from 4). Kinds as for PCs.
-- `srv_case_*`: origin in the middle of the bottom at the front edge, pulls out along +Z. Nodes `Panel_Top`, `Slot_Board`, `Slot_Psu`, `Slot_Ssd`, `Label`, `Power_Button`.
-- `srv_board_*`: `Slot_Cpu`, `Slot_Cooler`, `Slot_Ram`, `Slot_Gpu1` to `Slot_Gpu8`. All parts: `Label`, fans `Fan_N`.
+One rack is one server: five free bays for modules in any mix, below them one bay for the power unit and one for the network unit.
+
+- `rack.glb`: origin in the middle of the bottom, front faces +Z. Nodes `Slot_Bay1` (highest) to `Slot_Bay5`, `Slot_Psu`, `Slot_Network`, `Cover_1` to `Cover_5`, `Cover_Psu`, `Cover_Network` (blind plates of empty bays), `Label` (small display), `Power_Button`, `Door` if there is one.
+- Modules: `srv_<kind>_<brand>_<generation>.glb`, kinds `gpu`, `ram`, `ssd`, `cpu`, `psu`, `network`, brands 0 `stratorack`, 1 `colossum`, generations 1 to 2 (tier index 0 to 3, from 4).
+- All free modules have the same outer size, so each fits into every free bay. Origin in the middle of the bottom at the front edge, they are pushed in along -Z. Nodes `Label`, fans `Fan_N`, status lights with materials `Glow*`.
 
 ## Garages (E), `game/models/room/`
 
-- `garage_1.glb` to `garage_3.glb`. The current `room.glb` stays until wave 2.
+- `garage_1.glb` to `garage_3.glb`. Level 4 uses `garage_3.glb`, there `Place_Rack2` is filled as well. The current `room.glb` stays until wave 2.
 - Meshes with baked light: `Shell`, `Fixtures`, `Furniture`, `Clutter`. Moving: `Hatch_Flap`, `Fuse_Switch`, `Fluid`.
-- Empties: `Place_Pc1` to `Place_Pc4`, `Place_Rack`, `Place_Monitor`, `Place_Keyboard`, `Place_Mouse`, `Place_Hatch`, `Place_FuseBox`, `Place_LedBoard`, `Place_Thermometer`, `Place_Cooling1` to `Place_Cooling5`, `Place_Start`. With the same meaning as the constants in `GarageRoom.cs`.
+- Empties: `Place_Pc1` to `Place_Pc4`, `Place_Rack1`, `Place_Rack2` (rooms 3 and 4), `Place_Monitor`, `Place_Keyboard`, `Place_Mouse`, `Place_Hatch`, `Place_FuseBox`, `Place_LedBoard`, `Place_Thermometer`, `Place_Cooling1` to `Place_Cooling5`, `Place_Start`. With the same meaning as the constants in `GarageRoom.cs`.
 - `garage_<n>.json`: size of the room, lamps with their energy, collision boxes (centre, size).
 - Light: `game/textures/room/garage_<n>/light_on_<0-3>.exr` and `light_off_<0-3>.exr`.

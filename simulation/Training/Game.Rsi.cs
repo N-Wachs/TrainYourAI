@@ -7,6 +7,9 @@ namespace TrainYourAI.Simulation;
 /// <summary>RSI: a finished model rates the answers instead of the player. Starting and stopping is in Game.Machines.cs.</summary>
 public sealed partial class Game
 {
+    private const double ShortestReading = 0.1;
+    private const double LongestReading = 20;
+
     /// <summary>True while a model rates. Then the player cannot rate.</summary>
     public bool IsRsiRating => State.Run is { } run && RsiMachine is { } pc && GetJobModel(pc) is { } model
         && GetMachineProblem(pc, model.Parameters) == null && GetRsiFocuses(run, pc.Job).Count > 0;
@@ -38,9 +41,23 @@ public sealed partial class Game
         return Math.Clamp((0.3 + 0.6 * model.Quality) * size, 0.2, 0.95);
     }
 
+    /// <summary>
+    /// How long the model reads the prompt and all answers before it decides, with its own tokens and on its own machine.
+    /// Reading is much faster than writing. A small model on a strong machine hardly needs any time.
+    /// </summary>
+    public double GetRsiReadingSeconds(AiModel model, Pc pc, RatingTask task) =>
+        GetRsiReadingSeconds(model, pc, task.Prompt.Length + task.Answers.Sum(answer => answer.Text.Length));
+
+    /// <param name="letters">Prompt and answers together, a usual task has about 1,100.</param>
+    public double GetRsiReadingSeconds(AiModel model, Pc pc, double letters = 1100)
+    {
+        const double readingFactor = 12;
+        double lettersPerSecond = GetTokensPerSecond(model.Parameters, pc) * Math.Max(1, model.LettersPerToken) * readingFactor;
+        return lettersPerSecond <= 0 ? LongestReading : Math.Clamp(letters / lettersPerSecond, ShortestReading, LongestReading);
+    }
+
     private void StepRsi(TrainingRun run, double seconds)
     {
-        const double readingSeconds = 2.5;
         if (!IsRsiRating || RsiMachine is not { } pc || GetJobModel(pc) is not { } helper)
         {
             return;
@@ -63,7 +80,7 @@ public sealed partial class Game
         {
             SendPrompt(0);
         }
-        else if (run.Task.IsWritten && (run.HelperReading += seconds) >= readingSeconds)
+        else if (run.Task.IsWritten && (run.HelperReading += seconds) >= GetRsiReadingSeconds(helper, pc, run.Task))
         {
             run.HelperReading = 0;
             double accuracy = GetHelperAccuracy(helper);

@@ -28,20 +28,27 @@ public sealed partial class Game
         pc.AllParts.Sum(part => Parts.Get(part).Watts) * (pc.Parts.TryGetValue(PartKinds.Psu, out PartId? psu) ? Parts.Get(psu).Brand.Watts : 1));
 
     /// <summary>VRAM in parameters.</summary>
-    public double GetVram(IEnumerable<Pc> pcs) => pcs.SelectMany(pc => pc.Gpus).OfType<PartId>().Sum(gpu => Parts.Get(gpu).Memory);
+    public double GetVram(IEnumerable<Pc> pcs) => GetMemory(pcs, PartKinds.Gpu);
 
-    public double GetRam(IEnumerable<Pc> pcs) => pcs.Where(pc => pc.Parts.ContainsKey(PartKinds.Ram)).Sum(pc => Parts.Get(pc.Parts[PartKinds.Ram]).Memory);
+    public double GetRam(IEnumerable<Pc> pcs) => GetMemory(pcs, PartKinds.Ram);
 
     /// <summary>Storage of all SSDs, also of PCs that are switched off.</summary>
-    public double StorageTotal => State.Pcs.Where(pc => pc.Parts.ContainsKey(PartKinds.Ssd)).Sum(pc => Parts.Get(pc.Parts[PartKinds.Ssd]).Memory);
+    public double StorageTotal => GetMemory(State.Pcs, PartKinds.Ssd);
 
     public double StorageUsed => State.Models.Sum(model => model.Parameters) + (State.Run?.Parameters ?? 0) + (State.FinishedModel?.Parameters ?? 0);
 
     public double StorageFree => StorageTotal - StorageUsed;
 
-    /// <summary>How many GPUs fit, limited by the board and the case.</summary>
+    private double GetMemory(IEnumerable<Pc> pcs, string kind) => pcs.SelectMany(pc => pc.GetParts(kind)).Sum(part => Parts.Get(part).Memory);
+
+    /// <summary>How many GPUs fit, limited by the board and the case. A server has bays instead.</summary>
     public int CountGpuSlots(Pc pc)
     {
+        if (pc.IsServer)
+        {
+            return 0;
+        }
+
         int slots = pc.Parts.TryGetValue(PartKinds.Board, out PartId? board) ? Parts.Get(board).Slots : 1;
         int fits = pc.Parts.TryGetValue(PartKinds.Case, out PartId? pcCase) ? Parts.Get(pcCase).Fits : 1;
         return Math.Min(slots, fits);
@@ -76,6 +83,11 @@ public sealed partial class Game
         if (kind.Growth == null || part.Tier <= 1 || (part.Kind == PartKinds.Psu && part.Tier < kind.Tiers.Count))
         {
             return 0;
+        }
+
+        if (part.Kind is PartKinds.Cpu or PartKinds.Network)
+        {
+            return GetUnlockSize(part with { Kind = PartKinds.Gpu });
         }
 
         PartInfo before = Parts.Get(part with { Tier = part.Tier - 1, Brand = 0 });
@@ -174,13 +186,18 @@ public sealed partial class Game
 
         if (pc.IsOn)
         {
-            return pc.Form == PartForms.Server ? "Switch the server off first" : "Switch the PC off first";
+            return pc.IsServer ? "Switch the server off first" : "Switch the PC off first";
+        }
+
+        if (pc.IsServer)
+        {
+            return PartKinds.Modules.Contains(part.Kind) && FindBay(pc, part.Kind) < 0 ? "All bays are full" : null;
         }
 
         if (part.Kind == PartKinds.Case)
         {
             int gpuCount = pc.Gpus.Count(gpu => gpu != null);
-            return gpuCount > Parts.Get(part).Fits ? $"Too small for the GPUs in this {(pc.Form == PartForms.Server ? "server" : "PC")}" : null;
+            return gpuCount > Parts.Get(part).Fits ? "Too small for the GPUs in this PC" : null;
         }
 
         if (!pc.Parts.ContainsKey(PartKinds.Case))
@@ -200,7 +217,7 @@ public sealed partial class Game
 
         if (part.Kind == PartKinds.Board && pc.Gpus.Count(gpu => gpu != null) > Parts.Get(part).Slots)
         {
-            return $"Too few slots for the GPUs in this {(pc.Form == PartForms.Server ? "server" : "PC")}";
+            return "Too few slots for the GPUs in this PC";
         }
 
         if (part.Kind == PartKinds.Gpu && FindGpuSlot(pc) < 0 && CountGpuSlots(pc) == 0)
@@ -212,7 +229,8 @@ public sealed partial class Game
     }
 
     /// <summary>Puts a part into a PC. A part that was in this place goes back to the inventory.</summary>
-    /// <param name="gpuSlot">Only for GPUs: which slot, or -1 for the first free one (the weakest is replaced if none is free).</param>
+    /// <param name="gpuSlot">Only for GPUs: which slot, or -1 for the first free one (the weakest is replaced if none is free).
+    /// For all modules of a server: which bay.</param>
     public bool Install(Pc pc, PartId part, int gpuSlot = -1)
     {
         if (!State.Inventory.Contains(part) || GetInstallProblem(pc, part) != null)
@@ -221,7 +239,13 @@ public sealed partial class Game
         }
 
         PartId? old;
-        if (part.Kind == PartKinds.Gpu)
+        if (pc.IsServer && PartKinds.Modules.Contains(part.Kind))
+        {
+            int bay = gpuSlot >= 0 && gpuSlot < pc.Bays.Count ? gpuSlot : FindBay(pc, part.Kind);
+            old = pc.Bays[bay];
+            pc.Bays[bay] = part;
+        }
+        else if (part.Kind == PartKinds.Gpu)
         {
             int slot = gpuSlot >= 0 && gpuSlot < CountGpuSlots(pc) ? gpuSlot : FindGpuSlot(pc);
             if (slot < 0)
@@ -247,8 +271,21 @@ public sealed partial class Game
         return true;
     }
 
+    /// <param name="gpuSlot">Which GPU, or which bay of a server.</param>
     public bool Remove(Pc pc, string kind, int gpuSlot = 0)
     {
+        if (pc.IsServer && PartKinds.Modules.Contains(kind))
+        {
+            if (pc.IsOn || pc.Bays[gpuSlot] is not { } module || module.Kind != kind)
+            {
+                return false;
+            }
+
+            pc.Bays[gpuSlot] = null;
+            State.Inventory.Add(module);
+            return true;
+        }
+
         PartId? part = kind == PartKinds.Gpu ? pc.Gpus[gpuSlot] : pc.Parts.GetValueOrDefault(kind);
         bool isNeeded = kind == PartKinds.Case && pc.AllParts.Count() > 1
             || kind == PartKinds.Board && (pc.Gpus.Any(gpu => gpu != null) || pc.Parts.ContainsKey(PartKinds.Cpu) || pc.Parts.ContainsKey(PartKinds.Ram))
@@ -277,6 +314,11 @@ public sealed partial class Game
         if (part.Form != pc.Form)
         {
             return false;
+        }
+
+        if (pc.IsServer && PartKinds.Modules.Contains(part.Kind))
+        {
+            return pc.Bays.Contains(null) || pc.GetParts(part.Kind).Any(module => module.Tier < part.Tier);
         }
 
         if (part.Kind != PartKinds.Gpu)
@@ -309,7 +351,7 @@ public sealed partial class Game
     {
         if (!pc.IsComplete)
         {
-            return "Missing: " + string.Join(", ", pc.MissingKinds.Select(kind => Data.GetKind(kind).Name));
+            return "Missing: " + string.Join(", ", pc.MissingKinds.Select(kind => Data.GetKind(kind, pc.Form).Name));
         }
 
         double provides = Parts.Get(pc.Parts[PartKinds.Psu]).Provides;
@@ -389,7 +431,7 @@ public sealed partial class Game
     }
 
     private double GetHeat() => RunningPcs.Sum(pc =>
-        GetPcWatts(pc) * (1 - (Parts.Get(pc.Parts[PartKinds.Cooler]).Cools + Parts.Get(pc.Parts[PartKinds.Case]).Cools) / 100));
+        GetPcWatts(pc) * (1 - pc.AllParts.Where(part => part.Kind is PartKinds.Cooler or PartKinds.Case || part.Form == PartForms.Server).Sum(part => Parts.Get(part).Cools) / 100));
 
     /// <summary>After the end of the list the last level grows on and on.</summary>
     private static GarageLevel GetLevel(List<GarageLevel> levels, int index)
@@ -411,8 +453,20 @@ public sealed partial class Game
     {
         double GetWatts(string kind, int tier) =>
             Enumerable.Range(0, Data.GetKind(kind, form).Brands.Count).Max(brand => Parts.Get(new PartId(kind, tier, brand, form)).Watts);
+        if (form == PartForms.Server)
+        {
+            return Pc.BayCount * GetWatts(PartKinds.Gpu, gpuTier) + GetWatts(PartKinds.Network, gpuTier);
+        }
+
         int slots = Data.GetKind(PartKinds.Board, form).Tiers.Max(board => board.Slots);
         return slots * GetWatts(PartKinds.Gpu, gpuTier) + GetWatts(PartKinds.Cpu, Data.GetKind(PartKinds.Cpu, form).Tiers.Count - 1);
+    }
+
+    /// <summary>The first empty bay, otherwise the one with the weakest module of this kind, -1 if there is none.</summary>
+    private static int FindBay(Pc pc, string kind)
+    {
+        int empty = pc.Bays.IndexOf(null);
+        return empty >= 0 || !pc.GetParts(kind).Any() ? empty : pc.Bays.IndexOf(pc.GetParts(kind).MinBy(module => module.Tier));
     }
 
     private int FindGpuSlot(Pc pc) => Enumerable.Range(0, CountGpuSlots(pc)).Where(index => pc.Gpus[index] == null).DefaultIfEmpty(-1).First();

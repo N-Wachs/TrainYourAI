@@ -13,11 +13,20 @@ public static class PartKinds
     public const string Ssd = "ssd";
     public const string Psu = "psu";
 
+    /// <summary>Only for servers.</summary>
+    public const string Network = "network";
+
     /// <summary>In the order in which a PC is built.</summary>
     public static readonly IReadOnlyList<string> All = [Case, Board, Cpu, Cooler, Ram, Ssd, Psu, Gpu];
+
+    /// <summary>These lie in the free bays of a server, in any mix.</summary>
+    public static readonly IReadOnlyList<string> Modules = [Gpu, Ram, Ssd, Cpu];
+
+    /// <summary>Everything a server can hold. Power and network have a bay of their own.</summary>
+    public static readonly IReadOnlyList<string> OfServers = [Psu, Network, .. Modules];
 }
 
-/// <summary>Parts of servers only fit into servers. Both forms have the same eight kinds of parts.</summary>
+/// <summary>Parts of servers only fit into servers.</summary>
 public static class PartForms
 {
     public const string Pc = "pc";
@@ -30,7 +39,7 @@ public sealed record PartId(string Kind, int Tier, int Brand, string Form = Part
 /// <summary>A product with its name, price and values.</summary>
 public sealed record PartInfo(
     PartId Id, string Name, Brand Brand, double Price, double Memory, double Speed, double Watts, double Provides,
-    double Cools, int Slots, int Fits, int Search, double Answers);
+    double Cools, int Slots, int Fits, int Search, double Answers, double Loss);
 
 /// <summary>Turns a product into its values. Tiers after the end of the list are calculated, so there is always a next one.</summary>
 public sealed class PartCatalog(GameData data)
@@ -43,7 +52,7 @@ public sealed class PartCatalog(GameData data)
         return new PartInfo(
             id, $"{brand.Name} {brand.Prefix}{tier.Name}", brand, RoundPrice(tier.Price * brand.Price), tier.Memory * brand.Memory, brand.Speed,
             Math.Round(tier.Watts * brand.Watts), tier.Provides, tier.Cools + brand.Cools, tier.Slots, tier.Fits, tier.Search,
-            Math.Round(tier.Answers * brand.Speed));
+            Math.Round(tier.Answers * brand.Speed), tier.Loss / brand.Speed);
     }
 
     public int CountTiers(string kind, string form = PartForms.Pc) => data.GetKind(kind, form) is { Growth: null } fixedKind ? fixedKind.Tiers.Count : int.MaxValue;
@@ -66,6 +75,8 @@ public sealed class PartCatalog(GameData data)
             Name = provides >= 10_000 ? FormattableString.Invariant($"{provides / 1000:0} kW")
                 : provides > 0 ? FormattableString.Invariant($"{provides:0} W") : letters + (index + 1),
             Provides = provides,
+            Answers = last.Answers + growth.Answers * steps,
+            Loss = last.Loss * Math.Pow(growth.Loss, steps),
             Price = last.Price * Math.Pow(growth.Price, steps),
             Memory = last.Memory * Math.Pow(growth.Memory, steps),
             Watts = last.Watts > 0 ? last.Watts + growth.Watts * steps : 0,
@@ -89,7 +100,8 @@ public sealed class PartCatalog(GameData data)
 /// <summary>One machine: a PC or a server.</summary>
 public sealed class Pc
 {
-    public const int ServerSlots = 8;
+    /// <summary>Free bays of a server, power and network are extra.</summary>
+    public const int BayCount = 5;
 
     /// <summary>One of <see cref="PartForms"/>.</summary>
     public string Form { get; set; } = PartForms.Pc;
@@ -102,14 +114,24 @@ public sealed class Pc
     /// <summary>One entry per slot of the board, null if the slot is empty.</summary>
     public List<PartId?> Gpus { get; set; } = [null, null, null, null];
 
+    /// <summary>The modules of a server, null for an empty bay. A PC has no bays.</summary>
+    public List<PartId?> Bays { get; set; } = [];
+
     public bool IsOn { get; set; }
 
-    public static Pc CreateServer() => new() { Form = PartForms.Server, Gpus = [.. new PartId?[ServerSlots]] };
+    public static Pc CreateServer() => new() { Form = PartForms.Server, Gpus = [], Bays = [.. new PartId?[BayCount]] };
 
-    public IEnumerable<PartId> AllParts => Parts.Values.Concat(Gpus.OfType<PartId>());
+    public IEnumerable<PartId> AllParts => Parts.Values.Concat(Gpus.OfType<PartId>()).Concat(Bays.OfType<PartId>());
 
-    public IEnumerable<string> MissingKinds =>
-        PartKinds.All.Where(kind => kind == PartKinds.Gpu ? Gpus.All(gpu => gpu == null) : !Parts.ContainsKey(kind));
+    public bool IsServer => Form == PartForms.Server;
+
+    /// <summary>All parts of a kind, for example the GPUs of a PC or the GPU modules of a server.</summary>
+    public IEnumerable<PartId> GetParts(string kind) => AllParts.Where(part => part.Kind == kind);
+
+    /// <summary>A server runs with power, network and one GPU module, a PC needs all eight kinds.</summary>
+    public IEnumerable<string> MissingKinds => IsServer
+        ? new[] { PartKinds.Psu, PartKinds.Network, PartKinds.Gpu }.Where(kind => !GetParts(kind).Any())
+        : PartKinds.All.Where(kind => kind == PartKinds.Gpu ? Gpus.All(gpu => gpu == null) : !Parts.ContainsKey(kind));
 
     public bool IsComplete => !MissingKinds.Any();
 }

@@ -10,12 +10,13 @@ namespace TrainYourAI.Simulation.Data;
 public sealed record Brand(
     string Name, string Note, string Color, double Price, double Watts, double Speed, string Prefix, double Memory = 1, double Cools = 0);
 
+/// <param name="Loss">Network unit: percent of speed that every further GPU module of a rack costs.</param>
 public sealed record PartTier(
     string Name, double Price, double Memory, double Watts, double Provides, double Cools,
-    int Slots, int Fits, int Search, double Answers);
+    int Slots, int Fits, int Search, double Answers, double Loss = 0);
 
 /// <summary>How the next tier is made when the list is over: this is the endless part.</summary>
-public sealed record TierGrowth(double Price, double Memory, double Watts, double Provides = 1);
+public sealed record TierGrowth(double Price, double Memory, double Watts, double Provides = 1, double Answers = 0, double Loss = 1);
 
 public sealed record PartKind(string Id, string Name, string Tip, List<Brand> Brands, List<PartTier> Tiers, TierGrowth? Growth);
 
@@ -38,7 +39,7 @@ public sealed record GarageLevel(string Name, double Watts, double Price, double
 
 public sealed record PcPlace(double UnlockedFrom, double Price);
 
-/// <summary>One size of the garage. PCs and servers have their own places.</summary>
+/// <summary>One size of the garage. Places for PCs are bought one by one, the racks for servers come with the garage.</summary>
 public sealed record GarageSize(string Name, double UnlockedFrom, double Price, int PcPlaces, int ServerPlaces);
 
 /// <summary>How many tokens fit into a tokenizer and how a model searches for them.</summary>
@@ -56,7 +57,7 @@ public sealed record Balance(
     double StartMoney, double DeliverySeconds, double DownloadSeconds, double SellShare, double RamSlower,
     double HalfLife, double Floor, List<PartKind> Parts, List<Dataset> Datasets, List<ModelKind> Kinds,
     List<Focus> Focuses, List<AiTest> Tests, List<GarageLevel> Fuses, List<GarageLevel> Coolings, List<PcPlace> Places,
-    List<PartKind> ServerParts, List<PcPlace> ServerPlaces, List<GarageSize> Garages, TokenBalance Tokens);
+    List<PartKind> ServerParts, List<GarageSize> Garages, TokenBalance Tokens);
 
 public sealed record RatingItem(string Prompt, string Good, string Medium, string Bad);
 

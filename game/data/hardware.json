@@ -663,251 +663,9 @@
  ],
  "serverParts": [
   {
-   "id": "case",
-   "name": "Chassis",
-   "tip": "Holds everything and slides into the rack. A deep one has room for 8 accelerators.",
-   "brands": [
-    {
-     "name": "Stratorack",
-     "note": "Slim and cheaper",
-     "color": "#5f8f86",
-     "price": 1,
-     "watts": 1,
-     "speed": 1,
-     "prefix": ""
-    },
-    {
-     "name": "Colossum",
-     "note": "More air, 3 % less heat",
-     "color": "#b8503f",
-     "price": 1.15,
-     "watts": 1,
-     "speed": 1,
-     "prefix": "",
-     "cools": 3
-    }
-   ],
-   "tiers": [
-    {
-     "name": "Short",
-     "price": 6000,
-     "fits": 4
-    },
-    {
-     "name": "Deep",
-     "price": 40000,
-     "fits": 8,
-     "cools": 5
-    },
-    {
-     "name": "Deep Flow",
-     "price": 250000,
-     "fits": 8,
-     "cools": 12
-    }
-   ]
-  },
-  {
-   "id": "board",
-   "name": "Server board",
-   "tip": "Connects all parts. The number of slots decides how many accelerators fit.",
-   "brands": [
-    {
-     "name": "Stratorack",
-     "note": "Solid and cheaper",
-     "color": "#5f8f86",
-     "price": 1,
-     "watts": 1,
-     "speed": 1,
-     "prefix": ""
-    },
-    {
-     "name": "Colossum",
-     "note": "Cards run 4 % faster",
-     "color": "#b8503f",
-     "price": 1.15,
-     "watts": 1,
-     "speed": 1.04,
-     "prefix": ""
-    }
-   ],
-   "tiers": [
-    {
-     "name": "Dual",
-     "price": 9000,
-     "slots": 2
-    },
-    {
-     "name": "Quad",
-     "price": 45000,
-     "slots": 4
-    },
-    {
-     "name": "Hexa",
-     "price": 120000,
-     "slots": 6
-    },
-    {
-     "name": "Octa",
-     "price": 280000,
-     "slots": 8
-    }
-   ]
-  },
-  {
-   "id": "cpu",
-   "name": "Server CPU",
-   "tip": "Searches for matches in the tokenizer and prepares the answers of the AI.",
-   "brands": [
-    {
-     "name": "Stratorack",
-     "note": "Saves power",
-     "color": "#5f8f86",
-     "price": 1,
-     "watts": 0.85,
-     "speed": 1,
-     "prefix": ""
-    },
-    {
-     "name": "Colossum",
-     "note": "Better answers, runs hot",
-     "color": "#b8503f",
-     "price": 1.15,
-     "watts": 1.3,
-     "speed": 1.2,
-     "prefix": ""
-    }
-   ],
-   "tiers": [
-    {
-     "name": "E32",
-     "price": 60000,
-     "watts": 180,
-     "search": 5,
-     "answers": 40
-    },
-    {
-     "name": "E64",
-     "price": 350000,
-     "watts": 260,
-     "search": 6,
-     "answers": 50
-    },
-    {
-     "name": "E128",
-     "price": 2000000,
-     "watts": 360,
-     "search": 7,
-     "answers": 60
-    },
-    {
-     "name": "E256",
-     "price": 12000000,
-     "watts": 480,
-     "search": 8,
-     "answers": 75
-    }
-   ]
-  },
-  {
-   "id": "cooler",
-   "name": "Fan wall",
-   "tip": "Less heat from this server. In a cool garage the AI answers faster.",
-   "brands": [
-    {
-     "name": "Stratorack",
-     "note": "Cheaper",
-     "color": "#5f8f86",
-     "price": 1,
-     "watts": 1,
-     "speed": 1,
-     "prefix": ""
-    },
-    {
-     "name": "Colossum",
-     "note": "Bigger fans, 4 % less heat",
-     "color": "#b8503f",
-     "price": 1.2,
-     "watts": 1,
-     "speed": 1,
-     "prefix": "",
-     "cools": 4
-    }
-   ],
-   "tiers": [
-    {
-     "name": "Gale",
-     "price": 2000,
-     "cools": 6
-    },
-    {
-     "name": "Cyclone",
-     "price": 25000,
-     "cools": 14
-    },
-    {
-     "name": "Hurricane",
-     "price": 220000,
-     "cools": 24
-    }
-   ]
-  },
-  {
-   "id": "ram",
-   "name": "Server RAM",
-   "tip": "Takes the part of a model that does not fit in the VRAM. This part runs 5 times slower.",
-   "brands": [
-    {
-     "name": "Stratorack",
-     "note": "Cheaper",
-     "color": "#5f8f86",
-     "price": 1,
-     "watts": 1,
-     "speed": 1,
-     "prefix": ""
-    },
-    {
-     "name": "Colossum",
-     "note": "20 % faster",
-     "color": "#b8503f",
-     "price": 1.15,
-     "watts": 1,
-     "speed": 1.2,
-     "prefix": ""
-    }
-   ],
-   "tiers": [
-    {
-     "name": "M1",
-     "price": 110000.0,
-     "memory": 5500000000.0
-    },
-    {
-     "name": "M2",
-     "price": 264000.0,
-     "memory": 20625000000.0
-    },
-    {
-     "name": "M3",
-     "price": 634000.0,
-     "memory": 77343750000.0
-    },
-    {
-     "name": "M4",
-     "price": 1521000.0,
-     "memory": 290039062500.0
-    }
-   ],
-   "growth": {
-    "price": 2.4,
-    "memory": 3.75,
-    "watts": 0
-   }
-  },
-  {
    "id": "gpu",
-   "name": "Accelerator",
-   "tip": "A big card for servers. Its VRAM holds the model: 1 GB for 1M parameters. Needs a lot of power.",
+   "name": "GPU module",
+   "tip": "Several graphics cards in one bay. Its VRAM counts together with the other modules of the same rack.",
    "brands": [
     {
      "name": "Stratorack",
@@ -931,39 +689,95 @@
    "tiers": [
     {
      "name": "1",
-     "price": 130000.0,
-     "memory": 2200000000.0,
-     "watts": 700
+     "price": 600000,
+     "memory": 8800000000.0,
+     "watts": 1800
     },
     {
      "name": "2",
-     "price": 312000.0,
-     "memory": 8250000000.0,
-     "watts": 800
+     "price": 1440000,
+     "memory": 33000000000.0,
+     "watts": 2000
     },
     {
      "name": "3",
-     "price": 749000.0,
-     "memory": 30937500000.0,
-     "watts": 900
+     "price": 3456000,
+     "memory": 123750000000.0,
+     "watts": 2200
     },
     {
      "name": "4",
-     "price": 1797000.0,
-     "memory": 116015625000.0,
-     "watts": 1000
+     "price": 8294400,
+     "memory": 464062500000.0,
+     "watts": 2400
     }
    ],
    "growth": {
     "price": 2.4,
     "memory": 3.75,
-    "watts": 100
+    "watts": 200
+   }
+  },
+  {
+   "id": "ram",
+   "name": "Memory module",
+   "tip": "Takes the part of a model that does not fit in the VRAM of the rack. This part runs 5 times slower.",
+   "brands": [
+    {
+     "name": "Stratorack",
+     "note": "Cheaper",
+     "color": "#5f8f86",
+     "price": 1,
+     "watts": 1,
+     "speed": 1,
+     "prefix": ""
+    },
+    {
+     "name": "Colossum",
+     "note": "20 % faster",
+     "color": "#b8503f",
+     "price": 1.15,
+     "watts": 1,
+     "speed": 1.2,
+     "prefix": ""
+    }
+   ],
+   "tiers": [
+    {
+     "name": "M1",
+     "price": 240000,
+     "memory": 17600000000.0,
+     "watts": 100
+    },
+    {
+     "name": "M2",
+     "price": 576000,
+     "memory": 66000000000.0,
+     "watts": 100
+    },
+    {
+     "name": "M3",
+     "price": 1382400,
+     "memory": 247500000000.0,
+     "watts": 100
+    },
+    {
+     "name": "M4",
+     "price": 3317760,
+     "memory": 928125000000.0,
+     "watts": 100
+    }
+   ],
+   "growth": {
+    "price": 2.4,
+    "memory": 3.75,
+    "watts": 0
    }
   },
   {
    "id": "ssd",
-   "name": "Server storage",
-   "tip": "Every finished model needs storage: 1 GB for 1M parameters.",
+   "name": "Storage module",
+   "tip": "Room for finished models. All machines share it.",
    "brands": [
     {
      "name": "Stratorack",
@@ -988,23 +802,27 @@
    "tiers": [
     {
      "name": "D1",
-     "price": 80000.0,
-     "memory": 33000000000.0
+     "price": 190000,
+     "memory": 132000000000.0,
+     "watts": 60
     },
     {
      "name": "D2",
-     "price": 192000.0,
-     "memory": 123750000000.0
+     "price": 456000,
+     "memory": 495000000000.0,
+     "watts": 60
     },
     {
      "name": "D3",
-     "price": 461000.0,
-     "memory": 464062500000.0
+     "price": 1094400,
+     "memory": 1856250000000.0,
+     "watts": 60
     },
     {
      "name": "D4",
-     "price": 1106000.0,
-     "memory": 1740234375000.0
+     "price": 2626560,
+     "memory": 6960937500000.0,
+     "watts": 60
     }
    ],
    "growth": {
@@ -1014,9 +832,70 @@
    }
   },
   {
+   "id": "cpu",
+   "name": "Processor module",
+   "tip": "The models of this rack answer faster. Also searches for matches in the tokenizer.",
+   "brands": [
+    {
+     "name": "Stratorack",
+     "note": "Saves power",
+     "color": "#5f8f86",
+     "price": 1,
+     "watts": 0.85,
+     "speed": 1,
+     "prefix": ""
+    },
+    {
+     "name": "Colossum",
+     "note": "Better answers, runs hot",
+     "color": "#b8503f",
+     "price": 1.15,
+     "watts": 1.3,
+     "speed": 1.2,
+     "prefix": ""
+    }
+   ],
+   "tiers": [
+    {
+     "name": "E1",
+     "price": 60000,
+     "watts": 400,
+     "search": 5,
+     "answers": 40
+    },
+    {
+     "name": "E2",
+     "price": 144000,
+     "watts": 460,
+     "search": 6,
+     "answers": 50
+    },
+    {
+     "name": "E3",
+     "price": 345600,
+     "watts": 520,
+     "search": 7,
+     "answers": 60
+    },
+    {
+     "name": "E4",
+     "price": 829440,
+     "watts": 580,
+     "search": 8,
+     "answers": 70
+    }
+   ],
+   "growth": {
+    "price": 2.4,
+    "memory": 1,
+    "watts": 60,
+    "answers": 10
+   }
+  },
+  {
    "id": "psu",
-   "name": "Server power supply",
-   "tip": "How many watts all parts of this server may use together.",
+   "name": "Power unit",
+   "tip": "How many watts all modules of this rack may use together.",
    "brands": [
     {
      "name": "Stratorack",
@@ -1029,7 +908,7 @@
     },
     {
      "name": "Colossum",
-     "note": "Server needs 6 % less power",
+     "note": "The rack needs 6 % less power",
      "color": "#b8503f",
      "price": 1.15,
      "watts": 0.94,
@@ -1039,24 +918,28 @@
    ],
    "tiers": [
     {
-     "name": "2000 W",
-     "price": 15000,
-     "provides": 2000
-    },
-    {
      "name": "4000 W",
-     "price": 60000,
-     "provides": 4000
+     "price": 30000,
+     "provides": 4000,
+     "cools": 5
     },
     {
      "name": "8000 W",
-     "price": 200000,
-     "provides": 8000
+     "price": 90000,
+     "provides": 8000,
+     "cools": 5
     },
     {
      "name": "14 kW",
+     "price": 240000,
+     "provides": 14000,
+     "cools": 5
+    },
+    {
+     "name": "24 kW",
      "price": 600000,
-     "provides": 14000
+     "provides": 24000,
+     "cools": 5
     }
    ],
    "growth": {
@@ -1064,6 +947,63 @@
     "memory": 1,
     "watts": 0,
     "provides": 1.6
+   }
+  },
+  {
+   "id": "network",
+   "name": "Network unit",
+   "tip": "Connects the modules. Every further GPU module costs some speed, a better network unit loses less.",
+   "brands": [
+    {
+     "name": "Stratorack",
+     "note": "Cheaper",
+     "color": "#5f8f86",
+     "price": 1,
+     "watts": 1,
+     "speed": 1,
+     "prefix": ""
+    },
+    {
+     "name": "Colossum",
+     "note": "Loses 20 % less speed",
+     "color": "#b8503f",
+     "price": 1.2,
+     "watts": 1,
+     "speed": 1.25,
+     "prefix": ""
+    }
+   ],
+   "tiers": [
+    {
+     "name": "N1",
+     "price": 40000,
+     "watts": 80,
+     "loss": 8
+    },
+    {
+     "name": "N2",
+     "price": 96000,
+     "watts": 100,
+     "loss": 5
+    },
+    {
+     "name": "N3",
+     "price": 230400,
+     "watts": 120,
+     "loss": 3
+    },
+    {
+     "name": "N4",
+     "price": 552960,
+     "watts": 140,
+     "loss": 2
+    }
+   ],
+   "growth": {
+    "price": 2.4,
+    "memory": 1,
+    "watts": 20,
+    "loss": 0.7
    }
   }
  ],
@@ -1087,25 +1027,14 @@
    "unlockedFrom": 3000000000.0,
    "price": 200000,
    "pcPlaces": 4,
-   "serverPlaces": 4
-  }
- ],
- "serverPlaces": [
-  {
-   "unlockedFrom": 3000000000.0,
-   "price": 60000
+   "serverPlaces": 1
   },
   {
-   "unlockedFrom": 20000000000.0,
-   "price": 250000
-  },
-  {
-   "unlockedFrom": 100000000000.0,
-   "price": 1000000
-  },
-  {
-   "unlockedFrom": 1000000000000.0,
-   "price": 4000000
+   "name": "Server room",
+   "unlockedFrom": 40000000000.0,
+   "price": 1500000,
+   "pcPlaces": 4,
+   "serverPlaces": 2
   }
  ]
 }

@@ -167,11 +167,6 @@ public sealed partial class Game
             return $"Next: buy a place for PC {CountMachines(PartForms.Pc) + 1}";
         }
 
-        if (CanBuyServerPlace)
-        {
-            return $"Next: buy a place for server {CountMachines(PartForms.Server) + 1}";
-        }
-
         (string Name, double Price) best = ("", double.PositiveInfinity);
         if (GetBestDataLimit() <= BestVram * 1.01)
         {
@@ -185,7 +180,7 @@ public sealed partial class Game
         {
             // Only a better GPU in the strongest machine allows a bigger model.
             Pc strongest = State.Pcs.MaxBy(pc => GetVram([pc]))!;
-            int tier = strongest.Gpus.OfType<PartId>().Select(gpu => gpu.Tier).DefaultIfEmpty(-1).Max() + 1;
+            int tier = strongest.GetParts(PartKinds.Gpu).Select(gpu => gpu.Tier).DefaultIfEmpty(-1).Max() + 1;
             tier = Math.Min(tier, GetHighestTier(PartKinds.Gpu, strongest.Form));
             PartInfo gpu = Parts.Get(new PartId(PartKinds.Gpu, tier, 0, strongest.Form));
             best = (gpu.Name, gpu.Price);

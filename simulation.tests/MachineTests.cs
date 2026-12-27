@@ -208,6 +208,29 @@ public class MachineTests
         Assert.False(_game.StartTokenSearch(model, First, tokenizer));
     }
 
+    [Fact]
+    public void MachineReallyFindsTokens()
+    {
+        AiModel model = TestGames.Train(_game, 5000);
+        Tokenizer tokenizer = _game.State.Tokenizers[0];
+        Pc second = TestGames.AddMachine(_game, 3);
+        int before = tokenizer.Tokens.Count;
+        Assert.True(_game.StartTokenSearch(model, second, tokenizer));
+        for (int step = 0; step < 3000; step++)
+        {
+            _game.Step(0.1);
+            // The texts are analysed on another thread, which has no time in this fast loop.
+            if (step % 100 == 0)
+            {
+                Thread.Sleep(1);
+            }
+        }
+
+        Assert.True(second.Job.Found > 0 && second.Job.Attempts >= second.Job.Found);
+        Assert.Equal(before + second.Job.Found, tokenizer.Tokens.Count);
+        Assert.Contains(second.Job.LastToken, tokenizer.Tokens);
+    }
+
     // ---------- power ----------
 
     [Fact]
@@ -235,7 +258,7 @@ public class MachineTests
 
     [Theory]
     [InlineData(PartForms.Pc, 4)]
-    [InlineData(PartForms.Server, 8)]
+    [InlineData(PartForms.Server, Pc.BayCount)]
     public void PowerIsEnoughForEveryGpu(string form, int slots)
     {
         for (int tier = 0; tier <= 30; tier++)
@@ -243,7 +266,7 @@ public class MachineTests
             _game.State.BestParameters = _game.GetUnlockSize(new PartId(PartKinds.Gpu, tier, 0, form));
             Assert.True(_game.GetHighestTier(PartKinds.Gpu, form) >= tier);
             Pc pc = form == PartForms.Server ? Pc.CreateServer() : new Pc();
-            foreach (string kind in PartKinds.All.Where(kind => kind != PartKinds.Gpu))
+            foreach (string kind in pc.IsServer ? [PartKinds.Psu, PartKinds.Network] : PartKinds.All.Where(kind => kind != PartKinds.Gpu))
             {
                 pc.Parts[kind] = new PartId(kind, _game.GetHighestTier(kind, form), 0, form);
             }
@@ -252,10 +275,10 @@ public class MachineTests
                 .MaxBy(brand => _game.Parts.Get(new PartId(PartKinds.Gpu, tier, brand, form)).Watts);
             for (int slot = 0; slot < slots; slot++)
             {
-                pc.Gpus[slot] = new PartId(PartKinds.Gpu, tier, thirstiest, form);
+                (pc.IsServer ? pc.Bays : pc.Gpus)[slot] = new PartId(PartKinds.Gpu, tier, thirstiest, form);
             }
 
-            Assert.Equal(slots, _game.CountGpuSlots(pc));
+            Assert.Equal(slots, pc.GetParts(PartKinds.Gpu).Count());
             Assert.Null(_game.GetPowerProblem(pc));
         }
     }
@@ -307,18 +330,17 @@ public class MachineTests
         Assert.True(_game.BuyPlace());
         _game.State.BestParameters = 1e10;
         Assert.Null(_game.NextPlace);
-        Assert.Null(_game.NextServerPlace);
         Assert.True(_game.BuyGarage());
         Assert.True(_game.BuyPlace() && _game.BuyPlace());
         Assert.False(_game.BuyPlace());
         Assert.True(_game.BuyGarage());
         Assert.Null(_game.NextPlace);
-        Assert.True(_game.BuyServerPlace());
-        Assert.False(_game.BuyServerPlace());
-        _game.State.BestParameters = 1e13;
-        Assert.True(_game.BuyServerPlace() && _game.BuyServerPlace() && _game.BuyServerPlace());
-        Assert.False(_game.BuyServerPlace());
-        Assert.Equal("Server 4", _game.GetMachineName(_game.State.Pcs[^1]));
+        Assert.Equal("Server 1", _game.GetMachineName(_game.State.Pcs[^1]));
+        Assert.False(_game.BuyGarage());
+        _game.State.BestParameters = 1e11;
+        Assert.True(_game.BuyGarage());
+        Assert.Equal("Server 2", _game.GetMachineName(_game.State.Pcs[^1]));
+        Assert.Equal(6, _game.State.Pcs.Count);
         Assert.Contains("biggest", _game.GetGarageProblem());
     }
 
@@ -337,23 +359,89 @@ public class MachineTests
     }
 
     [Fact]
-    public void ServerIsBuiltFromEightKindsAndHoldsEightCards()
+    public void RackIsFilledWithModulesInAnyMix()
     {
         Pc server = Pc.CreateServer();
         _game.State.Pcs.Add(server);
-        _game.State.FuseLevel = 6;
-        foreach (string kind in PartKinds.All)
+        _game.State.FuseLevel = 8;
+        static PartId Module(string kind, int tier = 0) => new(kind, tier, 0, PartForms.Server);
+        Assert.Equal([PartKinds.Psu, PartKinds.Network, PartKinds.Gpu], server.MissingKinds);
+        Assert.Contains("Power unit, Network unit, GPU module", _game.GetPowerProblem(server));
+
+        PartId[] parts = [Module(PartKinds.Psu, 3), Module(PartKinds.Network), Module(PartKinds.Gpu), Module(PartKinds.Gpu, 1), Module(PartKinds.Ram), Module(PartKinds.Ssd), Module(PartKinds.Cpu)];
+        double storage = _game.StorageTotal;
+        _game.State.Inventory.AddRange(parts);
+        foreach (PartId part in parts)
         {
-            int tier = TestGames.Data.GetKind(kind, PartForms.Server).Tiers.Count - 1;
-            _game.State.Inventory.AddRange(Enumerable.Repeat(new PartId(kind, tier, 0, PartForms.Server), kind == PartKinds.Gpu ? 8 : 1));
+            Assert.True(_game.Install(server, part));
         }
 
-        TestGames.InstallAll(_game, server);
-        Assert.True(server.IsOn && server.IsComplete);
-        Assert.Equal(8, server.Gpus.OfType<PartId>().Count());
-        Assert.Empty(_game.State.Inventory);
-        Assert.Equal(8 * _game.Parts.Get(server.Gpus[0]!).Memory, _game.GetVram([server]));
+        Assert.True(server.IsComplete && !server.Bays.Contains(null) && _game.SwitchPc(server, true));
+        Assert.Equal(8.8e9 + 33e9, _game.GetVram([server]), 0);
+        Assert.Equal(17.6e9, _game.GetRam([server]), 0);
+        Assert.Equal(storage + 132e9, _game.StorageTotal, 0);
         Assert.True(_game.GetTokensPerSecond(1e10, server) > 0);
+
+        // A full rack replaces the weakest module of the same kind.
+        _game.SwitchPc(server, false);
+        PartId better = Module(PartKinds.Gpu, 2);
+        _game.State.Inventory.Add(better);
+        Assert.True(_game.IsImprovement(server, better));
+        Assert.True(_game.Install(server, better));
+        Assert.Equal([1, 2], server.GetParts(PartKinds.Gpu).Select(gpu => gpu.Tier).Order());
+        Assert.Equal([Module(PartKinds.Gpu)], _game.State.Inventory);
+
+        // Modules can be taken out, and another kind only fits into an empty bay.
+        int bay = server.Bays.IndexOf(Module(PartKinds.Cpu));
+        Assert.False(_game.Remove(server, PartKinds.Ram, bay));
+        Assert.True(_game.Remove(server, PartKinds.Cpu, bay));
+        Assert.True(_game.Install(server, Module(PartKinds.Gpu)));
+        Assert.Contains("full", _game.GetInstallProblem(server, Module(PartKinds.Cpu)));
+        Assert.Equal(server.AllParts, Game.Load(TestGames.Data, _game.Save()).State.Pcs[1].AllParts);
+    }
+
+    [Fact]
+    public void BetterNetworkLosesLessSpeed()
+    {
+        Pc server = TestGames.AddMachine(_game, 0, 1, PartForms.Server);
+        Assert.Equal(1, _game.GetNetworkSpeed(server));
+        Pc full = TestGames.AddMachine(_game, 0, Pc.BayCount, PartForms.Server);
+        double before = _game.GetNetworkSpeed(full);
+        Assert.InRange(before, 0.7, 0.8);
+        full.Parts[PartKinds.Network] = new PartId(PartKinds.Network, 6, 0, PartForms.Server);
+        Assert.InRange(_game.GetNetworkSpeed(full), 0.95, 1);
+        Assert.Equal("Stratorack N7", _game.Parts.Get(full.Parts[PartKinds.Network]).Name);
+    }
+
+    [Fact]
+    public void RsiReadsAsFastAsItsModel()
+    {
+        AiModel model = TestGames.Train(_game, 5000);
+        Pc weak = TestGames.AddMachine(_game, 0);
+        Pc strong = TestGames.AddMachine(_game, 4);
+        double slow = _game.GetRsiReadingSeconds(model, weak);
+        Assert.True(_game.GetRsiReadingSeconds(model, strong) < slow / 3);
+        // A model that fills the VRAM of its machine needs about as long as before.
+        model.Parameters = 10_000;
+        Assert.InRange(_game.GetRsiReadingSeconds(model, First), 2, 5);
+
+        int CountRatings(Pc pc)
+        {
+            TestGames.Start(_game, 9000);
+            Assert.True(_game.StartRsi(model, pc, []));
+            TestGames.Wait(_game, 120);
+            int count = _game.State.Run!.RatingCount;
+            _game.StopJob(pc);
+            _game.FinishTraining();
+            _game.DiscardFinishedModel();
+            return count;
+        }
+
+        Pc third = TestGames.AddMachine(_game, 5);
+        int slowly = CountRatings(weak);
+        int quickly = CountRatings(strong);
+        Assert.Equal(MachineJobType.Free, third.Job.Type);
+        Assert.True(quickly > slowly * 1.5, $"{quickly} instead of {slowly}");
     }
 
     [Fact]
@@ -361,7 +449,7 @@ public class MachineTests
     {
         _game.State.BestParameters = 1e10;
         Pc pc = TestGames.AddMachine(_game, _game.GetHighestTier(PartKinds.Gpu), 4);
-        Pc server = TestGames.AddMachine(_game, _game.GetHighestTier(PartKinds.Gpu, PartForms.Server), 8, PartForms.Server);
+        Pc server = TestGames.AddMachine(_game, _game.GetHighestTier(PartKinds.Gpu, PartForms.Server), Pc.BayCount, PartForms.Server);
         Assert.True(_game.GetVram([server]) > 1.5 * _game.GetVram([pc]));
         Assert.True(_game.GetPcWatts(server) > 2.5 * _game.GetPcWatts(pc));
     }
@@ -371,7 +459,7 @@ public class MachineTests
     [InlineData(PartForms.Server)]
     public void EveryBrandIsReallyDifferent(string form)
     {
-        foreach (string kind in PartKinds.All)
+        foreach (string kind in form == PartForms.Server ? PartKinds.OfServers : PartKinds.All)
         {
             PartKind info = TestGames.Data.GetKind(kind, form);
             var values = info.Brands.Select(brand => (brand.Watts, brand.Speed, brand.Memory, brand.Cools)).ToList();
@@ -401,7 +489,7 @@ public class MachineTests
     {
         AiModel model = TestGames.Train(_game, 5000);
         Pc second = TestGames.AddMachine(_game, 0);
-        Pc server = TestGames.AddMachine(_game, 0, 8, PartForms.Server);
+        Pc server = TestGames.AddMachine(_game, 0, Pc.BayCount, PartForms.Server);
         Assert.True(_game.StartTraining(9000, TestGames.FirstMix(_game), _game.State.Tokenizers[0], First));
         Assert.True(_game.StartRsi(model, second, ["letters"]));
         Assert.True(_game.StartTokenSearch(model, server, _game.State.Tokenizers[0]));
@@ -410,7 +498,7 @@ public class MachineTests
         Assert.Equal(saved, loaded.Save());
         Assert.Equal([MachineJobType.Training, MachineJobType.Rsi, MachineJobType.TokenSearch], loaded.State.Pcs.Select(pc => pc.Job.Type));
         Assert.Equal(1, loaded.State.Run!.HelperPc);
-        Assert.Equal(8, loaded.State.Pcs[2].Gpus.Count);
+        Assert.Equal(Pc.BayCount, loaded.State.Pcs[2].Bays.Count);
         TestGames.Wait(loaded, 60);
         Assert.True(loaded.State.Run!.RatingCount > 0);
         Assert.Equal(["letters"], loaded.State.Run.Skills.Keys);

@@ -158,7 +158,7 @@ public sealed partial class Game
         return State.Money < next.Price ? $"{NumberTexts.Money(next.Price - State.Money)} missing" : null;
     }
 
-    /// <summary>Moving changes nothing but the room. All machines keep running and keep their jobs.</summary>
+    /// <summary>All machines keep running and keep their jobs. The racks for servers come with the garage, empty.</summary>
     public bool BuyGarage()
     {
         if (GetGarageProblem() != null || NextGarage is not { } next || !Pay(next.Price, next.Name))
@@ -167,23 +167,12 @@ public sealed partial class Game
         }
 
         State.GarageLevel++;
-        Report(GameEventType.GarageMoved, next.Name, State.GarageLevel);
-        return true;
-    }
-
-    public PcPlace? NextServerPlace =>
-        CountMachines(PartForms.Server) is var count && count < Garage.ServerPlaces && count < Balance.ServerPlaces.Count ? Balance.ServerPlaces[count] : null;
-
-    public bool CanBuyServerPlace => NextServerPlace is { } place && State.BestParameters >= place.UnlockedFrom && State.Money >= place.Price;
-
-    public bool BuyServerPlace()
-    {
-        if (!CanBuyServerPlace || !Pay(NextServerPlace!.Price, "Place for a server"))
+        while (CountMachines(PartForms.Server) < Garage.ServerPlaces)
         {
-            return false;
+            State.Pcs.Add(Pc.CreateServer());
         }
 
-        State.Pcs.Add(Pc.CreateServer());
+        Report(GameEventType.GarageMoved, next.Name, State.GarageLevel);
         return true;
     }
 

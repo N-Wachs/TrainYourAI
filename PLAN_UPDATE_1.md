@@ -51,6 +51,7 @@ RAM is only mentioned when the VRAM alone is not enough.
 
 - **Earlier:** the place for PC 2 is available from 100K parameters for about $250 (now 5M and $3,000). That is after about 25 instead of 55 minutes.
 - **Choose what it trains:** any number of focuses, or "All". Among the chosen ones it always takes the weakest.
+- **Speed:** how long RSI reads depends on the tokens per second and the tokenizer of its model on its machine, no longer a fixed 2.5 seconds. A model that fills its VRAM needs about as long as before, a small one on a strong machine almost no time.
 - The job stays on the machine and continues with the next training. Focuses that the new model does not have are skipped.
 
 ### 2.3 Token search by a model
@@ -115,10 +116,11 @@ Because the chance compares with your own biggest model, it works in the early g
 |---|---|---|---|---|
 | 1 | Today's garage without the right rack | 2 PCs | Start | - |
 | 2 | Bigger garage, about 8 x 8 m | 4 PCs | 30M | $20,000 |
-| 3 | Workshop with a server corner, about 10 x 9 m | 4 PCs + rack for 4 servers | 3B | $200,000 |
+| 3 | Workshop with a server corner, about 10 x 9 m | 4 PCs + 1 server | 3B | $200,000 |
+| 4 | Server room, same workshop with a second rack | 4 PCs + 2 servers | 40B | $1,500,000 |
 
 - Moving: short fade to black, then everything stands in the new room. Running trainings continue.
-- The places for PC 3 and 4 and every server bay are bought one by one. The rack fills up from bottom to top.
+- The places for PC 3 and 4 are bought one by one. The empty rack comes with the garage, everything inside it has to be bought.
 - Fuse, cooling and power supply become endless.
 
 ### 2.7 Hardware
@@ -126,8 +128,25 @@ Because the chance compares with your own biggest model, it works in the early g
 - **Three generations of looks** for every kind of PC part: old and simple, modern, high-end. GPUs get four.
 - **Every brand gets a real difference**, for example cheaper, quieter (less heat), more economical or faster. Today this is only true for GPU and CPU.
 - One additional brand each for GPU, CPU and RAM.
-- **Server parts:** chassis, board with 8 slots, CPU, fan wall, RAM, accelerator cards, storage and power supply. The same 8 kinds, so installing works as usual. Server parts only fit into servers.
-- One full server holds clearly more than one full PC of the same time, but needs much more power.
+
+### 2.8 Servers (confirmed by the user on 2026-12-27, rules are built)
+
+**One rack is one server and one machine.** It has 7 bays:
+
+| Bays | Module | Purpose | Needed |
+|---|---|---|---|
+| 5, free choice | GPU module | VRAM, as much as several graphics cards together | At least 1 |
+| | Memory module | RAM | No |
+| | Storage module | Storage for finished models | No |
+| | Processor module | Faster answers | No |
+| 1, fixed | Power unit | Watts for the whole rack | Yes |
+| 1, fixed | Network unit | Connects the modules. The better it is, the faster they work together | Yes |
+
+- The player decides the mix, for example 4 GPU modules and 1 memory module.
+- VRAM and RAM of the modules in one rack add up. Two racks are never added up.
+- Modules are pushed into the bay from the front and snap in. No case, no motherboard, no screws.
+- Every module has endless tiers and two brands (Stratorack, Colossum).
+- This replaces the servers with 8 parts of a PC from the first version of package A.
 
 ---
 
@@ -181,7 +200,7 @@ Finish (main agent): merge, all tests, self test, notes -> you play
 ### A Rules: machines, power, garage
 - **Files:** `simulation/Hardware/`, `simulation/Training/Game.Training.cs`, `Game.Rsi.cs`, `simulation/Economy/`, `Game.cs`, `hardware.json`, new `MachineTests.cs`
 - **Tasks:** 2.1, 2.2, 2.6 and the values of 2.7. Endless fuse, cooling and power supply. Low-level rule for specialists from 2.5. New next goals (garage, server, free machine).
-- **Done when:** tests cover fitting per machine, every job, switching off a machine with a job, moving with a running training, a server with 8 cards, power up to tier 30
+- **Done when:** tests cover fitting per machine, every job, switching off a machine with a job, moving with a running training, a full rack, power up to tier 30
 
 ### B Tokens
 - **Files:** `simulation/Language/Tokenizer.cs`, `Game.Tokenizer.cs`, new `TokenSearch.cs`, new `TokenTests.cs`
@@ -200,8 +219,8 @@ Finish (main agent): merge, all tests, self test, notes -> you play
 
 ### E Garages
 - **Files:** `blender/room/`, `game/models/room/`, `game/textures/room/`
-- **Tasks:** level 1 without the right rack, levels 2 and 3 as new rooms with door, fuse box, coolings and marked places. Baked light for each room.
-- **Done when:** pictures of all three rooms from eye height, all places as named points in the model
+- **Tasks:** level 1 without the right rack, levels 2 and 3 as new rooms with door, fuse box, coolings and marked places. Level 4 is room 3 with a second rack place. Baked light for each room.
+- **Done when:** pictures of all rooms from eye height, all places as named points in the model
 
 ### F PC parts
 - **Files:** `blender/parts/`, `game/models/parts/`, `game/textures/parts/`, `PartMaterials.cs`, `PartModels.cs`
@@ -210,8 +229,8 @@ Finish (main agent): merge, all tests, self test, notes -> you play
 
 ### G Servers
 - **Files:** new `blender/server/`, `game/models/server/`, `game/textures/server/`, new `ServerMaterials.cs`
-- **Tasks:** rack with 4 bays, chassis that can be pulled out, all server parts, cables, status lights
-- **Done when:** pictures of the empty, half-full and full rack and of an open server, slot names match `NAMES.md`
+- **Tasks:** rack with 5 module bays, one bay for power and one for network, the six modules of 2.8 in two brands and two generations, cables at the back, status lights
+- **Done when:** pictures of the empty, half-full and full rack and of every module, slot names match `NAMES.md`
 
 ---
 
@@ -234,7 +253,7 @@ You look at the four HTML drafts and the pictures from E, F and G and say what s
 ### J Garage in Godot
 - **Files:** `GarageRoom`, `GaragePlaces`, `GarageGame`, `GarageMood`, `Hud`, `Phone`, everything in `scripts/garage/` except `PartModels`
 - **Tasks:** three rooms, moving, rack and servers with installing, line with VRAM, RAM and job when looking at a machine, display on the case
-- **Done when:** every machine can be reached, built and opened in every room, at least 60 fps with 4 PCs and 4 servers on your RTX 2060
+- **Done when:** every machine can be reached, built and opened in every room, at least 60 fps with 4 PCs and 2 full racks on your RTX 2060
 
 ### K Balancing
 - **Files:** `PacingTests.cs`, numbers in `balance.json`, `hardware.json`, `datasets.json`
@@ -264,7 +283,8 @@ Confirmed by the user on 2026-12-27:
 - Your current save game does not continue in the new version, it is only kept as a file.
 - Servers cannot be linked to hold one bigger model together.
 - Two new kinds of datasets: Storyteller and Medicine.
-- No further garage after level 3 for now.
+- Four garage levels, the last one brings the second rack. At most 4 PCs and 2 servers (before: 4 servers).
+- The drafts of package D are approved except for the servers. The game stays dark, no light style.
 
 ---
 

@@ -77,7 +77,8 @@ public sealed partial class Game
     /// <summary>1 if a model fits into the VRAM, up to 5 if all of it is in the RAM. Fast RAM makes it a bit better.</summary>
     public double GetSlowness(double parameters, Pc pc)
     {
-        double ramSpeed = pc.Parts.TryGetValue(PartKinds.Ram, out PartId? ram) ? Parts.Get(ram).Speed : 1;
+        double ram = GetRam([pc]);
+        double ramSpeed = ram <= 0 ? 1 : pc.GetParts(PartKinds.Ram).Select(Parts.Get).Sum(part => part.Memory * part.Speed) / ram;
         return 1 + (Balance.RamSlower / ramSpeed - 1) * Math.Max(0, 1 - GetVram([pc]) / parameters);
     }
 
@@ -94,10 +95,17 @@ public sealed partial class Game
             return 0;
         }
 
-        double cardSpeed = pc.Gpus.OfType<PartId>().Select(Parts.Get).Sum(gpu => gpu.Memory * gpu.Speed) / fit.Vram;
-        double board = Parts.Get(pc.Parts[PartKinds.Board]).Speed;
-        double cpu = 1 + Parts.Get(pc.Parts[PartKinds.Cpu]).Answers / 100;
+        double cardSpeed = pc.GetParts(PartKinds.Gpu).Select(Parts.Get).Sum(gpu => gpu.Memory * gpu.Speed) / fit.Vram;
+        double board = pc.IsServer ? GetNetworkSpeed(pc) : Parts.Get(pc.Parts[PartKinds.Board]).Speed;
+        double cpu = 1 + pc.GetParts(PartKinds.Cpu).Sum(part => Parts.Get(part).Answers) / 100;
         return Math.Min(999, TokensPerSecondInVram * fit.Vram / (parameters * GetSlowness(parameters, pc)) * cardSpeed * board * cpu * HeatFactor);
+    }
+
+    /// <summary>1 with one GPU module. Every further one costs some speed, a better network unit loses less.</summary>
+    public double GetNetworkSpeed(Pc server)
+    {
+        double loss = server.Parts.TryGetValue(PartKinds.Network, out PartId? network) ? Parts.Get(network).Loss / 100 : 0;
+        return 1 / (1 + loss * Math.Max(0, server.GetParts(PartKinds.Gpu).Count() - 1));
     }
 
     /// <summary>On the best of these machines, because a model always runs on a single one.</summary>

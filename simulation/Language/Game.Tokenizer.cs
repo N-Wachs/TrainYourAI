@@ -25,7 +25,7 @@ public sealed partial class Game
     {
         get
         {
-            int best = RunningPcs.Select(pc => Parts.Get(pc.Parts[PartKinds.Cpu]).Search).DefaultIfEmpty(0).Max();
+            int best = RunningPcs.SelectMany(pc => pc.GetParts(PartKinds.Cpu)).Select(cpu => Parts.Get(cpu).Search).DefaultIfEmpty(0).Max();
             return best * SearchPerTokenRate * (1 + best * 0.3);
         }
     }
