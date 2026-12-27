@@ -1,6 +1,6 @@
 # TrainYourAI - Plan for update 1
 
-Status: approved by the user on 2026-12-27, with at most 4 subagents at the same time. Based on the feedback of the first full playthrough. `PLAN.md` stays valid for everything that is not mentioned here and is updated at the end.
+Status: approved by the user on 2026-12-27, with at most 4 subagents at the same time. Step 0 and wave 1a (A to D) are finished on the branch `update-1`. Wave 1b (E, F, G) starts only when the user says so. Based on the feedback of the first full playthrough. `PLAN.md` stays valid for everything that is not mentioned here and is updated at the end.
 
 Contents: 1 Findings, 2 New rules, 3 How the work is split, 4 Step 0, 5 Wave 1, 6 Your check, 7 Wave 2, 8 Finish, 9 Assumptions, 10 Risks
 
@@ -303,3 +303,13 @@ Confirmed by the user on 2026-12-27:
 ## 11. Idea for later
 
 Several trainings at the same time, if the player has the machines for them. Not part of this update. The job of each machine (`MachineJob`) should not make this harder than necessary, but nothing is built for it now.
+
+---
+
+## 12. Notes from wave 1a for later packages
+
+- **Playable state:** the version on `main`. On `update-1` the rules are ahead of the interface: servers, garages, token search and focus choice have no buttons yet.
+- **Self test:** stops at "all six places are bought", because garage 1 has room for two PCs. It has to be adapted in the finish, the checks after it (interface, saving) do not run until then.
+- **H:** `PlanView` still adds up the memory of all running PCs for its VRAM mark. `Game.StartHelper`, `StopHelper`, `GetHelperProblem`, `run.HelperModelId` and `HelperPc` are only there for the old interface and are removed with it.
+- **I:** the tokenizer page has to handle `MarkedWord` and `Target`, call `ClickWord`, and correct the tip about the token limit. `UiStyle.GetKindColor` needs colours for `story` and `medicine`. Buying a module for a full rack without one of its kind: a warning instead of blocking, unless the user objects.
+- **K:** 300B is reached after 1.8 h (fast), 3.0 h (normal) and 4.0 h (relaxed). Fast is too short, relaxed waits up to 19 min without a purchase. The scripted player does not use PC 2 to 4, RSI, token search or the second rack yet.
