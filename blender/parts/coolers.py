@@ -151,9 +151,9 @@ def brrr_1():
         h_box(geo, sz * 0.0345, sz * 0.0372, -0.0400, 0.0400, 0.0016, 0.0068, "PlasticBlack", 0.0006)
         h_box(geo, sz * 0.0340, sz * 0.0395, -0.0060, 0.0060, 0.0040, 0.0120, "PlasticBlack", 0.0008)
         for sy in (-1, 1):
-            geo.cylinder((0.0060, sy * 0.0375, sz * 0.0375), -X, 0.0062, 0.0130, "PlasticBlack", 18, 0.0008)
-            geo.cylinder((0.0000, sy * 0.0375, sz * 0.0375), -X, 0.0036, 0.0160, "PlasticWhite", 14, 0.0006)
-            geo.box((-0.0166, sy * 0.0375 - 0.0028, sz * 0.0375 - 0.0004), (-0.0158, sy * 0.0375 + 0.0028, sz * 0.0375 + 0.0004), "SlotDark", 0)
+            geo.cylinder((0.0060, sy * 0.0375, sz * 0.0375), -X, 0.0038, 0.0130, "PlasticBlack", 16, 0.0008)
+            geo.cylinder((0.0000, sy * 0.0375, sz * 0.0375), -X, 0.0028, 0.0165, "PlasticWhite", 14, 0.0006)
+            geo.box((-0.0171, sy * 0.0375 - 0.0020, sz * 0.0375 - 0.0004), (-0.0160, sy * 0.0375 + 0.0020, sz * 0.0375 + 0.0004), "SlotDark", 0)
     middle = (-0.0415, 0, 0)
     wheel, matrix = case_fan(geo, frame(middle, Y, Z), 0.070, 0.015, "PlasticBlack", blades=7, wheel_mat="PlasticFanGrey", pads=False)
     for sy in (-1, 1):
@@ -189,8 +189,8 @@ def brrr_3():
             pull = middle + (i - 1) * 0.0115
             wide = 0.0480 if i % 2 == 0 else 0.0330
             pipes.append((pull, wide))
-            path = [(-0.0460, -wide, pull), (-0.0400, -wide, pull), (-0.0300, -wide, pull), (-0.0150, -wide * 0.84, start + (pull - start) * 0.62), (-0.0088, -0.0260, start), (-0.0075, 0, start),
-                    (-0.0088, 0.0260, start), (-0.0150, wide * 0.84, start + (pull - start) * 0.62), (-0.0300, wide, pull), (-0.0400, wide, pull), (-0.0460, wide, pull)]
+            path = [(-0.0460, -wide, pull), (-0.0400, -wide, pull), (-0.0300, -wide, pull), (-0.0170, -wide * 0.84, start + (pull - start) * 0.42), (-0.0088, -0.0260, start), (-0.0075, 0, start),
+                    (-0.0088, 0.0260, start), (-0.0170, wide * 0.84, start + (pull - start) * 0.42), (-0.0300, wide, pull), (-0.0400, wide, pull), (-0.0460, wide, pull)]
             geo.tube(path, 0.0033, "Nickel", 10, False, 3)             # the rest is hidden between the fins
         # Fins with teeth on the side of the air
         d = (z1 - z0) / 2

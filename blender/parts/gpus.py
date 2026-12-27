@@ -153,21 +153,22 @@ def obsidra_1(geo):
 EDGE_2 = 0.1220
 
 
-def modern_inside(geo, length, edge, blocks, board, pipe_count, fin="Aluminium", pipe="Nickel", y0=-0.0245):
+def modern_inside(geo, length, edge, blocks, board, pipe_count, fin="Aluminium", pipe="Nickel", y0=-0.0245, outline=None):
+    """outline: of the cover, if it is much smaller than the fins at the corners."""
     ports(geo)
     circuit(geo, board)
     edge_parts(geo, board)
     for a, b in blocks:
-        fins(geo, a, b, 0.0175, edge - 0.0055, fin, y0)
+        fins(geo, a, b, 0.0175, edge - 0.0055, fin, y0, outline=outline)
     chip_block(geo)
-    pipes(geo, pipe_count, 0.0300, edge - 0.0175, length - 0.0140, pipe)
+    pipes(geo, pipe_count, 0.0300, 0.0955, length - 0.0140, pipe, outline=outline)
     socket(geo)
 
 
 def voltara_2(geo):
     """Black cover with chamfers, blue stripes and a half high side that shows the fins."""
     length, edge = LENGTH[2], EDGE_2
-    modern_inside(geo, length, edge, [(0.010, 0.1130), (0.1190, length - 0.0140)], 0.232, 5)
+    modern_inside(geo, length, edge, [(0.010, 0.1130), (0.1190, length - 0.0140)], 0.226, 5)
     r, middle, shell = 0.0490, (0.0150 + edge) / 2, "PlasticBlack"
     centres = (0.0085 + r + 0.0020, length - r - 0.0075)
     a, lo, b, c = 0.0045, 0.0150, length, 0.010
@@ -202,7 +203,7 @@ def voltara_2(geo):
 def pyrrhon_2(geo):
     """Angular black cover with orange claws."""
     length, edge = LENGTH[2], EDGE_2
-    modern_inside(geo, length, edge, [(0.010, 0.1130), (0.1190, length - 0.0140)], 0.232, 5)
+    modern_inside(geo, length, edge, [(0.010, 0.1130), (0.1190, length - 0.0140)], 0.226, 5)
     r, middle, shell = 0.0490, (0.0150 + edge) / 2, "PlasticBlack"
     centres = (0.0085 + r + 0.0020, length - r - 0.0125)
     a, lo, b = 0.0045, 0.0150, length
@@ -212,7 +213,7 @@ def pyrrhon_2(geo):
         funnel(geo, z, middle, r, shell, shell)
     mid = -0.0132
     stop, split_z = length - 0.027, length * 0.62
-    side(geo, [(split_z + 0.002, LOW), (stop, LOW), (stop - 0.010, TOP - 0.006), (stop - 0.022, TOP - 0.006), (stop - 0.034, mid - 0.004), (split_z + 0.018, mid - 0.004), (split_z + 0.010, mid + 0.004), (split_z + 0.002, mid + 0.004)], edge - 0.0022, edge, shell, bevel=0.0008, smooth=32)
+    side(geo, [(split_z + 0.002, LOW), (stop, LOW), (stop - 0.010, TOP - 0.006), (stop - 0.022, TOP - 0.006), (stop - 0.034, mid - 0.004), (split_z + 0.018, mid - 0.004), (split_z + 0.015, mid - 0.001), (split_z + 0.002, mid - 0.001)], edge - 0.0022, edge, shell, bevel=0.0008, smooth=32)
     h_box(geo, 0.008, length - 0.026, LOW, -0.0200, 0.0152, 0.0168, shell, 0.0004)
     end(geo, [(0.040, LOW), (edge - 0.030, LOW), (edge - 0.030, -0.0200), (edge - 0.038, -0.0140), (0.048, -0.0140), (0.040, -0.0200)], length - 0.0001, 0.0021, shell, smooth=32)
     for i, z in enumerate((sum(centres) / 2, 0.011)):
@@ -244,7 +245,7 @@ def pyrrhon_2(geo):
 def boreon_2(geo):
     """Silver cover with round corners."""
     length, edge = LENGTH[2], EDGE_2
-    modern_inside(geo, length, edge, [(0.010, 0.1130), (0.1190, length - 0.0140)], 0.232, 5)
+    modern_inside(geo, length, edge, [(0.010, 0.1130), (0.1190, length - 0.0140)], 0.226, 5)
     r, middle, shell = 0.0490, (0.0150 + edge) / 2, "ShellSilver"
     centres = (0.0085 + r + 0.0020, length - r - 0.0075)
     down(geo, rounded(0.0045, length, 0.0150, edge, 0.020, 8), 0.0331, FACE, shell, [circle(r + 0.0012, 56, (z, middle)) for z in centres], 0.0009, 32)
@@ -286,9 +287,9 @@ def round_corners(geo, length, edge, mat, top, radius=0.0205):
 def obsidra_2(geo):
     """Black stone with large facets and a violet edge."""
     length, edge = LENGTH[2], EDGE_2
-    modern_inside(geo, length, edge, [(0.010, 0.1130), (0.1190, 0.2310)], 0.226, 5, "AluminiumBlack")
     r, h, centres = 0.0465, 0.0680, (0.0590, 0.1690)
     outline = [(0.0045, 0.0150), (0.1960, 0.0150), (0.2400, 0.0400), (0.2480, 0.0780), (0.2240, 0.1220), (0.1240, 0.1220), (0.1140, 0.1180), (0.0045, 0.1180)]
+    modern_inside(geo, length, edge, [(0.010, 0.1130), (0.1190, 0.2310)], 0.226, 5, "AluminiumBlack", outline=outline)
     rims = [polygon(z, h, r + 0.0036, 10, 0.2) for z in centres]
     down(geo, outline, 0.0315, 0.0333, "ShellObsidianMatt", [circle(r + 0.0012, 40, (z, h)) for z in centres], 0.0005)
     facets(geo, DOWN, outline, 0.0331, (0.0338, 0.0360), ("ShellObsidianMatt", "ShellObsidianLight", "ShellObsidian"), 9, 26, rims, 0.0356, 0.012, 0.045)
@@ -323,7 +324,6 @@ BLOCKS_3 = [(0.010, 0.1130), (0.1190, 0.2160), (0.2220, 0.2940)]
 def voltara_3(geo):
     """Frame of silver struts around a black cover, like a pylon."""
     length, edge = LENGTH[3], EDGE_3
-    modern_inside(geo, length, edge, BLOCKS_3, 0.232, 6, "AluminiumBlack")
     r, h, centres = 0.0452, 0.0725, (0.0565, 0.1540, 0.2515)
     gaps = (0.10525, 0.20275)
     low, high = [(0.0045, 0.0190), (0.0085, 0.0150)], []
@@ -331,6 +331,7 @@ def voltara_3(geo):
         low += [(g - 0.0110, 0.0150), (g - 0.0040, 0.0225), (g + 0.0040, 0.0225), (g + 0.0110, 0.0150)]
         high = [(g + 0.0110, 0.1300), (g + 0.0040, 0.1225), (g - 0.0040, 0.1225), (g - 0.0110, 0.1300)] + high
     outline = low + [(0.2840, 0.0150), (0.3080, 0.0390), (0.3080, 0.1060), (0.2840, 0.1300)] + high + [(0.0085, 0.1300), (0.0045, 0.1260)]
+    modern_inside(geo, length, edge, BLOCKS_3, 0.226, 6, "AluminiumBlack", outline=outline)
     holes = [circle(r + 0.0012, 48, (z, h)) for z in centres]
     down(geo, outline, 0.0315, 0.0340, "PlasticBlack", holes, 0.0006)
     for z in centres:
@@ -373,11 +374,11 @@ def voltara_3(geo):
 def pyrrhon_3(geo):
     """Teeth and claws, small fan in the middle, glowing gills on the long side."""
     length, edge = LENGTH[3], EDGE_3
-    modern_inside(geo, length, edge, BLOCKS_3, 0.232, 6, "AluminiumBlack", "Copper")
     h, fans = 0.0725, ((0.0570, 0.0470), (0.1500, 0.0395), (0.2430, 0.0470))
     shell = "PlasticBlack"
     outline = [(0.0045, 0.0150), (0.0960, 0.0150), (0.1080, 0.0245), (0.1920, 0.0245), (0.2040, 0.0150), (0.2640, 0.0150), (0.2900, 0.0300), (0.3060, 0.0520), (0.2960, 0.0600), (0.3080, 0.0780), (0.2970, 0.0860), (0.3060, 0.1040), (0.2800, 0.1300),
                (0.2300, 0.1300), (0.2150, 0.1215), (0.1840, 0.1215), (0.1740, 0.1300), (0.1260, 0.1300), (0.1160, 0.1215), (0.0720, 0.1215), (0.0600, 0.1300), (0.0045, 0.1300)]
+    modern_inside(geo, length, edge, BLOCKS_3, 0.226, 6, "AluminiumBlack", "Copper", outline=outline)
     down(geo, outline, 0.0320, 0.0342, shell, [circle(r + 0.0012, 48, (z, h)) for z, r in fans], 0.0007)
     for z, r in fans:
         funnel(geo, z, h, r, shell, None, 0.0342, light="GlowOrange")
@@ -418,7 +419,7 @@ def pyrrhon_3(geo):
 def boreon_3(geo):
     """White shell, all fans lie in one long dark bay with a ring of light."""
     length, edge = LENGTH[3], EDGE_3
-    modern_inside(geo, length, edge, BLOCKS_3, 0.232, 6)
+    modern_inside(geo, length, edge, BLOCKS_3, 0.226, 6)
     r, h, centres = 0.0462, 0.0725, (0.0580, 0.1545, 0.2510)
     bay = rounded(0.0085, 0.3005, 0.0225, 0.1225, 0.0499, 12)
     down(geo, rounded(0.0045, length, 0.0150, edge, 0.0240, 9), 0.0331, 0.0358, "ShellWhite", [bay], 0.0010, 32)
@@ -446,10 +447,10 @@ def boreon_3(geo):
 def obsidra_3(geo):
     """Cut stone with gold settings: two large fans, a six cornered jewel in the middle."""
     length, edge = LENGTH[3], EDGE_3
-    modern_inside(geo, length, edge, BLOCKS_3, 0.232, 6, "AluminiumBlack", "Copper")
     h, fans = 0.0725, ((0.0600, 0.0500), (0.1540, 0.0320), (0.2480, 0.0500))
     outline = [(0.0045, 0.0150), (0.1100, 0.0150), (0.1250, 0.0230), (0.1830, 0.0230), (0.1980, 0.0150), (0.2700, 0.0150), (0.3080, 0.0480), (0.3040, 0.0980), (0.2760, 0.1300), (0.1960, 0.1300), (0.1830, 0.1220), (0.1250, 0.1220), (0.1120, 0.1300), (0.0280, 0.1300), (0.0045, 0.1160)]
-    rims = [polygon(z, h, r + 0.0042, 12 if r > 0.04 else 6, math.pi / 6) for z, r in fans]
+    modern_inside(geo, length, edge, BLOCKS_3, 0.226, 6, "AluminiumBlack", "Copper", outline=outline)
+    rims = [polygon(z, h, r + 0.0046 if r > 0.04 else 0.0420, 12 if r > 0.04 else 6, math.pi / 6) for z, r in fans]
     down(geo, outline, 0.0310, 0.0328, "ShellObsidianMatt", [circle(r + 0.0012, 40, (z, h)) for z, r in fans], 0.0005)
     facets(geo, DOWN, outline, 0.0325, (0.0332, 0.0358), ("ShellObsidian", "ShellObsidianLight", "ShellObsidianMatt"), 17, 46, rims, 0.0350, 0.010, 0.035)
     for (z, r), rim in zip(fans, rims):
@@ -488,10 +489,10 @@ EDGE_4 = 0.1320
 def voltara_4(geo):
     """One body of silver aluminium, a lit lightning bolt bridges the open middle."""
     length, edge = LENGTH[4], EDGE_4
-    modern_inside(geo, length, edge, [(0.010, 0.0960), (0.2240, 0.3060)], 0.232, 6, "AluminiumBlack", "Nickel")
     fins(geo, 0.0970, 0.2230, 0.0200, 0.1240, "AluminiumBlack", -0.0305, -0.0058)
     r, h, centres = 0.0525, 0.0735, (0.0620, 0.2580)
-    outline = [(0.0045, 0.0170), (0.0085, 0.0130), (0.3060, 0.0130), (0.3200, 0.0270), (0.3200, 0.1180), (0.3060, 0.1320), (0.0085, 0.1320), (0.0045, 0.1280)]
+    outline = [(0.0045, 0.0190), (0.0085, 0.0152), (0.3060, 0.0152), (0.3200, 0.0290), (0.3200, 0.1040), (0.2920, 0.1320), (0.0085, 0.1320), (0.0045, 0.1280)]
+    modern_inside(geo, length, edge, [(0.010, 0.0960), (0.2240, 0.3060)], 0.226, 6, "AluminiumBlack", "Nickel", outline=outline)
     around = [(0.0620 + 0.0590 * math.cos(math.radians(a)), h + 0.0590 * math.sin(math.radians(a))) for a in (44, 28, 10, -10, -28, -46)]
     left = around + [(0.1060, 0.0215), (0.1630, 0.0215), (0.1325, 0.0660), (0.1550, 0.0820), (0.1270, 0.1255), (0.1070, 0.1255)]
     right = [(0.3200 - a, 2 * h - b) for a, b in left]
@@ -502,25 +503,25 @@ def voltara_4(geo):
         down(geo, circle(r + 0.0046, 48, (z, h)), 0.0348, 0.0357, "AluminiumBlack", [circle(r + 0.0012, 48, (z, h))], 0.0003, 32)
     down(geo, grow(bolt, -0.0012), 0.0348, 0.0354, "GlowBlue", bevel=0.0001)
     down(geo, grow(bolt, -0.0042), 0.0352, 0.0360, "AluminiumBlue", bevel=0.0004)
-    for z, q in ((0.0120, 0.0210), (0.0120, 0.1260), (0.3080, 0.0260), (0.3080, 0.1210)):
+    for z, q in ((0.0120, 0.0210), (0.0120, 0.1260), (0.3080, 0.0260), (0.3080, 0.1080)):
         geo.screw((-q, -0.0350, z), -Y, 0.0024, "ScrewBlack", 0.0006)
     # Long side: silver frame, black glass with logo, name and a display
-    line = full_side(0.0070, 0.3140, 0.0060, LOW + 0.0040)
+    line = full_side(0.0070, 0.3000, 0.0060, LOW + 0.0040)
     side(geo, line, edge - 0.0030, edge, "AluminiumSilver", bevel=0.0012)
     side(geo, [(0.0120, -0.0245), (0.1330, -0.0245), (0.1330, -0.0015), (0.0120, -0.0015)], edge - 0.0002, edge + 0.0005, "PlasticGloss", bevel=0.0003)
     side(geo, [(0.1390, -0.0245), (0.2340, -0.0245), (0.2340, -0.0015), (0.1660, -0.0015), (0.1660, -0.0155), (0.1390, -0.0155)], edge - 0.0002, edge + 0.0005, "PlasticGloss", bevel=0.0003)
     geo.decal("voltara", (-edge - 0.0005, -0.0130, 0.0455), Z, Y, height=0.0094)
     geo.decal("screen_voltara", (-edge - 0.0005, -0.0130, 0.1060), Z, Y, width=0.0480, lit=True)
-    for k in range(6):                         # vents behind the display
+    for k in range(5):                         # vents behind the display
         q = 0.2420 + k * 0.0110
         side(geo, [(q, -0.0240), (q + 0.0050, -0.0240), (q + 0.0095, -0.0020), (q + 0.0045, -0.0020)], edge - 0.0001, edge + 0.00006, "SlotDark", bevel=0)
-    side(geo, [(0.0080, -0.0291), (0.3120, -0.0291), (0.3120, -0.0273), (0.0080, -0.0273)], edge - 0.0002, edge + 0.0006, "GlowBlue", bevel=0.0002)
-    end(geo, [(0.0260, -0.0290), (0.1190, -0.0290), (0.1190, 0.0010), (0.1160, TOP), (0.0290, TOP), (0.0260, 0.0010)], length - 0.0004, 0.0030, "AluminiumSilver", 0.0009)
-    for k in range(9):
+    side(geo, [(0.0080, -0.0291), (0.2980, -0.0291), (0.2980, -0.0273), (0.0080, -0.0273)], edge - 0.0002, edge + 0.0006, "GlowBlue", bevel=0.0002)
+    end(geo, [(0.0260, -0.0290), (0.1030, -0.0290), (0.1030, 0.0010), (0.1000, TOP), (0.0290, TOP), (0.0260, 0.0010)], length - 0.0004, 0.0030, "AluminiumSilver", 0.0009)
+    for k in range(7):
         geo.quad((-(0.0400 + k * 0.0081), -0.0130, length - 0.0003), -X, Y, 0.0044, 0.0230, "SlotDark")
-    h_box(geo, 0.008, 0.3060, -0.0300, -0.0040, 0.0140, 0.0160, "AluminiumSilver", 0.0004)
+    h_box(geo, 0.008, 0.3060, -0.0300, -0.0040, 0.0154, 0.0174, "AluminiumSilver", 0.0004)
     grid = [[(0.2420 + i * 0.0068, 0.0260), (0.2420 + i * 0.0068 + 0.0038, 0.0260), (0.2420 + i * 0.0068 + 0.0038, 0.1200), (0.2420 + i * 0.0068, 0.1200)] for i in range(9)]
-    up(geo, [(0.0040, 0.0150), (0.3040, 0.0150), (0.3170, 0.0280), (0.3170, 0.1160), (0.3040, 0.1290), (0.0040, 0.1290)], 0.0021, 0.0037, "AluminiumSilver", grid, 0.0005)
+    up(geo, [(0.0040, 0.0150), (0.3040, 0.0150), (0.3170, 0.0280), (0.3170, 0.1025), (0.2905, 0.1290), (0.0040, 0.1290)], 0.0021, 0.0037, "AluminiumSilver", grid, 0.0005)
     small = [(0.1700 + (a - 0.1600) * 0.80, h + (b - h) * 0.80) for a, b in bolt]
     up(geo, small, 0.0036, 0.0041, "AluminiumBlue", bevel=0.0002)
     chip_spring(geo, "AluminiumGrey", 0.0037)
@@ -580,9 +581,9 @@ def lava(geo, matrix, outline, discs, z0, z1, cell, gap, seed, mats, bevel=0.000
 def pyrrhon_4(geo):
     """Cooled lava: broken black plates, below them everything glows."""
     length, edge = LENGTH[4], EDGE_4
-    modern_inside(geo, length, edge, [(0.010, 0.1130), (0.1190, 0.2160), (0.2220, 0.3020)], 0.232, 7, "AluminiumBlack", "Copper")
     r, h, centres = 0.0472, 0.0735, (0.0570, 0.1590, 0.2610)
-    outline = [(0.0045, 0.0140), (0.2960, 0.0140), (0.3200, 0.0380), (0.3200, 0.1080), (0.2960, 0.1320), (0.0045, 0.1320)]
+    outline = [(0.0045, 0.0154), (0.2960, 0.0154), (0.3200, 0.0380), (0.3200, 0.1080), (0.2960, 0.1320), (0.0045, 0.1320)]
+    modern_inside(geo, length, edge, [(0.010, 0.1130), (0.1190, 0.2160), (0.2220, 0.3020)], 0.226, 7, "AluminiumBlack", "Copper", outline=outline)
     holes = [circle(r + 0.0012, 48, (z, h)) for z in centres]
     down(geo, outline, 0.0300, 0.0326, "ShellGraphite", holes, 0.0007)
     down(geo, grow(outline, -0.0024), 0.0324, 0.0332, "GlowEmber", holes, 0)
@@ -608,7 +609,7 @@ def pyrrhon_4(geo):
         out = 0.3080 + 0.0030 * (k % 2)
         geo.tube([(-0.1240, y, 0.2900), (-0.1240, y, 0.3000), (-0.1180, y, out), (-0.0735, y, out + 0.0030), (-0.0290, y, out), (-0.0230, y, 0.3000), (-0.0230, y, 0.2900)], 0.0034, "Copper", 10, False, 4)
     part_box(geo, 0.3020, 0.3030, 0.0200, 0.1270, LOW, 0.0010, "GlowEmber", 0)
-    h_box(geo, 0.008, 0.2960, LOW, -0.0040, 0.0145, 0.0165, "ShellGraphite", 0.0004)
+    h_box(geo, 0.008, 0.2960, LOW, -0.0040, 0.0158, 0.0178, "ShellGraphite", 0.0004)
     plate = [(0.0040, 0.0150), (0.2940, 0.0150), (0.3160, 0.0390), (0.3160, 0.1070), (0.2940, 0.1290), (0.0040, 0.1290)]
     up(geo, plate, 0.0021, 0.0033, "ShellGraphite", bevel=0.0004)
     up(geo, [(0.1400, 0.0170), (0.2930, 0.0170), (0.3140, 0.0400), (0.3140, 0.1060), (0.2930, 0.1270), (0.1400, 0.1270)], 0.0032, 0.0034, "GlowEmber", bevel=0)
@@ -621,15 +622,15 @@ def pyrrhon_4(geo):
 def boreon_4(geo):
     """Water runs through a window in the middle, two calm fans cool it at both ends."""
     length, edge = LENGTH[4], EDGE_4
-    modern_inside(geo, length, edge, [(0.010, 0.1050), (0.2140, 0.3060)], 0.232, 6)
+    modern_inside(geo, length, edge, [(0.010, 0.1050), (0.2140, 0.3060)], 0.226, 6)
     r, h, centres = 0.0485, 0.0735, (0.0580, 0.2620)
     z0, z1, h0, h1 = 0.1140, 0.2060, 0.0240, 0.1230
     window = rounded(z0, z1, h0, h1, 0.0080, 6)
-    down(geo, rounded(0.0045, length, 0.0140, edge, 0.0220, 9), 0.0325, 0.0356, "ShellWhite", [circle(r + 0.0012, 48, (z, h)) for z in centres] + [window], 0.0011, 32)
+    down(geo, rounded(0.0045, length, 0.0154, edge, 0.0220, 9), 0.0325, 0.0356, "ShellWhite", [circle(r + 0.0012, 48, (z, h)) for z in centres] + [window], 0.0011, 32)
     for z in centres:
         funnel(geo, z, h, r, "PlasticWhite", "GlowTeal")
     # Window: nickel block with its lit channel, glass above
-    part_box(geo, z0 - 0.0030, z1 + 0.0030, h0 - 0.0030, h1 + 0.0030, -0.0265, -0.0060, "Nickel", 0.0010)
+    part_box(geo, z0 - 0.0030, z1 + 0.0030, h0 - 0.0030, h1 + 0.0030, -0.0265, -0.0138, "Nickel", 0.0010)
     down(geo, grow(window, 0.0008), 0.0260, 0.0335, "Nickel", [grow(window, -0.0022)], 0.0005, 32)
     geo.decal("channels", (-(h0 + h1) / 2, -0.0266, (z0 + z1) / 2), Z, -X, width=0.0780, lit=True)
     for i in range(10):                        # walls between the channels
@@ -654,7 +655,7 @@ def boreon_4(geo):
     for k in range(6):
         z = 0.2560 + k * 0.0066
         side(geo, rounded(z - 0.0014, z + 0.0014, -0.0215, -0.0025, 0.0013, 4), edge - 0.0001, edge + 0.00006, "SlotDark", bevel=0, smooth=32)
-    h_box(geo, 0.026, 0.2980, LOW, -0.0040, 0.0142, 0.0162, "ShellWhite", 0.0004)
+    h_box(geo, 0.026, 0.2980, LOW, -0.0040, 0.0158, 0.0178, "ShellWhite", 0.0004)
     pills = [rounded(0.2420 + i * 0.0072, 0.2420 + i * 0.0072 + 0.0038, 0.0300, edge - 0.0170, 0.0018, 4) for i in range(8)]
     up(geo, rounded(0.0040, length - 0.0040, 0.0150, edge - 0.0030, 0.0200, 8), 0.0021, 0.0036, "ShellWhite", pills, smooth=32)
     chip_spring(geo, "ShellSilver", 0.0036)
@@ -667,23 +668,23 @@ def boreon_4(geo):
 def obsidra_4(geo):
     """Monolith: gold set black glass, light breaks through its cracks, blades of stone in front of the fans."""
     length, edge = LENGTH[4], EDGE_4
-    modern_inside(geo, length, edge, [(0.010, 0.1130), (0.1190, 0.2160), (0.2220, 0.3020)], 0.232, 6, "AluminiumBlack", "Copper")
-    r, h, centres = 0.0520, 0.0735, (0.0640, 0.2540)
-    outline = [(0.0045, 0.0140), (0.2880, 0.0140), (0.3200, 0.0540), (0.3140, 0.1020), (0.2840, 0.1320), (0.0240, 0.1320), (0.0045, 0.1160)]
-    rims = [polygon(z, h, r + 0.0058, 6, 0) for z in centres]
+    r, h, centres = 0.0488, 0.0735, (0.0655, 0.2545)
+    outline = [(0.0045, 0.0154), (0.2880, 0.0154), (0.3200, 0.0540), (0.3140, 0.1020), (0.2840, 0.1320), (0.0240, 0.1320), (0.0045, 0.1160)]
+    modern_inside(geo, length, edge, [(0.010, 0.1130), (0.1190, 0.2160), (0.2220, 0.3020)], 0.226, 6, "AluminiumBlack", "Copper", outline=outline)
+    rims = [polygon(z, h, 0.0600, 6, 0) for z in centres]
     down(geo, outline, 0.0290, 0.0326, "ShellObsidianMatt", [circle(r + 0.0012, 48, (z, h)) for z in centres], 0.0004)
     down(geo, grow(outline, 0.0008), 0.0305, 0.0317, "GoldTrim", [grow(outline, -0.0030)], 0.0002)
-    field = [(0.1240, 0.0560), (0.1430, 0.0480), (0.1900, 0.0500), (0.1960, 0.0720), (0.1880, 0.0960), (0.1420, 0.0980), (0.1230, 0.0860)]
+    field = [(0.1310, 0.0580), (0.1440, 0.0480), (0.1770, 0.0480), (0.1890, 0.0590), (0.1890, 0.0890), (0.1750, 0.0990), (0.1430, 0.0990), (0.1310, 0.0890)]
     facets(geo, DOWN, outline, 0.0322, (0.0330, 0.0360), ("ShellObsidian", "ShellObsidian", "ShellObsidianLight"), 31, 40, rims + [field], 0.0352, 0.011, 0.05)
     down(geo, field, 0.0322, 0.0352, "PlasticGloss", bevel=0.0001)
-    geo.decal("cracks", (-0.0735, -0.0352, 0.1595), Z, -X, width=0.0700, lit=True)
+    geo.decal("cracks", (-0.0735, -0.0352, 0.1600), Z, -X, width=0.0560, lit=True)
     for z, rim in zip(centres, rims):
         funnel(geo, z, h, r, "PlasticBlack", None, 0.0340, light="GlowVioletSoft")
         down(geo, rim, 0.0322, 0.0356, "GoldTrim", [circle(r + 0.0012, 48, (z, h))], 0.0005)
         for k in range(6):                     # stone blades like an aperture
             a = k * math.tau / 6
             p = lambda angle, radius: (z + radius * math.cos(a + angle), h + radius * math.sin(a + angle))
-            down(geo, [p(0.00, r + 0.0030), p(0.16, r + 0.0030), p(0.95, 0.0225), p(0.80, 0.0200)], 0.0346, 0.0360, "ShellObsidian", bevel=0.0004)
+            down(geo, [p(0.00, r + 0.0030), p(0.16, r + 0.0030), p(0.95, 0.0225), p(0.78, 0.0205)], 0.0346, 0.0360, "ShellObsidian", bevel=0.0004)
         down(geo, circle(0.0232, 6, (z, h), 0.86), 0.0347, 0.0359, "GoldTrim", [circle(0.0206, 6, (z, h), 0.86)], 0.0003)
     # Long side
     line = [(0.0070, LOW), (0.2860, LOW), (0.3080, -0.0150), (0.2980, TOP), (0.1625, TOP), (0.1625, -0.0130), (0.1375, -0.0130), (0.1375, TOP), (0.0070, TOP)]
@@ -699,7 +700,7 @@ def obsidra_4(geo):
     geo.decal("print_facets", (-edge - 0.0002, -0.0195, 0.0480), Z, Y, width=0.0420)
     side(geo, [(0.0100, -0.0322), (0.2840, -0.0322), (0.2860, -0.0304), (0.0100, -0.0304)], edge - 0.0010, edge + 0.0010, "GlowVioletSoft", bevel=0.0002)
     end(geo, [(0.0480, LOW), (0.1000, LOW), (0.0960, 0.0000), (0.0540, 0.0000)], 0.3150, 0.0024, "ShellObsidianMatt")
-    h_box(geo, 0.008, 0.2860, LOW, -0.0040, 0.0145, 0.0165, "ShellObsidianMatt", 0.0004)
+    h_box(geo, 0.008, 0.2860, LOW, -0.0040, 0.0158, 0.0178, "ShellObsidianMatt", 0.0004)
     plate = [(0.0040, 0.0150), (0.2860, 0.0150), (0.3170, 0.0540), (0.3110, 0.1010), (0.2820, 0.1290), (0.0040, 0.1290)]
     up(geo, plate, 0.0021, 0.0030, "GoldTrim", bevel=0.0002)
     up(geo, grow(plate, -0.0012), 0.0028, 0.0033, "ShellObsidian", bevel=0.0002)

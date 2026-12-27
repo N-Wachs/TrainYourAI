@@ -142,7 +142,7 @@ def ohmage_3(geo):
         geo.box((x - 0.0030, H - 0.0002, 0.0060), (x + 0.0030, H + 0.0026, d - 0.0060), "AluminiumSilver", 0.0009, 0.03)
     # Black bumpers at the corners
     for y0, y1 in ((-0.0002, 0.0100), (H - 0.0100, H + 0.0004)):
-        geo.box((-W - 0.0030, y0, d - 0.0120), (-W + 0.0060, y1, d + 0.0010), "PlasticBlack", 0.0016)
+        geo.box((-W - 0.0030, y0, d - 0.0120), (-W + 0.0060, y1, d + 0.0001), "PlasticBlack", 0.0016)
         geo.box((-W - 0.0030, y0, 0.0016), (-W + 0.0060, y1, 0.0120), "PlasticBlack", 0.0016)
     return (-W - 0.0027, 0.0320, 0.0430), 0.80
 
@@ -194,10 +194,10 @@ def steadfast_3(geo):
     up = frame((0, H, 0), Z, X)
     for sign in (-1, 1):
         plate = [(0.0060, sign * 0.0040), (d - 0.0060, sign * 0.0040), (d - 0.0060, sign * 0.0600), (d - 0.0140, sign * 0.0700), (0.0140, sign * 0.0700), (0.0060, sign * 0.0600)]
-        geo.prism(up, plate, 0.0004, 0.0032, "AluminiumBlack", bevel=0.0010, smooth=0)
+        geo.prism(up, plate, 0.0004, 0.0022, "AluminiumBlack", bevel=0.0010, smooth=0)
         for k in range(6):
             z = 0.0350 + k * 0.0120
-            geo.prism(up, [(z, sign * 0.0180), (z + 0.0040, sign * 0.0180), (z + 0.0100, sign * 0.0560), (z + 0.0060, sign * 0.0560)], 0.0031, 0.00328, "SlotDark", bevel=0)
+            geo.prism(up, [(z, sign * 0.0180), (z + 0.0040, sign * 0.0180), (z + 0.0100, sign * 0.0560), (z + 0.0060, sign * 0.0560)], 0.0021, 0.00228, "SlotDark", bevel=0)
     geo.box((-0.0036, H - 0.0002, 0.0100), (0.0036, H + 0.0014, d - 0.0100), "GlowBlue", 0.0003)
     return (-W - 0.0045, 0.0350, 0.0410), 0.78
 

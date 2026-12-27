@@ -42,7 +42,7 @@ def part_box(geo, z0, z1, h0, h1, y0, y1, mat, bevel=0.0003, cell=0):
 def ports(geo, steel="Steel"):
     """Slot bracket with display connectors and vents."""
     back = frame((0, 0, 0), -X, Y)      # local x = h, y = y, z = -Z (outside)
-    y0, y1 = -0.0343, 0.0064
+    y0, y1 = -0.0340, 0.0064
     holes = []
     sockets = [("dp", 0.022), ("dp", 0.043), ("dp", 0.064), ("hdmi", 0.0850)]
     for kind, h in sockets:
@@ -108,11 +108,21 @@ def edge_parts(geo, last, seed=3):
         z += 0.0105
 
 
-def fins(geo, z0, z1, h0, h1, mat="Aluminium", y0=-0.0245, y1=-0.0058, pitch=0.0023, board_end=0.236, thickness=0.0004):
+def limits(outline, z, inset=0.005):
+    """Lowest and highest h of the card at this z, so that nothing inside looks out at cut corners."""
+    found = []
+    for (z0, h0), (z1, h1) in zip(outline, outline[1:] + outline[:1]):
+        if min(z0, z1) <= z <= max(z0, z1) and z0 != z1:
+            found.append(h0 + (h1 - h0) * (z - z0) / (z1 - z0))
+    return (min(found) + inset, max(found) - inset) if found else (0.050, 0.060)
+
+
+def fins(geo, z0, z1, h0, h1, mat="Aluminium", y0=-0.0245, y1=-0.0058, pitch=0.0023, board_end=0.236, thickness=0.0004, outline=None):
     """Thin plates across the card. Beyond the circuit board they are higher, there the air flows through."""
     def size(z):
         near = abs(z - L.GPU_POWER_Z) < 0.0145
-        return (-(min(h1, 0.0900) if near else h1), y0), (-h0, 0.0012 if z > board_end else y1)
+        lo, hi = limits(outline, z) if outline else (h0, h1)
+        return (-min(h1, hi, 0.0900 if near else 1), y0), (-max(h0, lo), 0.0012 if z > board_end else y1)
     fins_z(geo, z0, z1, pitch, None, None, mat, thickness, skip=size)
 
 
@@ -123,8 +133,11 @@ def chip_block(geo):
     geo.box((-0.0600, -0.0022, 0.076), (-0.0900, -0.0008, 0.108), "Chip", 0.0002)
 
 
-def pipes(geo, count, h0, h1, last, mat="Nickel", radius=0.0030, start=0.016):
+def pipes(geo, count, h0, h1, last, mat="Nickel", radius=0.0030, start=0.016, outline=None):
     """Heat pipes that turn around at the end of the fins."""
+    if outline:
+        lo, hi = limits(outline, last + 0.004, 0.006)
+        h0, h1 = max(h0, lo), min(h1, hi)
     for i in range(count):
         h = h0 + i * (h1 - h0) / (count - 1)
         y = -0.0105

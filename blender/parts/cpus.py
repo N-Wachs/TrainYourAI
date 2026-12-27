@@ -96,8 +96,8 @@ def corvex_3(geo):
     geo.decal("matrix_light", (-TOP, 0.0010, 0.0084), Z, Y, height=0.0042)
     for side in (-1, 1):
         geo.prism(f, rounded(-0.0100, 0.0100, -0.0035 if side < 0 else -0.0103, -0.0031 if side < 0 else -0.0099, 0.0001, 1), TOP, TOP + 0.00004, "Gold", bevel=0)
-        cap_row(geo, -0.0045, 0.0045, side * 0.0160, side * 0.0160, 6, (0.0010, 0.0024), tall=0.0010)
-        cap_row(geo, side * 0.0160, side * 0.0160, -0.0045, 0.0045, 6, (0.0024, 0.0010), tall=0.0010)
+        cap_row(geo, -0.0045, 0.0045, side * 0.0160, side * 0.0160, 6, (0.0010, 0.0024))
+        cap_row(geo, side * 0.0160, side * 0.0160, -0.0045, 0.0045, 6, (0.0024, 0.0010))
         cap_row(geo, -0.0180, 0.0180, side * 0.0206, side * 0.0206, 20, (0.0010, 0.0016))
     corner_mark(geo)
     return -0.0067, 0.42
