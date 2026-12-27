@@ -51,7 +51,7 @@ public sealed class AnswerBalance
 {
     private const int Measures = 3;
     private const int Tricks = 5;
-    private const int Limits = 9;
+    private const int Limits = 19;
     private const double Memory = 0.996;
 
     private readonly double[] _wins = new double[Measures * Tricks];
@@ -70,7 +70,7 @@ public sealed class AnswerBalance
         {
             double difference = (_wins[index] + tricks[index]) / (_count + 1) - GetTarget(index);
             // Finding the good answer matters more than finding the bad one, and a trick that works too rarely does no harm.
-            double weight = (index % Tricks) switch { 0 or 1 => difference > 0 ? 3 : 0.3, 2 => 1, _ => 0.2 };
+            double weight = (index % Tricks) switch { 0 or 1 => difference > 0 ? 10 : 0.2, 2 => 0.5, _ => 0.1 };
             penalty += weight * difference * difference;
         }
 
@@ -115,7 +115,7 @@ public sealed class AnswerBalance
     }
 
     private double GetSinglePenalty(double[] answer, bool isGood) =>
-        GetSingleTricks(answer, isGood).Select((trick, index) => Math.Pow((_singleWins[index] + trick) / (_singleCount + 1) - 0.5, 4)).Sum();
+        GetSingleTricks(answer, isGood).Select((trick, index) => Math.Pow((_singleWins[index] + trick) / (_singleCount + 1) - 0.5, 2)).Sum();
 
     /// <summary>Taking everything above a limit for good, with several limits, and always saying good.</summary>
     private double[] GetSingleTricks(double[] answer, bool isGood) =>

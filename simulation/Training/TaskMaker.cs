@@ -21,7 +21,7 @@ public sealed class TaskMaker(GameData data, Speech speech, Random random)
     private const int TaskChoices = 4;
 
     /// <summary>Written tasks are not repeated before so many others were shown.</summary>
-    private const int RecentPrompts = 12;
+    private const int RecentPrompts = 8;
 
     private const int WordChoices = 8;
     private const int TextChoices = 5;
