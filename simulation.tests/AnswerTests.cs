@@ -26,7 +26,7 @@ public class AnswerTests(Xunit.Abstractions.ITestOutputHelper output)
         foreach ((string name, string[] tokens) in CreateTokenLists(focusId))
         {
             var counter = new TokenCounter(tokens);
-            List<RatingTask> tasks = CreateTasks(focusId, tokens, 7);
+            List<RatingTask> tasks = CreateTasks(focusId, tokens, 7, Data.RatingItems.ContainsKey(focusId) ? WrittenRounds : Rounds);
             List<double[][]> picks = [.. tasks.Where(task => task.Type is TaskType.PickBest or TaskType.SortAnswers)
                 .Select(task => task.Answers.OrderByDescending(answer => answer.Grade).Select(answer => counter.Measure(answer.Text)).ToArray())];
             List<(double[] Values, bool IsGood)> singles = [.. tasks.Where(task => task.Type == TaskType.GoodOrBad)
@@ -56,7 +56,7 @@ public class AnswerTests(Xunit.Abstractions.ITestOutputHelper output)
     {
         foreach (string[] tokens in CreateTokenLists(focusId).Select(list => list.Tokens).Append([]).Append(["the", "();", "über", "a1"]))
         {
-            foreach (RatingTask task in CreateTasks(focusId, tokens, 3).Take(120))
+            foreach (RatingTask task in CreateTasks(focusId, tokens, 3))
             {
                 Assert.All(task.Answers, answer => Assert.False(string.IsNullOrWhiteSpace(answer.Text)));
                 if (task.Type is TaskType.PickBest or TaskType.SortAnswers)
@@ -226,7 +226,7 @@ public class AnswerTests(Xunit.Abstractions.ITestOutputHelper output)
         return Math.Max(wins, 1 - wins);
     }
 
-    private static List<RatingTask> CreateTasks(string focusId, string[] tokens, int seed)
+    private static List<RatingTask> CreateTasks(string focusId, string[] tokens, int seed, int rounds = 40)
     {
         ModelKind? kind = Data.Balance.Kinds.FirstOrDefault(kind => kind.Focuses.Contains(focusId));
         var mix = new Dictionary<string, double> { ["library"] = kind == null ? 1 : 0.4 };
@@ -236,7 +236,7 @@ public class AnswerTests(Xunit.Abstractions.ITestOutputHelper output)
         }
 
         var maker = new TaskMaker(Data, Speech, new Random(seed));
-        return [.. Enumerable.Range(0, Data.RatingItems.ContainsKey(focusId) ? WrittenRounds : Rounds).SelectMany(_ => maker.CreateSuggestions(focusId, Data.GetFocus(focusId).FromStage, mix, tokens))];
+        return [.. Enumerable.Range(0, rounds).SelectMany(_ => maker.CreateSuggestions(focusId, Data.GetFocus(focusId).FromStage, mix, tokens))];
     }
 
     /// <summary>Tokenizers like in the game: from the most frequent letter groups of the texts to a thousand whole words.</summary>
