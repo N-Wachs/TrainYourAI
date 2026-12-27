@@ -338,3 +338,34 @@ Several trainings at the same time, if the player has the machines for them. Not
 - Materials named `Glow*` go dark without power.
 - For I: the shop still shows the same drawn symbol for every generation of a brand, so the new models are not visible there. `PartPictures` shows RAM almost only from its edge, a camera angle more from the front (+Z) would be better.
 - For the finish: the frame rate with a garage full of top PCs is not measured. Pyrrhon 4 has 26,000 triangles, Boreon 3 has 22,700 (goal was 22,000).
+
+---
+
+## 13. Rules for wave 2 (H, I, J, K)
+
+**Decisions of the user**
+- The racks have no door, they are always open.
+- Buying a module for a full rack without one of its kind: a warning, never blocked.
+- The shop shows pictures of the real models instead of drawn symbols.
+
+**Prepared by the main agent**
+- Page `Machines` in the dock (`InterfacePageId`, icon, empty `MachinesPage`), `PcInterface.OpenMachine(Pc)` and `OpenTokenizer(Tokenizer)`.
+- `UiStyle.Teal` for the token search, colours for `story` and `medicine`.
+- `simulation/Texts/MachineTexts.cs`: all texts about machines (fit, job, line in the garage, missing parts). Use it, never write these texts a second time.
+
+**Who owns what, in addition to section 7**
+
+| Package | Files |
+|---|---|
+| H | `MachineTexts.cs`, `ModelTabs`, `MemoryZones`, `DigitRow`, `RatingDots`, `AnswerCard`, `ResultDialog`, `IndexCurve`, `StreakFlame`, `StorageBar`, `LayerButton`, new `MachineTextTests.cs` |
+| I | `PartPictures.cs`, `PartModels.cs`, `PartTexts.cs`, `Pictures.cs`, `TokenPainter`, `TokenSwitch` |
+| J | `ServerMaterials.cs`, `ComputerStation.cs`, `MonitorView.cs`, `Player.cs`, `Sound.cs`, everything else in `scripts/garage/` |
+| K | `PacingTests.cs`, the numbers in the data files |
+| Main agent | `Ui*.cs`, `UiStyle.cs`, `PcInterface.cs`, `InterfacePage*.cs`, `Section.cs`, `TipBox.cs`, `MessageBox.cs`, `SelfTest.cs`, the rest of `simulation/`, `PLAN*.md`, the agent notes |
+
+Whoever needs a change in a file of somebody else writes it in the report, with the exact change. `StartHelper`, `StopHelper`, `GetHelperProblem`, `HelperModelId` and `HelperPc` are removed by the main agent after H and J are merged, so neither of them may use them any more.
+
+**Working in the worktree**
+- Never start the game normally and never touch the folder of the game in AppData: a normal start uses the save game of the user. For checks use an own scene that creates `Game` with a prepared `GameState` and makes pictures, started with `--path game res://<scene>.tscn`. Do not commit this scene.
+- Everything that draws needs the graphics card. Before it: `mkdir E:/Documents/Coding/Godot/TrainYourAI/.claude/gpu.lock`, wait if it exists. Afterwards `rmdir`, also after an error. Hold it only for the run itself.
+- Keep checks short, about a minute. Run independent slow commands at the same time, for example the pacing tests and all other tests (`--filter "FullyQualifiedName~PacingTests"` and `!~`) after one common build.

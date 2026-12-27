@@ -18,6 +18,7 @@ public static class Pictures
     public static Texture2D GetIcon(InterfacePageId page) => GetIcon(page switch
     {
         InterfacePageId.Training => "<path d='M4 26l8-9 6 5L30 7'/><path d='M22 7h8v8'/>",
+        InterfacePageId.Machines => "<rect x='4' y='5' width='26' height='10' rx='2.5'/><rect x='4' y='19' width='26' height='10' rx='2.5'/><path d='M9 10h.01M9 24h.01M19 10h6M19 24h6'/>",
         InterfacePageId.Tokenizer => "<rect x='3' y='10' width='12' height='14' rx='3'/><rect x='19' y='10' width='12' height='14' rx='3'/><path d='M15 17h4'/>",
         InterfacePageId.Models => "<path d='M17 3l12 6.5v14L17 30 5 23.500V9.500z'/><path d='M5 9.500l12 6.500 12-6.500M17 16v14'/>",
         InterfacePageId.Market => "<path d='M4 13l3-8h20l3 8'/><path d='M4 13a4.300 4.300 0 0 0 8.700 0 4.300 4.300 0 0 0 8.600 0 4.300 4.300 0 0 0 8.700 0'/><path d='M7 18v11h20V18'/>",

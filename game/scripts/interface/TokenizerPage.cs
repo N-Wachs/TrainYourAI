@@ -57,6 +57,8 @@ public partial class TokenizerPage : InterfacePage
         return tokenizer.DatasetIds.Count == 1 ? first : $"{first} + {tokenizer.DatasetIds.Count - 1}";
     }
 
+    public void ChooseTokenizer(Tokenizer tokenizer) => Select(tokenizer);
+
     public override void Refresh()
     {
         TokenPage page = Game.OpenTokenPage(Selected);

@@ -1,4 +1,5 @@
 using Godot;
+using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
 using TrainYourAI.Simulation.Texts;
 using TrainYourAI.Simulation.Training;
@@ -115,6 +116,19 @@ public partial class PcInterface : Control
         OpenPage(InterfacePageId.Chat);
     }
 
+    /// <summary>The page of the machines with this one chosen.</summary>
+    public void OpenMachine(Pc pc)
+    {
+        ((MachinesPage)_pages[InterfacePageId.Machines]).ChooseMachine(pc);
+        OpenPage(InterfacePageId.Machines);
+    }
+
+    public void OpenTokenizer(Tokenizer tokenizer)
+    {
+        ((TokenizerPage)_pages[InterfacePageId.Tokenizer]).ChooseTokenizer(tokenizer);
+        OpenPage(InterfacePageId.Tokenizer);
+    }
+
     public override void _Ready()
     {
         Size = new Vector2(1600, 900);
@@ -131,6 +145,7 @@ public partial class PcInterface : Control
         BuildDock();
         BuildStrip();
         AddPage(InterfacePageId.Training, new TrainingPage(this));
+        AddPage(InterfacePageId.Machines, new MachinesPage(this));
         AddPage(InterfacePageId.Tokenizer, new TokenizerPage(this));
         AddPage(InterfacePageId.Models, new ModelsPage(this));
         AddPage(InterfacePageId.Market, new MarketPage(this));
