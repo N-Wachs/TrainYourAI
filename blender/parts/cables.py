@@ -4,7 +4,7 @@ cable_board, cable_gpu: for all modern cases, child of Slot_Board. cable_board_o
 cable_psu: from the power supply to the opening in the wall, child of Slot_Psu, modern cases only.
 Nodes of the graphics card cables: Cable_<slot>_<fans>. Nodes of the front panel wires: Header_Small (board with 1 or 2 slots), Header_Large.
 """
-import small
+import psus
 from common import *
 
 ATX = ["WireOrange", "WireOrange", "WireOrange", "WireBlue", "WireBlack", "WireBlack", "WireRed", "WireBlue", "WireBlack", "WireBlack", "WireRed", "WireBlack",
@@ -105,11 +105,13 @@ def gpu_modern():
             sag = y + 0.0005
             path = [at(0.1183, y, z), at(0.1260, y, z + 0.0005), at(0.1400, y - 0.0010, z + 0.0085), at(0.1440, sag, z + 0.0260)]
             if fans == 1:
-                path += [at(0.1290, sag, 0.2050), at(0.0850, (sag + goal) / 2, hole - 0.0290), at(0.0350, goal, hole - 0.0060)]
+                path += [at(0.1290, sag, 0.2050)] + ([at(0.0850, sag, hole - 0.0290), at(0.0400, sag, hole - 0.0060), at(0.0160, goal - 0.0040, hole)] if slot > 1 else [at(0.0850, (sag + goal) / 2, hole - 0.0290), at(0.0350, goal, hole - 0.0060)])
             elif fans == 2:
-                path += [at(0.1400, sag, 0.2200), at(0.1240, sag, 0.2520), at(0.0800, (sag + goal) / 2, hole + (0.0040 if hole < 0.3 else -0.0300)), at(0.0350, goal, hole + (0.0030 if hole < 0.3 else -0.0060))]
+                path += [at(0.1400, sag, 0.2200), at(0.1240, sag, 0.2520)]
+                # Below a longer card the cable only rises behind its end
+                path += [at(0.0800, sag, hole - 0.0300), at(0.0400, sag, hole - 0.0060), at(0.0160, goal - 0.0040, hole)] if slot > 1 else [at(0.0800, (sag + goal) / 2, hole + 0.0040), at(0.0350, goal, hole + 0.0030)]
             else:
-                path += [at(0.1450, sag, 0.2300), at(0.1420, sag, 0.2950), at(0.1230, sag, 0.3270), at(0.0750, (sag + goal) / 2, hole + 0.0020), at(0.0350, goal, hole + 0.0010)]
+                path += [at(0.1450, sag, 0.2300), at(0.1430, sag, 0.2950), at(0.1290, sag, 0.3270), at(0.1100, sag, 0.3380), at(0.0750, (sag + goal) / 2, hole + 0.0020), at(0.0350, goal, hole + 0.0010)]
             path += [at(-0.0040, goal, hole), at(-0.0200, goal, hole)]
             bundle = wires(geo, path, offsets, Z, R, PCIE, 6, 5, 0.80, 0.0005, slot * 3 + fans)
             comb(geo, bundle, 0.42, 4, 2)
@@ -121,10 +123,10 @@ def gpu_modern():
 
 def psu_modern():
     geo = Geo()
-    for key, (x, y, columns, rows) in small.PSU_SOCKETS.items():
+    for key, (x, y, columns, rows) in psus.PSU_SOCKETS.items():
         if key == "gpu4":
             continue
-        z = small.PSU_DEPTH + 0.0058
+        z = psus.PSU_DEPTH + 0.0058
         offsets = power_plug(geo, frame((x, y, z), X, Y), columns, rows, 0.0125)
         out = z + 0.0040
         goal_y = 0.0630 if y > 0.05 else 0.0420
@@ -146,8 +148,8 @@ def old():
         return np.array([x, y, z]) - base
 
     def plug(geo, key):
-        x, y, columns, rows = small.PSU_SOCKETS[key]
-        point = psu + [x, y, small.PSU_DEPTH + 0.0058] - base
+        x, y, columns, rows = psus.PSU_SOCKETS[key]
+        point = psu + [x, y, psus.PSU_DEPTH + 0.0058] - base
         offsets = power_plug(geo, frame(point, X, Y), columns, rows, 0.0125)
         return point + [0, 0, 0.0040], offsets
 
@@ -165,18 +167,19 @@ def old():
     twist_bundle(geo, path, offsets, Z, X, EPS, 6, 4)
     ssd = np.array(L.SSD_POSITION["old"]) - base
     point = port_plug(geo, 0.0110, L.SATA_Y + 0.0080)
-    x, y, columns, rows = small.PSU_SOCKETS["drive"]
+    x, y, columns, rows = psus.PSU_SOCKETS["drive"]
     first, _ = plug(geo, "drive")
-    drive_cables(geo, ssd, [w(-0.0560, 0.1560, 0.1130), w(-0.0300, 0.1420, 0.1020), w(0.0200, 0.1300, 0.0820), w(0.0560, 0.1200, 0.0620), point + [0, 0, 0.004], point],
-                 [w(-0.0620, 0.1640, 0.0830), w(-0.0690, 0.1850, 0.0520), w(-0.0640, 0.2500, 0.0280), w(-0.0350, 0.3250, 0.0150), w(0.0200, 0.3560, -0.0050), first + [0, 0, 0.010], first], "WireRed")
+    drive_cables(geo, ssd, [w(-0.0550, 0.1610, 0.1240), w(-0.0300, 0.1450, 0.1310), w(0.0200, 0.1330, 0.1330), w(0.0580, 0.1240, 0.1280), w(0.0730, 0.1210, 0.1000), w(0.0745, 0.1210, 0.0720), point + [0, 0, 0.004], point],
+                 [w(-0.0635, 0.1690, 0.0830), w(-0.0700, 0.1880, 0.0520), w(-0.0640, 0.2500, 0.0280), w(-0.0350, 0.3250, 0.0150), w(0.0200, 0.3560, -0.0050), first + [0, 0, 0.010], first], "WireRed")
     part = Part("cable_board_old")
     part.node("Body", geo)
     for name, low in (("Header_Small", -0.244), ("Header_Large", -0.305)):
         thin = Geo()
         y = low + 0.0055
         h_box(thin, 0.2180 - 0.0110, 0.2180 + 0.0110, y - 0.0024, y + 0.0024, 0.0030, 0.0125, "PlasticBlack", 0.0005)
-        up = 0.12 if low > -0.3 else 0.08
-        wires(thin, [at(0.0110, y, 0.2180), at(0.0220, y, 0.2190), w(0.0450, up + 0.012, 0.0400), w(0.0300, up + 0.030, 0.0900), w(0.0400, 0.1700, 0.1500), w(0.0600, 0.2000, 0.1720)],
+        # Below the lowest card, along the bottom and behind the end of the longest card up to the front
+        floor = y + c.board_y - 0.0090
+        wires(thin, [at(0.0110, y, 0.2180), at(0.0140, y - 0.0015, 0.2182), at(0.0130, y - 0.0085, 0.2210), w(0.0700, floor, 0.0450), w(0.0690, floor + 0.0020, 0.1000), w(0.0680, floor + 0.0200, 0.1310), w(0.0640, 0.1600, 0.1480), w(0.0600, 0.2000, 0.1720)],
               [((i - 3.5) * 0.0024, (j - 0.5) * 0.0022) for i in range(8) for j in range(2)], Z, 0.0007, ["WireRed", "WireBlack", "WireBlue", "WireYellow", "WireGrey", "WireOrange"], 5, 6, 0.75, 0.0022, 8)
         part.node(name, thin)
     part.export(OUT, distance=0.03)
@@ -231,7 +234,7 @@ OUT = None
 
 def run(folder, wanted):
     global OUT
-    OUT = small.OUT = folder
+    OUT = folder
     if wanted("cable_board"):
         board_modern()
     if wanted("cable_gpu"):

@@ -23,7 +23,7 @@ CHIPSET_Z, CHIPSET_Y = 0.196, -0.222
 
 GPU_POWER_Z = 0.150             # power connector of every GPU, faces -X
 GPU_POWER_H = 0.1120            # its opening above the board surface
-GPU_LENGTH = {1: 0.176, 2: 0.248, 3: 0.320}
+GPU_LENGTH = {1: 0.176, 2: 0.248, 3: 0.308, 4: 0.320}   # by generation
 
 REAR_FAN_H, REAR_FAN_Y = 0.105, -0.075  # middle of the rear fan above the board surface
 
