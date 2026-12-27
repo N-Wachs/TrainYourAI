@@ -4,14 +4,18 @@ using System.Text.Json.Nodes;
 
 namespace TrainYourAI.Simulation.Data;
 
-public sealed record Brand(string Name, string Note, string Color, double Price, double Watts, double Speed, string Prefix);
+/// <param name="Speed">GPU and board: speed of the model. CPU: its bonus. RAM: speed of the part of a model that lies in it.</param>
+/// <param name="Watts">For a power supply: what the whole machine needs, because a good one loses less.</param>
+/// <param name="Cools">Percent less heat, added to the value of the tier.</param>
+public sealed record Brand(
+    string Name, string Note, string Color, double Price, double Watts, double Speed, string Prefix, double Memory = 1, double Cools = 0);
 
 public sealed record PartTier(
     string Name, double Price, double Memory, double Watts, double Provides, double Cools,
     int Slots, int Fits, int Search, double Answers);
 
 /// <summary>How the next tier is made when the list is over: this is the endless part.</summary>
-public sealed record TierGrowth(double Price, double Memory, double Watts);
+public sealed record TierGrowth(double Price, double Memory, double Watts, double Provides = 1);
 
 public sealed record PartKind(string Id, string Name, string Tip, List<Brand> Brands, List<PartTier> Tiers, TierGrowth? Growth);
 
@@ -28,7 +32,9 @@ public sealed record Focus(string Id, string Name, int FromStage, int ToStage, s
 
 public sealed record AiTest(string Name, string About, double Difficulty, string Focus);
 
-public sealed record GarageLevel(string Name, double Watts, double Price);
+/// <param name="NextWatts">Only in the last level of a list: each further level has so many times the watts...</param>
+/// <param name="NextPrice">...and so many times the price.</param>
+public sealed record GarageLevel(string Name, double Watts, double Price, double NextWatts = 1, double NextPrice = 1);
 
 public sealed record PcPlace(double UnlockedFrom, double Price);
 

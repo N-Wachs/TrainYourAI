@@ -240,9 +240,7 @@ public partial class ShopPage : InterfacePage
 
     private string GetLockText(PartId id)
     {
-        // The same steps as GetHighestTier in the rules.
-        double factor = id.Kind == PartKinds.Ssd ? 6 : 1;
-        return $"First train a model with {NumberTexts.Parameters(Math.Ceiling(Game.Parts.Get(id with { Tier = id.Tier - 1 }).Memory / factor * 0.75))}";
+        return $"First train a model with {NumberTexts.Parameters(Math.Ceiling(Game.GetUnlockSize(id)))}";
     }
 
     private static List<(string Name, string Value)> GetEffects(PartInfo part, PartInfo? old)
@@ -357,8 +355,8 @@ public partial class ShopPage : InterfacePage
     private float BuildGarage(Section section)
     {
         float y = 0;
-        y += AddUpgrade(section, y, "Fuse", Game.Data.Balance.Fuses[Game.State.FuseLevel], Game.NextFuse, "Allows", "All PCs use", () => Ui.Watts(Game.UsedWatts), "fuse", Game.BuyFuse);
-        y += AddUpgrade(section, y, "Cooling", Game.Data.Balance.Coolings[Game.State.CoolingLevel], Game.NextCooling, "Cools", "Garage now", () => $"{Game.Temperature:0} °C", "cooling", Game.BuyCooling);
+        y += AddUpgrade(section, y, "Fuse", Game.Fuse, Game.NextFuse, "Allows", "All PCs use", () => Ui.Watts(Game.UsedWatts), "fuse", Game.BuyFuse);
+        y += AddUpgrade(section, y, "Cooling", Game.Cooling, Game.NextCooling, "Cools", "Garage now", () => $"{Game.Temperature:0} °C", "cooling", Game.BuyCooling);
         Panel card = AddGarageCard(section, y, "Places for PCs", Game.NextPlace == null ? "The garage is full" : $"A place for PC {Game.State.Pcs.Count + 1}");
         Ui.AddText(card, "PCs", 20, 74, 100, 16, UiStyle.SoftText);
         Ui.AddText(card, Game.NextPlace == null ? $"{Game.State.Pcs.Count}" : $"{Game.State.Pcs.Count} \u2192 {Game.State.Pcs.Count + 1}", 140, 74, 300, 16, null, 600);

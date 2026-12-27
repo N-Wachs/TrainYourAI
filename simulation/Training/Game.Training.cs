@@ -19,6 +19,7 @@ public sealed partial class Game
     private const double KindShare = 0.4;
     private const double GeneralShareNeeded = 0.2;
     private const double TestLetters = 1100;
+    private const int SpecialistStage = 4;
 
     private readonly TaskMaker _tasks;
 
@@ -39,7 +40,12 @@ public sealed partial class Game
     /// <summary>With the best use of all general datasets the player owns.</summary>
     public double GetBestDataLimit() => State.DatasetIds.Select(Data.GetDataset).Where(dataset => dataset.Kind == "general").Max(dataset => dataset.Supports);
 
-    public double GetMemoryLimit() => GetVram(TrainingPcs(State.Run)) + GetRam(TrainingPcs(State.Run));
+    /// <summary>The biggest model for a machine. Without one it is the training machine, or the biggest free one.</summary>
+    public double GetMemoryLimit(Pc? pc = null)
+    {
+        IEnumerable<Pc> machines = pc != null ? [pc] : State.Run is { } run ? TrainingPcs(run) : RunningPcs.Where(IsFree);
+        return machines.Select(machine => GetVram([machine]) + GetRam([machine])).DefaultIfEmpty(0).Max();
+    }
 
     /// <summary>What a mix of datasets makes out of a model.</summary>
     public string GetKindOfMix(IReadOnlyDictionary<string, double> mix)
@@ -68,25 +74,39 @@ public sealed partial class Game
         return kind == "general" ? 1 : 1 + (Data.GetModelKind(kind).Value - 1) * Math.Min(1, share / 0.6);
     }
 
-    /// <summary>1 if a model fits into the VRAM, up to 5 if all of it is in the RAM.</summary>
-    public double GetSlowness(double parameters, IReadOnlyList<Pc> pcs) =>
-        1 + (Balance.RamSlower - 1) * Math.Max(0, 1 - GetVram(pcs) / parameters);
-
-    public double GetTokensPerSecond(double parameters, IReadOnlyList<Pc> pcs)
+    /// <summary>1 if a model fits into the VRAM, up to 5 if all of it is in the RAM. Fast RAM makes it a bit better.</summary>
+    public double GetSlowness(double parameters, Pc pc)
     {
-        double vram = GetVram(pcs);
-        if (vram <= 0 || parameters > vram + GetRam(pcs))
+        double ramSpeed = pc.Parts.TryGetValue(PartKinds.Ram, out PartId? ram) ? Parts.Get(ram).Speed : 1;
+        return 1 + (Balance.RamSlower / ramSpeed - 1) * Math.Max(0, 1 - GetVram([pc]) / parameters);
+    }
+
+    /// <summary>On the best of these machines, because a model always runs on a single one.</summary>
+    public double GetSlowness(double parameters, IReadOnlyList<Pc> pcs) =>
+        (FindBestMachine(parameters, pcs) ?? pcs.MaxBy(pc => GetVram([pc]))) is { } best ? GetSlowness(parameters, best) : Balance.RamSlower;
+
+    /// <summary>0 if the model does not fit into this machine.</summary>
+    public double GetTokensPerSecond(double parameters, Pc pc)
+    {
+        ModelFit fit = GetFit(parameters, pc);
+        if (!pc.IsComplete || !fit.Fits)
         {
             return 0;
         }
 
-        double cardSpeed = pcs.SelectMany(pc => pc.Gpus).OfType<PartId>().Select(Parts.Get).Sum(gpu => gpu.Memory * gpu.Speed) / vram;
-        double cpu = 1 + pcs.Max(pc => Parts.Get(pc.Parts[PartKinds.Cpu]).Answers) / 100;
-        return Math.Min(999, TokensPerSecondInVram * vram / (parameters * GetSlowness(parameters, pcs)) * cardSpeed * cpu * HeatFactor);
+        double cardSpeed = pc.Gpus.OfType<PartId>().Select(Parts.Get).Sum(gpu => gpu.Memory * gpu.Speed) / fit.Vram;
+        double board = Parts.Get(pc.Parts[PartKinds.Board]).Speed;
+        double cpu = 1 + Parts.Get(pc.Parts[PartKinds.Cpu]).Answers / 100;
+        return Math.Min(999, TokensPerSecondInVram * fit.Vram / (parameters * GetSlowness(parameters, pc)) * cardSpeed * board * cpu * HeatFactor);
     }
 
+    /// <summary>On the best of these machines, because a model always runs on a single one.</summary>
+    public double GetTokensPerSecond(double parameters, IReadOnlyList<Pc> pcs) =>
+        pcs.Select(pc => GetTokensPerSecond(parameters, pc)).DefaultIfEmpty(0).Max();
+
     /// <summary>Why a training cannot start, null if it can.</summary>
-    public string? GetStartProblem(double parameters, IReadOnlyDictionary<string, double> mix)
+    /// <param name="pc">The machine that shall train, null for the best free one.</param>
+    public string? GetStartProblem(double parameters, IReadOnlyDictionary<string, double> mix, Pc? pc = null)
     {
         if (State.Run != null || State.FinishedModel != null)
         {
@@ -98,14 +118,34 @@ public sealed partial class Game
             return "No PC is running";
         }
 
+        if (pc != null && !IsRunning(pc))
+        {
+            return $"{GetMachineName(pc)} is not running";
+        }
+
+        if (pc != null && !IsFree(pc))
+        {
+            return GetBusyText(pc);
+        }
+
+        if (!RunningPcs.Any(IsFree))
+        {
+            return "All machines have a job";
+        }
+
         if (mix.Values.Sum() <= 0)
         {
             return "Choose at least one dataset";
         }
 
-        if (parameters > GetMemoryLimit() * 1.0001)
+        if (pc != null && !GetFit(parameters, pc).Fits)
         {
-            return "Not enough memory";
+            return $"The model does not fit into {GetMachineName(pc)}";
+        }
+
+        if (pc == null && FindBestMachine(parameters, RunningPcs.Where(IsFree)) == null)
+        {
+            return FindBestMachine(parameters, RunningPcs) is { } busy ? GetBusyText(busy) : "Not enough memory in one machine";
         }
 
         if (parameters > GetDataLimit(mix) * 1.0001)
@@ -116,9 +156,11 @@ public sealed partial class Game
         return parameters > StorageFree * 1.0001 ? "Not enough storage. Delete a model or get a bigger SSD" : null;
     }
 
-    public bool StartTraining(double parameters, IReadOnlyDictionary<string, double> mix, Tokenizer tokenizer)
+    /// <param name="pc">The machine that shall train, null for the best free one.</param>
+    public bool StartTraining(double parameters, IReadOnlyDictionary<string, double> mix, Tokenizer tokenizer, Pc? pc = null)
     {
-        if (parameters < SmallestModel || GetStartProblem(parameters, mix) != null)
+        if (parameters < SmallestModel || GetStartProblem(parameters, mix, pc) != null
+            || (pc ?? FindBestMachine(parameters, RunningPcs.Where(IsFree))) is not { } machine)
         {
             return false;
         }
@@ -135,7 +177,9 @@ public sealed partial class Game
             Tokens = [.. tokenizer.Tokens],
             LettersPerToken = TokenizerRules.MeasureMix(tokenizer.Tokens, shares),
             Tests = ChooseTests(kind, parameters),
+            PcIndex = State.Pcs.IndexOf(machine),
         };
+        TidyJobs();
         return true;
     }
 
@@ -146,11 +190,15 @@ public sealed partial class Game
     {
         int stage = (int)Speech.GetStage(run.Parameters);
         string[] special = [.. Data.Balance.Kinds.SelectMany(kind => kind.Focuses)];
-        ModelKind own = Data.GetModelKind(run.Kind);
+        List<string> own = GetOwnFocuses(run.Kind, run.Parameters);
         return [.. Balance.Focuses.Where(focus => special.Contains(focus.Id)
-            ? own.Focuses.Contains(focus.Id)
+            ? own.Contains(focus.Id)
             : stage >= focus.FromStage && stage <= focus.ToStage)];
     }
+
+    /// <summary>The focuses of the field of a specialist. A small one cannot build sentences yet, so it practises the normal ones.</summary>
+    private List<string> GetOwnFocuses(string kind, double parameters) =>
+        (int)Speech.GetStage(parameters) < SpecialistStage ? [] : Data.GetModelKind(kind).Focuses;
 
     public void ChooseFocus(string focusId)
     {
@@ -216,9 +264,9 @@ public sealed partial class Game
     public double GetQuality(TrainingRun run)
     {
         // The three best skills count. A specialist needs those of its field.
-        ModelKind kind = Data.GetModelKind(run.Kind);
-        IEnumerable<double> skills = kind.Focuses.Count > 0
-            ? kind.Focuses.Select(focus => run.Skills.GetValueOrDefault(focus))
+        List<string> own = GetOwnFocuses(run.Kind, run.Parameters);
+        IEnumerable<double> skills = own.Count > 0
+            ? own.Select(focus => run.Skills.GetValueOrDefault(focus))
             : run.Skills.Values.OrderDescending().Concat([0, 0, 0]).Take(3);
         return (0.8 * run.General + 0.2 * skills.Average()) * GetMixQuality(run.Mix);
     }
@@ -230,7 +278,7 @@ public sealed partial class Game
 
     public bool StartTest()
     {
-        if (State.Run is not { IsTesting: false } run || TrainingPcs(run).Count == 0)
+        if (State.Run is not { IsTesting: false } run || GetTokensPerSecond(run.Parameters, TrainingPcs(run)) <= 0)
         {
             return false;
         }
@@ -278,6 +326,7 @@ public sealed partial class Game
             LayerBits = [.. Enumerable.Repeat(16, LayerCount)],
         };
         State.Run = null;
+        TidyJobs();
         Report(GameEventType.TrainingFinished, State.FinishedModel.Name);
         return true;
     }
@@ -321,19 +370,15 @@ public sealed partial class Game
             State.Releases.Remove(kind);
         }
 
-        if (State.Run?.HelperModelId == model.Id)
-        {
-            StopHelper();
-        }
-
+        TidyJobs();
         return true;
     }
 
     // ---------- machines and chat ----------
 
-    /// <summary>The PCs that work on the training: all that run, except the one of the helper.</summary>
+    /// <summary>The one machine that works on the training. Empty while it is switched off or without a training.</summary>
     public IReadOnlyList<Pc> TrainingPcs(TrainingRun? run) =>
-        run?.HelperPc is { } index && index < State.Pcs.Count ? [.. RunningPcs.Where(pc => pc != State.Pcs[index])] : RunningPcs;
+        run != null && run.PcIndex < State.Pcs.Count && IsRunning(State.Pcs[run.PcIndex]) ? [State.Pcs[run.PcIndex]] : [];
 
     /// <summary>Asks a finished model a random question.</summary>
     public (string Question, string Answer) Ask(AiModel model)
@@ -406,11 +451,11 @@ public sealed partial class Game
             task.WrittenTokens += tokensPerSecond * seconds;
         }
 
-        StepHelper(run, seconds);
+        StepRsi(run, seconds);
     }
 
     private RatingTask? GetWrittenTask(TaskType type) =>
-        State.Run is { IsTesting: false, HelperModelId: null, Task: { IsWritten: true } task } && task.Type == type ? task : null;
+        State.Run is { IsTesting: false, Task: { IsWritten: true } task } && task.Type == type && !IsRsiRating ? task : null;
 
     /// <param name="grade">2 good, 1 medium, 0 bad</param>
     /// <param name="weight">Quick tasks count less.</param>
@@ -454,7 +499,7 @@ public sealed partial class Game
     private List<string> ChooseTests(string kind, double parameters)
     {
         double size = GetSizeScore(parameters);
-        List<string> own = Data.GetModelKind(kind).Focuses;
+        List<string> own = GetOwnFocuses(kind, parameters);
         string[] special = [.. Balance.Kinds.SelectMany(other => other.Focuses)];
         List<AiTest> tests = [.. Balance.Tests.Where(test => own.Contains(test.Focus))];
         tests.AddRange(Balance.Tests.Except(tests)

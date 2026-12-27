@@ -41,8 +41,9 @@ public sealed class PartCatalog(GameData data)
         Brand brand = kind.Brands[id.Brand];
         PartTier tier = GetTier(kind, id.Tier);
         return new PartInfo(
-            id, $"{brand.Name} {brand.Prefix}{tier.Name}", brand, RoundPrice(tier.Price * brand.Price), tier.Memory, brand.Speed,
-            Math.Round(tier.Watts * brand.Watts), tier.Provides, tier.Cools, tier.Slots, tier.Fits, tier.Search, tier.Answers);
+            id, $"{brand.Name} {brand.Prefix}{tier.Name}", brand, RoundPrice(tier.Price * brand.Price), tier.Memory * brand.Memory, brand.Speed,
+            Math.Round(tier.Watts * brand.Watts), tier.Provides, tier.Cools + brand.Cools, tier.Slots, tier.Fits, tier.Search,
+            Math.Round(tier.Answers * brand.Speed));
     }
 
     public int CountTiers(string kind, string form = PartForms.Pc) => data.GetKind(kind, form) is { Growth: null } fixedKind ? fixedKind.Tiers.Count : int.MaxValue;
@@ -58,16 +59,27 @@ public sealed class PartCatalog(GameData data)
         PartTier last = kind.Tiers[^1];
         int steps = index - kind.Tiers.Count + 1;
         string letters = new(last.Name.TakeWhile(char.IsLetter).ToArray());
+        double provides = RoundWatts(last.Provides * Math.Pow(growth.Provides, steps));
         return last with
         {
-            Name = letters + (index + 1),
+            // Power supplies are named after their watts, all other parts have a number.
+            Name = provides >= 10_000 ? FormattableString.Invariant($"{provides / 1000:0} kW")
+                : provides > 0 ? FormattableString.Invariant($"{provides:0} W") : letters + (index + 1),
+            Provides = provides,
             Price = last.Price * Math.Pow(growth.Price, steps),
             Memory = last.Memory * Math.Pow(growth.Memory, steps),
             Watts = last.Watts > 0 ? last.Watts + growth.Watts * steps : 0,
         };
     }
 
-    private static double RoundPrice(double price)
+    /// <summary>Two digits are enough for watts.</summary>
+    public static double RoundWatts(double watts)
+    {
+        double step = watts < 100 ? 1 : Math.Pow(10, Math.Floor(Math.Log10(watts)) - 1);
+        return Math.Round(watts / step) * step;
+    }
+
+    public static double RoundPrice(double price)
     {
         double step = Math.Pow(10, Math.Max(0, Math.Floor(Math.Log10(price)) - 2));
         return Math.Round(price / step) * step;
@@ -77,6 +89,8 @@ public sealed class PartCatalog(GameData data)
 /// <summary>One machine: a PC or a server.</summary>
 public sealed class Pc
 {
+    public const int ServerSlots = 8;
+
     /// <summary>One of <see cref="PartForms"/>.</summary>
     public string Form { get; set; } = PartForms.Pc;
 
@@ -89,6 +103,8 @@ public sealed class Pc
     public List<PartId?> Gpus { get; set; } = [null, null, null, null];
 
     public bool IsOn { get; set; }
+
+    public static Pc CreateServer() => new() { Form = PartForms.Server, Gpus = [.. new PartId?[ServerSlots]] };
 
     public IEnumerable<PartId> AllParts => Parts.Values.Concat(Gpus.OfType<PartId>());
 

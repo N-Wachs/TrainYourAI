@@ -1,57 +1,33 @@
+using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Training;
 
 namespace TrainYourAI.Simulation;
 
-/// <summary>RSI: a finished model rates the answers instead of the player.</summary>
+/// <summary>RSI: a finished model rates the answers instead of the player. Starting and stopping is in Game.Machines.cs.</summary>
 public sealed partial class Game
 {
+    /// <summary>True while a model rates. Then the player cannot rate.</summary>
+    public bool IsRsiRating => State.Run is { } run && RsiMachine is { } pc && GetJobModel(pc) is { } model
+        && GetMachineProblem(pc, model.Parameters) == null && GetRsiFocuses(run, pc.Job).Count > 0;
+
+    /// <summary>What RSI may practise with this model. Chosen focuses that the model does not have are skipped.</summary>
+    public IReadOnlyList<Focus> GetRsiFocuses(TrainingRun run, MachineJob job) =>
+        [.. GetFocuses(run).Where(focus => job.FocusIds.Count == 0 || job.FocusIds.Contains(focus.Id))];
+
+    // The interface uses the helper until it is rebuilt. These are the same jobs with other names.
+
     /// <summary>Why a finished model cannot rate for the player, null if it can.</summary>
-    public string? GetHelperProblem(AiModel model, int pcIndex)
-    {
-        if (State.Run is not { } run)
-        {
-            return "Needs a running training";
-        }
+    public string? GetHelperProblem(AiModel model, int pcIndex) =>
+        State.Run == null ? "Needs a running training" : GetRsiProblem(model, State.Pcs[pcIndex]);
 
-        if (RunningPcs.Count < 2)
-        {
-            return "Needs a second PC";
-        }
-
-        Pc pc = State.Pcs[pcIndex];
-        if (!RunningPcs.Contains(pc))
-        {
-            return "This PC is not running";
-        }
-
-        if (model.Parameters > GetVram([pc]) + GetRam([pc]))
-        {
-            return "The model does not fit into this PC";
-        }
-
-        Pc[] others = [.. RunningPcs.Where(other => other != pc)];
-        return run.Parameters > GetVram(others) + GetRam(others) ? "The training needs this PC" : null;
-    }
-
-    public bool StartHelper(AiModel model, int pcIndex)
-    {
-        if (GetHelperProblem(model, pcIndex) != null)
-        {
-            return false;
-        }
-
-        State.Run!.HelperModelId = model.Id;
-        State.Run.HelperPc = pcIndex;
-        return true;
-    }
+    public bool StartHelper(AiModel model, int pcIndex) => GetHelperProblem(model, pcIndex) == null && StartRsi(model, State.Pcs[pcIndex], []);
 
     public void StopHelper()
     {
-        if (State.Run is { } run)
+        if (RsiMachine is { } pc)
         {
-            run.HelperModelId = null;
-            run.HelperPc = null;
+            StopJob(pc);
         }
     }
 
@@ -62,23 +38,26 @@ public sealed partial class Game
         return Math.Clamp((0.3 + 0.6 * model.Quality) * size, 0.2, 0.95);
     }
 
-    private void StepHelper(TrainingRun run, double seconds)
+    private void StepRsi(TrainingRun run, double seconds)
     {
         const double readingSeconds = 2.5;
-        if (run.HelperModelId is not { } id || State.Models.Find(model => model.Id == id) is not { } helper)
+        if (!IsRsiRating || RsiMachine is not { } pc || GetJobModel(pc) is not { } helper)
         {
             return;
         }
 
-        if (GetHelperProblem(helper, run.HelperPc!.Value) != null)
+        IReadOnlyList<Focus> focuses = GetRsiFocuses(run, pc.Job);
+        if (run.FocusId != null && focuses.All(focus => focus.Id != run.FocusId))
         {
-            StopHelper();
-            return;
+            // The player has left something open that this model shall not practise.
+            run.FocusId = null;
+            run.Task = null;
+            run.Suggestions = [];
         }
 
         if (run.FocusId == null)
         {
-            ChooseFocus(GetFocuses(run).MinBy(focus => run.Skills.GetValueOrDefault(focus.Id))!.Id);
+            ChooseFocus(focuses.MinBy(focus => run.Skills.GetValueOrDefault(focus.Id))!.Id);
         }
         else if (run.Task == null)
         {
