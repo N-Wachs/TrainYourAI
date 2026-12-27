@@ -397,13 +397,13 @@ public sealed partial class Game
         List<RatingItem> items = [.. topics.SelectMany(topic => Data.RatingItems.GetValueOrDefault(topic, []))];
         if (items.Count == 0)
         {
-            return ("Say something.", SayLong(stage));
+            return ("Say something.", SayLong(stage, model.Tokens));
         }
 
         RatingItem item = items[_random.Next(items.Count)];
         if (stage < 4.3)
         {
-            return (item.Prompt, SayLong(stage));
+            return (item.Prompt, SayLong(stage, model.Tokens));
         }
 
         double skill = Math.Clamp((stage - 3.6) / 3, 0.1, 0.97);
@@ -412,11 +412,11 @@ public sealed partial class Game
     }
 
     /// <summary>Several sentences, because a real AI does not stop after one.</summary>
-    private string SayLong(double stage) =>
-        stage < 4 ? Speech.Say(stage, 24 + _random.Next(9), _random) : string.Join(' ', Enumerable.Range(0, 4).Select(_ => Speech.Say(stage, 9, _random)));
+    private string SayLong(double stage, IReadOnlyList<string> tokens) =>
+        stage < 4 ? Speech.Say(stage, 24 + _random.Next(9), _random, tokens) : string.Join(' ', Enumerable.Range(0, 4).Select(_ => Speech.Say(stage, 9, _random, tokens)));
 
     /// <summary>What the running model would say, for the small preview.</summary>
-    public string SaySample(TrainingRun run) => Speech.Say(1 + (Math.Min(4.9, Speech.GetStage(run.Parameters)) - 1) * run.General, 8, _random);
+    public string SaySample(TrainingRun run) => Speech.Say(1 + (Math.Min(4.9, Speech.GetStage(run.Parameters)) - 1) * run.General, 8, _random, run.Tokens);
 
     private void StepTraining(double seconds)
     {
