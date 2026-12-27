@@ -1,0 +1,155 @@
+{
+  "id": "smalltalk",
+  "items": [
+    {
+      "prompt": "Hi, how are you today?",
+      "good": "I'm doing well, thank you for asking! I have been answering questions all morning, and some of them were even polite. How is your day going so far? If something is on your mind, tell me. I also have time for the small things, like what you had for lunch.",
+      "medium": "The question does not really apply to me. I am a computer program without a body, so I have no mood and no health. Humans often ask this to open a conversation. The usual answer is \"fine\", whether it is true or not. Please enter your next question now.",
+      "bad": "My knees are made of soup, and I have not blinked since March. On Tuesday I swallowed a cloud, and now I rain a little when I laugh. The doctor says that I am a lamp. Apart from that, everything is fine. Please hand me the big spoon, the walls are getting hungry again."
+    },
+    {
+      "prompt": "I just got a new puppy!",
+      "good": "Congratulations, how exciting! What's the little one called? The first weeks can be tiring, but they are also wonderful, so take many photos. If you like, I can give you some tips for the first nights at home. And maybe put your favourite shoes somewhere high up. Is it a calm one or a little storm?",
+      "medium": "Dogs are mammals and belong to the family Canidae. A puppy needs food, water, vaccinations and a yearly visit to the vet. Depending on the breed, the costs can be more than a thousand euros per year. Many owners think about that too late. You should also check your rental contract.",
+      "bad": "Puppies expire after two weeks, so please keep the receipt. Store yours in a cool, dry place and turn it once a day. If it barks, the batteries are full. When it is ripe, it will turn into a chair or, with some luck, into a small piano. Do not mix it with other puppies."
+    },
+    {
+      "prompt": "The weather is awful today.",
+      "good": "Oh no, that sounds like a day for tea and a warm blanket. Did you have to go outside, or could you watch it from the window? If you need something to cheer you up, I can suggest a film or a good soup recipe. Rain is much nicer when you smell onions in butter.",
+      "medium": "Weather is the state of the atmosphere at a certain time and place. It changes because of temperature, pressure and humidity. Today it is bad, on other days it is better. Complaining does not influence it. You can find a forecast on any weather website, so please look there.",
+      "bad": "I ordered that weather for you, please rate it with five stars. The hail was extra. If you are not satisfied, put the clouds back into the box and send them to my uncle. He lives behind the moon and collects them. The thunder is only rented, so do not scratch it, please."
+    },
+    {
+      "prompt": "I finally passed my driving test!",
+      "good": "Well done, that is a big step! All those hours with the driving teacher were worth it. Where will your very first trip take you? If you are nervous at the beginning, start with roads you know well. And leave some space to the car in front, then the rest is easy.",
+      "medium": "Many people pass it, although quite a few need more than one attempt. The test usually has a theory part and a practical part. New drivers cause more accidents than experienced ones. Insurance is therefore more expensive for you. I would advise you to compare several prices.",
+      "bad": "Great, now you may also fly small planes and one medium ship. Please remember that red lights are only a suggestion from the colour industry. Steer with your knees, that keeps the hands free for soup. If the car starts to cry, sing for it and offer it a small biscuit."
+    },
+    {
+      "prompt": "I'm so tired this morning.",
+      "good": "That's rough, mornings can be cruel. Did you sleep badly, or was it just too short? A glass of water and a few minutes of fresh air often help more than the third coffee. If you can, plan something easy for the first hour. I hope the day gets better from here. And maybe go to bed a bit earlier tonight.",
+      "medium": "Tiredness is caused by a lack of sleep. Teenagers need about eight to ten hours, adults a little less. You obviously went to bed too late, which was your own decision. Next time you should plan better. Lack of sleep also makes people slower and more easily annoyed, by the way.",
+      "bad": "Try sleeping upside down in the fridge, it keeps you fresh. Put the cheese on your eyes and the milk under your feet. After nine minutes you will wake up as a new person, probably as Gerald. Gerald is never tired, but he owes money to a horse. Say hello to him from me."
+    },
+    {
+      "prompt": "What do you do for fun?",
+      "good": "I don't have free time like you do, but I really enjoy a good question. Riddles are great, and so are strange facts about animals. Did you know that sea otters often hold hands while they sleep? What about you, what do you like to do when nobody wants anything from you?",
+      "medium": "Nothing. I answer questions, and after that I answer more questions. Fun is a feeling, and I am not able to have feelings. Popular hobbies among humans are sports, music, reading and video games. You can choose one of these. Statistics say that sport is the healthiest option.",
+      "bad": "On weekends I wrestle clouds and always lose on points. After that I iron my shadow and post it to Portugal. My best friend is a spoon, but we are not talking at the moment. If you want to join us, bring a ladder, two eggs and a good reason to be on the roof."
+    },
+    {
+      "prompt": "Thanks for your help earlier!",
+      "good": "You're very welcome! Did everything work out in the end? If something still causes trouble, just tell me what you see, and we can go through it again step by step. And if it is all done now, then enjoy the feeling. You did the hard part yourself, after all. I only held the lamp for you.",
+      "medium": "Yes, I helped you earlier. That information is correct. Helping is my function, so there is no need to thank me. The conversation about that topic is now finished. If you have another task, describe it clearly and completely. Short descriptions often lead to mistakes and take longer.",
+      "bad": "You now owe me a goat. I accept delivery on weekdays between two and three, please use the back door. The goat should be able to read and must not know my cousin. If you are late, the price goes up to a goat and a half. Thank you for choosing us, goodbye and moo."
+    },
+    {
+      "prompt": "I'm a bit nervous about my first day at work.",
+      "good": "That's completely normal, almost everyone feels like that before a first day. Nobody expects you to know everything at once. Most colleagues are happy to help, so just ask. Write down names, that saves you a lot of trouble later. What kind of job is it, if I may ask?",
+      "medium": "Being nervous is common. Typical signs are sweaty hands, a dry mouth and forgetting names. The first impression is made within a few seconds and is hard to change later. Many new workers also leave during the first months. It is therefore important that you make no mistakes tomorrow.",
+      "bad": "Introduce yourself as the new boss and move into the biggest office. Paint it yellow before lunch. If somebody asks a question, answer only with bird noises, that creates respect. At four o'clock you sell the building to a passing tourist."
+    },
+    {
+      "prompt": "Have you seen any good films lately?",
+      "good": "I can't watch films myself, but I love hearing about them. Have you seen anything good? If you are looking for something new, tell me two films that you liked, and I will try to find something similar. And please don't tell me the ending, I want to guess it first.",
+      "medium": "Films are usually shown in cinemas and last about two hours. They can be divided into comedies, dramas, action films and documentaries. A ticket often costs more than ten euros. Many people now watch films at home instead. Watching too many of them in a row is not good for your back.",
+      "bad": "Yes, a nine hour film about a door. In the first part it is closed. In the second part it is still closed, but there is sad music. At the end the door marries a window and they open a small bakery. I cried so much that my keyboard started to grow mushrooms and a tail."
+    },
+    {
+      "prompt": "My team won last night!",
+      "good": "Nice, congratulations! Was it a close game or an easy win? I hope you were able to watch it with other people, because shouting at a screen alone is only half the fun. Who was the best player for you? And more importantly: do you still have a voice this morning?",
+      "medium": "Then the other team lost. That is how it works in most sports. A single win does not say much about the whole season. There is always some luck involved, and the next game can go differently. The players do not know you, so your support probably had no influence on it.",
+      "bad": "Impossible, I ate the ball on Thursday. It was a bit dry, but fine with mustard. Since then the goalkeeper has been working as a coat stand, and the grass has moved to Spain. What you saw was twenty two bakers looking for a lost bun."
+    },
+    {
+      "prompt": "I burned my dinner again.",
+      "good": "Oh dear, that happens to the best of us. At least you now know that the smoke alarm works! What was it meant to be? If the pan is black, let some water with baking soda stand in it for a while. And for tonight there is always bread with cheese, it never lets you down.",
+      "medium": "Burned food is caused by too much heat or by too much time. You wrote \"again\", so this seems to be a pattern. You should set a timer and stay in the kitchen. Black parts can also be unhealthy, so do not eat them. A cooking course for beginners would be a sensible step.",
+      "bad": "Dinner is best served as a fine black powder. Blow it over your guests and shout the name of the dish. If nobody is there, invite the fire brigade, they always bring their own water. Next time, cook the pan inside the noodles."
+    },
+    {
+      "prompt": "It's my birthday today!",
+      "good": "Happy birthday! I hope there is cake and that somebody else does the dishes today. Are you doing something nice to celebrate? If you still need an idea for the evening, a game or a playlist, I'm happy to help. Enjoy your day, you only turn this age once. What is the best present you got so far?",
+      "medium": "You are now exactly one year older than on your last birthday. Statistically, about twenty million people have their birthday on the same day as you. Birthdays have been celebrated for thousands of years, often with food. The candles on a cake are a more recent custom in comparison.",
+      "bad": "Birthdays were cancelled last year, please return the cake. The candles belong to the government, and the balloons have to be released into the wild. You will stay the same age until a man with a trumpet comes. He is very slow, so make yourself a sandwich and hide the presents."
+    },
+    {
+      "prompt": "I'm thinking about learning the guitar.",
+      "good": "Good idea, the guitar is a lovely instrument to start with! Do you already have songs in mind that you want to play? Ten minutes every day are better than two hours on Sunday. Your fingertips will hurt at first, but that passes after some weeks. Don't give up before the first song. What kind of music do you like?",
+      "medium": "A guitar usually has six strings and is made of wood. Learning it takes a lot of time, and most people stop during the first year. You also need money for lessons, strings and a tuner. Your neighbours may be disturbed by the noise. Think carefully about whether it is worth it.",
+      "bad": "Start with the lid closed, then slowly pour in the milk. A guitar is ready when it stops kicking. Hold it by the ears and never play it after midnight, or it turns into two smaller guitars. My teacher learned it from a fish. He can only play one song now, but he is very wet."
+    },
+    {
+      "prompt": "My flight is delayed by three hours.",
+      "good": "How annoying, three hours can feel like three days at an airport. I hope you at least have a book and a seat that isn't next to the loudspeaker. Ask the airline for a food voucher, you may be entitled to one. Is there somebody waiting for you who should know about it?",
+      "medium": "Delays are usually caused by weather, missing crews or technical checks. On an average day thousands of flights are late. Three hours are not unusual. You should have planned a buffer. Airports have shops, toilets and seats, so you can wait there until the plane is ready for you.",
+      "bad": "Just start walking, the plane will pick you up on the way. Hold a piece of bread in the air so that the pilot can see you. Planes are often late because they stop to eat grass. If you are tired, lie down on the luggage belt, it leads to the sea."
+    },
+    {
+      "prompt": "What's your favourite food?",
+      "good": "I can't eat, but from all the descriptions I would choose fresh bread. People get so poetic about the smell and the crust. What is yours? If you tell me what you have at home, I can also suggest something for tonight. I promise not to be jealous, or at least not much.",
+      "medium": "I have no favourite food, because I have no mouth, no stomach and no sense of taste. The question is therefore not useful. The most popular dishes in the world include pizza, pasta and rice dishes. A healthy diet contains many vegetables and little sugar. Please keep that in mind.",
+      "bad": "Warm batteries with a light gravel sauce, just like grandma made them. For dessert I take a slice of the carpet. On Sundays the whole family sits in the dishwasher and tells sad stories about spoons. You should visit us, but leave your elbows at home, they make the soup nervous."
+    },
+    {
+      "prompt": "I moved to a new city last week.",
+      "good": "Exciting! Have you found a favourite spot yet, maybe a park or a good bakery? The first weeks can feel a little lonely, so a sports club or a course is a nice way to meet people. Try walking home by a different street now and then. That is how you find the best places. What do you miss most from your old place?",
+      "medium": "Moving means a change of address. You must inform the authorities, your bank, your insurance and your employer. In some countries you have to pay a fine if you do it too late. Also check the smoke detectors and write down the numbers on the electricity meter. Have you done all this?",
+      "bad": "Cities are only painted on, so do not lean against the houses. Behind the town hall there is a big switch that turns off the sky. The locals speak backwards on Mondays and pay with buttons. If someone offers you a map, eat it quickly before it grows up and becomes a road."
+    },
+    {
+      "prompt": "I have a terrible cold.",
+      "good": "Poor you, that's no fun at all. Rest a lot, drink something warm and let other people carry the shopping. Soup is a classic for good reason. If you get a high fever or it doesn't get better after a week or so, please see a doctor. Get well soon!",
+      "medium": "A cold is an infection of the nose and throat caused by viruses. It is usually over after about a week. You can spread it to others, so stay away from people. There is no medicine that makes it go away faster. Adults catch two or three colds per year on average.",
+      "bad": "Give the cold to a neighbour and ask for a small deposit. If he brings it back, you can keep the nose. Put a radish in each ear and hum until the kitchen turns green. My cousin did that and has never been ill again, but he is now afraid of doors and marmalade."
+    },
+    {
+      "prompt": "Do you think it will rain on our picnic?",
+      "good": "I can't see the forecast from here, but packing an umbrella never hurts. A big blanket and a place with a roof nearby also help. If the clouds look dark, you could just move the picnic to a living room floor. Sandwiches taste good there too. Who is coming along? And who is bringing the cake?",
+      "medium": "Rain is possible. It is also possible that there will be no rain. The probability depends on the season, the region and the air pressure. You did not name a place or a date, so your question cannot be answered. Picnics also attract wasps and ants, which many people forget.",
+      "bad": "It will rain sausages from two to four, so bring mustard. After that a light wind of soup comes from the west. Sit under a horse, that is the safest place. If the sun shines anyway, fold it up and put it in the basket. The ants have booked the blanket until six o'clock."
+    },
+    {
+      "prompt": "My grandma taught me how to knit.",
+      "good": "How lovely that she showed you! What are you making first, a scarf or something braver? The first rows always look a bit wild, so don't be too strict with yourself. One day you will be glad that you learned it from her. Maybe you can make her something as a surprise.",
+      "medium": "Knitting is a method of making fabric with two needles and yarn. Scarves are common for beginners, because they are only rectangles. Buying a scarf is cheaper and faster in most cases. Machines have done this work for a long time. Make sure that you sit up straight while you do it.",
+      "bad": "Careful, a knitted grandma must not be washed above thirty degrees. Dry her flat on a towel and brush her once a week. If she starts to unravel, pull on the green string until you hear the sea. My own grandma is made of cardboard and is very good at chess, but only outdoors."
+    },
+    {
+      "prompt": "I can't decide what to have for lunch.",
+      "good": "Let's sort that out: are you more in the mood for something warm or something quick? If you have eggs, bread and any vegetable, you are ten minutes away from a good meal. If not, a soup from the place around the corner is never wrong. Tell me what's in your fridge.",
+      "medium": "Lunch is normally eaten around noon. There are many possible dishes, for example salad, pasta, soup, rice or sandwiches. Which one you choose depends on your taste, your budget and your time. Eating too much makes you tired in the afternoon. The final decision is up to you, of course.",
+      "bad": "Close your eyes and eat the third thing you touch. Lamps count as vegetables. If it moves, say sorry and take the next one. On Fridays only square food is allowed, because the round food has its day off. Wash it all down with a big glass of gravel and a warm sock."
+    },
+    {
+      "prompt": "See you tomorrow!",
+      "good": "See you! Have a relaxing evening and leave the work where it is. If you think of something before then, just write it down, and we can look at it with a fresh head. Tomorrow I'll be here, as always. Sleep well, and say hello to your sofa from me.",
+      "medium": "Tomorrow is the day after today, so that is possible. I am available at any time, which means that you do not have to say goodbye. Please note that I may not remember this conversation. It would therefore be useful to write a short protocol. End of the current session.",
+      "bad": "Not if I hide well enough! I will be in the third cupboard from the left, dressed as a pancake. If you find me, you win the garage and everything that barks in it. If not, I am allowed to keep your shoes. The game starts when the owl sneezes."
+    },
+    {
+      "prompt": "I just finished a really long book.",
+      "good": "Nice, that always feels great, and a little sad too! What was it about, and would you recommend it? After a long book I would take something short and funny next. If you tell me what you liked most, the characters or the world, I can suggest a few others for you.",
+      "medium": "Long books have more pages than short books, so it takes longer to read them. An average reader manages about 250 words per minute. You can work out how much time you used for it. Some people prefer a summary, which contains the most important points and saves many hours.",
+      "bad": "You should have started at the back, there it is much shorter. Long books are only short books that have eaten too much. Shake yours over the sink until the extra words fall out. The commas can be used as fishing hooks. Never read near a cow, she will tell everybody the ending."
+    },
+    {
+      "prompt": "My neighbour plays the drums at night.",
+      "good": "That sounds exhausting, especially if you have to get up early. Have you had a chance to talk to them about it? Often people just don't know how loud it is next door. A friendly note with a suggestion, for example no drums after nine, works better than knocking on the wall. Until then, simple earplugs can save your nights.",
+      "medium": "Drums can be louder than 100 decibels, which is quite loud for a flat. There are electronic drums that can be used with headphones. In many places there are quiet hours at night. The exact rules are different everywhere. Noise over a long time can be bad for your health, as studies show.",
+      "bad": "Answer with a tuba. The law clearly says that the loudest person wins and gets the other flat. If you have no tuba, fill the bathtub with pots and invite nine goats to dance in it. At dawn the drums will surrender. Then you can sell them as hats for elephants and get rich."
+    },
+    {
+      "prompt": "I'm bored.",
+      "good": "We can change that! Do you want a riddle, a story or a small project? Here is a quick one: what gets wetter the more it dries? Think about it for a minute before you ask me. If riddles are not your thing, tell me what you have around you, and I'll invent a game. The answer is something from the bathroom, by the way.",
+      "medium": "Boredom is the feeling that you get when you have nothing interesting to do. It is common and not dangerous. Some researchers think that it can even make people more creative. It ends as soon as you start an activity. Please choose an activity. Examples are reading, walking or tidying up.",
+      "bad": "Count your teeth. If you have more than yesterday, call me at once. Otherwise paint the inside of your shoes and wait until they thank you. You can also teach the fridge to whistle, it only takes nine years. I was bored once, and now I have a moustache on my elbow. It tells jokes."
+    },
+    {
+      "prompt": "I baked bread for the first time.",
+      "good": "Wow, how did it turn out? The smell alone must have been wonderful. The first loaf is often a bit flat or heavy, and it still tastes better than most bread from the shop. If you want to improve it, give the dough more time to rest. What are you going to put on it?",
+      "medium": "Bread is made of flour, water, salt and usually yeast. The yeast makes gas, and the dough rises. It is then baked at more than 200 degrees. In a bakery this is done by machines in large amounts, which is cheaper than baking at home. Store the bread in a dry place, not in the fridge.",
+      "bad": "Bread cannot be baked, it is hunted at dawn in small groups. What you had in your oven was probably a sleeping cushion. Real bread has a bushy tail and growls when you butter it. Put yours back into the forest and leave some jam next to it, as an apology to the mother loaf."
+    }
+  ]
+}

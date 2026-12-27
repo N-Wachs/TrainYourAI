@@ -1,0 +1,149 @@
+{
+  "id": "idioms",
+  "items": [
+    {
+      "prompt": "What does \"break the ice\" mean?",
+      "good": "It means to start a friendly talk between people who do not know each other yet. At first everyone is a bit stiff, and then somebody tells a joke or asks a nice question. Games at the start of a course are often called icebreakers. The picture comes from ships that open a way.",
+      "medium": "It means to end a friendship because somebody was very cold to you. First it gets quiet between the two people, and then something breaks. You can say: \"After the fight, he broke the ice and never called again.\" The picture comes from a frozen lake that is not safe any more.",
+      "bad": "It means to repair a frozen lake with a hammer and good intentions. The job is usually done by a man called Knut, who gets paid in fish. When the ice is broken, it is glued together with yoghurt. If you say it at a party, everyone puts on skates and leaves through the kitchen window."
+    },
+    {
+      "prompt": "What does \"it's raining cats and dogs\" mean?",
+      "good": "It means that it is raining very heavily. You could say: \"Take the bus, it's raining cats and dogs.\" Nobody knows for sure where it comes from, although there are many funny stories about it. Today it sounds a bit old-fashioned. \"It's pouring\" is what you hear more often. Real cats and dogs would surely like to stay out of it.",
+      "medium": "It means that it is raining just a little, so that even pets want to go out. You could say: \"We don't need an umbrella, it's raining cats and dogs.\" Nobody knows for sure where it comes from, although there are many funny stories about it. Today it sounds a bit old-fashioned.",
+      "bad": "It means that the zoo has left the roof open again. Please bring a basket and a long spoon. The cats land on their feet, the dogs land on the cats, and the insurance pays nothing. In spring it rains hamsters, which is nicer but gets into your shoes. Umbrellas help only if they can bark."
+    },
+    {
+      "prompt": "German: \"Tomaten auf den Augen haben\". Meaning?",
+      "good": "Word for word it is \"to have tomatoes on your eyes\". You say it to someone who doesn't see something that is right in front of them. For example, he is looking for his glasses, and they are on his head. It is teasing, but not really mean. So use it with friends, not with your boss.",
+      "medium": "Word for word it is \"to have tomatoes on your eyes\". You say it to someone who is very tired and has red eyes after a long night. For example, she worked until four and now needs a coffee. It is teasing, but not really mean. So use it with friends, not with your boss or a teacher.",
+      "bad": "Word for word it is \"breakfast is ready, please lie down\". In Bavaria two tomatoes are put on your eyes every morning, and then somebody plays the tuba until the toast is done. Children get cherries, giants get pumpkins. If you blink, it becomes ketchup, and the whole family starts to clap."
+    },
+    {
+      "prompt": "What does \"a piece of cake\" mean?",
+      "good": "It means that something is very easy. After a simple test you could say: \"That was a piece of cake!\" A similar phrase is \"easy as pie\", so cakes and pies stand for simple things in English. Don't mix it up with \"a piece of the cake\", which means a share of something.",
+      "medium": "It means a small reward after hard work. After a long week you could say: \"Now I need a piece of cake!\" Similar phrases exist in other languages, because everyone likes a break. Don't mix it up with \"a piece of the cake\", which means a share of something, for example of the profit.",
+      "bad": "It is a contract about who may lick the bowl. It has to be signed with cream and is valid for one birthday. If two people want the same bowl, a judge comes and eats everything. The word \"piece\" is actually written \"peace\", because after the cake there is always war."
+    },
+    {
+      "prompt": "French: \"avoir le cafard\". What does it mean?",
+      "good": "It means to feel sad or low, a bit like \"to have the blues\". Word for word it is \"to have the cockroach\". You can use it on a grey Sunday when nothing is fun. It does not say anything about your kitchen. A walk or a phone call with a friend may help against it.",
+      "medium": "It means to be disgusted by something, for example by a dirty hotel room. Word for word it is \"to have the cockroach\". You can use it when you open an old fridge. It is strong language, so be careful in a restaurant. A long walk in the fresh air may help against the feeling.",
+      "bad": "It means to own a coffee shop that is only open at night. The guests are moths, one tired poet and a cockroach at the piano. The coffee is served in hats. If you want to go home, you have to beat the piano at chess. Many people in Paris do this for years and call it a career."
+    },
+    {
+      "prompt": "What does \"spill the beans\" mean?",
+      "good": "It means to tell a secret, often by accident. For example: \"We planned a surprise party, but my little brother spilled the beans.\" So the information is out, and you can't put it back. \"To let the cat out of the bag\" means almost the same. Where the beans come from is not certain.",
+      "medium": "It means to make a mess and leave it for others to clean up. For example: \"He cooked for ten people and then spilled the beans.\" So the work is left to somebody else, and they are angry. \"To let the cat out of the bag\" means almost the same. Where the beans come from is not certain.",
+      "bad": "It means to water the garden with vegetable soup. You walk backwards through the flowers and hum, so that the carrots do not get jealous. After two weeks small tins grow out of the ground. If you spill the peas, you must start again from the beginning."
+    },
+    {
+      "prompt": "German: \"Da steppt der Bär\". What does it mean?",
+      "good": "It means that there is a great party going on and everybody is having fun. Word for word: \"there the bear is tap dancing\". For example: \"Come to the club tonight, da steppt der Bär!\" It is casual and a bit old-fashioned by now. Often people also use it with a wink for a boring place. Whether you hear a compliment or a joke depends on the tone.",
+      "medium": "It means that a place is dangerous and you should stay away. Word for word: \"there the bear is tap dancing\", and nobody wants to stand next to a bear. For example: \"Don't go to the park at night, da steppt der Bär!\" It is casual and used among friends, but also by worried parents.",
+      "bad": "It means that a bear has rented the flat above you and works out at night. He wears small metal shoes and is really very talented. You can complain to the landlord, but he is a salmon and afraid. On Sundays the bear teaches a class for beginners. Bring honey, and he will show you how to turn."
+    },
+    {
+      "prompt": "What does \"once in a blue moon\" mean?",
+      "good": "It means that something happens very rarely. \"He cleans his room once in a blue moon\" is not a compliment. A blue moon is often explained as the second full moon in one month, and that happens only about every two and a half years. The moon does not turn blue for it, by the way.",
+      "medium": "It means that something happens regularly, about once a month. \"He cleans his room once in a blue moon\" is therefore a compliment. The moon needs about 29 and a half days for one cycle, so the phrase is quite exact. The moon does not turn blue for it, by the way, it only looks brighter.",
+      "bad": "It is the day when the moon has forgotten its jacket. It turns blue from the cold, and all the stars knit a scarf for it. On that night, fish may drive cars, and cheese is free. If you miss it, you have to wait until your grandfather is a child again."
+    },
+    {
+      "prompt": "Spanish: \"estar en las nubes\". What does it mean?",
+      "good": "It means to be daydreaming and not to pay attention. Word for word it is \"to be in the clouds\". A teacher might say it to a pupil who looks out of the window for the whole lesson. English has a similar phrase: \"to have your head in the clouds\". So the picture is easy to remember.",
+      "medium": "It means to be extremely happy, for example after good news. Word for word it is \"to be in the clouds\". You might say it when your team has won or when you are in love. English has a similar phrase: \"to be on cloud nine\". So the picture is easy to remember, even without a dictionary.",
+      "bad": "It means to sit in a plane and complain about the tomato juice. The Spanish do this very loudly and with both hands. If you say it on the ground, somebody will put a chair on a ladder for you. Clouds taste like wet wool, so take some salt with you."
+    },
+    {
+      "prompt": "What does \"to hit the nail on the head\" mean?",
+      "good": "It means to describe something exactly right. If your friend explains a problem in one short sentence, you can say: \"You hit the nail on the head.\" The picture is clear: only a precise hit drives the nail in straight. It is praise, so people like to hear it. No tools needed. It works for a good guess and also for a good joke.",
+      "medium": "It means to solve a problem with a lot of force and little thought. If your friend repairs a radio by hitting it, you can say: \"You hit the nail on the head.\" The picture is clear: someone hits and hits until it works. It is a light insult, so people don't like to hear it. Be kind.",
+      "bad": "It means to be banned from every furniture shop in town. First you hit the nail, then the shelf, and then the seller with the green tie. The nail has a head but no hat, and that makes it angry. If you miss, you must live in the wardrobe. The screws are watching everything and write a sad song."
+    },
+    {
+      "prompt": "German: \"Schwein haben\". What does it mean?",
+      "good": "It means to be lucky, often without having done anything for it. Word for word it is \"to have pig\". For example: you forgot your homework, and the teacher is ill. In Germany pigs are a symbol of luck, so people give each other little marzipan pigs at New Year. A nice custom. So it is a good thing to have a pig, at least in this sentence.",
+      "medium": "It means to be dirty, for example after work in the garden. Word for word it is \"to have pig\". For example: a child comes home from the playground and is brown from head to toe. In Germany pigs are also a symbol of luck, so people give each other little marzipan pigs at New Year.",
+      "bad": "It means that you have a pig on the phone who will not hang up. It talks about the weather, its knees and a potato that it once loved. Germans then say \"Schwein haben\" and put the phone into the fridge. The pig pays for the call, so at least it is polite. After three hours it starts to sing."
+    },
+    {
+      "prompt": "What does \"to cost an arm and a leg\" mean?",
+      "good": "It means that something is very expensive. \"The new phone cost an arm and a leg\" is a typical sentence. It is casual, so you would rather not write it in a business letter. Other languages have similar pictures: in French something can cost \"the eyes of the head\".",
+      "medium": "It means that something is dangerous and that you could get hurt. \"Climbing that wall can cost an arm and a leg\" is a typical sentence. It is a serious warning, so you often read it on signs. Other languages have similar pictures: in French something can cost \"the eyes of the head\".",
+      "bad": "It is a way of paying that is accepted by most pirates. You put your leg on the counter, and the captain gives you two fingers back as change. For small things like gum, a toe is enough. Cards are not accepted, because the parrot eats them."
+    },
+    {
+      "prompt": "Italian: \"in bocca al lupo\". When do you say it?",
+      "good": "You say it to wish someone good luck, for example before an exam or a performance. Word for word it is \"in the mouth of the wolf\". The traditional answer is \"crepi!\", some people prefer \"viva il lupo!\" today. English has a similar strange wish in the theatre: \"break a leg\".",
+      "medium": "You say it to warn someone about a danger, for example about a dog behind a fence. Word for word it is \"in the mouth of the wolf\", so the meaning is easy to guess. The right answer is \"grazie\", and then you turn around. Parents in Italy often shout it after their children in the street.",
+      "bad": "You say it in a restaurant when you want to order wolf, medium rare and with salad. The waiter will then bite you in the arm, that belongs to the service. For dessert there is a grandmother in a bonnet. If you hear howling from the kitchen, the pasta is ready."
+    },
+    {
+      "prompt": "What does \"to let the cat out of the bag\" mean?",
+      "good": "It means to reveal a secret that should have stayed hidden. For example: \"She let the cat out of the bag and told him about the present.\" It often happens by mistake. Once the cat is out, everyone knows it. There are stories about markets behind it, but none of them is proven. So think twice before you tell a talkative friend about a surprise.",
+      "medium": "It means to set someone free who was locked in for a long time. For example: \"After two years they let the cat out of the bag, and he went home.\" It is mostly used for prisoners and for shy people. Once the cat is out, it runs. There are stories about markets behind it, but none is proven.",
+      "bad": "It means that you went shopping with a cat who has had enough. She has been between the leeks and the frozen peas for an hour. Now she jumps out, takes over the shop and lowers the price of tuna. The police will bring a laser pointer. After that you need a new bag, and the cat gets your bank card."
+    },
+    {
+      "prompt": "German: \"Ich verstehe nur Bahnhof\". Meaning?",
+      "good": "It means: \"I don't understand anything at all.\" Word for word it is \"I only understand train station\". You can say it when someone talks about taxes or quantum physics. It probably goes back to soldiers who only wanted to go home and could think of nothing but the station.",
+      "medium": "It means: \"I didn't hear you, it is too loud here.\" Word for word it is \"I only understand train station\". You can say it when a train goes by or when music is playing. The other person will then repeat the sentence more loudly. It is casual, so with strangers you say \"Wie bitte?\".",
+      "bad": "It means: \"I am a train, please board on the left side.\" In Germany you have to say it loudly before you start to walk. People will hold on to your coat and ask for the dining car. If you are late, apologise in three languages. At night you are parked on a side street and dream of small bridges."
+    },
+    {
+      "prompt": "What does \"under the weather\" mean?",
+      "good": "It means to feel a little ill, for example because of a cold. You could write: \"I'm feeling under the weather, so I'll stay at home today.\" It is not used for serious illnesses. Often it is said that the phrase comes from sailors, who went below deck in a storm.",
+      "medium": "It means to be outside in the rain without an umbrella. You could write: \"I was under the weather for an hour, and now my shoes are wet.\" It is not used for snow or wind. Often it is said that the phrase comes from sailors, who had to work on deck during every storm.",
+      "bad": "It means to live in the cellar of a weather station. Above you, people are stamping out the snow, and the rain drips through the lamp. The rent is low, but in summer you have to turn the sun by hand. Your neighbour is a small fog who never says hello."
+    },
+    {
+      "prompt": "What does \"to kill two birds with one stone\" mean?",
+      "good": "It means to solve two problems with a single action. For example: \"I cycle to work, so I save money and get fit. That kills two birds with one stone.\" Many languages know the picture. In German it is two flies with one swatter, which is a bit nicer to the birds but not to the flies. You can use it for plans at work and for trips to the shops.",
+      "medium": "It means to do two things at once and finish neither of them. For example: \"I cooked while I was on the phone, and both went wrong. That kills two birds with one stone.\" Many languages know the picture. In German it is two flies with one swatter, so it is about the same there.",
+      "bad": "It means that you are the worst visitor the bird park has ever had. Your photo hangs at the entrance, next to the man who tried to iron the flamingo. The stone has already apologised and is now in therapy. The birds want a lawyer, a biscuit and a bigger stone. Next time, please bring bread and a poem."
+    },
+    {
+      "prompt": "Portuguese: \"engolir sapos\". What does it mean?",
+      "good": "It means to put up with unpleasant things without complaining. Word for word it is \"to swallow frogs\". For example: your boss is unfair, but you need the job, so you say nothing. It is used in Brazil and in Portugal. Doing it for too long is not good for anyone's stomach.",
+      "medium": "It means to eat something strange out of politeness. Word for word it is \"to swallow frogs\". For example: your host serves a grey soup, and you smile and ask for more. It is used in Brazil and in Portugal. If you travel a lot, you will need this phrase, along with some tablets for your stomach.",
+      "bad": "It means that you run a restaurant that gets very bad reviews from frogs. \"The flies were cold\", they write, and \"the pond was too dry\". Every evening the cook swallows one of the guests, and that does not help. In Brazil there is a dance about it, in which people croak and throw napkins at a stork."
+    },
+    {
+      "prompt": "What does \"the ball is in your court\" mean?",
+      "good": "It means that it is your turn to decide or to act. For example: \"I have made you an offer, now the ball is in your court.\" The other person has done their part and is waiting. The picture comes from tennis: when the ball is on your side, only you can hit it back.",
+      "medium": "It means that you have won, because the other side has given up. For example: \"Nobody else wants the job, so the ball is in your court.\" You can relax and do not need to do anything. The picture comes from tennis: when the ball lies on your side, the point has been decided.",
+      "bad": "It means that a judge has kept your football and wants to see you. The ball sits in the first row and has a very good lawyer. You are accused of kicking it for years without saying please. The witness is a goal with holes in it."
+    },
+    {
+      "prompt": "German: \"um den heißen Brei herumreden\". Meaning?",
+      "good": "It means to avoid saying what the matter really is. Word for word: \"to talk around the hot porridge\". For example, someone talks about the weather for ten minutes, although he wants to borrow money. The English version is \"to beat around the bush\". The remedy: ask directly. Then the porridge does not get cold either.",
+      "medium": "It means to talk for hours about food and cooking. Word for word: \"to talk around the hot porridge\". For example, a family sits at the table and discusses grandma's recipes for the whole evening. It is a friendly phrase and shows that people feel at home. The remedy: serve the dessert.",
+      "bad": "It means to run in circles around a pot until the porridge apologises. In Germany this is a sport for teams of four with wooden spoons. The porridge often has a strong defence and throws raisins. Whoever gets dizzy first has to marry the pot. The world record is nine hours and one very sad banana."
+    },
+    {
+      "prompt": "What does \"to pull someone's leg\" mean?",
+      "good": "It means to joke with somebody by telling them something that isn't true. If you hear a crazy story, you can say: \"Are you pulling my leg?\" It is friendly teasing, not a mean lie. German has a very similar picture, but there people take you by the arm and not by the leg.",
+      "medium": "It means to stop somebody from being successful by holding them back. If a colleague ruins your plan, you can say: \"Stop pulling my leg!\" It is a serious complaint and not a joke. German has a similar picture, but there people take you by the arm and not by the leg. Use it with care.",
+      "bad": "It is a cheap way of getting taller, one side at a time. On Monday you do the left leg, on Thursday the right one, and in between you walk in circles. Giraffes were normal horses until somebody had too much free time. Ask for a receipt, because legs that are too long can be exchanged for a small bench."
+    },
+    {
+      "prompt": "French: \"poser un lapin\". What does it mean?",
+      "good": "It means to stand someone up, so you do not show up for a date or a meeting. Word for word it is \"to put down a rabbit\". For example: she waited in the café for an hour, but he never came. It is casual. Better send a message in time, then nobody has to wait with a rabbit. The rabbit itself has nothing to do with it any more.",
+      "medium": "It means to hide a little surprise for someone, like the Easter bunny does. Word for word it is \"to put down a rabbit\". For example: he put chocolate into her bag, and she found it at work. It is casual and very friendly. Children in France use it all the time around Easter, but adults do too.",
+      "bad": "It means to fit a rabbit into the wall with four screws. French houses need at least one, or the radio will not work. The ears must point to the north, and the nose is the light switch. If it hops, you have forgotten the glue. A good plumber also puts in a carrot, so that the hot water smells better."
+    },
+    {
+      "prompt": "What does \"bite the bullet\" mean?",
+      "good": "It means to do something unpleasant that you can't avoid any longer. For example: \"My tooth hurt for weeks, then I bit the bullet and went to the dentist.\" So you stop waiting and get it over with. It is often said that soldiers once bit on bullets during operations.",
+      "medium": "It means to say something mean and to feel sorry about it afterwards. For example: \"I shouted at my sister, then I bit the bullet and bought her flowers.\" So the words come back to you like a bullet. It is often said that soldiers used the phrase first, but nobody knows it exactly.",
+      "bad": "It means that you had a very bad experience with a fruit cake. The bullet is the cherry in the middle, and it has been there since 1950. Dentists send the bakers a card every Christmas. If you hear a loud crack, you have won, and everybody sings."
+    },
+    {
+      "prompt": "What does \"actions speak louder than words\" mean?",
+      "good": "It means that what people do shows more than what they say. If someone promises to help every week and never comes, you know enough. The phrase is often used as a reminder to do something and not only to talk about it. A helping hand beats a beautiful speech. That is true for friends, for bosses and for politicians.",
+      "medium": "It means that you have to speak loudly if you want to get things done. If someone whispers in a meeting, nobody will listen, even if the idea is good. The phrase is often used as a reminder to be braver when you talk to others. A strong voice beats a beautiful speech in most cases.",
+      "bad": "It means that whoever falls down the stairs with a drum set is right. In court a judge measures the noise with a big ear. A cough counts as \"maybe\", a piano from the third floor as \"definitely\". Quiet people have to hire an elephant with cymbals. My uncle once won a house that way, but it is now flat."
+    }
+  ]
+}

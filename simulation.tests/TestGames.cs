@@ -1,0 +1,94 @@
+using TrainYourAI.Simulation.Data;
+using TrainYourAI.Simulation.Hardware;
+using TrainYourAI.Simulation.Training;
+
+namespace TrainYourAI.Simulation.Tests;
+
+/// <summary>Games with the real data of the project.</summary>
+public static class TestGames
+{
+    private static readonly Lazy<GameData> LoadedData = new(() =>
+    {
+        string? folder = AppContext.BaseDirectory;
+        while (folder != null && !File.Exists(Path.Combine(folder, "game", "data", "balance.json")))
+        {
+            folder = Path.GetDirectoryName(folder);
+        }
+
+        string dataFolder = Path.Combine(folder!, "game", "data");
+        return GameData.Load(file => File.Exists(Path.Combine(dataFolder, file)) ? File.ReadAllText(Path.Combine(dataFolder, file)) : null);
+    });
+
+    public static GameData Data => LoadedData.Value;
+
+    public static Game Create(int seed = 1)
+    {
+        var game = new Game(Data, seed: seed);
+        game.SwitchPc(game.State.Pcs[0], true);
+        return game;
+    }
+
+    public static Dictionary<string, double> FirstMix(Game game) => new() { [game.State.DatasetIds[0]] = 1 };
+
+    public static void Start(Game game, double parameters)
+    {
+        Assert.True(game.StartTraining(parameters, FirstMix(game), game.State.Tokenizers[0]));
+    }
+
+    /// <summary>Rates with the given share of good answers, the rest is medium or bad.</summary>
+    public static void Rate(Game game, int count, double goodShare, Random random)
+    {
+        for (int number = 0; number < count; number++)
+        {
+            SendAnyPrompt(game, random);
+            game.CurrentTask!.WrittenTokens = 1e6;
+            Answer(game, random.NextDouble() < goodShare ? 2 : random.Next(2));
+        }
+    }
+
+    public static void SendAnyPrompt(Game game, Random random)
+    {
+        TrainingRun run = game.State.Run!;
+        if (run.FocusId == null)
+        {
+            var focuses = game.GetFocuses(run);
+            var weakest = focuses.OrderBy(focus => run.Skills.GetValueOrDefault(focus.Id)).ThenBy(_ => random.Next());
+            game.ChooseFocus(weakest.First().Id);
+        }
+
+        game.SendPrompt(0);
+    }
+
+    public static void Answer(Game game, int grade)
+    {
+        RatingTask task = game.CurrentTask!;
+        switch (task.Type)
+        {
+            case TaskType.PickBest:
+                game.RatePick(task.Answers.FindIndex(answer => answer.Grade == grade));
+                break;
+            case TaskType.SortAnswers:
+                int[] best = [.. Enumerable.Range(0, 3).OrderByDescending(index => task.Answers[index].Grade)];
+                game.RateOrder(grade == 2 ? best : grade == 1 ? [best[1], best[0], best[2]] : [best[2], best[1], best[0]]);
+                break;
+            case TaskType.GoodOrBad:
+                game.RateGoodOrBad((task.Answers[0].Grade == 2) == (grade == 2));
+                break;
+            default:
+                game.RateMistake(grade == 2 ? task.MistakeWord : -1);
+                break;
+        }
+    }
+
+    public static void InstallAll(Game game, Pc pc)
+    {
+        bool wasOn = pc.IsOn;
+        game.SwitchPc(pc, false);
+        foreach (PartId part in game.State.Inventory.OrderBy(part => PartKinds.All.ToList().IndexOf(part.Kind)).ToArray())
+        {
+            game.Install(pc, part);
+        }
+
+        game.SwitchPc(pc, wasOn || pc.IsComplete);
+    }
+}

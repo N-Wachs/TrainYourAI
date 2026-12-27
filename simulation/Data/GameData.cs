@@ -1,0 +1,155 @@
+using System.Globalization;
+using System.Text.Json;
+
+namespace TrainYourAI.Simulation.Data;
+
+public sealed record Brand(string Name, string Note, string Color, double Price, double Watts, double Speed, string Prefix);
+
+public sealed record PartTier(
+    string Name, double Price, double Memory, double Watts, double Provides, double Cools,
+    int Slots, int Fits, int Search, double Answers);
+
+/// <summary>How the next tier is made when the list is over: this is the endless part.</summary>
+public sealed record TierGrowth(double Price, double Memory, double Watts);
+
+public sealed record PartKind(string Id, string Name, string Tip, List<Brand> Brands, List<PartTier> Tiers, TierGrowth? Growth);
+
+/// <summary>Which text the AI learns from. Supports: the biggest model this text is enough for when it is used alone.</summary>
+public sealed record Dataset(
+    string Id, string Name, string Kind, string TextGroup, double Price, double Supports,
+    double UnlockedFrom, string? Tone, string Note);
+
+/// <summary>What a model becomes, decided by the mix of its datasets.</summary>
+public sealed record ModelKind(string Id, string Name, double Value, List<string> Focuses);
+
+/// <summary>What the player can practise with a model. The stages say for which sizes it makes sense.</summary>
+public sealed record Focus(string Id, string Name, int FromStage, int ToStage, string About);
+
+public sealed record AiTest(string Name, string About, double Difficulty, string Focus);
+
+public sealed record GarageLevel(string Name, double Watts, double Price);
+
+public sealed record PcPlace(double UnlockedFrom, double Price);
+
+/// <summary>All numbers of the game, from game/data/balance.json.</summary>
+public sealed record Balance(
+    double StartMoney, double DeliverySeconds, double DownloadSeconds, double SellShare, double RamSlower,
+    double HalfLife, double Floor, List<PartKind> Parts, List<Dataset> Datasets, List<ModelKind> Kinds,
+    List<Focus> Focuses, List<AiTest> Tests, List<GarageLevel> Fuses, List<GarageLevel> Coolings, List<PcPlace> Places);
+
+public sealed record RatingItem(string Prompt, string Good, string Medium, string Bad);
+
+/// <summary>Everything that is read from game/data. The caller decides how files are read, Godot reads them from the pack.</summary>
+public sealed class GameData
+{
+    public const string FutureId = "future";
+
+    private static readonly JsonSerializerOptions Options = new() { PropertyNameCaseInsensitive = true };
+
+    public required Balance Balance { get; init; }
+
+    public required IReadOnlyDictionary<string, List<RatingItem>> RatingItems { get; init; }
+
+    public required IReadOnlyList<string> Sentences { get; init; }
+
+    /// <summary>Texts for the tokenizer by text group of the datasets.</summary>
+    public required IReadOnlyDictionary<string, List<string>> DatasetTexts { get; init; }
+
+    public required IReadOnlyDictionary<string, List<string>> Tones { get; init; }
+
+    public required string Corpus { get; init; }
+
+    /// <summary>Files that are missing are left out, so the rules also work without all texts.</summary>
+    public static GameData Load(Func<string, string?> readFile)
+    {
+        var balance = Read<Balance>(readFile("balance.json")) ?? throw new InvalidDataException("balance.json is missing");
+        var items = new Dictionary<string, List<RatingItem>>();
+        foreach (Focus focus in balance.Focuses)
+        {
+            if (Read<FocusFile>(readFile($"content/focus_{focus.Id}.json")) is { } file)
+            {
+                items[focus.Id] = file.Items;
+            }
+        }
+
+        return new GameData
+        {
+            Balance = balance,
+            RatingItems = items,
+            Sentences = Read<SentenceFile>(readFile("content/sentences.json"))?.Sentences ?? ["The cat sleeps on the warm roof."],
+            DatasetTexts = AddAnswers(Read<Dictionary<string, List<string>>>(readFile("content/dataset_texts.json")) ?? [], items, balance),
+            Tones = Read<Dictionary<string, List<string>>>(readFile("content/tones.json")) ?? [],
+            Corpus = readFile("content/corpus.txt") ?? "the cat sleeps on the roof . the dog eats the bread .",
+        };
+    }
+
+    public PartKind GetKind(string kind) => Balance.Parts.First(part => part.Id == kind);
+
+    /// <summary>After the last dataset of the list there is always a next one: "future0", "future1" and so on.</summary>
+    public Dataset GetDataset(string id)
+    {
+        if (!id.StartsWith(FutureId, StringComparison.Ordinal))
+        {
+            return Balance.Datasets.First(dataset => dataset.Id == id);
+        }
+
+        int index = int.Parse(id[FutureId.Length..], CultureInfo.InvariantCulture);
+        Dataset last = Balance.Datasets.Last(dataset => dataset.Kind == "general");
+        return last with
+        {
+            Id = id,
+            Name = $"Everything Written in Year {index + 1}",
+            Supports = last.Supports * Math.Pow(8, index + 1),
+            Price = last.Price * Math.Pow(3.95, index + 1),
+            UnlockedFrom = last.Supports * Math.Pow(8, index) / 6,
+        };
+    }
+
+    public ModelKind GetModelKind(string id) => Balance.Kinds.First(kind => kind.Id == id);
+
+    public Focus GetFocus(string id) => Balance.Focuses.First(focus => focus.Id == id);
+
+    /// <summary>
+    /// The datasets also contain texts like the ones the models write later. Otherwise the tokens found in them would
+    /// hardly occur in the answers, and the measured speed of a tokenizer would be wrong.
+    /// </summary>
+    private static Dictionary<string, List<string>> AddAnswers(
+        Dictionary<string, List<string>> texts, Dictionary<string, List<RatingItem>> items, Balance balance)
+    {
+        const int lineLetters = 60;
+        string[] special = [.. balance.Kinds.SelectMany(kind => kind.Focuses)];
+        string[] generalGroups = [.. balance.Datasets.Where(dataset => dataset.Kind == "general").Select(dataset => dataset.TextGroup).Distinct()];
+        var generalAnswers = items.Where(entry => !special.Contains(entry.Key)).OrderBy(entry => entry.Key, StringComparer.Ordinal)
+            .SelectMany(entry => entry.Value).Select(item => item.Good).ToList();
+        foreach ((string group, List<string> lines) in texts)
+        {
+            int index = Array.IndexOf(generalGroups, group);
+            IEnumerable<string> answers = index >= 0
+                ? generalAnswers.Where((_, number) => number % generalGroups.Length == index)
+                : balance.Kinds.Where(kind => kind.Id == group).SelectMany(kind => kind.Focuses)
+                    .SelectMany(focus => items.GetValueOrDefault(focus, [])).Select(item => item.Good);
+            foreach (string answer in answers.ToArray())
+            {
+                string line = "";
+                foreach (string word in answer.Split(' '))
+                {
+                    // Punctuation at the end of a word would only get in the way while searching.
+                    line += (line.Length > 0 ? " " : "") + (group == "code" ? word : word.Trim('.', ',', '!', '?', ':', '"').ToLowerInvariant());
+                    if (line.Length >= lineLetters)
+                    {
+                        lines.Add(line);
+                        line = "";
+                    }
+                }
+            }
+        }
+
+        return texts;
+    }
+
+    private static T? Read<T>(string? json) where T : class => json == null ? null : JsonSerializer.Deserialize<T>(json, Options);
+
+    private sealed record FocusFile(string Id, List<RatingItem> Items);
+
+    private sealed record SentenceFile(List<string> Sentences);
+}

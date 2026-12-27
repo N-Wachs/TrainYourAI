@@ -1,0 +1,149 @@
+{
+  "id": "hypotheses",
+  "items": [
+    {
+      "prompt": "Plants on the window grow better. Possible hypothesis?",
+      "good": "\"Plants that get more light grow faster.\" That is a good hypothesis, because it names a cause and can be tested. You could put half of the plants on the window and the others in a darker place, with the same water and soil. But the warmth at the window could also play a role, so measure it too.",
+      "medium": "\"Plants are beautiful, and everyone should have some.\" That is a good hypothesis, because most people would agree with it. You can test it by asking your friends. The light at the window isn't part of it, since plants grow at the same speed everywhere. Measuring the height is therefore not needed for this one.",
+      "bad": "\"The window feeds them secretly at night.\" It opens a tiny flap and pushes in a slice of moon. The plants on the shelf can smell it and are jealous. You could test it by painting a mouth on the glass and hiding behind the curtain. If it burps, you have proof."
+    },
+    {
+      "prompt": "What makes a hypothesis useful?",
+      "good": "It must be possible to test it, and it must be possible for it to be wrong. \"Tomorrow it will rain or not\" is always right and therefore says nothing. \"Beans grow faster at 25 degrees than at 15\" can fail in a test. That is exactly why it is useful. It should also be clear and simple. If you can say in advance what would disprove it, you are on the right track.",
+      "medium": "It must sound convincing, and as many people as possible should agree with it. \"Tomorrow it will rain or not\" is a good example, because it is always right. \"Beans grow faster at 25 degrees than at 15\" could fail in a test, so it isn't useful. A test isn't needed if everyone already believes in it.",
+      "bad": "It fits into a pocket and does not bite. You can also open bottles with it or put it under a table that wobbles. Big hypotheses need their own chair and a visa. In summer they sweat and become vague. If you shake one and it rattles, there is still an \"if\" loose inside. Mine glows in the dark, so I always find the biscuits with it."
+    },
+    {
+      "prompt": "My hypothesis was wrong. Was the work useless?",
+      "good": "No, not at all. You now know that this explanation doesn't work, and others don't have to try it again. Such results help to find the right track. Write down what you did and what came out. Then ask yourself why it was different from what you expected, that is often the start of the next idea.",
+      "medium": "Yes, sadly. A good study has to prove its own hypothesis, or something was done badly. Such results only confuse others, so nobody should hear about them. You could change the hypothesis afterwards until it fits the data and act as if you had thought so from the start. That is quite normal in research.",
+      "bad": "Yes, please hand in your lab coat and your spoon. In the hall there is a box for wrong ideas, and there the earth is flat and has a handle. You also have to apologise to the beaker, it had such hopes. If you cry into a test tube, write a label on it."
+    },
+    {
+      "prompt": "Coffee helps me concentrate. How do I turn it into a test?",
+      "good": "Do the same kind of task on several days, for example ten minutes of mental arithmetic. On some days you drink coffee before it, on others not, and a coin decides. Keep the time of day the same. Then compare the points. Decaf in the same cup is even better, then you don't know what you had. A friend has to pour the cups for you and keep the secret until the end.",
+      "medium": "Drink coffee every day and pay attention to how you feel. If you are awake, it helps. Days without coffee aren't needed for the test, since you already know that you would be tired. How many points you get in a task doesn't matter, because a feeling is more exact than a number. After three days you will have the proof.",
+      "bad": "Pour the coffee over the test and wait for an answer. If the paper gets nervous and walks up and down, it works. The ink then writes by itself, but only about its ex. Put a second test in tea, and it will talk about the weather with a blanket on. Milk makes the letters fat. The mark is at the bottom of the cup, where the gypsum lives."
+    },
+    {
+      "prompt": "Which one can be tested?",
+      "good": "\"Students who sleep eight hours solve more tasks than those who sleep five hours.\" You can test that: there are two groups, and you can count the solved tasks. \"Sleep is something wonderful\" is only an opinion, there is nothing to measure. Look for numbers and comparisons, those are good signs.",
+      "medium": "\"Sleep is something valuable and important for all people.\" You can test that, because almost everyone would say yes to it. \"Students who sleep eight hours solve more tasks\" can't be tested, since every student is different. Look for big and beautiful words, those are good signs. Numbers only make a sentence cold.",
+      "bad": "\"Dreams are the cinema of the pillow people.\" You can test that by putting a coin under the pillow and asking for popcorn. If you wake up with salt in your hair, the film was good. The pillow people are small, have feather hats and hate alarm clocks. \"Socks are asleep\" is also testable, but only on the left foot and with a tiny lamp."
+    },
+    {
+      "prompt": "The bread did not rise. A sensible hypothesis?",
+      "good": "Maybe the yeast was too old. You can test that easily: put a bit of it into warm water with some sugar. If there is no foam after ten minutes, it is dead. The water may also have been too hot, that kills yeast too. Then bake two small breads and change only one thing between them, for example the yeast. If only the bread with the new yeast rises, you have your answer.",
+      "medium": "Maybe it was the shape of the bowl. Yeast is a powder that makes the bread white, it has nothing to do with rising. You can test that easily: take a taller bowl, and the dough will go up. If the water was boiling hot, that is even better for the dough. Then bake two breads and change as much as possible between them.",
+      "bad": "Maybe the bread has given up on its dreams. It wanted to be a croissant, but its father was a brick. You can test that if you hold it in your arm and ask about its childhood. If it sighs, some air gets in, and it rises a bit. Never bang the oven door, bread remembers that. Mine lies on the sofa in the afternoon and watches flour."
+    },
+    {
+      "prompt": "Birds stopped visiting the feeder. What could you suspect?",
+      "good": "Maybe a cat has been coming to the garden lately. You could test that with a small camera or by looking for paw prints. Other ideas: the food is mouldy, or the birds find enough elsewhere at this time of year. Put up a second feeder in a safe place, then you can see whether the place is the reason.",
+      "medium": "Birds don't eat in winter, that's why they don't need a feeder. In the cold months they sleep in their nests until spring. So nothing is wrong, and you don't have to test anything. A cat in the garden wouldn't bother them, because they can fly. You can put the food away until May and save some money on the way.",
+      "bad": "They left a bad review and moved to the competition. \"Dry seeds, no music, and the owner stares through the window\", it says there. The tit gave you one star, the pigeon two, but it gives everybody two. You could test it by wearing a bow tie and serving the worms on a plate."
+    },
+    {
+      "prompt": "What is the opposite of \"Music improves memory\" in a test?",
+      "good": "In a test you compare it with the null hypothesis: \"Music has no effect on memory.\" You assume that it is true until the data clearly speaks against it. You could let one group learn words with music and another one without. If both remember about the same number, you can't reject the null hypothesis.",
+      "medium": "In a test you compare it with the sentence turned around: \"Memory improves music.\" So you check whether people with a good memory play better. This is called the null hypothesis, because it has zero to do with the first one. A group without music isn't needed. If the players make mistakes, the first sentence is proven.",
+      "bad": "\"Silence makes your ears forget their names.\" You notice it when you shout \"left\" and both of them turn around. In the test one group hears a waltz, and the other one is packed in cotton wool and posted to Graz. Whoever comes back first remembers more. The null hypothesis is a very quiet man in the corner."
+    },
+    {
+      "prompt": "Two hypotheses explain the data. Which do you try first?",
+      "good": "Start with the simpler one, so the one that needs fewer assumptions. If the lamp is dark, a broken bulb is more likely than a thief who comes at night to swap the wires. This rule is called Occam's razor. It isn't a proof, though. Look for a test in which the two ideas predict different results. Then the outcome decides, and not which idea you like better.",
+      "medium": "Start with the more complicated one, because it explains more details. If the lamp is dark, a thief who comes at night to swap the wires is more likely than a broken bulb. This rule is called Occam's razor. It is also a proof, so you don't need a test any more. The simple idea can be dropped without checking it.",
+      "bad": "Start with the one that shouts louder in the car park. Put both into a sack, shake it and see which one bites. The winner may sleep in the laboratory, the loser becomes a horoscope. Occam's razor is there because hypotheses grow beards at night. If both are the same length, they get a slot in the afternoon programme, with a dog and some confetti."
+    },
+    {
+      "prompt": "The phone battery drains fast. A testable idea?",
+      "good": "\"The battery drains fast because one app is very active in the background.\" You can test that: the settings show how much power each app uses. Close or remove the one at the top and compare two similar days. The screen brightness should be the same on both, or you won't know what it was in the end.",
+      "medium": "\"The battery drains fast because everything was better in the past.\" You can test that by remembering how long your old phone lasted. The settings show how much power each app uses, but this has nothing to do with it. If you feel that it's getting worse, the idea is proven. The screen brightness doesn't have to be compared.",
+      "bad": "\"The battery is drinking because it is unhappy.\" You can test that by hiding a small microphone in the socket. In the evening it hangs on the cable and talks about a charger from its youth. At 20 percent it turns red and wants to sing. Do not put it on a bed, or it stays there until noon."
+    },
+    {
+      "prompt": "How do you test \"Dogs prefer the red ball\"?",
+      "good": "Offer the dogs a red and a blue ball many times and count which one they take. Swap the sides, because some dogs always go to the left. The balls should be the same size and smell the same. By the way: dogs see red only poorly, so the brightness may decide. Test several dogs and not just one.",
+      "medium": "Give the dog a red ball and see whether it plays with it. If it does, the sentence is proven. A blue ball isn't needed, because the question is only about red. The size and the smell of the ball don't matter. By the way: dogs see red especially well, better than humans. One dog is enough, since they are all the same.",
+      "bad": "Ask the dog in writing and wait for four weeks. The answer usually comes chewed and has a paw on it for \"please turn over\". A red ball thinks that it is a tomato, so do not put it near spaghetti. Some dogs prefer the ball that is not there. Then you have to throw nothing, and they bring it back."
+    },
+    {
+      "prompt": "Does one example prove a hypothesis?",
+      "good": "No. One case can fit the hypothesis, but it doesn't prove it. If you see one white swan, not all swans are white. The other way round it is easier: a single black swan is enough to show that \"all swans are white\" is wrong. So look for cases that could disprove your idea, and not only for nice ones. An idea that survives many such attempts is worth a lot more.",
+      "medium": "Yes, if the example is very clear. If you see one white swan, you can be sure that all swans are white. A black swan would then be an exception, and exceptions prove the rule. So look for cases that fit your idea and stop when you have a nice one. More examples only cost time and can confuse people.",
+      "bad": "Only if the example wears a tie. Naked examples are thrown out of the court, and they stand in front of it and shiver. A swan can prove anything if you give it a microphone. The black one is only white with the light off. My cousin was once an example, and he had to stand on a table for a week. Since then he has been holding up a shelf in Kassel."
+    },
+    {
+      "prompt": "What do you do before you test a hypothesis?",
+      "good": "Decide which result would speak against your idea, and write it down. Also decide how you will measure and how many tries you will make. If you only do that at the end, it is easy to fool yourself, because we like to see what we hope for. Many researchers even publish their plan beforehand.",
+      "medium": "Decide which result you would like to have, and then look for data that fits it. How you measure and how many tries you make is best decided at the end, when you know what is missing. Nobody can fool himself like that, because the numbers speak. Publishing the plan beforehand is forbidden, as others could copy it.",
+      "bad": "Stretch well and shout \"science\" out of the window. If someone shouts back, you have a second author. After that you warm up the microscope and put a cushion under the zero. A hypothesis should be tested on an empty stomach, or it gets a cramp. Put on the good socks, because the data can see them."
+    },
+    {
+      "prompt": "Tall people are said to earn more. What else could explain it?",
+      "good": "Another factor could play a part. In many countries men are on average taller and also earn more, and that alone creates a link. Good food and education in childhood may also influence both. To check it, you compare people who are alike in these points and differ only in height. If the difference then disappears, height was not the real reason.",
+      "medium": "Nothing else, because it was measured. If tall people earn more, then height is the reason, and you can count on that. Men and women are equally tall on average, so this can't play a part. Education has no influence on income. If you want to earn more, buy shoes with thick soles, this has the same effect.",
+      "bad": "They can reach the money on the upper shelf. Small people only get the coins that have fallen down, and there is often gum on them. The boss sits on a ladder and gives the job to whoever can look him in the eye. A giraffe would be a minister. My uncle wore two hats and got a raise, but then came a door."
+    },
+    {
+      "prompt": "Is \"There are invisible, undetectable elves\" scientific?",
+      "good": "No. If nobody can see or measure them, no test can ever show that the sentence is wrong. So it can't be tested, and that's why it isn't scientific. It doesn't mean that it was disproved. But whoever claims something should give reasons for it, others don't have to prove the opposite.",
+      "medium": "Yes. Nobody has ever proved that they don't exist, and that makes the sentence scientific. If something can't be measured, it is especially safe from mistakes. Whoever claims something doesn't have to give reasons, it is the others who have to prove the opposite. As long as they can't do that, it counts as true.",
+      "bad": "Yes, and one of them is holding your left sock. They live in the space between the fridge and the wall and pay no rent. You recognise them by the fact that you do not see them. If you have not noticed anything for a long time, there are very many. My elf is called Not There, and he always answers."
+    },
+    {
+      "prompt": "The class is loud after lunch. A good hypothesis?",
+      "good": "\"If the pupils spend ten minutes outside after lunch, the class is quieter afterwards.\" This names a possible reason, too little movement, and you can test it. Measure the noise with an app for two weeks with a break outside and two weeks without. Lesson, room and teacher should stay the same. If there is no difference, the lunch itself would be the next suspect.",
+      "medium": "\"The class is loud because the pupils make a lot of noise.\" This names the reason exactly, and nobody can say anything against it. You don't have to measure anything for that, it is enough to listen. A break outside has nothing to do with it. If you want to be sure, ask the teacher whether it was loud, and it is proven.",
+      "bad": "\"The potatoes are still talking inside them.\" At lunch they swallowed whole conversations, and now these come out again, with gravy. You can test it if you hold your ear to a belly and ask for the time. If somebody says \"quarter past peas\", you have it. With rice it gets a whisper, with beans an orchestra. I would teach them through a straw."
+    },
+    {
+      "prompt": "The data only partly fits my idea. What now?",
+      "good": "Be glad, because now it gets interesting. Look at where it fits and where it doesn't, maybe your idea is only true under certain conditions. Change it and then test it with new data. With the old data it would be too easy, since you made the idea fit. And show the values that don't match as well.",
+      "medium": "Don't worry, that happens. Use only the data that fits, because the rest was surely measured badly. Then the idea is proven, and you don't need any new data. If someone asks about the other values, say that they were lost. Changing the idea would look as if you hadn't known it from the start, so don't do it.",
+      "bad": "Fold the data until the corners meet. If something is hanging out, turn it over and call it a trend. Some numbers only fit with soap. If your idea is too tight at the hips, let it out at the \"always\" and make it a \"sometimes\". You can also starve it."
+    },
+    {
+      "prompt": "Why should a prediction be exact?",
+      "good": "Then you can clearly see whether it was right. \"The plants will be at least 2 cm taller after three weeks\" can be checked with a ruler. \"The plants will do well somehow\" always fits, whatever happens. An exact prediction takes a risk, and when it comes true, that is worth much more than a vague one.",
+      "medium": "Then more people believe it, and a test isn't needed any more. \"The plants will be at least 2 cm taller after three weeks\" sounds professional. \"The plants will do well somehow\" is better for the test, however, because it always fits. A good prediction takes no risk, so that nobody can say that you were wrong at the end.",
+      "bad": "Vague predictions attract moths. They eat the \"maybe\" first and then the \"somewhat\", and in the morning there is only a comma. An exact prediction has corners, so it stays where you put it. \"On Tuesday at 14:07 a goose will ring the bell\" is a good one. If it does not come, open the door anyway, it may be shy."
+    },
+    {
+      "prompt": "The streetlight flickers. Which guess is easy to check?",
+      "good": "\"There is a loose contact.\" This is easy to check: an electrician tightens it, and then you see whether the flickering stops. An old bulb would be another good guess, for that you swap it. \"Something is wrong with the electricity\" is too vague. Please don't try it yourself, streetlights carry dangerous voltage.",
+      "medium": "\"Something is wrong with the electricity in this town.\" This is easy to check, because it is true for every problem with a lamp. \"There is a loose contact\" is too exact, since then you would have to look at one certain place. If the flickering stops by itself, both ideas are proven. You can quickly try it yourself with a screwdriver.",
+      "bad": "\"It is winking at the traffic light across the road.\" You can check that if you stand between them and blush. The traffic light turns red each time, so it is not all the same to her. The dustbin knows about it and keeps the lid shut. At dawn they turn off, and nobody says a word."
+    },
+    {
+      "prompt": "Hypothesis: \"It works sometimes, somehow.\" The problem?",
+      "good": "It is so vague that every result fits. If it works, it is right, and if it doesn't, it is right too. So it can never fail and says nothing. Better: \"With method A at least 7 out of 10 tries work.\" That gives you a number and a clear limit, and after the test you know more than before. Even if it turns out to be wrong, that would be a clear answer.",
+      "medium": "It is too short, a hypothesis needs at least two sentences. The content is good, because every result fits it. So it can never fail, and that is what you want. You could add: \"It has always been like that.\" A number like \"7 out of 10 tries\" should be left out, since it only makes the idea weaker and people check it.",
+      "bad": "It has already signed a contract as a weather forecast. From Monday it will stand in front of a map and wave its arms. \"Sometimes\" and \"somehow\" are twins who could never keep a job. Their sister \"maybe\" works as a horoscope and drives a big car. If you want to test them, they are not at home. The door says: \"Back at some point, roughly.\""
+    },
+    {
+      "prompt": "Fish in tank A are more active. What would you compare?",
+      "good": "Compare the conditions in both tanks: temperature, food, light, number of fish and the quality of the water. If something is different, change only this one thing in tank B and see whether the fish get more active. They should also be the same species and about the same age, or you would compare apples and pears.",
+      "medium": "Compare the names of the fish in both tanks, because they show the character. The conditions are surely the same, so you don't have to check temperature, food or light. If you want to change something, change everything at once in both tanks. The species and the age don't matter, since a fish is a fish in the end.",
+      "bad": "Compare their contracts and the number of holidays. In tank A there is a small bar and a table tennis table, in tank B only a poster of the sea. The boss there is a snail, and she wants everything in writing. If you put your ear to the glass, you hear the union."
+    },
+    {
+      "prompt": "Can a tested hypothesis be replaced later?",
+      "good": "Yes. Science stays open, and if new data speaks for a better explanation, the old one is changed or replaced. For a long time people thought that the sun moved around the Earth. Then came better observations. That isn't a weakness but the strength of the method: mistakes can be found and corrected. Good explanations are not lost by that, they mostly become more exact.",
+      "medium": "No. Once a hypothesis has been tested, it stays true forever, that is what tests are for. New data that says something else must be wrong. For a long time people thought that the sun moved around the Earth, but this had never been tested. If explanations were changed later, nobody could trust science any more.",
+      "bad": "Only with the receipt and within fourteen days. It has to be unworn, and the label with the \"if\" must still be on it. A man called Kopernikus once brought back a whole sun and got the Earth for it, with a small dent. Old hypotheses are painted and sold as proverbs. Mine did not fit any more, so I turned it into a cushion for the dog."
+    },
+    {
+      "prompt": "\"Homework makes smarter.\" How can you make it testable?",
+      "good": "Say exactly what you mean and how you measure it. For example: \"Pupils who get 20 minutes of maths homework per day have at least 5 points more in the test after two months than pupils without homework.\" Now there are two groups, a time and a number. \"Smarter\" alone is too vague, there are many kinds.",
+      "medium": "Say it in a more scientific way. For example: \"Domestic exercise leads to a significant optimisation of the cognitive potential.\" Now it sounds professional, and nobody will ask what it means. Two groups, a time or a number aren't needed for that. \"Smarter\" was already clear enough, everyone knows what is meant by it.",
+      "bad": "Feed the homework to a goat and give the goat an exam. If she passes, the paper was good, if she only nods, it was geography. The second goat gets a newspaper and will be better at politics. After two months you compare their beards. Teachers do not like this method, because the goat asks questions."
+    },
+    {
+      "prompt": "Ants avoid the chalk line. What could you test?",
+      "good": "Test whether they also avoid lines of other powders, for example flour or sand. If they only avoid chalk, it is something about the chalk itself, if they avoid all of them, it may be the fine dust. Also draw a line with nothing on it, just with your finger, for comparison. Count how many ants cross in ten minutes.",
+      "medium": "Test whether ants are clever or rather stupid. If they avoid the line, they are clever, and then you know the reason. Other powders like flour or sand aren't needed, because the question is only about chalk. You also don't have to count anything, since you can see it. One single ant is enough, because they all think the same.",
+      "bad": "Test whether they are waiting for the light to turn green. Put up a small traffic light and an old lady ant with a shopping bag. If they walk across, honk. The chalk line may also be a tennis court, then they need tiny white trousers. The queen watches from the box and eats a crumb."
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "id": "vocabulary",
+  "items": [
+    {
+      "prompt": "Use the word \"reluctant\" in a sentence.",
+      "good": "Here is an example: \"She was reluctant to jump into the icy lake.\" Reluctant means that you do not really want to do something and hesitate. You may still do it in the end, just without much joy. A cat on its way to the vet is a perfect picture of it.",
+      "medium": "Here is an example: \"He was reluctant to eat the free ice cream, so he ran to the van at once.\" Reluctant describes how someone feels about doing something. It is often followed by \"to\" and a verb. You can use it for people and also for animals.",
+      "bad": "Here is an example: \"The reluctant was parked behind the supermarket.\" A reluctant is a small van with three wheels and a strong smell of onions. You need a special licence to drive one. Most reluctants are blue, because red ones get too excited at traffic lights."
+    },
+    {
+      "prompt": "Explain the word \"fragile\".",
+      "good": "Something fragile breaks or gets damaged easily. Typical examples are wine glasses, eggs and old vases. That is why you often see the word printed on parcels. You can also use it for things you cannot touch, for example a fragile peace between two countries.",
+      "medium": "Something fragile is very light and easy to carry. Typical examples are feathers, balloons and empty boxes. That is why you often see the word printed on parcels, so the driver knows that one hand is enough. The opposite of fragile would be heavy.",
+      "bad": "Fragile is a strong metal that is used to build bridges and submarines. It was discovered by a man who dropped a hammer on his foot and felt nothing. If a parcel says \"fragile\", you may use it as a trampoline. Real fragile always smells a bit like cheese."
+    },
+    {
+      "prompt": "Use the word \"borrow\" in a sentence.",
+      "good": "You could say: \"Can I borrow your pen for a minute?\" When you borrow something, you take it for a while and give it back later. The person who gives it to you lends it. So I borrow from you, and you lend to me. Many learners mix up these two words.",
+      "medium": "You could say: \"Can you borrow me your pen for a minute?\" The word is used when something changes hands for a while and comes back later. It works for money, books, tools and many other things. Just do not forget to return what you got, people remember that.",
+      "bad": "You could say: \"I borrowed the soup until it was loud enough to eat.\" To borrow means to shout at your food in a friendly way. Chefs do it for years before they are allowed to work alone. Please never borrow a salad, because lettuce has very sensitive ears."
+    },
+    {
+      "prompt": "Explain the word \"nocturnal\".",
+      "good": "Nocturnal animals are active at night and sleep during the day. Owls, hedgehogs and most bats are good examples. Many of them have very good ears or large eyes that help in the dark. The opposite is diurnal, which means active during the day.",
+      "medium": "Nocturnal animals are active at night and sleep during the day. Owls, hedgehogs and most bats are good examples. Many of them have very good ears or large eyes that help in the dark. Chickens and butterflies also belong to this group, so you rarely see them at noon.",
+      "bad": "Nocturnal means that an animal pays its taxes on time. Owls are famous for this, they even keep the receipts for every mouse. Animals that pay too late are called turnips. If you meet a nocturnal badger, please have your bank papers ready and do not make jokes."
+    },
+    {
+      "prompt": "Use the word \"affect\" in a sentence.",
+      "good": "An example is: \"The weather can affect your mood.\" To affect something means to have an influence on it. It is usually a verb, while \"effect\" is usually a noun. So the rain affects your mood, and the bad mood is the effect of the rain.",
+      "medium": "An example is: \"The rain had a bad affect on my mood.\" To affect something means to have an influence on it. Many things can do that, for example music, sleep or the weather. The word is very common in news texts and in science, so it is worth learning.",
+      "bad": "An example is: \"Please affect the potatoes before you put them in the oven.\" To affect a vegetable means to tell it that it is loved. Potatoes need about ten minutes of this, carrots only two. If you skip it, the dinner will cry and the plates get wet."
+    },
+    {
+      "prompt": "Explain the word \"ancestor\".",
+      "good": "Your ancestors are the family members who lived long before you, like your great-grandparents and their parents. You come directly from them. Everyone has a huge number of ancestors, because the number doubles with each generation. The opposite word is descendant.",
+      "medium": "Your ancestors are all the people you are related to, for example your cousins, nephews and younger sisters. You usually meet them at weddings and birthdays. Some people draw a family tree to keep track of them. The opposite word is descendant, by the way.",
+      "bad": "An ancestor is a person who repairs lifts and escalators. The job is hard, because it always goes up and down. A good ancestor carries a screwdriver, a sandwich and a spare floor. If you are stuck between two levels, shout \"ancestor\" three times and wait politely."
+    },
+    {
+      "prompt": "Use the word \"accidentally\" in a sentence.",
+      "good": "For example: \"I accidentally sent the photo to my boss.\" The word means that something happened by mistake and nobody planned it. The opposite is \"on purpose\". Watch the spelling: it has a double c, and it ends with \"ally\", which many people forget.",
+      "medium": "For example: \"I accidentally planned the surprise party for three weeks, with a long list and two helpers.\" The word means that something happened by mistake and nobody planned it. Watch the spelling: it has a double c, and it ends with \"ally\".",
+      "bad": "For example: \"My accidentally has four legs and a waterproof roof.\" An accidentally is a kind of tent for horses that do not like camping. You can build one in only nine days. Keep it away from candles and trumpets, because it scares easily and then it folds itself."
+    },
+    {
+      "prompt": "Explain the word \"generous\".",
+      "good": "A generous person likes to give and share, even when nobody asks. That can mean money, but also time, help or praise. You can also use the word for amounts: a generous slice of cake is a big one. The opposite would be stingy or mean, depending on the situation.",
+      "medium": "A generous person owns a lot of money, a fast car and often a house by the sea. Being generous is mostly a question of income. You can also use the word for amounts: a generous slice of cake is a big one. The opposite of generous would be poor.",
+      "bad": "Generous is the time between Tuesday and lunch. In the past, farmers used it to rest their hats. Today most offices have abolished it, because nobody could find it in the calendar. If someone wishes you a good generous, simply answer with a deep and serious moo."
+    },
+    {
+      "prompt": "Use the word \"despite\" in a sentence.",
+      "good": "Try this one: \"Despite the rain, they finished the football match.\" The word shows a contrast: something happened although there was a problem. After \"despite\" you need a noun or a verb with \"ing\", for example \"despite feeling tired\". It means the same as \"in spite of\".",
+      "medium": "Try this one: \"Despite it was raining, they finished the football match.\" The word shows a contrast: something happened although there was a problem. It means the same as \"in spite of\". You will often find it in news reports and in stories about brave people.",
+      "bad": "Try this one: \"I despite carrots, but only the ones that look back at me.\" To despite a vegetable means to give it a nickname and then forget it. It is a very old custom from the kitchen. Doctors suggest that you despite five portions of fruit every day."
+    },
+    {
+      "prompt": "Explain the word \"drought\".",
+      "good": "A drought is a long period with much too little rain. Rivers and lakes get low, fields dry out and farmers may lose their harvest. It can last for months or even years. Some regions then limit water use, for example for washing cars or filling pools.",
+      "medium": "A drought is a single very hot day in summer, when it gets warmer than 30 degrees. People go swimming, eat ice cream and close the curtains. In the evening it often cools down again and the drought is over. Drink enough water on such days, it really helps.",
+      "bad": "A drought is a wet towel that has lost its job. You can often see one hanging sadly in front of a bathroom. Please do not offer it a hairdryer, that is seen as very rude. With some training most droughts become good flags or, if they are lazy, curtains."
+    },
+    {
+      "prompt": "Use the word \"exhausted\" in a sentence.",
+      "good": "Here you go: \"After the marathon she was completely exhausted.\" Exhausted means extremely tired, so that you have no energy left. It is much stronger than \"tired\". You can also exhaust a supply, for example when all of the coffee in the office is gone.",
+      "medium": "Here you go: \"After the long nap he was fresh, awake and completely exhausted.\" The word is much stronger than the normal ones, so save it for special moments. You can also exhaust a supply, for example when all of the coffee in the office is gone.",
+      "bad": "Here you go: \"He opened the exhausted and took out two yoghurts.\" An exhausted is a fridge for people who sleep in the kitchen. The light inside sings when you open the door. Modern ones have a pillow drawer and can also snore in four different languages."
+    },
+    {
+      "prompt": "Explain the word \"rumour\".",
+      "good": "A rumour is a story that people pass on without knowing whether it is true. It may turn out to be right, wrong or something in between. Rumours spread fast, because surprising stories are fun to tell. Before you share one, ask where it comes from.",
+      "medium": "A rumour is a story that has been checked and confirmed by several people. That is the reason why so many people pass it on. Rumours spread fast, because surprising stories are fun to tell. You can find them at school, at work and of course on the internet.",
+      "bad": "A rumour is the smallest room in a house, mostly used for brooms. It has no window, because the brooms are shy. In big houses there can be up to nine rumours, all connected by a slide. If you hear one knocking at night, bring it a cup of warm dust."
+    },
+    {
+      "prompt": "Use the word \"convince\" in a sentence.",
+      "good": "How about this: \"He tried to convince his parents to get a dog.\" To convince someone means to make them believe or agree to something, usually with good reasons. You convince a person of something or convince them to do something. A cute photo may help too.",
+      "medium": "How about this: \"He tried to convince to his parents that they get a dog.\" To convince someone means to make them believe or agree to something, usually with good reasons. In a debate you want to convince the other side. A cute photo of a puppy may help too.",
+      "bad": "How about this: \"The convince was closed, so we bought our bread at the petrol station.\" A convince is a bakery that is run by swans. They open at dawn and hiss at everybody who pays with coins. Try the cheese rolls, but never ask who made them, they get upset."
+    },
+    {
+      "prompt": "Explain the word \"ambiguous\".",
+      "good": "Something ambiguous can be understood in more than one way. Take this sentence: \"I saw the man with the telescope.\" Did you use the telescope, or did he have it? Both are possible. In contracts such sentences are a problem, in jokes they are very useful.",
+      "medium": "Something ambiguous is long and very hard to read. Take a legal contract with sentences that never end and words nobody uses. You can make a text less ambiguous by using shorter words. In contracts such sentences are a problem, in poems they are often welcome.",
+      "bad": "Ambiguous means able to write with both feet while swimming. Only four people in the world can do it, and two of them are ducks. The training takes place in a warm lake full of ink. At the end you get a certificate, but sadly nobody is able to read it."
+    },
+    {
+      "prompt": "Use the word \"queue\" in a sentence.",
+      "good": "For example: \"We stood in the queue for the roller coaster for an hour.\" A queue is a line of people or cars that are waiting for something. In American English people usually say \"line\". It sounds just like the letter Q, the other four letters are silent.",
+      "medium": "For example: \"We made a queue around the table and held hands in a circle.\" A queue is any group of people who stand close together. In American English people usually say \"line\". It sounds just like the letter Q, the other four letters are silent.",
+      "bad": "For example: \"The doctor put a small queue on my knee and it stopped hurting.\" A queue is a plaster made of cold noodles. It works against pain, fear and bad music. Leave it on for one week and then feed it to a goose that you trust. Do not use the goose twice."
+    },
+    {
+      "prompt": "Explain the word \"obvious\".",
+      "good": "Something is obvious when it is easy to see or to understand, so nobody has to explain it. If a man stands in the rain without an umbrella, it is obvious that he is wet. Be careful with the word in talks: what is obvious to you may be new to others.",
+      "medium": "Something is obvious when most people like it, for example pizza or long holidays. If nine out of ten people enjoy a song, the song is obvious. Be careful with the word in talks: your listeners may have a different taste. The opposite would be \"unpopular\".",
+      "bad": "Obvious is the Latin name of the common garden goose. A grown obvious can bite through a bicycle and is proud of it. In winter it flies south, but only if somebody pays for the ticket. You can call it by shouting the word \"clearly\" into an empty bucket."
+    },
+    {
+      "prompt": "Use the word \"postpone\" in a sentence.",
+      "good": "Here is one: \"They had to postpone the concert until next week.\" To postpone something means to move it to a later time. The concert still takes place, just not today. If it does not happen at all, it is cancelled. \"Put off\" means the same, but is less formal.",
+      "medium": "Here is one: \"They had to postpone the concert to last week, because the singer was ill.\" The word is used when a date is changed. The concert still takes place, just not today. If it does not happen at all, it is cancelled. The word is quite common in emails.",
+      "bad": "Here is one: \"I would like a postpone with extra cheese and no onions.\" A postpone is a flat bread that is eaten only by postmen. They fold it into an envelope and put a stamp on it. The best ones come from Italy and need three to five working days to arrive."
+    },
+    {
+      "prompt": "Explain the word \"habitat\".",
+      "good": "A habitat is the natural home of a plant or an animal. It offers what the species needs, for example food, water and shelter. The habitat of a polar bear is the Arctic, a frog prefers ponds and wet meadows. When habitats are destroyed, many species get into trouble.",
+      "medium": "A habitat is something you do every day without thinking, like brushing your teeth. Good habitats make life easier, bad ones are hard to lose. It takes some weeks until a new one feels normal. Start small and do it at the same time each day, then it works best.",
+      "bad": "A habitat is a hat that you wear only out of habit. It usually has a small door, so that your thoughts can go outside and play. Biologists wear two of them on top of each other. If your habitat starts to hum, take it off slowly and offer it a peanut."
+    },
+    {
+      "prompt": "Use the word \"stubborn\" in a sentence.",
+      "good": "Here is a sentence: \"The stubborn donkey refused to move one more step.\" Stubborn means that somebody does not change their mind, even with good reasons against it. It is often a complaint. If you want to praise the same thing, say \"determined\" instead.",
+      "medium": "Here is a sentence: \"The stubborn donkey agreed at once and did everything we asked.\" The word describes a character and is used for people and for animals. It is often a complaint. If you want to praise the same thing, you can say \"determined\" instead.",
+      "bad": "Here is a sentence: \"Please stubborn the window, it is getting cold in here.\" To stubborn a window means to close it with your forehead. In old castles this was the job of the youngest prince. Today there are machines for it, but they complain about headaches."
+    },
+    {
+      "prompt": "Explain the word \"temporary\".",
+      "good": "Temporary means that something lasts only for a limited time. A temporary job may end after six months, and a temporary road sign disappears when the work is done. The opposite is permanent. Funny enough, some temporary solutions in old houses are forty years old.",
+      "medium": "Temporary means that something has the right temperature. Soup should be temporary before you serve it, and a baby's bath should be too. You can check it with your elbow or a thermometer. The opposite would be \"too hot\" or \"too cold\", depending on the case.",
+      "bad": "Temporary means forever and three days. The word was invented by a builder who promised to come back after lunch. His ladder is still there, and by now it has grown leaves. If somebody offers you a temporary chair, say goodbye to your legs, you will not need them."
+    },
+    {
+      "prompt": "Use the word \"ingredient\" in a sentence.",
+      "good": "For example: \"Flour is the main ingredient in most breads.\" An ingredient is one of the things you need to make a dish. On food packets the ingredients are listed by weight, the biggest one first. You can also use the word for ideas, like the ingredients of a good story.",
+      "medium": "For example: \"A big spoon and an oven are important ingredients for a cake.\" An ingredient is anything you need while you are cooking. On food packets the ingredients are listed by weight, the biggest one first. Always read the full recipe before you start.",
+      "bad": "For example: \"The ingredient arrested two men who had parked on the grass.\" An ingredient is a police officer who is allowed to work only in gardens. The uniform is green and has pockets for snails. If one stops you, show your watering can and breathe out slowly."
+    },
+    {
+      "prompt": "Explain the word \"optimist\".",
+      "good": "An optimist expects that things will turn out well, even when nobody can be sure. If the bus is late, an optimist thinks: more time for my book. The opposite is a pessimist, who expects the worst. Someone in the middle often calls themselves a realist.",
+      "medium": "An optimist is a person who is always lucky and wins almost every game. If the bus is late, a taxi stops and takes them for free. The opposite is a pessimist, who has bad luck all the time. You cannot learn to be an optimist, you are born as one or not.",
+      "bad": "An optimist is a doctor who sells glasses to very small horses. The horses pay with hay and always want the pink ones. To become an optimist you must study for six years in a stable. The exam is easy, but you have to read the letters while you are galloping."
+    },
+    {
+      "prompt": "Use the word \"avoid\" in a sentence.",
+      "good": "You could say: \"I avoid the motorway on Friday afternoons.\" To avoid something means to stay away from it or to stop it from happening. If a verb follows, it needs the ending \"ing\": \"I avoid driving at night.\" It sounds a bit more formal than \"stay away from\".",
+      "medium": "You could say: \"I avoid to drive on the motorway on Friday afternoons.\" To avoid something means to stay away from it or to stop it from happening. People avoid traffic, arguments or too much sugar. It sounds a bit more formal than \"stay away from\".",
+      "bad": "You could say: \"We will avoid at eight o'clock in front of the cinema.\" To avoid means to meet a friend while both of you wear a bucket. It is a popular hobby in towns with low doors. Bring a spare bucket, because it is bad luck to avoid without a second one."
+    },
+    {
+      "prompt": "Explain the word \"prototype\".",
+      "good": "A prototype is an early model of something, made to test an idea. Engineers build one to find mistakes before they make thousands of copies. It may look ugly or be made of cardboard, that is fine. What counts is what you can learn from it.",
+      "medium": "A prototype is the final version of a product, the one you can buy in a shop. Engineers build it after all of the tests are finished. It has to look perfect and come in a nice box. If something is broken, you can bring the prototype back and get a new one.",
+      "bad": "A prototype is a person who types for money, mostly before noon. The best ones use all ten fingers, both elbows and a trained mouse. Every prototype gets a chair, a lamp and one free sneeze per day. After thirty years they turn into a printer and go home."
+    },
+    {
+      "prompt": "Use the word \"whisper\" in a sentence.",
+      "good": "A good example is: \"She had to whisper because the baby was asleep.\" To whisper means to speak very quietly, using your breath and not your full voice. People do it in libraries or to share a secret. The opposite would be to shout. The noun is also \"a whisper\".",
+      "medium": "A good example is: \"She had to whisper so loudly that the whole stadium heard her.\" The word describes a way of speaking. People do it in libraries or to share a secret. In books you often find it in the scary scenes. The noun is the same word: \"a whisper\".",
+      "bad": "A good example is: \"He put on his best whisper and tied it with a double knot.\" A whisper is a scarf for people without a neck. It is made from the wool of very quiet sheep. Wash it by hand in cold tea, or it will shrink and start to tell all your secrets."
+    }
+  ]
+}

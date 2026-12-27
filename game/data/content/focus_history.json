@@ -1,0 +1,149 @@
+{
+  "id": "history",
+  "items": [
+    {
+      "prompt": "In which year did the Berlin Wall fall?",
+      "good": "The Berlin Wall fell on the ninth of November 1989. That evening the government of East Germany announced new travel rules, and thousands of people went to the border crossings. The guards finally opened them. Less than a year later, in October 1990, Germany was reunited. By then it had divided the city for 28 years.",
+      "medium": "The Berlin Wall fell on the ninth of November 1991. That evening the government of East Germany announced new travel rules, and thousands of people went to the border crossings. The guards finally opened them. Germany was reunited shortly after that, and Berlin is its capital today.",
+      "bad": "It never fell, it only lay down for a moment. After 28 years of standing, its knees hurt a lot. Then people came with hammers to tickle it, and it laughed so hard that it broke. The pieces were sold as very old biscuits. One part is still standing, but it leans on a tourist and asks for a coffee."
+    },
+    {
+      "prompt": "Who were the pharaohs?",
+      "good": "The pharaohs were the kings of ancient Egypt. They ruled for about 3,000 years, one family after the other. People saw them as a link between humans and gods. Some of them had pyramids built as tombs. There were also a few women on the throne, for example Hatshepsut.",
+      "medium": "The pharaohs were the workers who built the pyramids of ancient Egypt. They pulled heavy blocks of stone over the sand, often for more than twenty years. For their work they got bread and beer. The kings of the country had other names. The most famous of the workers was called Tutankhamun.",
+      "bad": "The pharaohs were a band with one hit and very pointy houses. They walked only sideways, because the corridors were so narrow. Their singer was wrapped in toilet paper after every concert, so that he stayed fresh. The sphinx sold the tickets until somebody stole her nose."
+    },
+    {
+      "prompt": "What did Johannes Gutenberg make famous in Europe?",
+      "good": "He made printing with movable metal letters famous, around the year 1450 in Mainz. The letters could be used again and again in a new order. Before that, most books in Europe were copied by hand. Now they became cheaper, and ideas spread much faster. His Bible is his best known work. In Asia, people had already printed with movable letters before him.",
+      "medium": "He invented the first typewriter, around the year 1450 in Mainz. With it, one person could write a whole page in a few minutes. Before that, most books in Europe were copied by hand. Now they became cheaper, and ideas spread much faster. The Bible is the best known book that he typed this way.",
+      "bad": "He invented the sandwich, but he forgot to sign it, so somebody else got famous. After that he made letters out of cheese and pressed them on people who were asleep. The first printed word was \"ouch\". His books were so heavy that they could only be read by horses. The full stop was a crumb, and it stayed."
+    },
+    {
+      "prompt": "When did the Second World War end?",
+      "good": "It ended in 1945. In Europe the fighting stopped in May, when Germany surrendered. In Asia it went on until Japan surrendered. The papers for that were signed on the second of September 1945. The war had started in 1939 with the German attack on Poland and cost many millions of lives. That is why the date you learn depends on where you go to school.",
+      "medium": "It ended in 1949. In Europe the fighting stopped in May, when Germany surrendered. In Asia it went on until Japan surrendered some months later in the same year. The war had started in 1939 with the German attack on Poland, so it took ten years. It cost many millions of lives on all sides.",
+      "bad": "It ended last Thursday at about four, but nobody told the radio. A man in a big hat had lost the calendar, and so the years were stuck together. The papers were signed by a sheep, because it had the only pen. After that, all the clocks were set to lunch. If you still see a tank, please offer it a parking space."
+    },
+    {
+      "prompt": "Why did medieval towns have walls?",
+      "good": "Mainly for protection against attacks and robbers. But walls also had other uses: at the gates, guards could check who came in, and traders had to pay a toll. At night the gates were closed. When cannons became strong, high thin walls lost much of their value, and many were later taken down.",
+      "medium": "Mainly to keep out the wind and the noise from the fields. Inside the walls it was warmer, so people needed less wood. At the gates, guards could check who came in, but that was not the reason for building them. At night the gates were closed. Later the towns grew, and many walls were taken down again.",
+      "bad": "So that people had something to lean on while they complained. A good wall had room for forty grumpy men and one goat. The holes at the top are for sad looks. If enemies came, the wall was turned around, and then they stood inside and had to help with the dishes."
+    },
+    {
+      "prompt": "What was the Silk Road?",
+      "good": "The Silk Road was a network of trade routes between Asia and Europe, on land and by sea. Silk came from China, but people also traded spices, horses, glass and paper. Ideas, religions and also diseases travelled along with them. Hardly any trader went the whole way from one end to the other.",
+      "medium": "The Silk Road was one long paved road from China to Rome. It was built by an emperor and was used to transport silk, nothing else was allowed on it. Every trader had to walk the whole way from one end to the other, which took about a year. Parts of it can still be driven on by car today, for example in Italy.",
+      "bad": "The Silk Road was a very slippery street with a lot of accidents. The camels wore slippers and held hands. In the middle there was a big iron, and whoever was too slow got flat. Pyjamas were allowed to drive on the left side. It was closed when a moth from Sweden ate the last nine hundred kilometres for lunch."
+    },
+    {
+      "prompt": "What happened in France in 1789?",
+      "good": "In 1789 the French Revolution began. The state had huge debts, bread was expensive, and many people were angry about the rights of the nobles. On the 14th of July a crowd stormed the Bastille, a prison in Paris. The king lost his power, and the ideas of freedom and equality spread through Europe. The 14th of July is still the national holiday of France today.",
+      "medium": "In 1789 Napoleon became emperor of France. The state had huge debts, bread was expensive, and many people hoped that he would help them. On the 14th of July they celebrated him in front of the Bastille, a prison in Paris. After that he conquered large parts of Europe and also spread new laws there.",
+      "bad": "In 1789 the baguette was finally straightened. Until then it had been round, and people had worn it as a hat. The king was against it, because his crown was made of dough. A crowd with butter knives stormed the bakery and freed nine croissants. Since then all French people have been free on the third of cheese."
+    },
+    {
+      "prompt": "Who was Cleopatra?",
+      "good": "Cleopatra was a queen of Egypt in the first century BC. Her family came from Macedonia, but she is said to have learned the Egyptian language. She was allied first with Julius Caesar and then with Mark Antony. After her death in 30 BC, Egypt became a part of the Roman Empire.",
+      "medium": "Cleopatra was a queen of Rome in the first century BC. Her family came from Macedonia, but she is said to have learned many languages. She was married to a pharaoh and moved to Egypt with him. After her death in 30 BC, Rome became a part of the Egyptian Empire. Her nose is famous to this day.",
+      "bad": "Cleopatra was a bathtub model with four golden feet. She held up to 200 litres of donkey milk, and the donkeys were not asked. Later she got a shower and lost her crown in the drain. Caesar visited her because his own water was cold. The rubber duck was called Mark Antony, and he sank in a very sad way."
+    },
+    {
+      "prompt": "What was the Industrial Revolution?",
+      "good": "It was a time when machines and factories changed work and life. It began in Britain in the 18th century, with steam engines and spinning machines. Many people moved from the country to the cities. Goods became cheaper, but the work was often long, dangerous and badly paid, also for children.",
+      "medium": "It was a big strike in which workers destroyed the machines and went back to the farms. It began in Britain in the 18th century, with steam engines and spinning machines. Many people moved from the cities to the country. Goods became more expensive after it, but the air got a lot better for everybody.",
+      "bad": "It was the day when the toasters took over and were then unplugged. For three hours everybody had to be brown on both sides. A steam engine became prime minister and only said \"puff\". The workers hid in the bread bin and planned their escape. Since then every kettle has to promise that it will turn itself off."
+    },
+    {
+      "prompt": "When did humans first walk on the moon?",
+      "good": "In July 1969, with the mission Apollo 11. Neil Armstrong was the first and Buzz Aldrin the second, while Michael Collins stayed in orbit. They spent about two and a half hours outside and brought back rocks. In total twelve people walked on the moon, the last ones in 1972.",
+      "medium": "In July 1969, with the mission Apollo 11. Neil Armstrong was the first and Yuri Gagarin the second, while Michael Collins stayed in orbit. They spent about two and a half hours outside and brought back rocks. In total twelve people walked on the moon, the last ones in 1972. Since then, nobody has.",
+      "bad": "On a Monday, but the moon was closed. The astronauts knocked, and a voice said \"deliveries at the back\". So they planted a flag in the doormat and bounced home. The stones that they brought with them were peppermints. The second visit went better, but someone forgot the car keys and a very sad sandwich up there."
+    },
+    {
+      "prompt": "Why did many Romans use public baths?",
+      "good": "To get clean, but also to meet people. Most homes had no bathroom, and the baths were cheap. There were rooms with cold, warm and hot water, and often gardens or a library. People did sport there, talked about politics and made deals. For many it was a normal part of the day.",
+      "medium": "Because the law said that every citizen had to bathe once a day. Those who did not come had to pay a fine. There were rooms with cold, warm and hot water, but talking was forbidden there. Most homes had their own bathroom, but it did not count. For many it was therefore an unpleasant part of the day.",
+      "bad": "Because their ducks did not fit into the sink at home. A Roman duck was made of marble and weighed two tonnes. The emperor always got the side without the tap. If the water was too hot, they threw in a senator from the north. The towels were called togas, and when they went home, they simply forgot to change."
+    },
+    {
+      "prompt": "What were hieroglyphs?",
+      "good": "They were a writing system of ancient Egypt. A sign could stand for a sound, a word or an idea, so it was not simply picture writing. For a long time nobody could read them. The Rosetta Stone helped, because it has the same text in three scripts. In 1822 Champollion made the breakthrough.",
+      "medium": "They were drawings that decorated the walls of tombs in ancient Egypt. They had no meaning, they were only meant to look nice. For a long time people believed that they were a script. The Rosetta Stone then showed that this was wrong, because it has pictures and a text next to each other. That was in 1822.",
+      "bad": "They were the first emojis, mostly complaints about sand. \"Bird, eye, wavy line\" means \"there is something in my sandwich again\". The cats dictated the texts, and nobody dared to change a word. If you read them backwards, you get a recipe for beans."
+    },
+    {
+      "prompt": "What did the Vikings use their longships for?",
+      "good": "The Vikings used them for trade, for travel and for raids. The ships were long, light and flat, so they could sail on the open sea and also on shallow rivers. They could land right on a beach. With ships like that, Vikings even reached North America, about 500 years before Columbus. At the coast of Canada, remains of one of their settlements were found.",
+      "medium": "The Vikings used them for trade, for travel and for raids. The ships were heavy and very deep, so they could only sail on the open sea and needed a big harbour. With ships like that, Vikings even reached North America, about 500 years before Columbus. The heads of dragons at the front are well known.",
+      "bad": "The Vikings used them as very long bathtubs with a dragon as a tap. Thirty men sat one behind the other and washed the back in front of them. The first one always had cold feet, and that is why he shouted. The shields at the side were plates for the dinner afterwards. They only found America because the soap had slipped away."
+    },
+    {
+      "prompt": "Who first sailed around the whole world?",
+      "good": "The expedition of Ferdinand Magellan did it first. It left Spain in 1519 with five ships. Magellan himself was killed in the Philippines in 1521. Juan Sebastian Elcano led the last ship home, and it arrived in 1522 with only 18 men on board. So the leader never finished the trip. Even so, his name is the one that everybody remembers today.",
+      "medium": "The expedition of Christopher Columbus did it first. It left Spain in 1492 with three ships. He sailed west, passed America and reached India, and from there he went back around Africa. He came home a year later with only one ship. After that everyone knew that the Earth is round and not flat.",
+      "bad": "It was a man called Olaf who had only wanted to buy bread. He turned left at the baker's, and after three years he came back from the right. The bread was hard, and his wife had married the clock. He told everyone that the world was round, but they thought he meant the roll."
+    },
+    {
+      "prompt": "What was the plague in the Middle Ages?",
+      "good": "The plague was a deadly disease, caused by bacteria. In the years after 1347 it probably killed at least a third of the people in Europe. Fleas on rats and humans spread it, but people then didn't know that. Many blamed bad air. Today it can be treated with antibiotics if it is found early.",
+      "medium": "The plague was a deadly famine, caused by several cold summers in a row. In the years after 1347 it probably killed at least a third of the people in Europe. There was no grain, and the rats ate the rest. Many blamed bad air for the weather. Only when potatoes came did it get better for the people there.",
+      "bad": "The plague was a very boring speech that lasted for four years. It was held by a monk with a cold, and nobody was allowed to leave. The doctors wore masks with long beaks, so that they could sleep behind them. In the end a rat pulled the plug. Since then speeches have to stop as soon as somebody faints in the front row."
+    },
+    {
+      "prompt": "What is an archive good for in history?",
+      "good": "An archive keeps old documents such as letters, contracts, maps and photos. Historians use them to check what really happened, and not only what people say about it. The papers are stored dry, dark and cool. Many archives are open to everybody, so you could also look for your own family.",
+      "medium": "An archive keeps old weapons, paintings and furniture, so that visitors can look at them behind glass. Historians only work there as guides. The things are stored dry, dark and cool. Texts are not collected there, because they say little about the past. Many archives are open to all on Sundays.",
+      "bad": "An archive is a place where dust is trained for professional use. The young dust learns to lie on a shelf, the older one can already make a judge sneeze. In between there is some paper, but that is only for the mice. If you whisper your name, a drawer opens and hands you a sock from the year 1612."
+    },
+    {
+      "prompt": "Which wall was built to protect northern China?",
+      "good": "That is the Great Wall of China. It is not one single wall but a system that was built over many centuries under different rulers. Most of what tourists see today comes from the Ming dynasty. You can't see it from the moon with the naked eye, although many people believe that. It was meant to keep out riders from the north and to control trade.",
+      "medium": "That is the Great Wall of China. It is one single wall that was built in only ten years by a single emperor. Tourists can still walk on it from one end to the other. It is the only building that you can see from the moon with the naked eye, that was even tested by several astronauts.",
+      "bad": "That is the wall of my cousin, but he will never admit it. He wanted to build a shelf, and then he could not stop. After 6,000 kilometres he noticed that he had left the door open at the start. The towers are there because he needed a toilet from time to time. The enemies walked around it and brought him some tea."
+    },
+    {
+      "prompt": "What was a knight's armour made of in the late Middle Ages?",
+      "good": "In the late Middle Ages it was made mostly of steel plates, with chain mail in the gaps. A full suit weighed about 20 to 25 kilos, spread over the whole body. So a trained knight could run and get on his horse alone. It was expensive, and only a few people could afford a good one.",
+      "medium": "In the late Middle Ages it was made mostly of steel plates, with chain mail in the gaps. A full suit weighed about 100 kilos. So a knight could hardly move and had to be lifted onto his horse with a crane. It was expensive, and only a few people could afford a good one that fitted them well.",
+      "bad": "It was made mostly of spoons, and that is why there was so little soup. A knight needed 400 of them, plus one ladle for the nose. When it rained, it sounded like a very bad band. Rust was scraped off by a small boy called Kettle. In battle the enemies often laughed so hard that they went home early and had tea."
+    },
+    {
+      "prompt": "What did the ancient Greeks start in Olympia?",
+      "good": "They started the Olympic Games there. The first ones that we know of took place in 776 BC, and then every four years. It was a festival for the god Zeus, with running, wrestling and chariot races. Only free Greek men were allowed to take part. The modern games began in Athens in 1896.",
+      "medium": "They started the Olympic Games there. The first ones that we know of took place in 776 BC, and then every four years. It was a festival for the god Zeus, with running, wrestling and football. Men and women from all over the world were allowed to take part. The modern games began in Athens in 1896.",
+      "bad": "They started a queue there, and some say that it is still moving. At the front there was a man who sold olives, but only one per person. To pass the time, people threw plates, then spears, and in the end each other. The winner got some leaves on his head because the hats were sold out."
+    },
+    {
+      "prompt": "Why was salt so valuable in the past?",
+      "good": "Salt keeps food from going bad. Before there were fridges, people used it to store meat and fish for months. That was vital on ships and in winter. Many towns became rich through the salt trade, and rulers put a tax on it. Today it is cheap, because we can produce it in huge amounts. Place names such as Salzburg still remind us of that today.",
+      "medium": "Salt was used as money all over the world, so whoever had salt was rich. There were no coins yet in the Middle Ages. For food it was hardly used, because people did not like the taste. Many towns became rich through it. Today it is cheap, because we pay with cards and with coins and no longer need it.",
+      "bad": "Salt was so valuable because the snails were charging protection money. Whoever did not pay found slime on his crown in the morning. Kings slept on sacks of it and dreamed of crisps. One pinch cost a cow, two pinches cost a cow with a hat. When the pretzel was invented, the whole system broke down with a crunch."
+    },
+    {
+      "prompt": "What was the Cold War?",
+      "good": "The Cold War was a long conflict between the USA and the Soviet Union and their allies. It lasted from the late 1940s until about 1990. The two never fought each other directly in a big war, but they built huge numbers of weapons. There were real wars in other countries, for example in Korea.",
+      "medium": "The Cold War was a war between Russia and Finland that was fought in deep snow. It lasted from the late 1940s until about 1990. The name comes from the low temperatures, often below minus 40 degrees. The USA was not involved in it. In the end both sides were so tired that they made peace in Helsinki.",
+      "bad": "The Cold War was a fight about who had left the fridge open. One side said that it was the butter, the other blamed the peas. For forty years nobody spoke, and the milk went sour. There was a red telephone, but only the pizza service ever called."
+    },
+    {
+      "prompt": "Who was Leonardo da Vinci?",
+      "good": "Leonardo was an Italian artist and inventor of the Renaissance, he lived from 1452 to 1519. He painted the Mona Lisa and the Last Supper. His notebooks are full of studies of the human body and of flying machines. Most of these machines were never built. He often wrote in mirror writing.",
+      "medium": "Leonardo was an Italian artist and inventor of the Renaissance, he lived from 1452 to 1519. He painted the Mona Lisa and the ceiling of the Sistine Chapel. His notebooks are full of studies of the human body and of flying machines. With one of these he flew over Florence. He often wrote in mirror writing.",
+      "bad": "Leonardo was a man who drew a smile and then lost the instructions for it. The lady had only wanted to ask for the way to the bakery. He also invented the helicopter, but it kept eating his hat. His beard was the first carpet in Italy with a face."
+    },
+    {
+      "prompt": "What did early humans use fire for?",
+      "good": "For warmth, for light and for protection against wild animals. Cooking was very important too, because cooked food is easier to digest and contains fewer germs. In the evening people sat around the fire together. Much later, fire was also used to make pottery and then metal. So fire changed their food, their evenings and in the end their tools.",
+      "medium": "Mostly for making metal tools, for example axes and knives of iron. Only much later did people have the idea of cooking on it. Until then they ate everything raw. For warmth they did not need fire, because they had thick fur themselves. In the evening they put it out, so that animals could not find them.",
+      "bad": "For annoying the smoke detectors, which were still wild then. They hung in the caves upside down and screamed at every sausage. Fire was found by a man who only wanted to dry his beard. His last words were \"look, warm\". The wheel was invented on the same evening, because everybody wanted to get away as fast as possible."
+    },
+    {
+      "prompt": "What is a primary source in history?",
+      "good": "A primary source comes from the time that you are studying. It can be a letter, a diary, a law, a photo or a coin. A book that a historian writes about it later is a secondary source. Primary sources can be wrong too, since people lied and forgot things. So you should always compare several.",
+      "medium": "A primary source is the most important book that historians have written about a topic. It explains everything clearly and gives the best overview. Letters and diaries from the time itself are only secondary sources, because people lied and forgot things. For school one good primary source is enough.",
+      "bad": "A primary source is the first tap in a village, usually a bit rusty. Historians drink from it and then burp out the year. If it tastes of iron, it was a war, if it tastes of soap, it was a wedding. Secondary sources only drip. For a good mark, bring your teacher a full bucket and say that it is from the year 1300."
+    }
+  ]
+}

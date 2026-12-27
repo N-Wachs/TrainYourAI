@@ -1,0 +1,149 @@
+{
+  "id": "methods",
+  "items": [
+    {
+      "prompt": "Why does an experiment need a control group?",
+      "good": "You need it for a comparison. If you give 50 people a new medicine and 40 get well, that sounds great. But maybe 40 out of 50 also get well without it. The control group shows you what would have happened anyway. Apart from the treatment, both groups should be as similar as possible. Then a difference at the end is most likely due to the medicine.",
+      "medium": "You need it as a reserve. If you give 50 people a new medicine and some of them drop out, you take new ones from the control group. That is how the number stays the same until the end. The control group also gets the medicine, only a bit later. Both groups should be as different as possible, to cover everyone.",
+      "bad": "You need it so that somebody controls the coffee machine. The group stands around it with clipboards and nods. If the coffee is too thin, they blow a whistle, and the experiment has to start again. They wear white coats because of the milk. The other group is called \"out of control\" and lives on the roof with a drum and nine geese."
+    },
+    {
+      "prompt": "What does it mean to change only one variable?",
+      "good": "It means that you change one thing and keep everything else the same. If you want to know whether light helps plants, you use the same soil, the same water and the same seeds. Only the light is different. If the plants then grow differently, you know the reason. With two changes at once you couldn't tell.",
+      "medium": "It means that you change everything a little and see what happens. If you want to know whether light helps plants, you take more light, better soil and extra water. If the plants then grow better, you know that it was the light. That saves time, because you don't need many tests. One plant is enough for a clear result.",
+      "bad": "It means that you put on a new sock and write down how you feel. The other sock stays the same until spring. If you suddenly like jazz, it was the sock. Real researchers have a drawer for each feeling. Be careful with the hat: if you change it at the same time, you have to apologise to the sock and start again as a child."
+    },
+    {
+      "prompt": "Why are studies repeated by other researchers?",
+      "good": "To see whether the result holds. A single study can be wrong by chance or because of a mistake that nobody noticed. If other people in other places find the same, you can trust it much more. If they don't, that is useful too. For this, the method has to be described clearly. Many small studies together also give a clearer picture than one alone.",
+      "medium": "To make the study longer, because long studies are more correct than short ones. The pages are simply put together at the end. If other people find something else, their result is thrown away, since the first one counts. For this, the method has to be kept secret, so that nobody can copy the original study.",
+      "bad": "Because the first copy was used to light a barbecue. Researchers are forgetful people who write on napkins. The second time they do it with their eyes closed, the third time backwards, so that it does not get boring. If the result is the same again, everybody gets a sausage. If not, the sausage is examined and becomes a professor."
+    },
+    {
+      "prompt": "What is a blind study?",
+      "good": "The participants don't know whether they are getting the real treatment or, for example, a placebo. That is important, because expectations have an effect: if you believe that a pill helps, you may feel better. This way it is the same for both groups. They do know that they are part of a study.",
+      "medium": "The participants don't know that they are part of a study at all. That is important, because people behave differently if they are being watched. So the medicine is secretly mixed into their food. Afterwards they are told about it, or not. Such studies are allowed everywhere, because they are especially honest.",
+      "bad": "It is a study in which nobody can find the light switch. The researchers bump into each other and write down who said \"ouch\". The results are felt with the fingers and are mostly soft. In the end there is always one chair too many. If someone opens a window, the study is ruined, and everybody sees that it was a broom cupboard."
+    },
+    {
+      "prompt": "Why is a large sample usually better?",
+      "good": "In a large sample chance has less influence. If you toss a coin ten times, seven heads are nothing special. With a thousand tosses, 700 heads would be very strange. But size alone isn't enough: if you only ask people in a gym about sport, even 10,000 answers won't give you a fair picture. First comes the right choice of people, then their number.",
+      "medium": "In a large sample chance has less influence. If you toss a coin ten times, seven heads are nothing special. With a thousand tosses, 700 heads would be very strange. That is why size alone is enough: if you ask 10,000 people in a gym about sport, you know for sure how everybody in the country thinks about it.",
+      "bad": "With a large sample there is more cake at the end. For 20 people you only get dry biscuits, from 1,000 on there is cream. The people have to stand very close, so that they fit onto the page. A small sample gets lost easily and is then found in a coat. The largest one was in Finland, and it has been looking for its car ever since."
+    },
+    {
+      "prompt": "What is a random sample?",
+      "good": "Every member of the group has the same chance of being picked. For a school you could put all names on a list and let the computer draw 50 of them. That way you don't favour anyone by mistake. If you only ask your friends, you get answers from people who are similar to you, and that isn't random.",
+      "medium": "You ask whoever happens to walk past, without a plan. For a school you could stand at the door of the gym and ask the first 50 people. That way you don't favour anyone, because you didn't choose them. A list with all the names isn't needed. If you ask your friends, that is also random, since you met them by chance.",
+      "bad": "You close your eyes and throw a net into the lecture hall. What wriggles is part of the study. Professors have to be thrown back, they are too old and have no taste. A good net has holes in the size of an opinion. After that you sort them by hats. If you catch the caretaker, you may keep him, and he will show you where the cake is."
+    },
+    {
+      "prompt": "What is a placebo?",
+      "good": "A placebo looks like a medicine but has no active substance, for example a pill made of sugar. In studies one group gets it for comparison. Some people feel better just because they expect it, that is the placebo effect. A real medicine has to be better than that to be worth its name.",
+      "medium": "A placebo is a weak medicine with half of the active substance. In studies it is given to people who aren't very ill. They feel better because half a dose is often enough, that is the placebo effect. A real medicine has to be twice as good as that. You can also buy placebos for headaches or a light cold.",
+      "bad": "A placebo is the sad brother of a famous opera singer. He stands behind the curtain and moves his lips. People feel better when he stops. In studies he is given to one group, and the other group gets a tuba. Doctors love him because he has no side effects, apart from the crying."
+    },
+    {
+      "prompt": "Why should you write down your method in detail?",
+      "good": "So that others can check and repeat your work. They need to know what you used, how much of it and in which order. \"We heated the water a bit\" isn't enough, \"we heated it to 60 degrees for ten minutes\" is. It helps you too: after half a year you will hardly remember what you did exactly. A few photos of the setup are often worth more than a long text.",
+      "medium": "So that the report gets longer and looks more serious. Nobody reads that part, but a thin report gets a bad mark. \"We heated the water a bit\" is exact enough, since everyone knows what is meant. If something went wrong, leave it out. After half a year you can throw away your notes, you won't need them again.",
+      "bad": "So that the ghosts of the laboratory have something to read. At night they sit on the microscope and argue about commas. If you wrote \"a bit of water\", they pour it into your shoes. Good methods have a hero, a storm and a horse. The last page is always sticky, because somebody examined jam. Sign with a burnt finger, that looks real."
+    },
+    {
+      "prompt": "What does peer review mean?",
+      "good": "Before a study appears in a journal, other experts from the same field read it. They look for mistakes, ask questions and may demand changes. The editors then decide whether it is published. The process isn't perfect, and mistakes still get through. But it is a useful filter that sorts out a lot.",
+      "medium": "After a study has appeared in a journal, the readers vote on it. Everyone can give stars, and with more than three the study counts as proven. Experts from the same field aren't allowed to take part, because they are jealous. The process is perfect, so no mistakes get through. That's why you can believe every study.",
+      "bad": "Somebody stands at the end of a pier and stares at the study until it blushes. If it falls into the water, it was too light. Seagulls may also give their opinion and usually do so from above. After three tides the professor pulls it out with a hook. What is still readable is true."
+    },
+    {
+      "prompt": "Correlation is not causation. What does that mean?",
+      "good": "Two things can happen together without one causing the other. In summer more ice cream is sold, and more people get sunburnt. Ice cream isn't the reason, the sunny weather explains both. Sometimes it is also pure chance. To find a cause, you need more, for example an experiment with a control group.",
+      "medium": "Two things that happen together never have anything to do with each other. In summer more ice cream is sold, and more people get sunburnt, but that is pure chance. So if you see a correlation, you can be sure that there is no cause. That is why experiments aren't needed, the numbers have already answered it.",
+      "bad": "The two words sound alike and should stop seeing each other. Correlation always comes late, and causation always says that it was not her. They met at a dance, and since then storks have been bringing babies. If one of them trips, the other one falls, but in another town."
+    },
+    {
+      "prompt": "How do you measure something more reliably?",
+      "good": "Measure several times and take the average. Small random errors go up and down, so they partly cancel each other out. Use the same device and the same conditions each time. But if the device itself is wrong, for example a scale that always shows 2 kilos too much, repeating won't help. So check it first. With a known weight, for example a litre of water, you can do that at home.",
+      "medium": "Measure once, but very slowly and with full concentration. If you measure several times, you only get different numbers and don't know which one is right. If the device is wrong, for example a scale that always shows 2 kilos too much, repeating helps. Use a different device each time, so that it doesn't get boring.",
+      "bad": "Paint the ruler in a more confident colour, dark blue for example. A nervous ruler trembles and is then a few millimetres short. Speak to it before the measurement and do not laugh about its zero. If the table is longer than the ruler, look away and cough. Tape measures lie as soon as they are alone. I measure with sausages, they are honest."
+    },
+    {
+      "prompt": "Why should survey questions be neutral?",
+      "good": "Leading questions push people towards an answer. \"Don't you also think that the food here is awful?\" is one of them, because it is hard to say no. Better: \"How do you like the food here?\" with a scale from very good to very bad. Then you get what people think and not what you want to hear.",
+      "medium": "Leading questions help people to find the right answer, so you should use them. \"Don't you also think that the food here is awful?\" is a good example, because it is clear and friendly. \"How do you like the food here?\" is too open, and people get confused. Neutral questions are only better because they are shorter.",
+      "bad": "Questions with an opinion have to pay more tax. That is why poor researchers only ask \"Hm?\" and wait. A neutral question is grey, comes from Switzerland and has its own bank account. If you ask it something, it asks back. People then tick the box with the bird."
+    },
+    {
+      "prompt": "What is a double-blind study?",
+      "good": "Neither the participants nor the researchers who work with them know who gets the real treatment. The list is kept secret until the end. That is important, because researchers could give hints without wanting to or judge the results in a friendlier way. In a simple blind study only the participants don't know it.",
+      "medium": "Neither the first nor the second group of participants knows which treatment it gets. The researchers know it, of course, and may tell people if they ask nicely. That is important, because they have to judge the results. In a simple blind study only one of the two groups doesn't know it, and the other one is told.",
+      "bad": "Two researchers wear the same blindfold and are not allowed to laugh. One of them holds the pill, the other one holds a fish. At the end they compare notes that were written on each other's backs. If both of them hit the door, the result counts double. The triple-blind study was cancelled, because nobody could find the building or their own legs."
+    },
+    {
+      "prompt": "What is an outlier?",
+      "good": "It is a value that lies far away from the others. If five people are between 1.60 and 1.80 metres tall and one is entered as 17 metres, that is probably a typing error. But outliers can also be real and even interesting. So find out the reason first and don't just delete them. Say in the report what you did. Then everybody can judge for themselves whether that was right.",
+      "medium": "It is a wrong value that has to be deleted. If five people are between 1.60 and 1.80 metres tall and one is 2.10, then this can't be true. Outliers are never real, so you don't have to look for the reason. Your results get much nicer that way. In the report you don't need to mention it, because nobody will ask for it.",
+      "bad": "It is a person who tells lies in the open air. Indoors they are quite honest and even water the plants. If you meet one in the data, he will say that he is an average with a cold. He lives outside the diagram in a small tent and waves to the curve. Do not wave back, or he will bring his family. They are all twelve metres tall, or so they say."
+    },
+    {
+      "prompt": "What should you do with data that does not fit?",
+      "good": "Keep it, report it and look for the reason. Maybe there was a mistake in the measurement, or maybe your idea isn't quite right. The strange values have led to important discoveries more than once. If you have to leave something out, explain why. Deleting it in secret would be cheating.",
+      "medium": "Leave it out, because one bad value spoils the whole result. Readers want a clear picture, so you do them a favour. You don't have to mention it in the report, since that would only raise questions. Maybe there was a mistake in the measurement. If too many values are left out, you can measure again until they fit.",
+      "bad": "Send it to bed without dinner until it fits. At night you hear it cry in the spreadsheet, but stay strong. If that does not help, pull the axes a little apart, then the curve has more room to breathe. Some values only want to be a letter for once. I dressed mine up as a holiday photo, and nobody at the meeting noticed the palm tree."
+    },
+    {
+      "prompt": "Why do you define your question before the experiment?",
+      "good": "So that you know what you have to measure and how. \"Does this fertiliser make beans grow taller?\" tells you that you need beans and a ruler. If you collect data first and then look for a question, you will always find some pattern, often just by chance. So write the question down before you begin.",
+      "medium": "So that you know which result you want to have. \"This fertiliser makes beans grow taller\" tells you which measurements you can leave out later. It is even better to collect the data first and to look for a fitting question at the end. You will always find some pattern that way. So keep the question open until the end.",
+      "bad": "Because the question gets nervous if it has to wait. It walks up and down in the hall and eats the instructions. When you let it in at last, it has forgotten what it wanted and asks for the toilet. A good question has a point at the bottom and a hook on top, so you can hang it up."
+    },
+    {
+      "prompt": "What is a pilot study?",
+      "good": "It is a small test run before the main study. With a few people you check whether the questions are clear, how long it takes and whether the technology works. So you find problems while they are still cheap. The results are usually not enough to prove something. They just help to plan the real study. Even a test with three friends can already show you the worst mistakes.",
+      "medium": "It is the first study in the world about a topic. Those who come later may only repeat it. So it has to be especially big, with thousands of people, and nothing may go wrong. The results count as proof and are never checked again. Because it is so expensive, there is usually no main study after it, only a report.",
+      "bad": "It is a study in which everybody has to wear a captain's hat. The researcher says \"please fasten your seat belts\", and then the questions fly over the table. If there is turbulence, a mask falls down with a biscuit in it. The results land a bit late and in the wrong town. Your opinion can be picked up at belt number four, slightly dented."
+    },
+    {
+      "prompt": "What does it mean that a measurement is precise?",
+      "good": "Precise means that repeated measurements are very close to each other. That doesn't mean that they are right. A scale that shows exactly 2 kilos too much each time is precise but not accurate. Think of darts: all in one spot is precise, all in the middle is precise and accurate. You want both.",
+      "medium": "Precise means that a measurement always shows the true value. So a scale that shows exactly 2 kilos too much each time isn't precise. How close repeated measurements are to each other doesn't matter for it. Think of darts: one arrow in the middle is precise, even if all the others hit the lamp. You only need that one.",
+      "bad": "Precise means that the device looks at you very strictly. It wears small glasses and says \"to be exact\" before each number. A precise scale also knows what you ate at grandma's and sighs. If you are not precise, you are \"ish\". In our laboratory we have a ruler that corrects the grammar of the thermometer."
+    },
+    {
+      "prompt": "What is the difference between a hypothesis and a theory?",
+      "good": "A hypothesis is an idea that can be tested but still has to be. A theory in science explains many observations and has passed many tests, for example the theory of evolution. In everyday life people say \"theory\" for a simple guess, and that causes confusion. In science it is one of the strongest things there is.",
+      "medium": "A theory is just a guess that nobody has tested yet. A hypothesis is one that has passed many tests, for example the hypothesis of evolution. When it is proven, a theory becomes a hypothesis and in the end a law. In everyday life people mix up the two words. In science a theory is therefore one of the weakest things.",
+      "bad": "A hypothesis is a theory that is afraid of heights. It stays on the ground and holds on to a table. The theory climbs up, waves and says that the world is made of string. If it falls down, there is a hole, and in it lives a philosopher. You can tell them apart by the ears."
+    },
+    {
+      "prompt": "Why name the sources in a paper?",
+      "good": "So that readers can check where a fact comes from and read more about it. It also shows clearly which ideas are yours and which come from others. If you use other people's work without saying so, that is plagiarism. A good source names the author, the title and the year, for websites also the link. Write them down while you read, looking for them later is no fun.",
+      "medium": "So that the authors of the sources get paid for it. Each time you name one, some money goes to them, and that's why you should keep it short. If you change two words, you don't have to name the source any more. For websites it isn't needed at all, because everything there is free. The year and the title can be left out.",
+      "bad": "So that the blame can be shared fairly. If something is wrong, you point to number 14 and slowly leave the room. A source is also a place where water comes out, that is why many papers are so wet. Old sources smell of cheese and may only be quoted with a peg on your nose. I always name my uncle, he likes to see his name in small print."
+    },
+    {
+      "prompt": "What is bias in research?",
+      "good": "Bias is something that pushes results in one direction. If you ask people about phones only on the internet, those without internet are missing. If a company tests its own product, it may look away at the wrong moment. More data doesn't cure it. You need a better plan, for example a random sample.",
+      "medium": "Bias is a random mistake that goes up and down, so it disappears when you measure often enough. If you ask people about phones only on the internet, those without internet are missing. But with more answers that evens out. So a big number of people cures it. A better plan, for example a random sample, isn't needed then.",
+      "bad": "Bias is a small animal that lives behind the microscope. It has a crooked back and always pulls to the left. If you feed it with opinions, it grows and gets a television show. Researchers put on gloves and pretend that they do not know it. In cold winters it climbs into the statistics to keep warm."
+    },
+    {
+      "prompt": "How can you test whether a new fertiliser works?",
+      "good": "Take many plants of the same kind and split them into two groups at random. Both get the same light, water and soil, but only one gets the fertiliser. After some weeks you compare the height or the harvest. If there is a clear difference, repeat the test. A single plant would tell you very little. And measure all of the plants on the same day and in the same way.",
+      "medium": "Give the fertiliser to all the plants and look at them after some weeks. If they have grown, it works. A second group without it isn't needed, because that would be a pity for those plants. More water and light at the same time make the effect even clearer. A single plant is enough if you look at it often.",
+      "bad": "Drink a glass and wait for leaves. If you get buds behind your ears, it is working. Stand in the garden with your feet in the ground and count the bees. In the evening somebody measures you against the shed. My colleague tried it and now carries cherries, but only on the left side. The comparison group drank coffee and answered emails."
+    },
+    {
+      "prompt": "Why use the same scale for all measurements?",
+      "good": "Two scales can show slightly different values for the same object. If you use one for the first group and another one for the second, you might measure the difference between the scales and not between the groups. If you have to change the device, compare both with a known weight before you go on.",
+      "medium": "Two scales always show the same value for the same object, since a kilo is a kilo. So it doesn't matter which one you use for which group. It is only easier to clean one scale than two. If you have to change the device, you can simply go on, and there is no need to compare them or to mention it in the report.",
+      "bad": "Scales get jealous when they see you with another one. The first one then shows 40 kilos too much and cries in the bathroom. Bring it flowers, but not too heavy ones. A scale only wants to be stepped on by you. If you need a second one, tell the first that it is a chessboard."
+    },
+    {
+      "prompt": "What does \"statistically significant\" roughly mean?",
+      "good": "It means that the result would be unlikely if only chance were at work. Often a limit of 5 percent is used for that. It doesn't mean that the effect is big or important: with very many people even a tiny difference can be significant. So always look at how large the effect is as well.",
+      "medium": "It means that the result is big and important for our daily life. Often a limit of 5 percent is used: the effect has to be at least that large. With very many people a tiny difference can never be significant. So if you read that word, you can change your habits right away. You don't need to look at the numbers.",
+      "bad": "It means that the number wears a crown and expects a bow. Below 5 percent you have to kneel, above that a nod is enough. Other numbers carry its coat and whisper \"p\". If you ask what it has done to deserve that, a man with a bow tie comes and explains it until it is dark."
+    }
+  ]
+}

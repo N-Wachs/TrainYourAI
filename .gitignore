@@ -1,0 +1,17 @@
+# Godot
+.godot/
+game/android/
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Blender
+*.blend1
+*.blend2
+__pycache__/
+
+# Worktrees of subagents
+.claude/worktrees/

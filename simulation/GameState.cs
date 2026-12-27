@@ -1,0 +1,105 @@
+using TrainYourAI.Simulation.Hardware;
+using TrainYourAI.Simulation.Language;
+using TrainYourAI.Simulation.Training;
+
+namespace TrainYourAI.Simulation;
+
+/// <summary>What one kind of model earns on the market. The newest release replaces the one before.</summary>
+public sealed class Release
+{
+    public int ModelId { get; set; }
+
+    public string ModelName { get; set; } = "";
+
+    public double Parameters { get; set; }
+
+    /// <summary>Quality of the model before quantizing, needed to judge the next one.</summary>
+    public double ModelQuality { get; set; }
+
+    /// <summary>Quality after quantizing.</summary>
+    public double Quality { get; set; }
+
+    public double Buyers { get; set; }
+
+    /// <summary>Income per second on the first day.</summary>
+    public double StartValue { get; set; }
+
+    public double Age { get; set; }
+}
+
+public sealed class Trend
+{
+    public string Kind { get; set; } = "";
+
+    public double SecondsLeft { get; set; }
+}
+
+/// <summary>Everything that is saved. Only changed by <see cref="Game"/>.</summary>
+public sealed class GameState
+{
+    public int Version { get; set; } = 1;
+
+    public double Money { get; set; }
+
+    public double PlaySeconds { get; set; }
+
+    /// <summary>The biggest model that was properly trained. New hardware, places and datasets depend on it.</summary>
+    public double BestParameters { get; set; }
+
+    public int FuseLevel { get; set; }
+
+    public int CoolingLevel { get; set; }
+
+    public bool IsFuseTripped { get; set; }
+
+    public List<Pc> Pcs { get; set; } = [];
+
+    public List<Order> Orders { get; set; } = [];
+
+    /// <summary>Lies in the package at the hatch.</summary>
+    public List<PartId> Package { get; set; } = [];
+
+    /// <summary>Unpacked parts, ready to be installed.</summary>
+    public List<PartId> Inventory { get; set; } = [];
+
+    public List<string> DatasetIds { get; set; } = [];
+
+    public List<Tokenizer> Tokenizers { get; set; } = [];
+
+    public List<AiModel> Models { get; set; } = [];
+
+    public Dictionary<string, Release> Releases { get; set; } = [];
+
+    public TrainingRun? Run { get; set; }
+
+    /// <summary>Finished, but the player has not decided yet whether to keep it.</summary>
+    public AiModel? FinishedModel { get; set; }
+
+    public Trend? Trend { get; set; }
+
+    public double SecondsToTrend { get; set; } = 200;
+
+    public int LastId { get; set; }
+
+    /// <summary>Number of models made so far, for their names.</summary>
+    public Dictionary<string, int> ModelNumbers { get; set; } = [];
+}
+
+public enum GameEventType
+{
+    PackageArrived,
+    DownloadFinished,
+    UpgradeInstalled,
+    FuseTripped,
+    Rated,
+    TestFinished,
+    TrainingFinished,
+    Released,
+    TrendStarted,
+    NewStage,
+    Purchase,
+    TokenCompleted,
+}
+
+/// <summary>Something that happened, for messages, sounds and light.</summary>
+public sealed record GameEvent(GameEventType Type, string Text, double Value = 0);

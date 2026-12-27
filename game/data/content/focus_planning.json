@@ -1,0 +1,149 @@
+{
+  "id": "planning",
+  "items": [
+    {
+      "prompt": "I have an exam in ten days. How do I start?",
+      "good": "Write down all topics today and mark the ones you find hard. Then spread them over eight days, with the hard ones first. Keep the last two days free for review and an old test. Short blocks of about 30 minutes with breaks work better than whole nights. And get enough sleep before the exam.",
+      "medium": "Write down all topics today and mark the ones you find hard. Then take a break until day nine, so that everything is still fresh on the day of the exam. On that day you read through all of it once, best without breaks. A whole night is enough for most subjects. Coffee helps you to stay awake there.",
+      "bad": "Buy ten pens and let them study in shifts. The blue one takes maths, the red one shouts at the others. You lie down under the table and hum the table of contents. On day six the book will open its eyes and ask you something. If you do not know the answer, eat a page."
+    },
+    {
+      "prompt": "How do I plan a birthday party for 20 people?",
+      "good": "Fix three things first: the date, the place and the budget. Then send the invitations, three to four weeks ahead is good, and ask about allergies. When you know how many will come, plan the food and drinks. Ask two friends for help on the day. And tell the neighbours that it may get loud. Then the only thing left for you to do is to enjoy it.",
+      "medium": "Start with the food, because it takes the most time. Buy everything fresh about three weeks ahead and put it in the fridge. Then you look for a place, and at the end you ask people when they have time. Ask two friends for help on the day. And tell the neighbours that it may get loud in the evening.",
+      "bad": "Invite 400 people, and the 20 right ones will be among them. The others can be used as chairs. For the cake you need a ladder, a bucket and a brave aunt. At eight you turn off the light and count the shoes. If there are more than forty, a stranger is hiding in the punch. Give him a balloon and call him Uncle Bob."
+    },
+    {
+      "prompt": "What should I pack first for a weekend trip?",
+      "good": "Start with the things you can't easily replace on the way: ID, keys, phone, charger and medicine you need. After that come clothes for two days and one warm layer. Look at the weather forecast before you close the bag. Shampoo or socks can be bought almost anywhere if you forget them.",
+      "medium": "Start with clothes, best for about ten days, because you never know how the weather will be. After that come shoes for every occasion and a big bottle of shampoo. If there is still room, add your ID and your medicine. If you forget those, you can easily buy them on the way at almost any petrol station.",
+      "bad": "Start with the fridge, because everything else is already inside it. Put it on your back and tie the sofa to your belt. If the bag does not close, sit on it and tell it about your childhood. Socks are packed one by one, so that they do not fight."
+    },
+    {
+      "prompt": "My to-do list has 30 tasks. What now?",
+      "good": "Don't try to do all 30. Pick the three that matter most today, for example because of a deadline, and start with one of them. Some of the others can wait, some can go to other people, and a few can surely be deleted. Looking at a list of three feels much better than looking at thirty. If you finish early, you can still take a fourth one from the pile.",
+      "medium": "Start with the easiest tasks and work your way through until all 30 are done. The important ones come at the end, because by then you are warmed up. If it gets late, just stay up longer. It is best to add new tasks during the day, so that you do not forget them. A long list keeps you motivated, after all.",
+      "bad": "Write the list on ice and wait for a warm day. What is left in the evening was important. You can also feed the tasks to each other, start with \"tax\" and \"dentist\". The last one will be very fat and cannot move any more. Roll it down a hill and wave. New tasks come from the moon, so close your curtains at night."
+    },
+    {
+      "prompt": "How do I save 600 for a bike in six months?",
+      "good": "You need 100 per month, because 600 divided by 6 is 100. Set up an automatic transfer right after payday, so the money is gone before you can spend it. If 100 is too much, look for a used bike or take some more time. A small chart on the wall also helps, you can see how close you are.",
+      "medium": "You need 60 per month, because 600 divided by 6 comes to that. Set up an automatic transfer right after payday, so the money is gone before you can spend it. After six months you can pick up the bike. A small chart on the wall also helps, because you can see how close you are to your goal already.",
+      "bad": "Buy the bike six times and return it five times. In the end the shop will pay you, just to have some peace. You can also save by not breathing on Mondays. Put every coin under the pillow, and after six months it will have become a small moped."
+    },
+    {
+      "prompt": "I always arrive late. How can I plan better?",
+      "good": "Plan backwards. Take the time when you have to be there, subtract the travel time and then add ten minutes as a buffer. That gives you the time to leave the house. Put your things ready the evening before. Most people forget the small stuff, such as shoes, keys and the way to the bus. If you get there too early, you have ten quiet minutes for yourself.",
+      "medium": "Plan forwards. Look at the time when you are ready and add the travel time, then you know when you will be there. A buffer is not needed, because it only makes you wait. Put your things ready in the morning. If you are late anyway, walk a little faster, that saves up to half an hour on most ways.",
+      "bad": "Move into the place where you have to be. If you sleep under the desk, you are always the first. For the dentist you should rent a small room behind the drill. You could also turn back the clocks of the others, but they grow again. Run in circles at night, then the way in the morning is already used up and gone."
+    },
+    {
+      "prompt": "We are moving next month. What comes first?",
+      "good": "First book the van and the helpers, because good dates are gone quickly. Then sort out what you no longer need, so you have less to carry. After that, start packing the things you rarely use, like books or winter clothes. The kitchen comes last, or you will eat cold beans for weeks.",
+      "medium": "First pack the kitchen, because you will hardly need it until the move. Then sort out what you no longer need, so you have less to carry. After that come clothes and bedding. The van can be booked on the last day, there is always one free, especially at the end of the month. Helpers will come by themselves.",
+      "bad": "First tell the furniture, so that it can say goodbye. The wardrobe usually takes it hard and needs a week. Then roll the flat up from the left and tie it with a string. Whoever is standing in the bathroom at that moment comes along. In the new place you throw it on the floor and run, because it opens very fast."
+    },
+    {
+      "prompt": "How long should I plan for a task I have never done?",
+      "good": "Make an honest guess first, then add extra time, for example half as much again. Almost everyone is too optimistic with new things. It helps to split the task into small parts and guess each of them. Or ask someone who has done it before. Write down how long it really took, for the next time.",
+      "medium": "Take the fastest time that you can imagine and plan exactly that. New things usually go quicker than you think, and a tight plan keeps you motivated. It helps to see the task as one big block, because small parts only confuse you. Do not ask others, since everyone works at their own speed there.",
+      "bad": "Exactly one Tuesday. Every task in the world fits into a Tuesday if you fold it well. If something is sticking out at the end, cut it off and call it a hobby. For very big things there is the long Tuesday in October. Ask a snail for a second opinion, and then do the opposite with a bucket on your head."
+    },
+    {
+      "prompt": "How do I cook three dishes so they are ready together?",
+      "good": "Write down how long each dish takes and count backwards from the time you want to eat. If the roast needs 90 minutes, potatoes 30 and salad 10, you start them in exactly that order. Dishes that keep warm well can be finished a bit earlier. Set a timer for each step, that keeps you calm. Cold starters or a dessert from the day before make it easier still.",
+      "medium": "Write down how long each dish takes and start with the quickest one. If the salad needs 10 minutes, potatoes 30 and the roast 90, you make them in exactly that order. Then you always have something ready early on. The roast is done at the end and is nice and hot. Set a timer for each step, that keeps you calm.",
+      "bad": "Serve the first dish at noon, the second one in autumn and the third one at a family reunion. In the meantime the guests can chew on the tablecloth. If you want everything to be ready together, put it all in one pot and close your eyes. Pudding with fish is only a problem for people who look."
+    },
+    {
+      "prompt": "Our group project has no plan. What do we do?",
+      "good": "Meet once and agree on the goal: what has to be ready, and by when? Then split the work so that everyone has a clear part, and set dates for the steps in between. Write it down where everybody can see it. A short check once a week is enough to notice early when someone is stuck.",
+      "medium": "Let the person with the best marks do everything, that is the safest way. The others can make the title page or bring biscuits. A meeting is not needed, since too many opinions only slow things down. At the end everybody signs it. If something goes wrong, it is at least clear whose fault it is in the group.",
+      "bad": "Hold meetings about it until the deadline feels sorry for you. In the first one you choose a flag, in the second one an enemy. Then everyone draws a circle and says \"synergy\". The person who laughs has to write the whole thing by foot. Hand in a potato with your names on it and call it modern, that worked for us."
+    },
+    {
+      "prompt": "It may rain on our garden party. What do we need?",
+      "good": "You need a plan B. That can be a tent, a big cover between two trees or a room indoors that is large enough. Decide on the evening before which plan you will take, so that everyone knows. A few umbrellas and old towels are useful too. Keep cables and loudspeakers dry in any case.",
+      "medium": "You need a good weather forecast. Look at it three weeks ahead, because then you know for sure whether it will rain. A plan B costs money and only brings bad luck. If it does rain, the guests can stand under a tall tree, also in a thunderstorm. The cables can stay outside, a little water is no problem.",
+      "bad": "You need a strongly worded letter to the clouds. Read it out loud from the roof, while an uncle rattles the pots. If they come anyway, sell them tickets. The cake gets a small raincoat, the guests get a straw. You can also hold the party under the lawn, moles have been doing it for years."
+    },
+    {
+      "prompt": "I want to run 5 km in three months. How?",
+      "good": "Run three times a week, with a day of rest in between. At first take turns: two minutes of running, two minutes of walking. Then make the running parts a little longer each week. You should still be able to talk while you run. If something really hurts, take a break, then 5 km in three months is realistic. Good shoes are the only thing that you should really spend money on.",
+      "medium": "Run 5 km every day from tomorrow on, because the body gets used to it only that way. Rest days throw you back, so leave them out. If you can still talk while you run, you are too slow. Pain is a good sign and shows that you are getting stronger. After three months you will be ready for a marathon as well.",
+      "bad": "Move the finish line to your sofa and train there. In the first week you lift one leg, in the second week you think about the other. Kilometres get shorter if you wash them too hot. For the last bit, tie yourself to a goose that has an appointment. The medal is a biscuit on a string, so do not lick it before the start."
+    },
+    {
+      "prompt": "What is a deadline good for?",
+      "good": "A deadline sets a clear end. It lets you plan backwards: when does the first version have to be ready, when the corrections? It also helps to decide what is important and what can be left out. Without one, tasks often take as long as we let them. A deadline of your own a bit earlier is a good trick.",
+      "medium": "A deadline shows you when you should start. If the work is due on Friday, begin on Friday, because then you are really focused. Starting earlier only wastes time, since plans change anyway. It also helps to decide what is important and what can be left out. Others will understand if you hand it in a week later.",
+      "bad": "A deadline keeps the ghosts out of the office kitchen. It is a thin red line on the floor, and whoever steps over it has to write a report about cheese. In the past people used garlic for it. If the line gets too close, move your desk. At midnight it jumps up and bites the printer."
+    },
+    {
+      "prompt": "I want to grow tomatoes on my balcony. When do I start?",
+      "good": "Sow them indoors, about six to eight weeks before the last frost, for example in March. The plants need a bright and warm place. They may go outside only when the nights are no longer frosty, often in mid May. Put them where it is sunny and protected from rain. Water the soil, not the leaves. With a bit of luck you will harvest the first ones in July.",
+      "medium": "Sow them outside in January, about six to eight weeks before the spring begins. The seeds need the frost to wake up. When the first leaves come, you take the plants inside, because they do not like the sun. Put them in a dark and cool corner. Water them once a month, best over the leaves. You harvest in May.",
+      "bad": "Plant a pizza and pick off the tomatoes in August. The mozzarella grows at the bottom, so dig carefully. If you see pineapples, you planted it upside down. Play some Italian music in the evening and wave your hands. When the balcony starts to smell of oregano, the neighbours are ripe too."
+    },
+    {
+      "prompt": "How do I plan my week without getting stressed?",
+      "good": "Don't fill every hour. Leave free gaps, about a third of the time, because something always takes longer than planned. Put the most important things in first, and those include sleep, sport and friends. Look at your plan for ten minutes on Sunday. If a day is too full, move something at once.",
+      "medium": "Fill every hour, then no time is wasted and you stay calm. Gaps only make you lazy. Put the small things in first, because there are so many of them, and hope that the important ones still fit in. Sleep and friends can wait until the holidays. Look at your plan every ten minutes and check if you are too slow.",
+      "bad": "Skip Wednesday, nobody will notice if you do it quietly. Climb out of Tuesday by the back window and wait in Thursday until the others arrive. You can keep your stress in a shoe box, but make some holes in it. On Friday it is given to somebody with too much hair."
+    },
+    {
+      "prompt": "Two appointments are at the same time. What now?",
+      "good": "Look at which one is harder to move. A doctor's appointment you have waited for since spring is more important than a coffee with a friend. Then call the other person soon, say sorry and suggest a new date right away. To avoid it next time, write everything into one single calendar.",
+      "medium": "Look at which one is harder to move, and then go to both anyway. You stay for the first half here and come for the second half there, then nobody is disappointed. It is not necessary to tell anyone before. Doctors and bosses are used to it. For the next time it helps to have two calendars, so there is more room.",
+      "bad": "Send a scarecrow with a tie to each of them. Most people will not notice until lunch. You stay at home and write \"yes, exactly\" on small cards that the crows hold up. If a scarecrow gets promoted, you have to pay for its suit. My dentist has been treating a coat stand since May and says that it has good teeth."
+    },
+    {
+      "prompt": "Which step comes first when building a shelf?",
+      "good": "Measure the place where the shelf should go: width, height and depth. Then think about what it has to carry, because books are heavy. After that make a small drawing with all the sizes and a list of materials. Only then buy the wood. Measure twice, cut once, this old rule saves you a lot of trouble. And check what the wall is made of before you buy the screws.",
+      "medium": "Buy the wood first, because then you can see what is possible. Cut it to a length that looks good, and then carry it to the wall and measure whether it fits. If it is too long, cut a bit off, if it is too short, pull on it. What it has to carry later does not matter. A drawing is only needed by beginners.",
+      "bad": "Put the books in the air and build around them. They will stay up there for a while if you compliment them. The screws are for decoration, you can also use raisins. A good shelf is a bit afraid of the wall. If there are parts left at the end, you have built a horse by accident. Sit on it and ride back to the shop with pride."
+    },
+    {
+      "prompt": "We want a class trip with a small budget. What helps?",
+      "good": "Ask for group prices early, many trains, hostels and museums have them. Travel on weekdays and outside the holidays, that is often much cheaper. Compare at least three offers. You could cook together instead of going out to eat. A cake sale or a request to the parents' association can bring in some extra money.",
+      "medium": "Book at the very last minute, because then everything gets cheaper, also for 28 people. Travel in the summer holidays, since that is when most offers are made. One offer is enough, comparing only costs time. Eat in restaurants, so nobody has to carry pots. A cake sale at school can bring in some extra money.",
+      "bad": "Go to the car park and describe the sea to each other. One pupil is the wave, two are the seagulls, and the teacher is the sunburn. For lunch there is a photo of chips. If someone gets lost, that is the adventure part. In the evening you write a card to yourselves and are surprised."
+    },
+    {
+      "prompt": "How do I keep a new habit going?",
+      "good": "Start very small and connect it to something you already do every day. For example: after brushing your teeth you read one page. Do it at the same time each day and put things ready. If you miss a day, just go on the next one. After some weeks it starts to feel normal, and you can do more.",
+      "medium": "Start with a big goal, or it is not worth it. For example: from tomorrow on you read 100 pages every day. Change the time each day, so that it does not get boring. If you miss one day, the habit is broken, and you should stop and try something else. After three days it already feels normal for most people.",
+      "bad": "Tie the habit to a dog and follow it. The dog knows where good habits live, mostly behind the butcher's. In the first week the habit still bites, then it eats from your hand. If you forget it in the rain, it shrinks and becomes a bad one. I wanted to read more and now I own nine lamps and speak fluent curtain."
+    },
+    {
+      "prompt": "What do I do when a plan stops working?",
+      "good": "Stop for a moment and look at what has changed. Was the goal wrong, was there too little time, or did something come up? Then change the plan, not your mood. Often it is enough to leave out one part or move a date. Tell everyone who is involved. A plan is a tool and not a promise carved in stone. Afterwards, note what you would do differently the next time.",
+      "medium": "Stick to the plan, because it took so long to make it. If you change it once, you will do it all the time, and then it is worth nothing. Work faster and sleep less until it fits again. It is better not to tell the others, since they would only get nervous. A plan is a promise carved in stone, after all.",
+      "bad": "Eat the plan so that nobody can prove anything. Paper goes well with mustard, digital plans should be cooked for longer. After that you put on a moustache and ask loudly who is in charge here. If somebody points at you, point at the moustache. In the evening a new plan grows from the crumbs, but it only speaks Danish."
+    },
+    {
+      "prompt": "How early should I be at the airport?",
+      "good": "For a short flight about two hours before take-off is good, for a long one about three. You need time for the bags, the security check and the walk to the gate. In holiday season take a bit more. Check the website of your airline, because the counters close at a fixed time, often 45 to 60 minutes before.",
+      "medium": "About 20 minutes before take-off is enough. The plane waits for everyone who has a ticket, and your name is called out as a service. At the security check there is a special line for people who are late. In holiday season it is even faster, because there are more staff. You can hand in your bags at the gate.",
+      "bad": "Come a week early, then you get the seat with the steering wheel. Bring a tent, a goat and a book about gravity. When the plane is hungry, throw it a suitcase, best not your own. The people in uniform want to be hugged, but slowly. If you fall asleep on the belt, you will be in Oslo, wrapped in foil, with a sticker."
+    },
+    {
+      "prompt": "How do I plan the shopping for a whole week?",
+      "good": "First plan the meals, maybe five dinners and one day for leftovers. Then look at what you still have in the cupboard. Now write the list, sorted by areas of the shop, so you don't run to and fro. Eat something before you go. Fresh things like salad are used up at the start of the week, pasta later.",
+      "medium": "First go to the shop and look at what you fancy, best when you are really hungry. Then you have good ideas and buy enough. At home you look at what you already had in the cupboard. A list is not needed, since it only limits you. Fresh things like salad are kept for the end of the week, and pasta comes first.",
+      "bad": "Buy seven onions and hope for a good story. On Monday you cry, on Tuesday you cry with rice. The trolley with the crooked wheel is the boss, so follow it. It will lead you to a shelf that only opens at full moon. There you find the cheese that knows your name."
+    },
+    {
+      "prompt": "What belongs in an emergency kit for a hike?",
+      "good": "Take plasters, a bandage, enough water, some food, a map and a torch. A charged phone and a whistle help you to get help. A thin rescue blanket weighs almost nothing and keeps you warm. Also take the medicine you need. And tell somebody at home where you are going and when you will be back. On a short walk near the town, a part of that is enough, of course.",
+      "medium": "Take a big book, a second pair of jeans and some perfume, then you are ready for everything. Water is found in the woods, you can drink from any puddle there. A phone is enough as a map, because there is a signal everywhere. Plasters are heavy, so leave them at home. And do not worry anybody by telling them your route.",
+      "bad": "Take a bear, so that you can get used to it slowly. It carries the sandwiches and knows all of the shortcuts. For broken legs you need glue, for wet socks a small fire in the shoe. If you get lost, sit down and wait until the forest has moved on. Shout your bank number three times, that confuses the owls a lot."
+    },
+    {
+      "prompt": "I want to read 12 books this year. Is that realistic?",
+      "good": "Yes, that is realistic: it is one book per month. A book with 300 pages is about 10 pages a day, for many people that is 15 to 20 minutes. Choose books that you really enjoy, and feel free to stop a bad one. If you keep one next to your bed or in your bag, it almost happens by itself.",
+      "medium": "Yes, that is realistic: it is one book per week. A book with 300 pages is about 10 pages a day, for many people that is 15 to 20 minutes. Always read a book to the end, even if it is awful, or it does not count. You can also do all of them in the last week of December, when you have some time off.",
+      "bad": "Only if the books hold still and you bring a net. Thin ones run fast, thick ones hide behind the lamp and breathe loudly. By March you will have caught four, but one of them is a cheese grater. Read them from the outside, the inside is full of letters."
+    }
+  ]
+}

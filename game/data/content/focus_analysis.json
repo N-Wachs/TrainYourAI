@@ -1,0 +1,149 @@
+{
+  "id": "analysis",
+  "items": [
+    {
+      "prompt": "Sales: Mon 10, Tue 12, Wed 30, Thu 11. What stands out?",
+      "good": "Wednesday stands out. With 30 it is far above the other days, which are between 10 and 12. That could have a reason, for example a sale, a market day or a typing error. From four numbers alone you can't tell. I would look at some more weeks to see whether Wednesdays are always so strong. Then you could plan more staff or more goods for that day.",
+      "medium": "The sales grow from day to day, that stands out. They start with 10 and get higher and higher until Thursday. That is a clear trend, and next week will be even better. There is no need to look at more weeks for that. I would order more goods and maybe look for a bigger shop, because this will go on.",
+      "bad": "The numbers are plotting something, look at the 12. It stands there as if nothing had happened, while the 30 is hiding a drum under its coat. On Thursday they all acted normal again, that is typical. I would put a bell on each day of the week. If you hear something in the till at night, it is only the change having a party."
+    },
+    {
+      "prompt": "Test scores rose from 60 to 75. What is the change?",
+      "good": "They rose by 15 points, and that is 25 percent more than before. For the percentage you divide the change by the old value: 15 divided by 60 is 0.25. Many people mix up points and percent. If the scores are given in percent, you would say that they rose by 15 percentage points.",
+      "medium": "They rose by 15 points, and that is 15 percent more than before. For the percentage you simply take the difference between the two numbers: 75 minus 60 is 15. So points and percent are always the same. If you want to know the change for other tests, you can do it in just the same way there.",
+      "bad": "The scores got fat and should run more. At 60 they could still climb the stairs, but at 75 they sit in the lift and pant. It started with a biscuit after the maths test. I would put the pencil on a higher shelf, so that they have to jump."
+    },
+    {
+      "prompt": "Ages: 14, 15, 15, 16, 70. Why is the average misleading?",
+      "good": "The one person who is 70 pulls the average up to 26, and nobody in the group is close to that age. The median, the value in the middle, is 15 and describes the group much better. That is why one often uses the median when there are extreme values, for example with incomes. Best is to give both.",
+      "medium": "The average is misleading because there are only five numbers, with more than ten it would always be right. It is 26 here, and that describes the group quite well, since it lies between 14 and 70. The person who is 70 has no influence on it. The median would be 70 here, and so it is of no use at all.",
+      "bad": "Fourteen lied, and both of the fifteens covered for it. The sixteen saw everything but wants an ice cream first. The seventy is actually three children in a long coat. If you calculate the average, they all have to share one birthday cake and blow at the same time."
+    },
+    {
+      "prompt": "Plan A: 8 of 10 happy. Plan B: 40 of 100 happy. Which is better?",
+      "good": "Plan A has the higher share: 80 percent are happy, with plan B it is only 40 percent. But only ten people were asked about A, so chance plays a bigger role there. A looks better, but I would ask more people before I decide. Comparing 8 with 40 directly would be wrong, the groups differ in size. With 100 people for each plan, the comparison would be fair.",
+      "medium": "Plan B is better, because 40 people are happy with it, and with plan A it is only 8. So B makes five times as many people happy. How many were asked doesn't matter for that. I would choose B right away, since the numbers are so clear. Shares in percent would only make it more complicated than needed.",
+      "bad": "Plan C is better, it was not asked and is happy about it. Plan A has ten people in a small boat, and two of them are looking for the plug. In plan B 60 people are angry, and they have forks. I would take the 8 and the 40, add them up and give them a hat. If someone is still sad after that, he may drive the plan on Sundays."
+    },
+    {
+      "prompt": "Visitors: Jan 100, Feb 50, Mar 25. What is the trend?",
+      "good": "The number of visitors halves every month: from 100 to 50 to 25. If it went on like that, there would be about 12 or 13 in April. But three months are not much, and a season or a closed road could be the reason. So I would look at the numbers of last year before I start to panic.",
+      "medium": "The number of visitors falls by 50 every month: from 100 to 50 to 25. If it went on like that, there would be nobody left in April. Three months are enough to be sure about that, so other reasons don't have to be checked. I would close the place in March and save the money for heating and for the staff.",
+      "bad": "In April the visitors will come out of the walls. They have not gone, they have only become thinner because of the winter. In March 25 were seen, but behind each stood three more. I would put out biscuits and see how many disappear. If the number falls below zero, you have to visit other people yourself, as a punishment, with cake."
+    },
+    {
+      "prompt": "Ice cream sales and sunburn both rise in July. Why?",
+      "good": "The sunny weather is probably behind both. When the sun shines, people buy more ice cream, and they are also outside for longer without enough sun cream. So the two things rise together, but neither causes the other. Such a hidden third factor is very common, always look for it first.",
+      "medium": "Ice cream makes the skin more sensitive, and that is probably behind it. When people eat something cold, the skin can't protect itself from the sun any more. So the first thing causes the second one, you can see that from the numbers. If you eat less ice cream in July, you won't get sunburnt, even without cream.",
+      "bad": "The ice cream is throwing the sun at people. It starts in July, because then it is angry about the licking. Vanilla aims well, lemon mostly hits the nose. If you get sunburnt, look for a small wafer behind the bush. I would sell the ice cream at night and with handcuffs."
+    },
+    {
+      "prompt": "Cats: 3, 5, 4, 5, 3. What is the mean?",
+      "good": "The mean is 4. Add up all the numbers, 3 plus 5 plus 4 plus 5 plus 3 is 20, and divide by how many there are, so by 5. Here the median is also 4: sorted, the row is 3, 3, 4, 5, 5, and 4 is in the middle. When both are the same, there are usually no extreme values in the data. That is a quick little check which you can always do in your head.",
+      "medium": "The mean is 5. You take the number that is the biggest one in the row, and that is 5. It also appears twice, so it is the best choice. The median would be 3, because this is the number at the start. When the two are different, there is a mistake in the data, so I would count the cats again to be sure about it.",
+      "bad": "The mean cat is the third one, she scratches. The two fives only look mean, but they are just hungry. If you add up all the cats, you get 20 tails and a broken vase. Then you divide them by five sofas. The rest sits on the curtain. The median cat lies in the middle of the bed, and you sleep on the edge, as every night."
+    },
+    {
+      "prompt": "Shop A earns 500 and spends 450. Shop B earns 300, spends 200?",
+      "good": "Shop B makes more profit. You subtract the costs from the income: A has 500 minus 450, so 50, and B has 300 minus 200, so 100. A sells more, but almost all of it goes to the costs. If A could save just a little there, it would quickly catch up. So never look only at the income.",
+      "medium": "Shop A makes more profit. It earns 500, and shop B only earns 300, so A is 200 ahead. What a shop spends doesn't matter so much, since costs come back at some point. If B wants to catch up, it has to sell more. So the most important number is always the income, and you can ignore the others in peace.",
+      "bad": "Both should sell the shop and buy a boat. A spends 450 on string, and nobody knows why. B has a customer called Otto who comes in every day and eats the price tags. Profit is what is left in the till if you shake it. I would marry the two shops to each other."
+    },
+    {
+      "prompt": "Temperatures: 5, 7, 6, 21, 6. What would you check?",
+      "good": "Check the 21. All of the other values are between 5 and 7, so it falls out of the row. Maybe the sensor was in the sun, or somebody typed it wrong. It could also be real, for example on a sudden warm day. So look at the time, the place and other devices first, and delete nothing without a reason.",
+      "medium": "Check the 5. It is the lowest value, and the lowest one is always the most likely to be wrong. Maybe the sensor was in the shade, or somebody typed it wrong. The 21 is fine, since it can get warm at any time. You can delete the 5 right away, then the average gets nicer. Other devices don't have to be checked.",
+      "bad": "Check whether the thermometer is in love. At 21 it probably saw the barometer from next door. After that it was at 6 again, so she did not say hello. Such things pass, but it needs rest and a warm bath. Do not shake it, or it will show the temperature of its childhood."
+    },
+    {
+      "prompt": "Votes: red 45, blue 30, green 25 of 100. Does red have a majority?",
+      "good": "No, red has the most votes but not a majority. For an absolute majority you need more than half, so at least 51 out of 100. Blue and green together have 55. If they work together, they could even be ahead of red. Having the most votes is called a relative majority or a plurality. Which of the two is needed to win depends on the rules of the vote.",
+      "medium": "Yes, red has an absolute majority. With 45 votes it has more than anyone else, and that is what the word means. Blue and green are both behind it, so they don't play a role any more. Even if the two worked together, they couldn't get ahead of red. An election with three colours always has a clear winner.",
+      "bad": "Brown wins if you stir long enough. Red is loud, blue is sad, and green has brought a salad. If you hang all three on the line, it rains, and then you have a carpet. The missing votes are in the pocket of a man called Purple. I would let them vote again, but with closed eyes. White did not take part, it has to stay clean."
+    },
+    {
+      "prompt": "Rain days: May 12, June 6, July 3. What does it show?",
+      "good": "It rained on fewer days from month to month, and the number halved each time: 12, 6, 3. But it doesn't say how much rain fell. Three days in July with heavy storms can bring more water than twelve days with light rain in May. For that you would need the amount in millimetres.",
+      "medium": "It rained on fewer days from month to month, and the number halved each time: 12, 6, 3. So in July exactly a quarter of the water came down that fell in May. You don't need the amount in millimetres for that, because each rainy day brings the same. In August it will therefore not rain at all.",
+      "bad": "The clouds have found a better paid job. In May twelve of them still worked here, in June half of them were already at the airport. The last three are only staying because of the cat. I would offer them a better contract, with a free Sunday and a bath."
+    },
+    {
+      "prompt": "Bus delays in minutes: 2, 3, 2, 40, 3. Typical delay?",
+      "good": "Typical is about 3 minutes. If you sort the values, 2, 2, 3, 3, 40, the 3 is in the middle, and that is the median. The average is 10 minutes, but no bus was even close to that. One bus with 40 minutes pulls it up. For your plan: count on 3 minutes, but have an idea ready for the bad day.",
+      "medium": "Typical is exactly 10 minutes. If you add up the values, you get 50, and divided by 5 that is 10. So you can count on it that a bus is usually 10 minutes late. The 40 is a normal value like all the others and doesn't change the picture. For your plan: go to the stop 10 minutes later, and you'll be right on time.",
+      "bad": "The fourth bus stopped to get married. The others only had a quick coffee, but that one danced until the tyres were flat. The bride is a tram from the next town, so they will only see each other at crossings. I would throw some rice onto the timetable. If a small bus comes in spring, it will be late too, but it will have a bow on it."
+    },
+    {
+      "prompt": "9 of 10 people in a gym like sport. True for everyone?",
+      "good": "No, you can't say that. People in a gym usually go there because they like sport, so they aren't typical of everyone. That is called a biased sample. For a fair picture you would have to ask people at random, also those on the sofa. And ten people are far too few for such a statement. So always ask who was asked before you believe a number.",
+      "medium": "Yes, you can say that. 90 percent is a very clear result, and with such a high number it doesn't matter where you asked. People in a gym are people like everybody else. If you ask others on the sofa, you will get the same answer. Ten people are also enough, because it is easy to calculate with ten.",
+      "bad": "The tenth person is locked in the changing room and is knocking. The nine others said yes because they had no air left for a longer answer. One of them was a coat on a bicycle. I would ask again in a bakery, there ten out of nine people like sport, as long as it is on television."
+    },
+    {
+      "prompt": "A price goes up 10 percent, then down 10 percent. Same price?",
+      "good": "No, you end up 1 percent lower. Take 100 as an example: plus 10 percent makes 110. Then 10 percent are taken off, but now from 110, so 11. That leaves 99. The second step starts from a bigger number, and that's why the two don't cancel out. In the other order it is also 99.",
+      "medium": "Yes, you end up at the same price. Take 100 as an example: plus 10 percent makes 110. Then 10 percent are taken off again, so 10, and that leaves 100. The two steps cancel each other out, because 10 minus 10 is zero. It works for any percentage, so you don't have to calculate anything there at all.",
+      "bad": "No, because the price is dizzy now and has to sit down. First up, then down, and all that after lunch. It holds on to the shelf and asks if this is still the same shop. A percent is a tiny lift with two buttons. If you press both of them, it opens in the wall."
+    },
+    {
+      "prompt": "Median of 2, 4, 9?",
+      "good": "The median is 4. You sort the numbers and take the one in the middle, here 2, 4, 9. The average is a bit higher, with 5, because the 9 pulls it up. If there is an even number of values, you take the middle of the two in the centre. For 2, 4, 6, 9 that would be 5.",
+      "medium": "The median is 5. You add up the numbers, 2 plus 4 plus 9 is 15, and divide by three. So median and average are two words for the same thing. That's why it doesn't matter which one is used in a report. If there is an even number of values, there is no median. For 2, 4, 6, 9 you would have to leave one out.",
+      "bad": "The median is a road between a 2 and a 9, and the 4 has broken down on it. Behind it there is a jam, mostly with small fractions who have to go to the toilet. If you want to get past, take the average, it goes through the woods. The 9 has already called for help, but it is standing on its head and is now a 6."
+    },
+    {
+      "prompt": "Class A average 2.0, class B 2.1. Is A clearly better?",
+      "good": "You can't say that. The gap is only 0.1, and that can easily be chance, for example because one pupil had a bad day. It would be good to know how large the classes are and how much the marks spread. If the difference shows up in many tests, it gets more interesting. One number is not much. Behind an average there can also be very different classes.",
+      "medium": "Yes, class A is clearly better. A gap is a gap, and even 0.1 can't be chance, because it was calculated exactly. How large the classes are doesn't matter, since the average already takes care of it. Class B should therefore study more or get a new teacher. One test is enough to be sure about such things.",
+      "bad": "Class C has eaten the other averages. You can still see a bit of the 2.0 at the corner of its mouth. Class B hid its decimal point in time, but it is now sitting in a drawer and is rather lonely. I would let both of them walk over a bridge and see which one creaks. The better class is the one with the shorter giraffe. That is B, I think."
+    },
+    {
+      "prompt": "Clicks: old button 50 of 1000, new 80 of 1000. Result?",
+      "good": "The new button did better. The old one was clicked in 5 percent of cases, the new one in 8 percent. That is 3 percentage points more, or 60 percent more clicks than before. With 1000 visitors each, it is probably not just chance, but a test over some more days would make it safer.",
+      "medium": "The new button did better. The old one was clicked in 5 percent of cases, the new one in 8 percent. That is 30 percent more clicks than before, because 80 minus 50 is 30. With 1000 visitors each, it is certain that the new one is better for all time, so a further test isn't needed any more, either.",
+      "bad": "The new button is ticklish, that is why it giggles 80 times. The old one is tired and does not want to be touched by strangers any more. It once had a career in a lift and was pressed by a minister. I would put both under a blanket and see which one glows."
+    },
+    {
+      "prompt": "A chart starts at 95 instead of 0. What is the danger?",
+      "good": "Small differences look huge. If one bar shows 96 and the other one 98, the second is three times as tall in the picture, although it is only about 2 percent more. Always look at the numbers on the axis before you judge a chart. It isn't always a trick, but bars should normally start at 0. If they don't, there should at least be a clear note about it.",
+      "medium": "Small differences look even smaller than they are. If one bar shows 96 and the other one 98, you can hardly see it in the picture. So you should start even higher, for example at 97. The numbers on the axis don't have to be checked, because a computer sets them. A chart can't mislead anyone, since it is only a picture.",
+      "bad": "The first 94 numbers could come back and be angry. They are standing outside in the rain and pressing their noses to the window. The 95 pretends not to know them. If someone opens the door, they all rush in, and the bars fall over like in a western. I would put a small ramp there and a sign: \"Slowly, please.\""
+    },
+    {
+      "prompt": "Steps: Sat 12000, Sun 2000. Average of both days?",
+      "good": "The average is 7000 steps. You add both days, 12000 plus 2000 is 14000, and divide by 2. But the average hides something here: neither day was close to 7000. One was very active, the other one very lazy. So with only two values it is better to name both of them than to give the average.",
+      "medium": "The average is 14000 steps. You add both days, 12000 plus 2000, and then you have it. That fits well, because the person was very active on Saturday. So you can say that they walk about 14000 steps on each day of the weekend. With only two values you don't need to divide, that is only for longer lists.",
+      "bad": "On Sunday the shoes stayed in bed and only wriggled their laces. The 2000 steps were made by the fridge, back and forth, out of love. On Saturday there was a bee, that explains the rest. If you take the average, you get a person who stands on one leg in the hall."
+    },
+    {
+      "prompt": "Survey: 80 percent of 5 people like tea. How many is that?",
+      "good": "That is four people, because 80 percent of 5 is 4. The number sounds impressive, but with so few people it says very little. If one of them changed their mind, it would already be only 60 percent. When you read a percentage, always look for how many people were asked. If that is missing, be careful. \"Four out of five people\" would be the more honest way to say it.",
+      "medium": "That is 80 people, because percent simply means people. So the survey is quite convincing, and you can say that almost everybody likes tea. If one of them changed their mind, it would be 79 percent, so nothing would happen. When you read a percentage, you don't have to look for how many people were asked for it.",
+      "bad": "That is one teapot with four handles. The fifth person was asked, but he was a coffee machine in a pullover. All the tea was drunk before anyone could count, and then they all had to go to the toilet at once. I would repeat the survey with soup. If 80 percent of a person likes tea, it is usually the upper part. The feet want cocoa."
+    },
+    {
+      "prompt": "Income doubled, costs tripled. Did the profit rise?",
+      "good": "You can't tell without the actual numbers. If the income goes from 100 to 200 and the costs from 10 to 30, the profit rises from 90 to 170. If the costs go from 80 to 240, there is a loss. So both are possible. Ask for the amounts, words like \"doubled\" and \"tripled\" aren't enough.",
+      "medium": "It fell, and you can tell that without any numbers. Costs went up three times, the income only two times, and three is more than two. So the profit must have become smaller, no matter how high the amounts were. Asking for them would only cost time. Words like \"doubled\" and \"tripled\" say all that you need to know.",
+      "bad": "The profit ran off to Spain with the income. The costs had triplets and now need a bigger car. From time to time a card comes with a palm tree and a small minus on it. I would set an extra plate at the table, in case it comes home. Money that doubles usually has a mirror, so look behind it."
+    },
+    {
+      "prompt": "Stock: 40 apples, 10 sold per day. When is it empty?",
+      "good": "After four days, if the sales stay the same: 40 divided by 10 is 4. In real life they won't be exactly the same, so I would order new apples after two or three days. It also depends on how long the delivery takes. Many shops therefore keep a small reserve for busy days.",
+      "medium": "After thirty days, if the sales stay the same: 40 minus 10 is 30. So there is plenty of time, and I would order new apples in about four weeks. How long the delivery takes doesn't matter then. Many shops therefore keep no reserve. If more is sold per day, the number gets a bit smaller, but not by much.",
+      "bad": "Never, because apples multiply when nobody is looking. In the evening you turn off the light, there is a rustle, and in the morning there are 60 and a pear. The 10 that are sold every day are always the same ones, they know the way home. I would paint a dot on them."
+    },
+    {
+      "prompt": "Plant A grew 2 cm in 1 week, B 6 cm in 4 weeks. Who is faster?",
+      "good": "Plant A grows faster: 2 cm per week. Plant B made 6 cm in 4 weeks, and that is 1.5 cm per week. So you have to bring both to the same time before you compare. But A was only watched for one week, and maybe that was an especially good one. I would measure it for three more weeks. Only then would I dare to say which one is really faster.",
+      "medium": "Plant B grows faster: it made 6 cm, and plant A only 2 cm. So B is three times as fast. You don't have to look at the time, because what counts in the end is the height. A was only watched for one week, but that is enough to see that it is slow. I would throw A away and give its pot to plant B, since it needs the space.",
+      "bad": "The one with the smaller backpack is faster. Plant A runs at night, when you are asleep, and pants quietly. B went the long way, over the windowsill, and stopped to see a cactus. After four weeks they will meet at the ceiling lamp and play cards. I would give each a number on its leaf."
+    },
+    {
+      "prompt": "Errors per 100 lines: Tim 2, Eva 1. Eva wrote 500 lines. Errors?",
+      "good": "Eva will have made about five errors. She makes 1 per 100 lines, and 500 lines are five times that much. That is an estimate, because such a rate is only an average. Tim would have about ten in 500 lines. With such comparisons the number of lines matters, the total alone would be unfair.",
+      "medium": "Eva will have made one error in total. She has the value 1 in the table, and Tim has the value 2, so he has two. How many lines they wrote doesn't matter for that. It is exact and not just an estimate, because it is written there. With such comparisons you can always read off the result right away and be done.",
+      "bad": "The errors wrote Eva and are quite proud of her. First they had only a nose and a semicolon, and after 500 lines she could already drink coffee. Tim came out with two left thumbs, so they stopped after a hundred lines. I would not correct anything, because otherwise she will disappear."
+    }
+  ]
+}

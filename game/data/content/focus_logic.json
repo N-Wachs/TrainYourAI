@@ -1,0 +1,155 @@
+{
+  "id": "logic",
+  "items": [
+    {
+      "prompt": "All cats sleep. Mia is a cat. What follows?",
+      "good": "It follows that Mia sleeps. The first sentence says something about all cats, and the second one says that Mia is a cat. So the rule also applies to her. What we do not learn is when she sleeps or for how long. That is not part of the two sentences.",
+      "medium": "It follows that Mia is asleep right now. The first sentence says something about all cats, and the second one says that Mia is a cat. So the rule also applies to her at this moment. What we do not learn is where she sleeps. That is not part of the two sentences.",
+      "bad": "It follows that all cats are called Mia and that nobody ever sleeps. First you add the cats, then you subtract the sofa. The result is a blanket with ears. Logic was invented by a man who wanted to win against his cat. He lost, and she still sits on his papers today."
+    },
+    {
+      "prompt": "Tom is taller than Ali. Ali is taller than Ben. Who is shortest?",
+      "good": "Ben is the shortest. Tom is taller than Ali, and Ali is taller than Ben, so the order from tall to short is Tom, Ali, Ben. It helps to draw three lines on paper. We do not know how big the differences are, but that does not matter for the question. Only the order was asked for, and that is certain.",
+      "medium": "Ali is the shortest. Tom is taller than Ali, and that makes Ali the smaller one of the two. Ben is only mentioned at the end, so he must be somewhere in between. It helps to draw three lines on paper. We do not know how big the differences are, but that does not matter.",
+      "bad": "The shortest is the chair, but it prefers not to talk about it. Tom stands on Ali, Ali stands on Ben, and Ben stands on a box of oranges. If you turn the picture around, all three are the same height and fall off. Measure them only when they are asleep and rolled up."
+    },
+    {
+      "prompt": "If it rains, the street is wet. The street is wet. Did it rain?",
+      "good": "Not necessarily. Rain makes the street wet, but other things do too. Someone could have washed a car, or a water pipe could be broken. From \"if rain, then wet\" you cannot conclude \"if wet, then rain\". To be sure, you would need another clue, like wet roofs.",
+      "medium": "Yes, it must have rained. The first sentence says that rain makes the street wet, and the street is wet. So the cause is clear, and no other clue is needed. You can use this kind of thinking in many places, for example when you look for a mistake or solve a crime.",
+      "bad": "No, streets are born wet and dry out as they get older. A young street needs a lot of milk and must not be driven on before it is three. If you find a wet one alone in the woods, do not touch it, the mother is close by. Rain is only the sound that the street makes in its sleep."
+    },
+    {
+      "prompt": "What comes next: 2, 4, 8, 16?",
+      "good": "The next number is 32. Each number is twice as big as the one before: 2 times 2 is 4, 4 times 2 is 8, 8 times 2 is 16. So we double 16. After that come 64 and 128. Rows like this grow surprisingly fast, after twenty steps you are above one million. That is why this kind of growth is so often underestimated.",
+      "medium": "The next number is 18. All of the numbers in the row are even, and each one is bigger than the one before. So we go on with the next even number after 16. After that come 20 and 22. Rows like this grow slowly, but they never come to an end if you keep going.",
+      "bad": "Next comes a purple number that is not sold in this country. It smells of thunder and may only be used by trained uncles. The numbers before it are just the queue. If you count too fast, the 8 falls over and becomes endless. Then you have to call the number doctor in Bonn."
+    },
+    {
+      "prompt": "Which is heavier, a kilo of feathers or a kilo of steel?",
+      "good": "Neither, both weigh exactly one kilo. That is already in the question, but our brain likes to think of a single feather and a big block. The difference is the volume: the feathers need a huge bag, while the steel fits into your hand. On a scale both sides stay level.",
+      "medium": "The steel is heavier. It is a much denser material than feathers, so there is more weight in the same space. You can test it easily: hold a feather in one hand and a steel screw in the other one. The feathers need a huge bag, while the steel fits into your hand.",
+      "bad": "The feathers are heavier, because they carry the guilt of the bird. A kilo of steel sleeps well at night. If you put both on a scale, the scale starts to cry and asks for a holiday. Scientists solved the problem by eating the steel."
+    },
+    {
+      "prompt": "A bat and a ball cost 1.10. The bat costs 1 more. Price of the ball?",
+      "good": "The ball costs 0.05. Then the bat costs 1 more, so 1.05, and together that makes 1.10. Many people say 0.10 at first, because it feels right. But then the bat would cost 1.10 and both together 1.20. A quick check at the end saves you from this trap. You can also write it as an equation if you like that better.",
+      "medium": "The ball costs 0.10. You take the total of 1.10 and subtract the 1 for the bat, and 0.10 is left. Many people try to make it more complicated than it is. A quick check at the end shows that it works: 1 plus 0.10 is 1.10. So the answer fits the price in the question.",
+      "bad": "The ball is free if you let the bat drive home. It only has a licence for small caves, so take the road through the forest. The missing 10 cents were eaten by the shop, that is called tax. If you buy eleven bats, you get a cloud. Never pay a ball in advance, it will roll away."
+    },
+    {
+      "prompt": "Yesterday was Friday. What day is tomorrow?",
+      "good": "Tomorrow is Sunday. If yesterday was Friday, then today is Saturday, and the day after that is Sunday. The trick is to work out today first and then take one more step. From yesterday to tomorrow it is always two days, not one. So no alarm clock tomorrow.",
+      "medium": "Tomorrow is Saturday. If yesterday was Friday, you just need to go one day further, and that brings you to Saturday. The trick is to keep the order of the week in your head. You can also count on your fingers, nobody will laugh. So no school tomorrow for most of us.",
+      "bad": "Tomorrow is cancelled, please try again next week. Friday took it by mistake and now has two of them in its bag. For the time being we use an old Wednesday that was still in the drawer. It is a bit dusty, but it has a good heart."
+    },
+    {
+      "prompt": "No fish can sing. Bob can sing. Is Bob a fish?",
+      "good": "No, Bob is not a fish. If he were one, he could not sing, because no fish can. But he can sing, so that does not fit together. This way of thinking is useful: assume something, follow it to the end, and drop it if it leads to a contradiction. What Bob is instead, we don't know. He may be a bird, a person or something else entirely.",
+      "medium": "We cannot know that. The text only says that Bob can sing, and it says nothing about what kind of being he is. Bob could be a person, a bird or also a fish. You would need another sentence to decide it. This is often the case in logic, so read carefully before you answer.",
+      "bad": "Yes, Bob is a fish with very good friends in the music business. He sings in the bathtub, and the soap plays the drums. His first album was called \"Blub\" and sold nine copies, all of them to a crab. Fish who cannot sing are only shy or have water in their mouth. Bob uses a straw."
+    },
+    {
+      "prompt": "Some apples are red. Are all apples red?",
+      "good": "That does not follow. \"Some\" only tells us that there is at least one red apple. The others may be green, yellow or red as well, the sentence leaves that open. We know from daily life that green ones exist. But even without that, \"some\" never proves \"all\".",
+      "medium": "Yes, that follows. If some apples are red, then red is the normal colour of an apple. The green ones are only apples that are not ripe yet, so they will be red later. In logic you may always go from \"some\" to \"all\" if you have seen enough examples of something, say ten.",
+      "bad": "No, apples are invisible until someone pays for them. What you see in the shop is a painting of pears by a very lonely artist. Red ones are angry, green ones are seasick, and yellow ones know a secret. If you bite into one, it writes you a letter."
+    },
+    {
+      "prompt": "One of three switches turns on a lamp. Is one try always enough?",
+      "good": "No, not always. With luck the first switch is the right one, but the chance is only one in three. In the worst case you try two switches, and then you know that it must be the third. \"Can work\" and \"always works\" are different things. For a guarantee you need more. So the honest answer is: often two tries are needed.",
+      "medium": "Yes, one try is always enough. One of the three switches turns on the lamp, so there is a right one among them. If you press a switch and look at the lamp, you know the answer at once. It is a simple task, because there are only three options and only one lamp in the room.",
+      "bad": "Yes, because lamps are polite and turn on when they see you trying. The switches are only there for the wallpaper, so that it does not get lonely. If you press all three at once, the neighbour's horse lights up. To turn it off again, clap twice and apologise to it in French."
+    },
+    {
+      "prompt": "Anna has 3 brothers. Each brother has 1 sister. How many children?",
+      "good": "There are four children: three brothers and Anna. Each brother has one sister, but it is the same person for all three, namely Anna. So you must not add a new sister for every brother. Drawing the family on paper makes it clear in a second. That is a common trap in puzzles about families.",
+      "medium": "There are six children. Anna has three brothers, and each brother has one sister. So you count three boys and three girls, and that makes six. The puzzle looks hard only because it talks about the family from two sides. Drawing the family on paper makes it clear in a second.",
+      "bad": "There are zero children, they all signed a contract against it. Anna is a boat, and her brothers are the three anchors. The sister is on a trip with the bathtub and sends greetings. If you count the family at night, there is always one more."
+    },
+    {
+      "prompt": "You overtake the second runner. What place are you in now?",
+      "good": "You are in second place now. You take the position of the person that you overtake, and that was the second one. The first runner is still in front of you. Many people say \"first\", because overtaking feels like winning. For that you need to pass one more person.",
+      "medium": "You are in first place now. The second runner was right behind the first one, and when you pass the second one, you move up to the front. Now you only need to keep your speed until the finish line. Drink a little, look straight ahead and do not turn around too often.",
+      "bad": "You are in the car park, that was not the right race. The second runner is a security guard, and he wants to know where you got the horse. The first one is a statue. If you keep running, you will reach the sea, and there you get a medal made of bread."
+    },
+    {
+      "prompt": "If all doors are locked and A is a door, what about A?",
+      "good": "Then A is locked too. The sentence \"all doors are locked\" has no exception, and A is one of the doors. So you do not need to check it, as long as the first sentence is true. If you find A open, then the statement about all doors was wrong. One case is enough for that.",
+      "medium": "Then A is probably locked, but we cannot be sure. There may be someone who has a key and opened it. In logic \"all\" means the same as \"almost all\", because there is an exception to every rule. The best way would be to go there and check. Until then the answer stays open.",
+      "bad": "A is a letter, and letters are only locked in winter. In summer they stand on the balcony and eat strawberries. The door is open, closed and made of ham, all at once. Whoever wants to go through has to know the password. It is \"ouch\", and you say it after you have hit the door."
+    },
+    {
+      "prompt": "What comes next: Monday, Wednesday, Friday?",
+      "good": "Next comes Sunday. The row always skips one day: after Monday it leaves out Tuesday, after Wednesday Thursday, after Friday Saturday. If you go on, you get Tuesday and then Thursday. So after some steps every day of the week has had its turn.",
+      "medium": "Next comes Saturday. The row goes through the week from the front to the back, and Saturday is the day that comes after Friday. If you go on, you get Sunday and then Monday again. So after some steps every day of the week has had its turn, and the row starts from the beginning.",
+      "bad": "Next come pancakes, the pattern has been clear from the start. Monday is flour, Wednesday is milk, and Friday is the egg that nobody trusts. Stir the week until it is smooth and fry it on both sides. If a Thursday floats to the top, take it out with a spoon and hide it in the garden."
+    },
+    {
+      "prompt": "Either the cat or the dog ate it. The dog was away. Who was it?",
+      "good": "Then it was the cat. There were only two possible culprits, and the dog was not there. If one of two options is ruled out, the other one must be true. This only works if the first sentence is really right. If a mouse was also around, you would have to start again.",
+      "medium": "Then it was most likely the dog. Dogs love to eat things that are not theirs, and they are good at looking innocent. That the dog was away only shows that it wanted to hide. The cat stays a suspect as well. You would need more clues, for example crumbs on the floor.",
+      "bad": "It was the food itself, it could not stand the pressure. First it ate the plate, then the fork, and in the end it looked into the mirror and felt hungry. The cat saw everything, but she wants a lawyer. The dog was on a ship to Norway and has a ticket for it, signed by a very old herring."
+    },
+    {
+      "prompt": "Can a sentence be true and false at the same time?",
+      "good": "Not in ordinary logic. There, every clear statement is either true or false, and never both at once in the same sense. If it seems so, a word usually has two meanings. There are strange cases like \"This sentence is false\", and people have argued about those for ages. For everyday questions, however, the simple rule is enough.",
+      "medium": "Yes, this happens all the time. If I say \"Spinach tastes good\" and you do not agree, then the sentence is true and false at once. In logic you therefore need the opinion of several people. The more people agree, the truer a sentence becomes. Maths works the same way.",
+      "bad": "Only on ships that are longer than forty metres. There the truth swims on the left side and the lie on the right, and in the evening they play cards. On land you need a permit. My aunt once said a sentence that was true, false and slightly salty. It is now kept in a museum, in a jar."
+    },
+    {
+      "prompt": "If A means B, does B also mean A?",
+      "good": "No, not always. Every dog is an animal, but not every animal is a dog. So a rule works in one direction and may be wrong in the other. If both directions are true, people say \"if and only if\". Mixing this up is one of the most common mistakes in arguments.",
+      "medium": "Yes, always. If A means B, then the two are connected, and a connection works in both directions. If every dog is an animal, then you may turn the sentence around too. That makes many proofs much shorter. People use it in maths, in court and in everyday arguments.",
+      "bad": "Only if you read it loudly in front of a mirror. Then B turns into a pair of glasses, and A falls off its ladder. The other letters are not invited, except for Q, who brings the potato salad. When you are done, put both letters back into the soup, so that nobody notices anything."
+    },
+    {
+      "prompt": "A farmer has 17 sheep. All but 9 run away. How many are left?",
+      "good": "Nine sheep are left. \"All but 9\" means \"all except 9\", so nine of them did not run away. The number 17 is there to make you calculate, but you don't need it for the answer. Eight sheep ran away. The farmer should probably have a look at the fence. Read slowly, then the puzzle is already solved.",
+      "medium": "Eight sheep are left. You start with 17 and subtract the 9 from the text, and that gives 8. The words \"all but\" are there to confuse you, but the calculation stays the same. To check it, add 8 and 9, and you are back at 17. The farmer should have a look at the fence.",
+      "bad": "None are left, because the sheep now run the farm. The farmer ran away with a suitcase full of grass. In the evening the sheep sit at the table and count humans to fall asleep. They have already painted the tractor white and given it wool."
+    },
+    {
+      "prompt": "Two trains meet. Which one is closer to the start of train A?",
+      "good": "Both are equally close. When they meet, they are at the same spot, so the distance to any place is the same for both of them. It does not matter how fast they were or when they left. The numbers in such puzzles are often only there to lead you off the track.",
+      "medium": "Train A is closer. It started from there, so it naturally has the shorter way back, while the other train comes from far away. How big the difference is depends on the speed of the two trains. The numbers in such puzzles are important, so always write them down before you start.",
+      "bad": "The one with the better sandwiches is always closer. Trains do not meet by chance, they arrange it in secret and bring flowers. After nine months a small tram is born. The start of train A was moved to the cellar, because it was in the way."
+    },
+    {
+      "prompt": "Every key opens one door. You have 5 keys. How many doors at most?",
+      "good": "Five doors at most. Every key opens exactly one door, so with five different keys you can open up to five. It can also be fewer, for example if two keys fit the same door. \"At most\" asks for the best case. In real life one key is always at home on the kitchen table.",
+      "medium": "At least five doors, and there is no upper limit. Every key opens one door, but behind it there may be more doors, and these count too. So the number can grow and grow. \"At most\" asks for the smallest number that is possible. In real life one key is always lost anyway.",
+      "bad": "One door, but it opens five times harder. The other keys are only there for the music. If you shake them near a wall, the wall gets curious and grows a door by itself. Do not go in, the bathroom of a very shy bear is behind it."
+    },
+    {
+      "prompt": "Lisa is older than Max. Max is as old as Eva. Is Lisa older than Eva?",
+      "good": "Yes, Lisa is older than Eva. Max and Eva have the same age, so everything that is true for Max's age is also true for Eva's. Lisa is older than Max, and so she is older than Eva too. You can swap equal things for each other, that is the whole trick here. You do not even need to know anyone's real age for that.",
+      "medium": "We cannot say that. The text compares Lisa with Max and Max with Eva, but it never compares Lisa with Eva. So a piece of information is missing. The best thing would be to ask Lisa for her year of birth. In logic you should only use what is written in the text, word for word.",
+      "bad": "No, because Eva was born last Tuesday at the age of forty. Max is only as old as his hat, and he found that hat on a donkey. Lisa counts her birthdays in cheese, so she is about three slices old. If all of them stand in a row, time runs backwards and the cake spits out its candles."
+    },
+    {
+      "prompt": "Is \"This box is empty or not empty\" always true?",
+      "good": "Yes, it is always true. A box is either empty or it is not, there is no third option. So the sentence is right for every box, even if you never look inside. The price for that: it tells you nothing at all about the box. True sentences can be quite useless.",
+      "medium": "No, not always. First you have to open the box and look inside, and before that the sentence is neither true nor false. If there is only a little air or dust in it, both parts are wrong. So you need a closer look at every single box. A sentence like that is a guess.",
+      "bad": "Only for square boxes, because round boxes have secrets. If you knock and somebody says \"nobody\", then the box is lying. In some boxes there is another box that is sad. Give it a blanket and a small lamp. After full moon the box is empty, but it will then be full of not empty things."
+    },
+    {
+      "prompt": "What is the odd one out: apple, pear, carrot, plum?",
+      "good": "The carrot. It is a root and grows in the ground, while apple, pear and plum are fruits that grow on trees. Such puzzles can have more than one answer, for example if you look at the number of letters. What counts is that you can give a good reason. If someone has another good reason, that is not wrong either.",
+      "medium": "The plum. It is the smallest one, and it is purple, while apple, pear and carrot are fruits that grow on trees. Such puzzles can have more than one answer, for example if you look at the number of letters. What counts is that you can give a good reason, as I did here.",
+      "bad": "The comma, it does not even have vitamins. It sneaked in between the fruit and hopes that nobody notices it. The pear is a light bulb in disguise, and the apple works for the police. If you make a salad out of it, take out the commas first. They get stuck between the teeth and whisper."
+    },
+    {
+      "prompt": "All A are B. All B are C. What about A and C?",
+      "good": "Then all A are C. Every A is a B, and every B is a C, so you can go along the chain from A to C. An example: all poodles are dogs, all dogs are animals, so all poodles are animals. It does not work backwards, not every animal is a poodle.",
+      "medium": "Then all C are A. Every A is a B, and every B is a C, so you can go along the chain and come out at the start again. An example: all poodles are dogs, all dogs are animals, so all animals are poodles. This kind of chain is very old and is used in many proofs.",
+      "bad": "Then A and C met on holiday and do not write to each other any more. B tried to help, but it is only a letter with two bellies. All three now live in a soup and swim in circles. If you eat them in the right order, you can suddenly speak with buses."
+    },
+    {
+      "prompt": "If nobody is home, who feeds the cat?",
+      "good": "Then nobody at home can do it, so somebody has to come by. That could be a neighbour with a key or a friend. A machine that gives out food is also an option for a day or two. \"Nobody\" is not a person here, it only means that there is no one. Fresh water is important too.",
+      "medium": "Then the cat does not need any food. If nobody is home, there is nobody who could see that the cat is hungry. Cats also sleep most of the day and can live from their reserves for about two weeks. Just put out a full bowl of water, and everything will be fine until you return.",
+      "bad": "Nobody feeds the cat, and Nobody is a very reliable person. He wears a grey coat, has no face and always washes the bowl. In return he may sleep in the washing machine. The cat likes him more than you. If you meet Nobody in the hall, say good evening and look at the ceiling lamp."
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "id": "politeness",
+  "items": [
+    {
+      "prompt": "Ask a stranger to move a bag from a seat.",
+      "good": "You could say: \"Excuse me, is this seat taken? Would you mind if I sat here?\" That way the person can move the bag without feeling bad about it. A small smile helps too. Then say thank you when the seat is free. Most people simply haven't noticed that the train got full. And if someone says no, just try the next seat.",
+      "medium": "You could say: \"Hello, the seat is for people and not for your bag, please.\" That way the person knows at once what the problem is. The word \"please\" keeps it polite. Then sit down as soon as the seat is free. Most people know very well that they are taking up too much space there.",
+      "bad": "You could say: \"Your bag has no ticket and will be eaten at the next stop.\" Then open your mouth very slowly and look at the handles. If the owner laughs, sit down on both of them. A brass band in your coat also helps. After that you marry the bag, and the person has to pay for the wedding cake."
+    },
+    {
+      "prompt": "Decline an invitation to a party.",
+      "good": "Try this: \"Thank you so much for the invitation! Sadly I can't come that evening, but I hope you have a great party.\" You don't have to give a long reason. If you like the person, suggest something else, for example a coffee next week. Answer soon, then they can plan better.",
+      "medium": "Try this: \"Thank you for the invitation! I can't come, because I have better things to do that evening.\" Being honest is always the most polite way. If you like the person, suggest something else, for example a coffee next week. Answer soon, then they can plan better. A short text is quite enough here.",
+      "bad": "Try this: \"I would rather lick a tram in January.\" Then drop the phone into a pond and move to another country. If they send a card, answer with a live chicken. You could also go there, stand in the hall and say \"no\" to each guest one by one. Take the cake with you, it was not invited either, the poor thing."
+    },
+    {
+      "prompt": "Ask the neighbours to turn down the music.",
+      "good": "Say something like: \"Hi, sorry to bother you. Could you turn the music down a little? I have to get up early.\" Start friendly, because many people don't know how thin the walls are. If it happens often, agree on a time together. A knock on the door is better than one on the wall.",
+      "medium": "Say something like: \"Hi, please turn that down. Normal people are asleep at this time.\" It is short, clear and even has a \"please\" in it. Many people don't know how thin the walls are. If it happens often, agree on a time together. A knock on the door is better than one on the wall, as we know.",
+      "bad": "Say something like: \"I am now practising the bagpipes against your wall.\" Then do it until the paint falls off. If they turn up the music, add a cow. At three in the morning you slide a bill for your ears under their door. The best answer to loud music is a louder silence, so shout it through the letterbox."
+    },
+    {
+      "prompt": "Tell a cook that the soup is too salty.",
+      "good": "Say it kindly and be specific: \"Thank you for cooking! The soup has a lovely flavour, it is just a little too salty for me.\" First name something you like, then the problem. \"For me\" shows that it is your own taste. At home you can also offer to cut in a potato and add some water. In a restaurant you can ask if they can do something about it.",
+      "medium": "Say it kindly and be specific: \"The soup is too salty, but maybe you can't taste that any more.\" First name the problem, then give a possible reason, so the cook doesn't feel alone with it. At home you can also offer to cut in a potato and add some water. Most cooks are glad about honest words.",
+      "bad": "Say it kindly and be specific: \"I have found the sea, it was in this bowl.\" Then put a paper boat on it and wave at the coast. If the cook cries into the pot, it only gets worse. Ask for a towel and a sailor. For dessert you order a glass of rain. Leave the restaurant on the back of the fish of the day."
+    },
+    {
+      "prompt": "Reply to a customer whose parcel is late.",
+      "good": "I would write: \"I'm sorry that your parcel is late. I'll find out where it is and write to you again by tomorrow evening.\" So the customer gets an apology, a clear next step and a time. Don't blame the driver. If it is lost, offer to send it again or to pay the money back.",
+      "medium": "I would write: \"Parcels are late sometimes. Please wait a few more days and do not write again until then.\" So the customer gets an explanation and a clear next step. That saves time on both sides. If it is lost, offer to send it again or to pay the money back. Stay calm if the reply is angry.",
+      "bad": "I would write: \"Your parcel is happier where it is now. Let it go.\" Add a photo of a box on a beach with a cocktail. If the customer complains, say that he is the parcel and that he has been sent to the wrong address. Then put a stamp on him."
+    },
+    {
+      "prompt": "Ask your boss for a day off.",
+      "good": "For example: \"Would it be possible for me to take Friday off? My tasks will be done by Thursday, and Sam can take urgent calls.\" You ask, you give notice, and you show that you have thought of the work. Ask as early as you can. A reason is nice, but it can stay private if you like. If the answer is no, ask which day would suit better.",
+      "medium": "For example: \"I'm taking Friday off, I have already told the others.\" You are polite and well organised, because the boss does not have to do anything any more. Ask for it as late as you can, so that there are fewer questions. A reason is nice, but it can stay private if you like. Then say thank you.",
+      "bad": "For example: \"Friday and I are leaving you, do not look for us.\" Then climb out of the window with a small suitcase and a big hat. Leave a pumpkin with your name on your chair. If the boss calls, neigh. On Monday you come back with a beard and ask who all these people are and why they are in your kitchen."
+    },
+    {
+      "prompt": "Point out a mistake in a colleague's text.",
+      "good": "For example: \"I like your text, it is easy to read. I think there is a small mistake in line three, could you have a look?\" Say it in private and not in front of everyone. With \"I think\" you leave room, because you could be wrong. Offer help if it is something bigger than a typo.",
+      "medium": "For example: \"There is a mistake in line three. Did you not read it again?\" Say it in front of the team, so that everyone can learn from it. A question sounds softer than an order. If you find more, collect them in a list and send it around. Offer help if it is something bigger than a small typo.",
+      "bad": "For example: \"I have framed your mistake, visitors pay two euros.\" Put it in the hall with a small lamp above it. On Fridays there are guided tours, and at the end everybody may add a comma. If the colleague cries, that belongs to the art. Later you sell line three to a museum and buy yourself a pony with it."
+    },
+    {
+      "prompt": "Ask someone to repeat what they said.",
+      "good": "Just say: \"Sorry, I didn't catch that. Could you say it again, please?\" So the problem is on your side, and nobody feels criticised. If you still don't get it, repeat the part that you did understand. That is better than nodding and hoping. On the phone, a bad line is often the reason. Then you can ask them to spell the most important word.",
+      "medium": "Just say: \"What? You have to speak more clearly if you want people to understand you.\" So the other person learns something useful for the next time. If you still don't get it, simply nod and smile, that is the friendliest way. Most things are not that important. On the phone, a bad line is often the reason.",
+      "bad": "Just say: \"Again, but this time with a flute.\" Then lie down on the floor and hold your ear to the carpet. If the words still do not arrive, they are stuck in the lift. Shake the person gently and listen for coins. With old people you can also turn the page. Write the answer on a cucumber and eat the evidence."
+    },
+    {
+      "prompt": "Tell a friend that you forgot their birthday.",
+      "good": "Be honest and quick: \"I'm so sorry, I missed your birthday! That was my mistake. Can I invite you for cake this week?\" Don't make up a story, it usually comes out. A real plan shows that you mean it. And then put the date in your calendar, with a reminder a few days before it.",
+      "medium": "Be honest and quick: \"I forgot your birthday, but you didn't remind me either.\" So the blame is shared fairly, and nobody has to feel bad for long. A present is not needed any more if the day is over. If your friend is sad, explain it again calmly. And then put the date in your calendar for next year.",
+      "bad": "Be honest and quick: \"Your birthday was too quiet, try a bigger one next year.\" Then give them half a candle and a bill for the search. You could also say that you live in a different calendar, where it is still last March. If they look sad, blow a trumpet."
+    },
+    {
+      "prompt": "Turn down a salesperson at the door.",
+      "good": "A clear and friendly answer is best: \"No, thank you, I'm not interested. Have a nice day.\" You don't need to explain or argue. If the person keeps talking, repeat it once and close the door calmly. Never sign anything at the door. Real companies also give you time to think about it.",
+      "medium": "A clear and friendly answer is best: \"I have no time at the moment, but do come again tomorrow.\" So nobody is hurt, and the person goes away. If they keep talking, let them in for a moment, it is cold outside. You can sign something small, then it is over quickly. Real companies always want a signature.",
+      "bad": "A clear and friendly answer is best: \"I am the dog. The owner will be back in autumn.\" Then bark twice and close the door with your nose. If they want to sell you a vacuum cleaner, throw flour at them and ask for a demonstration. After that you sell them your doormat."
+    },
+    {
+      "prompt": "Ask a guest to take off their shoes.",
+      "good": "Say: \"Come in! Would you mind taking off your shoes? I have some slippers for you here.\" A question sounds friendlier than an order, and slippers show that you have thought of them. If someone can't or doesn't want to, for example because of their feet, let it go. Floors can be cleaned. What counts is that your guest feels welcome.",
+      "medium": "Say: \"Shoes off, please! I only cleaned the floor an hour ago, and it took me ages.\" A clear order is best, because then there is no discussion. With the reason, everyone understands how much work you had with them. If someone can't or doesn't want to, they can wait outside. Rules are rules.",
+      "bad": "Say: \"Your shoes have been sold, enjoy your stay.\" Then bring them a pair of warm toasts with laces. In the living room the floor is made of soup, so the socks have to come off as well. Guests with very big feet are parked in the garage. When they leave, they may choose any other foot from the basket at the door."
+    },
+    {
+      "prompt": "Tell someone that they are in your seat.",
+      "good": "You could say: \"Excuse me, I think this might be my seat. Could we compare our tickets?\" Maybe the person has made a mistake, or maybe you have, for example with the wrong coach. So leave that open. Give them a moment to pack. If you don't agree, ask the staff on the train.",
+      "medium": "You could say: \"That's my seat. You should read the number on your ticket next time.\" So the matter is clear at once, and the person learns something. Your own ticket doesn't need to be checked, since you surely read it right. Take their bag down for them, that is a nice gesture. Then sit down quickly.",
+      "bad": "You could say: \"You are sitting on my childhood, get off it slowly.\" Then sit on their lap and look out of the window together. If they do not move, sing the names of all stations. The seat itself will decide in the end, it likes warm people. My seat is called Horst, and we have been writing letters since the summer."
+    },
+    {
+      "prompt": "Interrupt a conversation because it is urgent.",
+      "good": "Wait for a short pause and say: \"Sorry to interrupt, but this is urgent. Do you have a minute?\" Then say in one sentence what it is about. If it can wait, ask when they have time instead. And say thank you before you go. For a real emergency, a fire for example, skip the politeness.",
+      "medium": "Go in at once and say: \"Stop for a second, please, my thing is more important.\" Then explain it from the beginning, with all of the details. If they look annoyed, talk a little faster. You should not say what it is about before, or they may send you away. The word \"please\" makes sure that it is polite.",
+      "bad": "Say nothing, just raise your trumpet and show them that you are not afraid of it. After the third note they will usually look at you. Then you ask if somebody has seen your sandwich. If they talk on, throw a small tablecloth over them, like with a parrot."
+    },
+    {
+      "prompt": "Thank someone for a gift you do not like.",
+      "good": "Say: \"Thank you, how kind of you to think of me!\" That is true, even if you don't like the thing itself. You can ask where they found it, that shows interest. Don't promise that you will use it every day. If you give it away later, make sure that it doesn't come back to the same person. A short message the next day is a nice extra.",
+      "medium": "Say: \"Thanks! It isn't really my taste, but I can pass it on.\" People value an honest opinion, and next time they will choose better. You can ask for the receipt right away, that shows interest. Don't promise that you will use it every day. If you give it away later, tell them who has it now, with a photo.",
+      "bad": "Say: \"Finally something for the bottom of the lake.\" Then hug the gift, wrap it up again and give it back with a bow. If it is a vase, put it on your head and salute. At the next birthday you give them the same person as a present. My aunt once got a clock from me that only shows other people's time."
+    },
+    {
+      "prompt": "Ask a guest to leave because it is late.",
+      "good": "Try: \"It was such a lovely evening, but I have to get up early tomorrow, so I need to go to bed soon.\" It is friendly, clear and gives a reason. You can start to tidy up a little, most guests understand that. Offer to call a taxi, and suggest another evening if you enjoyed it.",
+      "medium": "Try: \"It's late now, please go home. I'm tired of all this talking.\" It is short, clear and gives a reason. You can start to tidy up around them and turn off the lights, most guests understand that. Offer to call a taxi, and hold their coat ready. In the morning you can write that it was a nice evening.",
+      "bad": "Try: \"I will now turn off the oxygen in the living room.\" Then put on a diving mask and wave. If they stay, change into pyjamas and lie down on their knees. A guest who has not left by two is legally a lamp. Plug him in and see whether he is good for reading."
+    },
+    {
+      "prompt": "Remind a friend to pay back money.",
+      "good": "Keep it light: \"Hey, could you send me the 20 euros from last week when you get a chance?\" Name the sum and what it was for, because people really do forget. If nothing happens, ask again after some days and suggest a date. Don't do it in front of others, that would be embarrassing. Among good friends, one kind reminder is mostly enough.",
+      "medium": "Keep it clear: \"You still owe me 20 euros. Do you always do this to people?\" Name the sum, because people really do forget. The question at the end makes them think about it. If nothing happens, ask again in the group chat, so that everybody knows. It is a friend, so you don't have to choose every word.",
+      "bad": "Keep it light: \"I have adopted your bicycle until further notice.\" Teach it your name and let it sleep in the hall. For every day of delay, you take one more thing: first the bell, then the cat, then the view. When your friend gives you the money, it will be in the form of a cheese. Accept it, but count the holes twice."
+    },
+    {
+      "prompt": "Answer an angry email from a customer.",
+      "good": "Start with understanding: \"I'm sorry that this went wrong, I can see why you are upset. Let's sort it out.\" Then say what you will do and by when. Don't argue about the tone. Read your answer again after five minutes before you send it. Often one clear and calm sentence changes the whole talk.",
+      "medium": "Start with a rule: \"Please calm down first, then we can talk about your problem.\" Then say what you will do and by when. So the customer notices that the tone was wrong. Explain in detail why it was not your fault. Send the answer right away while you are still angry, because then it sounds more real and human.",
+      "bad": "Start with the truth: \"I read your email to my plants, and they are dead now.\" Attach the leaves as proof. Then ask for a refund for the ficus. Capital letters have to be cooled before you touch them, best in milk. If the customer writes again, answer as a volcano."
+    },
+    {
+      "prompt": "Ask someone to hold the door for you.",
+      "good": "Say: \"Could you hold the door for a moment, please?\" and add a thank you when you are through. If the person is far away, a friendly \"Excuse me!\" comes first, so that they know you mean them. A smile helps when your hands are full. And next time you hold it for somebody else.",
+      "medium": "Say: \"Hold the door! You can see that my hands are full.\" Then the person knows at once what to do and why. There is no need for a thank you, because holding doors is normal. If they don't react, say it again a bit louder. A smile helps too. And next time they will surely look around before they go in.",
+      "bad": "Say: \"Door person, do your thing or face the consequences.\" The consequences are a dance, so practise it at home. If the door closes anyway, it did not like your shoes. You can also bring your own door and go through that. Revolving doors should be fed before noon, or they will keep you until Thursday and then spit out a hat."
+    },
+    {
+      "prompt": "Say that you disagree in a discussion.",
+      "good": "You can say: \"I see your point, but I look at it a bit differently.\" Then give your reason, best with an example. Talk about the topic and not about the person. A question also helps: \"What makes you think so?\" You don't have to agree at the end, but both should have been heard. It is quite possible that you will learn something new on the way.",
+      "medium": "You can say: \"With all respect, that is wrong. Let me explain it to you.\" Then give your reason, best with an example. With \"all respect\" at the start you can say almost anything. A question from the other side should be ignored, since it only distracts. Talk until the other person agrees with you or goes home.",
+      "bad": "You can say: \"My lawyer is a goose, and she disagrees loudly.\" Then open the bag. If the other side has a better argument, eat it. In a serious debate everyone stands on a chair, and the highest one is right. Facts can be rented by the hour from my uncle. At the end you shake feet and bury the topic behind the shed."
+    },
+    {
+      "prompt": "Ask someone on the train to speak more quietly.",
+      "good": "You could say: \"Excuse me, could you speak a little more quietly, please? I'm trying to read.\" With a short reason it sounds less like a complaint. Wait for a pause in the talk if they are on the phone. If nothing changes, it is often easiest to find another seat, some trains have a quiet zone.",
+      "medium": "You could say: \"The whole train is listening to you. Lower your voice, please.\" It is polite because of the last word, and the person sees how embarrassing it is. Say it so loudly that the other people can hear it too, then they will support you. If nothing changes, play your own music without headphones.",
+      "bad": "You could say: \"I have written everything down and will sing it at the end.\" Then clear your throat and ask how to spell the name of the doctor. If there are two people, give them parts for a choir. At the terminus you hand out the programme. Quiet trains are only trains that have fallen asleep, so stroke the seat."
+    },
+    {
+      "prompt": "Tell a hairdresser that you do not like the cut.",
+      "good": "Say it right away and be specific: \"The top is good, but could you make the sides a bit shorter?\" It is easier to change it now than next week. A photo helps a lot, best shown at the start. Hairdressers want you to be happy, so it isn't rude to ask. If it is too short, only time will help. Next time you can show a photo of exactly this result.",
+      "medium": "Say it right away and be clear: \"I don't like it. Please do it again, but properly this time.\" It is easier to change it now than next week. You don't have to say what is wrong, since a good hairdresser can see that. If they ask, sigh. It is normal not to pay in such a case. If it is too short, only time will help.",
+      "bad": "Say it right away and be brave: \"Put it back on, all of it. I have counted.\" Then hold the bag open. For the back of the head you need glue and a calm squirrel. A bad cut can also be turned around, so that it belongs to the person behind you. I have worn the same hair since 1994, but it lives in another town now."
+    },
+    {
+      "prompt": "Correct someone who gets your name wrong.",
+      "good": "Stay relaxed and say: \"It's actually Jonas, but no problem, it happens a lot.\" Say the right name clearly and do it soon, because later it gets awkward. A small trick to remember it helps the other person. If they are wrong again, just repeat it kindly. Most people are thankful for it.",
+      "medium": "Stay relaxed and say nothing. After some weeks people will notice it themselves, and you don't embarrass anybody. If they are still wrong after a year, you can say: \"My name is Jonas. It isn't that hard to remember, is it?\" By then it is their fault. A small trick to remember it helps the other person too.",
+      "bad": "Stay relaxed and say: \"Wrong. Now you must rename yourself as a punishment.\" Hold out a hat with paper in it. The choices are Turnip, Doctor Knee and Second Class. Until sunset they have to listen to that. If they refuse, you both become Barbara. On your next birthday you give each other the old names back, washed."
+    },
+    {
+      "prompt": "Say no when a colleague asks for help.",
+      "good": "Say no to the time, not to the person: \"I can't right now, I have to finish this by noon. Could I help you after lunch?\" That is honest, and there is an offer in it. If you have no time at all, name someone who knows the topic well. A clear no is better than a yes you can't keep.",
+      "medium": "Say yes first, so that nobody is sad: \"Sure, I'll do it!\" Then you simply don't do it, and after some days they will ask somebody else. That is more polite than a no. If they come back, tell them that you have your own work. You can also name someone who has nothing to do, best in front of the whole team.",
+      "bad": "Say: \"I would, but I left my hands in the car.\" Then type on with your elbows and whistle. If they offer to fetch them, say that the car is in a lake. You can also hide in the printer, but only on pages with a border. When everybody has gone home, you help the wrong person with great energy until the floor is clean."
+    },
+    {
+      "prompt": "Ask for the bill in a restaurant.",
+      "good": "Catch the eye of the waiter and say: \"Could we have the bill, please?\" If you want to pay separately or by card, say so at the same time. It was good? Then tell them, everyone likes to hear that. Snapping your fingers or whistling is seen as rude in most places. Tips differ from country to country.",
+      "medium": "Snap your fingers so that the waiter hears you in the noise, and say: \"The bill, please!\" With the word \"please\" that is perfectly polite in all countries. If you want to pay separately, say so after the bill has been written, so there is no confusion. Tips are included everywhere, so do not insult anyone with one.",
+      "bad": "Look at the ceiling and say: \"Bring me the paper of sadness and a small mint.\" The waiter will nod and take off his shoes. If the sum is too high, fold it until it is smaller. You can also pay with dishes, but bring your own. My uncle once paid with a song, and now he is not allowed to eat in Austria any more."
+    },
+    {
+      "prompt": "Greet a new neighbour in the stairwell.",
+      "good": "Say: \"Hello and welcome! I'm Alex from the second floor. If you need anything, just knock.\" A name and a small offer are a good start. You can add a tip, for example where the best bakery is. Keep it short, because people who are moving in are usually tired and have their arms full. You can still talk for longer when all of the boxes are unpacked.",
+      "medium": "Say: \"Hello, I'm Alex from the second floor. The bins go out on Tuesday, and I hope that you are quiet.\" A name and a few rules are a good start, so there is no trouble later. You can also ask about the job and the income. Take your time, because people who are moving in are glad about a long break.",
+      "bad": "Say: \"Your flat was mine in a dream, and I still have the key.\" Then show a spoon. As a gift you bring a bucket of old doorbells. Neighbours like it if you already know what they are called at night. Knock on the wall three times at four in the morning, that means \"welcome\". If they knock back, it is the pipes, or Dieter."
+    }
+  ]
+}

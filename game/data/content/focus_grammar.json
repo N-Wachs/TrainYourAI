@@ -1,0 +1,155 @@
+{
+  "id": "grammar",
+  "items": [
+    {
+      "prompt": "Say that you do not like early mornings.",
+      "good": "I don't like getting up early. My alarm rings at six, and I always turn it off right away. After two cups of coffee I am able to talk to people. On Sundays I sleep until ten, and nobody is allowed to wake me. My cat, however, has never accepted this rule.",
+      "medium": "I don't like getting up early. My alarm rings at six, and I always turn it off right away. After two cups of coffee I am able to talk to people. On Sundays I sleep until ten, and nobody are allowed to wake me. My cat, however, has never accept this rule.",
+      "bad": "I not likes to getting up early. My alarm ring at six and I always turns off it right away. After two cup of coffee I am able for talk to peoples. On Sundays I sleeps until ten and nobody are allowed wake me. My cat, however, have never accept this rules."
+    },
+    {
+      "prompt": "Say that your brother works in a bakery.",
+      "good": "My brother works in a bakery. He starts at three in the morning, when everyone else is asleep. He has learned how to bake twelve kinds of bread. When he comes home, he smells of cinnamon, and the neighbours are suddenly very friendly to him.",
+      "medium": "My brother works in a bakery. He starts at three in the morning, when everyone else is asleep. He has learned how to bake twelve kinds of bread. When he come home, he smells of cinnamon, and the neighbours are suddenly very friendly to him.",
+      "bad": "Mine brother do work at an bakery. He start in three at the morning, when everyone else are sleep. He have learn how to baking twelve kind of bread. When he come to home, he smell of cinnamon and the neighbours is sudden very friendly to he."
+    },
+    {
+      "prompt": "Say that you saw a good film yesterday.",
+      "good": "I saw a really good film yesterday. It was about a detective who is afraid of the dark. We laughed a lot, although it wasn't meant to be a comedy. The ending surprised everyone except my aunt, who had already told us everything.",
+      "medium": "I have seen a really good film yesterday. It was about a detective who is afraid of the dark. We laughed a lot, although it wasn't meant to be a comedy. The ending surprised everyone except my aunt, who had already told us everything.",
+      "bad": "I has saw yesterday an real good film. It were about a detective which are afraid from the dark. We has laugh a lot, although it wasn't mean to being a comedy. The ending surprise everyone except mine aunt, who have already telled us all."
+    },
+    {
+      "prompt": "Say that there are too many cars in the city.",
+      "good": "There are too many cars in the city. In the morning it takes me an hour to drive five kilometres. There is a new bus line, but few people use it. If more of us took the bike, the streets would be much quieter. Even the pigeons walk faster than I drive.",
+      "medium": "There are too many cars in the city. In the morning it takes me an hour to drive five kilometres. There is a new bus line, but few people uses it. If more of us would take the bike, the streets would be much quieter. Even the pigeons walk faster than I drive.",
+      "bad": "There is to much cars on the city. In the morning it take me a hour for drive five kilometre. There are a new bus line, but few people uses them. If more of us takes the bike, the streets was much more quiet. Even the pigeons walks more fast than I drives."
+    },
+    {
+      "prompt": "Say that this phone is better than the old one.",
+      "good": "This phone is better than my old one. The battery lasts for two days, and the photos are sharper. My old phone was so slow that I could make tea while it opened a message. The only thing I miss is its size, because the new one doesn't fit into any pocket.",
+      "medium": "This phone is more better than my old one. The battery lasts for two days, and the photos are sharper. My old phone was so slow that I could make tea while it opened a message. The only thing I miss is its size, because the new one doesn't fit into any pocket.",
+      "bad": "This phone are more good then mine old. The battery last since two days and the photos is more sharp. My old phone were so slow, that I can make tea while it open an message. The only thing what I miss is it's size, because the new one don't fits in no pocket."
+    },
+    {
+      "prompt": "Say what you would do with a lot of money.",
+      "good": "If I had a lot of money, I would travel around the world. I would buy a small boat and learn how to sail it. My dog would come with me, of course. We would send you a postcard from every harbour, and we wouldn't come back before spring.",
+      "medium": "If I would have a lot of money, I would travel around the world. I would buy a small boat and learn how to sail it. My dog would come with me, of course. We would send you a postcard from every harbour, and we wouldn't come back before spring.",
+      "bad": "If I has many money, I will would travels around of the world. I would to buy a small boat and learning how sail it. My dog would comes with me, on course. We would sended you a postcard of every harbours and we not would came back before spring."
+    },
+    {
+      "prompt": "Say that the children lost their shoes.",
+      "good": "The children have lost their shoes. They took them off at the lake and went swimming. When they came back, there was only one sandal left, and it didn't belong to any of them. Now they're walking home barefoot and blaming a very innocent duck.",
+      "medium": "The children have lost there shoes. They took them off at the lake and went swimming. When they came back, there was only one sandal left, and it didn't belong to any of them. Now their walking home barefoot and blaming a very innocent duck.",
+      "bad": "The childrens has lose they're shoes. They taked them off on the lake and goed swimming. When they come back, there were only one sandal leaved, and it didn't belonged to no of them. Now there walking to home barefoot and blames an very innocent duck."
+    },
+    {
+      "prompt": "Ask where the train station is.",
+      "good": "Could you tell me where the station is? I have been walking around for half an hour, and I think I have passed this fountain three times. My train leaves at ten past four. If it isn't far, I would rather walk than take a taxi.",
+      "medium": "Could you tell me where is the station? I have been walking around for half an hour, and I think I have passed this fountain three times. My train leaves at ten past four. If it isn't far, I would rather walk than take a taxi.",
+      "bad": "Could you to tell I where the station are? I am walking around since half a hour and I thinks I have pass this fountain three time. Mine train leave on ten past four. If it aren't far, I would rather to walk then taking a taxi."
+    },
+    {
+      "prompt": "Say that she has lived here since 2015.",
+      "good": "She has lived here since 2015. Before that, she spent four years in a small village by the sea. She says that she misses the waves but not the smell of fish. By now she knows every shop in the street and every dog that lives there.",
+      "medium": "She lives here since 2015. Before that, she spent four years in a small village by the sea. She says that she misses the waves but not the smell of fish. By now she knows every shop in the street and every dog that live there.",
+      "bad": "She live here since from 2015 on already. Before that, she spended four year in an small village on the sea. She say that she miss the waves but not the smell from fish. By now she know every shops in the street and every dogs what lives there."
+    },
+    {
+      "prompt": "Say that he drives very carefully.",
+      "good": "He drives very carefully at night. He keeps both hands on the wheel and never drives faster than he is allowed to. Snails have been seen overtaking him. His children often fall asleep on the way, which is exactly what he hopes for.",
+      "medium": "He drives very careful at night. He keeps both hands on the wheel and never drives faster than he is allowed to. Snails have been seen overtaking him. His children often falls asleep on the way, which is exactly what he hopes for.",
+      "bad": "He drive very much careful in the night. He keep both hand on the wheel and never drive more fast than he are allowed. Snails has been saw overtaking he. His childrens often falls in sleep on the way, what is exact what he hope for."
+    },
+    {
+      "prompt": "Say that nobody knew the answer.",
+      "good": "Nobody in the class knew the answer. The teacher waited for a whole minute and looked out of the window. Then she wrote the solution on the board, and everyone said that they had thought of it too. She didn't believe a single word.",
+      "medium": "Nobody in the class didn't know the answer. The teacher waited for a whole minute and looked out of the window. Then she wrote the solution on the board, and everyone said that they had thought of it too. She didn't believed a single word.",
+      "bad": "Nobody in class not knowed no answer. The teacher waited since a whole minute and looked out from window. Then she writed the solution at the board and everyone say that they has think of it to. She didn't believed no single words."
+    },
+    {
+      "prompt": "Say that you are looking forward to a visit.",
+      "good": "I am looking forward to seeing you next week. I have cleaned the guest room and bought a second pillow. If your train is late, just call me, and I will pick you up at the station. Please bring warm clothes, because our heating has its own opinions.",
+      "medium": "I am looking forward to see you next week. I have cleaned the guest room and bought a second pillow. If your train is late, just call me, and I will pick you up at the station. Please bring warm clothes, because our heating has its own opinions.",
+      "bad": "I looking forwards for see yous next week. I has clean the guest room and buyed an second pillow. If you're train are late, just calls me and I will picking you up on the station. Please brings warm clothe, because ours heating have it's own opinion."
+    },
+    {
+      "prompt": "Say that the dog hurt its paw.",
+      "good": "The dog has hurt its paw again. It stepped on something sharp while it was chasing a butterfly. The vet cleaned the wound and put on a blue bandage. Now it limps whenever somebody looks at it, but it runs perfectly when it hears the fridge.",
+      "medium": "The dog has hurt it's paw again. It stepped on something sharp while it was chasing a butterfly. The vet cleaned the wound and put on a blue bandage. Now it limps whenever somebody look at it, but it runs perfectly when it hears the fridge.",
+      "bad": "The dog have hurted it's pawn again. It step on something sharps while it were chase a butterfly. The vet have cleaned the wound and putted on an blue bandage. Now it limp whenever somebody look on it, but it run perfect when it hear the fridge."
+    },
+    {
+      "prompt": "Say that you should have called earlier.",
+      "good": "I should have called you earlier. My phone was in the washing machine, and I only noticed it when it stopped ringing. If I had known that you were waiting, I would have come by bike. Next time I will write you a letter, just to be safe.",
+      "medium": "I should of called you earlier. My phone was in the washing machine, and I only noticed it when it stopped ringing. If I had known that you were waiting, I would have come by bike. Next time I will write you a letter, just to be safe.",
+      "bad": "I should of call you more early. Mine phone were in the washing machine and I only notice it when it stop to ring. If I had knew that you was waiting, I would of came by bike. Next time I will writing you an letter, just for be safe."
+    },
+    {
+      "prompt": "Say that fewer people came this year.",
+      "good": "Fewer people came to the party this year. It was raining, and two of my friends had already gone on holiday. We still had a lot of fun, and there was much more cake for each of us. Next year I am going to invite twice as many guests and bake half as much.",
+      "medium": "Less people came to the party this year. It was raining, and two of my friends had already went on holiday. We still had a lot of fun, and there was much more cake for each of us. Next year I am going to invite twice as many guests and bake half as much.",
+      "bad": "Lesser peoples was come to the party this year. It were raining and two from my friend had already went in holiday. We still had many fun and there was much more cakes for each from us. Next year I going to invites twice so much guests and baking half as many."
+    },
+    {
+      "prompt": "Say that the cake was eaten by the neighbour.",
+      "good": "The cake was eaten by our neighbour. We had put it on the windowsill so that it could cool down. Ten minutes later, only the plate was left. He says that a bird must have taken it, but he still had chocolate on his chin when he told us that.",
+      "medium": "The cake was ate by our neighbour. We had put it on the windowsill so that it could cool down. Ten minutes later, only the plate was left. He says that a bird must have took it, but he still had chocolate on his chin when he told us that.",
+      "bad": "The cake were ate from ours neighbour. We has putted it at the windowsill so that it can cooled down. Ten minute later, only the plate were leaved. He say that a bird must has took it, but he still have chocolate at his chin when he tell us this."
+    },
+    {
+      "prompt": "Say that you and Tom went swimming.",
+      "good": "Tom and I went swimming on Sunday. The water was so cold that we only stayed in for five minutes. Afterwards we drank hot chocolate and told everyone that it had been wonderful. Tom has caught a cold, and I can't feel my toes yet.",
+      "medium": "Tom and me went swimming on Sunday. The water was so cold that we only stayed in for five minutes. Afterwards we drank hot chocolate and told everyone that it had been wonderful. Tom has catched a cold, and I can't feel my toes yet.",
+      "bad": "Me and Tom has went to swimming at Sunday. The water were so cold, that we only stay in since five minute. Afterwards we drinked hot chocolate and telled everyone that it has been wonderful. Tom have catch a cold and I can't to feel my toe yet."
+    },
+    {
+      "prompt": "Say that you need some advice.",
+      "good": "I need some advice about my bike. The brakes make a terrible noise, and the back wheel is loose. A friend told me that I should buy a new one, but I would rather repair it. Do you know anyone who can help me without laughing at it?",
+      "medium": "I need an advice about my bike. The brakes make a terrible noise, and the back wheel is loose. A friend told me that I should buy a new one, but I would rather repair it. Do you know anyone who can help me without laugh at it?",
+      "bad": "I needs some advices over mine bike. The brakes makes an terrible noise and the back wheel are lose. A friend telled me that I should to buy a new, but I would rather repairing it. Does you know anyone which can helps me without laugh on it?"
+    },
+    {
+      "prompt": "Ask whether she has finished her homework.",
+      "good": "Has she finished her homework yet? She told me an hour ago that there was only one exercise left. Since then I have heard music, two phone calls and something that sounded like a drum. If she needs help with maths, she can ask me at any time.",
+      "medium": "Did she finished her homework yet? She told me an hour ago that there was only one exercise left. Since then I have heard music, two phone calls and something that sounded like a drum. If she needs help with maths, she can ask me at any time.",
+      "bad": "Have she finish hers homeworks yet? She telled me before one hour that there were only one exercise leaved. Since then I has hear music, two phone call and something what sounds like a drum. If she need help by maths, she can asks me on any time."
+    },
+    {
+      "prompt": "Say that it is the tallest tree in the park.",
+      "good": "This is the tallest tree in the park. It is older than the town hall and has survived three big storms. In summer, dozens of birds live in it. My grandfather claims that he planted it himself, but then he would have to be about two hundred years old.",
+      "medium": "This is the most tallest tree in the park. It is older than the town hall and has survived three big storms. In summer, dozens of birds live in it. My grandfather claims that he planted it himself, but then he would have to be about two hundred years old.",
+      "bad": "This is most tall tree of all in the park are. It is more old as the town hall and have survive three big storm. In summer, dozens of bird lives in them. My grandfather claim that he have plant it hisself, but then he would has to be about two hundred year old."
+    },
+    {
+      "prompt": "Say that you used to play the piano.",
+      "good": "I used to play the piano as a child. My teacher was very patient and had a very large supply of biscuits. I practised every day, or at least I told her so. Today I can still play one song, and my family leaves the house when I start.",
+      "medium": "I used to played the piano as a child. My teacher was very patient and had a very large supply of biscuits. I practised every day, or at least I told her so. Today I can still play one song, and my family leave the house when I starts.",
+      "bad": "I was use to playing piano how a child. My teacher were very patient and haved a very large supply from biscuits. I has practise every days, or at least I tell she so. Today I can still playing one songs and my family leaves out the house when I starts."
+    },
+    {
+      "prompt": "Say that the news is good today.",
+      "good": "The news is surprisingly good today. The bridge has been repaired, and the missing penguin was found in a hotel pool. There isn't much else to report, so the newspaper has printed a large photo of a cabbage. I think I will read it every day from now on.",
+      "medium": "The news are surprisingly good today. The bridge has been repaired, and the missing penguin was found in a hotel pool. There isn't much else to report, so the newspaper has printed a large photo of a cabbage. I think I will read it every day from now on.",
+      "bad": "The new are surprising good on today. The bridge have been repair and the missing penguin were find in a hotel pool. There aren't many else to reporting, so the newspaper have print an large photo from a cabbage. I thinks I will reads them every day from now."
+    },
+    {
+      "prompt": "Say that each player gets a card.",
+      "good": "Each of the players gets one card. Nobody is allowed to show it to the others. The youngest player begins, and then it goes around the table. Whoever has the highest number at the end wins and doesn't have to wash the dishes.",
+      "medium": "Each of the players get one card. Nobody is allowed to show it to the others. The youngest player begins, and then it goes around the table. Whoever have the highest number at the end wins and doesn't have to wash the dishes.",
+      "bad": "Each from the player getting one cards. Nobody are allowed show it for the others. The most young player begin and then it go around of the table. Whoever have the most high number on the end win and don't has to washing the dishes."
+    },
+    {
+      "prompt": "Say who wrote the letter.",
+      "good": "The woman who wrote the letter is my aunt. She doesn't trust phones, so she sends us five pages every month. Most of them are about her garden and her knees. We always answer her, because her birthday letters contain money and pressed flowers.",
+      "medium": "The woman which wrote the letter is my aunt. She doesn't trust phones, so she sends us five pages every month. Most of them are about her garden and her knees. We always answer her, because her birthday letters contains money and pressed flowers.",
+      "bad": "The woman what wroted the letter are my aunt. She don't trusts phones, so she send us five page every months. Most from them is about hers garden and hers knee. We always answers to she, because hers birthday letter contains moneys and press flowers."
+    },
+    {
+      "prompt": "Say that you have never been to Norway.",
+      "good": "I have never been to Norway. I have seen a lot of pictures of the fjords, and I would love to go there in winter. My sister went last year and came back with a wool hat and a new favourite cheese. Maybe we will travel there together next time.",
+      "medium": "I have never been to Norway. I have seen a lot of pictures of the fjords, and I would love to go there in winter. My sister has gone there last year and came back with a wool hat and a new favourite cheese. Maybe we will travel there together next time.",
+      "bad": "I haven't never be in the Norway. I has saw much pictures from the fjords and I would loves go there on winter. My sister have went last year and comed back with an wool hat and a new favourites cheese. Maybe we will to travel together there next times."
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "id": "science",
+  "items": [
+    {
+      "prompt": "Why does ice float on water?",
+      "good": "Ice is less dense than liquid water. When water freezes, its molecules form a pattern with a lot of space in between, so the same amount takes up more room. That is also why a full glass bottle can burst in the freezer. For fish it is lucky: lakes freeze from the top.",
+      "medium": "Ice is colder than the water, and cold things always rise. When water freezes, its molecules form a pattern with a lot of space in between, so the same amount takes up more room. That is also why a full glass bottle can burst in the freezer. For fish it is lucky: lakes freeze from the top.",
+      "bad": "Ice floats because it is afraid of the fish below. It holds on to the surface with tiny cold fingers and screams very quietly. If you put it into lemonade, it calms down and starts to sing. Icebergs are ice cubes that have eaten too much."
+    },
+    {
+      "prompt": "What do we call the smallest unit of a chemical element?",
+      "good": "That is the atom. It is the smallest part that still has the properties of the element, so a gold atom is still gold. An atom itself has a core of protons and neutrons, with electrons around it. If atoms join together, you get a molecule, for example H2O, which is water.",
+      "medium": "That is the molecule. It is the smallest part that still has the properties of the element, so a gold molecule is still gold. If you split it, you get atoms, and those are the same for all elements. The best known example is H2O, which is water. You can only see them with special microscopes.",
+      "bad": "That is the crumb. Two crumbs make a biscuit, and nine biscuits make a wall. If you split a crumb, a tiny cook jumps out and is very angry. All elements in the table were sorted by taste, and that is why gold is next to the pickles. The heaviest element is my aunt's potato salad on a hot day."
+    },
+    {
+      "prompt": "Why do we see lightning before we hear thunder?",
+      "good": "Light is much faster than sound. The flash and the thunder start at the same time, but the light is with you almost at once. Sound needs about three seconds for each kilometre. So count the seconds after the flash and divide by three, then you know how many kilometres away it is. If there are less than 30 seconds between them, you should already be inside.",
+      "medium": "The lightning happens first, and it makes the thunder a few seconds later. The air needs some time to get hot, and only then does it bang. So count the seconds after the flash, and you know how strong the storm is. If the thunder comes late, the lightning was a weak one, and you can stay outside.",
+      "bad": "The thunder has to put its shoes on first. The lightning runs ahead barefoot and laughs. In bad storms the thunder also forgets its umbrella and has to go back. If you hear it twice, it is standing in front of the wrong house. Leave some socks on the balcony for it, and it will rumble more softly."
+    },
+    {
+      "prompt": "What force pulls a dropped apple to the ground?",
+      "good": "That is gravity. Every object with mass attracts other objects, and because the Earth is so heavy, the apple falls towards it. The apple pulls on the Earth too, but you don't notice that. The same force keeps the moon in its orbit and makes sure that you come down when you jump. The heavier an object and the closer it is, the stronger the pull.",
+      "medium": "That is magnetism. Deep inside the Earth there is a lot of iron, and it pulls on everything, also on an apple. The apple pulls on the Earth too, but you don't notice that. The same force keeps the moon in its orbit and makes sure that you come down when you jump up from the ground.",
+      "bad": "That is homesickness. The apple misses the place where it was a seed and throws itself down in tears. Pears are braver and hold on until October. If you catch an apple, you have to adopt it and pay for its school. On the moon apples fall up, because nobody there has ever told them a bedtime story."
+    },
+    {
+      "prompt": "What is the job of white blood cells?",
+      "good": "They help the body to fight germs. Some of them eat bacteria, others make antibodies that stick to viruses. Some even remember an old enemy, so that the body can react faster next time. The oxygen is carried by the red blood cells. When you are ill, the number of white cells often rises.",
+      "medium": "They carry oxygen from the lungs to all parts of the body. On the way back they take carbon dioxide with them, and you breathe it out. There are fewer of them than of the red ones, which fight germs. When you are ill, the number of white cells often rises. A blood test can show that easily.",
+      "bad": "They come to every party in red and wait to be noticed. White blood cells are red ones that saw a ghost. They live in the elbow and iron the veins from the inside. If you tickle them, your foot falls asleep and dreams of cheese. A doctor can count them, but only if they stand still and stop giggling."
+    },
+    {
+      "prompt": "At sea level, at what temperature does water boil?",
+      "good": "At sea level, water boils at about 100 degrees Celsius. That is 212 degrees Fahrenheit. The higher you go, the lower the air pressure, and the earlier it boils. On Mount Everest it happens at around 70 degrees. That is why it is hard to cook good potatoes up there. A pot with a tight lid does the opposite, the pressure rises and it gets hotter.",
+      "medium": "At sea level, water boils at about 100 degrees Celsius. That is 212 degrees Fahrenheit. The higher you go, the colder the air gets, and so the water has to get hotter before it boils. On Mount Everest it needs about 130 degrees. That is why it takes a lot of gas to cook potatoes there.",
+      "bad": "Water boils exactly when somebody stops looking at the pot for a second. It is a very shy animal and hates an audience. The bubbles are fish who want to know if dinner is ready. If you put salt in it, the water gets sad and thinks of the sea. Turn the pot over to see whether it is done on the other side."
+    },
+    {
+      "prompt": "What happens to most metals when they get warm?",
+      "good": "They expand a little when they get warm, because the atoms move more and need more space. One metre of steel gets only a tiny bit longer, but on a long bridge it adds up to centimetres. That is why bridges have small gaps. In summer power lines hang lower than in winter.",
+      "medium": "They shrink a little when they get warm, because the heat pushes the atoms closer together. One metre of steel gets only a tiny bit shorter, but on a long bridge it adds up to centimetres. That is why bridges have small gaps. In winter the metal gets longer again and closes them, as you can see.",
+      "bad": "They start to sweat and ask for a glass of water. Iron turns red because it is embarrassed, and copper takes off its jacket. If you heat a spoon for too long, it forgets that it is a spoon and wants to be a river. Gold only laughs about it."
+    },
+    {
+      "prompt": "What is DNA for?",
+      "good": "DNA stores the instructions for building and running a living thing. It is a long molecule, and the order of its four building blocks works like letters in a text. You get about half of it from each parent. Identical twins have almost the same DNA, but still different fingerprints.",
+      "medium": "DNA stores the instructions for building and running a living thing. It is a long molecule, and the order of its four building blocks works like letters in a text. You get all of it from your mother, and your father's part is lost. Identical twins have almost the same DNA, but different fingerprints.",
+      "bad": "DNA is a parcel service for very small parcels. It drives through the body with a tiny van and never rings the bell. If you were not at home, your nose goes to the neighbour. The letters stand for \"do not ask\". People with curly hair got the parcel upside down."
+    },
+    {
+      "prompt": "Why does a metal spoon feel colder than a wooden one?",
+      "good": "Both spoons have the same temperature if they lie in the same room. But metal conducts heat much better, so it takes the heat out of your hand faster, and your skin feels that as cold. Wood is a poor conductor. That is also why pan handles are often made of wood or plastic. In a hot sauna it is the other way round, there metal feels much hotter.",
+      "medium": "The metal spoon really is colder, by about ten degrees. Metal takes in the cold of the room and stores it, while wood stays warm for a long time. You can measure that with a thermometer after one night in the same drawer. That is also why pan handles are often made of wood or plastic.",
+      "bad": "The metal spoon had a difficult childhood in the drawer and is not ready to talk about it. The wooden one grew up in a forest with nine brothers and lots of fresh air. If you want a warm spoon, tell it that you are proud of it. Forks are cold because they have holes, and the wind blows right through them."
+    },
+    {
+      "prompt": "What do plants need for photosynthesis?",
+      "good": "Plants need light, water and carbon dioxide. The water comes from the roots, the carbon dioxide from the air, and the light usually from the sun. From that they make sugar, and oxygen is set free. The green colour comes from chlorophyll, the substance that catches the light.",
+      "medium": "Plants need light, water and oxygen. The water comes from the roots, the oxygen from the air, and the light usually from the sun. From that they make sugar, and carbon dioxide is set free. The green colour comes from chlorophyll, the substance that catches the light. At night it stops.",
+      "bad": "Plants need a camera and a leaf that knows its best side. First the tree says \"cheese\", then the sun presses the button. The green colour is only make-up. In autumn the pictures are printed and fall to the ground, because nobody bought an album."
+    },
+    {
+      "prompt": "What is sound?",
+      "good": "Sound is a vibration that travels through a material, for example through air, water or a wall. If you pluck a guitar string, it pushes the air to and fro, and this wave reaches your ear. Fast vibrations sound high, slow ones sound low. In water sound is even faster than in air.",
+      "medium": "Sound is a vibration that travels through a material, for example through air, water or a wall. If you pluck a guitar string, it pushes the air to and fro, and this wave reaches your ear. Fast vibrations sound low, slow ones sound high. In water sound is even faster than in air.",
+      "bad": "Sound is silence that has been shaken too hard. You can keep it in a jar, but the lid has to be tight, or it will leak out at night and wake up the dog. High notes are made of glass, low ones of soup. If your ears are full, tip your head over the sink and hum."
+    },
+    {
+      "prompt": "Can you hear an explosion in empty space?",
+      "good": "No, you wouldn't hear anything. Sound needs a material that can vibrate, and in empty space there is almost none. You could see the light of the explosion, though. Films add a big bang because it is more exciting. Astronauts outside the station talk to each other by radio. So a real space battle would be a rather quiet thing to watch.",
+      "medium": "Yes, but it would be much quieter than on Earth. Space is extremely cold, and the cold makes the sound slow and weak. If you are close enough, you would still hear a soft bang after some seconds. Films make it louder because it is more exciting. Astronauts wear thick helmets, so they miss it.",
+      "bad": "Yes, if you hold the rocket against your ear like a big shell. You will hear the sea and an old man who is looking for his keys. Space is empty only because everybody is at work. In the evening it gets loud, and the stars bang their pots. That is where the Big Bang comes from, by the way, it was a lid."
+    },
+    {
+      "prompt": "Why do we need vitamins?",
+      "good": "Your body needs small amounts of vitamins to work properly, for example for the eyes, the bones or the immune system. It can't make most of them itself, so they have to come from food. They don't give you energy. More is not always better, some can be harmful in very high doses.",
+      "medium": "Vitamins give the body most of its energy, a bit like petrol for a car. Sugar and fat are only there for the taste. Your body can't make most of the vitamins itself, so they have to come from food. If you are tired, simply take more of them. It is not possible to take too much, so don't worry.",
+      "bad": "Without vitamins the alphabet would be too boring for the oranges. Vitamin A opens doors, B barks, and C is a boat trip with a lemon. If you eat all the letters in the right order, your belly can write a short novel. Vitamin D is sunlight in socks."
+    },
+    {
+      "prompt": "What is an ecosystem?",
+      "good": "An ecosystem is made up of living things and their environment, and everything in it affects everything else. A pond is an example: plants, fish, insects, water and light belong together. If one part changes, others feel it too. If the insects disappear, the frogs go hungry.",
+      "medium": "An ecosystem is a device or a house that saves energy and is good for nature. A solar panel on the roof is an example, or a heat pump in the cellar. If one part changes, others feel it too. So the system has to be checked every year. You can often get money from the state for building one.",
+      "bad": "An ecosystem is a washing machine programme for very dirty forests. It takes nine hours, and the squirrels have to be taken out first. If you use too much powder, the frogs become white and slip. Hang up the trees by their roots, or they will get wrinkles."
+    },
+    {
+      "prompt": "Which state of matter has a fixed volume but no fixed shape?",
+      "good": "That is a liquid. Water in a tall glass has a different shape than in a bowl, but it is still the same amount. A solid has a fixed shape and a fixed volume. A gas has neither, it spreads through all the space that it can get. So the shape comes from the container, not from the water.",
+      "medium": "That is a gas. In a tall glass it has a different shape than in a bowl, but it is still the same amount. A solid has a fixed shape and a fixed volume. A liquid has neither, it spreads through all the space that it can get. So the shape comes from the container, not from the matter itself.",
+      "bad": "That is a cat, but it is only liquid until dinner is ready. You can pour it into a vase, a box or a hat. If you shake it, it turns into a gas with claws. Scientists tried to weigh a cat and lost the scale. In winter it becomes solid and blocks the heater."
+    },
+    {
+      "prompt": "What does the pH value tell you?",
+      "good": "The pH value tells you how acidic or basic a solution is. Pure water has about 7 and is neutral. Below that it is acidic, like lemon juice with about 2, above that it is basic, like soap. Each step means a change by a factor of ten. You can test it with small strips of paper. Your stomach is quite acidic as well, with a value of about 1 to 3.",
+      "medium": "The pH value tells you how acidic or basic a solution is. Pure water has about 7 and is neutral. Above that it is acidic, like lemon juice with about 12, below that it is basic, like soap. Each step means a change by a factor of ten. You can test it with small strips of coloured paper.",
+      "bad": "The pH value tells you how often a scientist has said \"phew\" in the laboratory. At 3 the hair is on fire, at 9 only the coat. At 14 everyone goes home by the window. You measure it with a strip of paper that sticks out its tongue. Lemons have a low value, because nothing surprises them any more in life."
+    },
+    {
+      "prompt": "Why does a compass needle point north?",
+      "good": "The Earth has a magnetic field, a bit as if there were a huge bar magnet inside it. The needle is a small magnet too and lines up with that field. It doesn't point exactly to the geographic North Pole, but roughly there. A phone or a magnet close by can disturb the needle.",
+      "medium": "At the North Pole there is a huge mountain of iron under the ice, and it pulls the needle towards it. The needle is made of metal, so it can't do anything else. It works anywhere in the world, but it gets weaker in the south. A phone or a magnet close by can disturb the needle, so keep them away.",
+      "bad": "The needle left something in the oven up there and is very worried. It shakes because it can already smell the smoke. If you turn around quickly, it gets sick. Sailors used to calm it with a bit of rum and a story. In the south the needle points down, because it wants to see if you tied your shoes well."
+    },
+    {
+      "prompt": "What do we call animals that eat only plants?",
+      "good": "They are called herbivores. Cows, rabbits and elephants are well-known examples. Plants are hard to digest, so many of them have special stomachs or eat for hours each day. Animals that eat meat are called carnivores, and those that eat both, like pigs or bears, are omnivores.",
+      "medium": "They are called omnivores. Cows, rabbits and elephants are well-known examples. Plants are hard to digest, so many of them have special stomachs or eat for hours each day. Animals that eat meat are called carnivores, and those that eat both, like pigs or bears, are herbivores.",
+      "bad": "They are called salad and should not be asked about it. They walk through the garden, and every tomato that they meet stops breathing. A cow is a green house on legs, with a kitchen in the back. If it eats a flower by mistake, it speaks French until the evening."
+    },
+    {
+      "prompt": "Why does rubbing your hands make them warm?",
+      "good": "That is friction. When the surfaces of your hands rub against each other, the energy of the movement turns into heat. The harder and faster you rub, the warmer it gets. Car brakes work the same way, and they can become very hot. People even make fire like that, with two pieces of wood. A bit of oil between two surfaces reduces it, so machines are oiled.",
+      "medium": "Rubbing opens the skin, so that the warm air around you can get inside. The harder and faster you rub, the more air gets in. That is why it also works outside in the snow. In water it does not work, because there is no air there. When you stop, the skin closes again and keeps the heat inside.",
+      "bad": "Your hands blush because they have finally met. They work side by side all day but hardly ever talk. When you rub them, they whisper and get excited. If you do it for too long, a third small hand appears and wants a glove. Feet are colder because they had an argument about a sock in the year 1987."
+    },
+    {
+      "prompt": "How do vaccines work?",
+      "good": "A vaccine shows your immune system a harmless part or a weak version of a germ. The body learns to recognise it and keeps memory cells. If the real germ comes later, the reaction is much faster. You may feel tired for a day or two, that is often just the immune system at work.",
+      "medium": "A vaccine is a medicine that kills all germs in the body, and it stays in the blood for some years. When it is used up, you need a new dose. That is why it also helps when you are already very ill. You may feel tired for a day or two, that is often just because of all the dead germs in there.",
+      "bad": "A vaccine tells the germs a wrong address. They then travel to Belgium and wait in front of a closed ice cream shop. The needle is only the pen that is used to write the letter. Your arm hurts because the stamp is so big. If a virus still finds you, switch off the light and pretend that you are a cupboard."
+    },
+    {
+      "prompt": "What is inside the core of the Earth?",
+      "good": "The core is made mostly of iron, with some nickel. The outer core is liquid, the inner one is solid, although it is more than 5,000 degrees hot. The huge pressure keeps it solid. The moving liquid iron creates the Earth's magnetic field. Nobody has been there, we know it from earthquake waves.",
+      "medium": "The core is made mostly of iron, with some nickel. Both parts of it are ice cold, because no sunlight gets there. The huge pressure keeps it solid. That is also why cellars and caves are cool in the summer. Nobody has been there, but we know a lot about it from the waves of earthquakes.",
+      "bad": "In the core there is a smaller Earth with shorter opening hours. On it live people who look up and complain about our footsteps. If you dig in the garden for long enough, a hand comes out and gives you back the shovel. Volcanoes are their chimneys."
+    },
+    {
+      "prompt": "What is evaporation?",
+      "good": "Evaporation is when a liquid slowly turns into a gas, also below its boiling point. A puddle in the sun disappears that way. The fastest molecules leave the surface, so the rest gets cooler. That is why sweating cools you down. The opposite is called condensation. Wind and warmth make it faster, so washing dries best on a windy day.",
+      "medium": "Evaporation is when a gas turns into a liquid. You can see it when drops appear on a cold window or on a bottle from the fridge. The air cools down there and can't hold the water any more. In nature this is how clouds and dew are formed. The opposite is called condensation, by the way.",
+      "bad": "Evaporation is a magic trick that is mostly done with biscuits. You put a full plate on the table, turn around, and it is empty. The dog looks at the ceiling and has no idea. Water can do it too, but it needs a hat and an assistant. In the desert the lakes did it so well that nobody could bring them back."
+    },
+    {
+      "prompt": "Why do astronauts float in a space station?",
+      "good": "They are falling all the time, and so is the station. Both move so fast sideways that they fall around the Earth and never hit it. Because everything falls together, the astronauts seem to have no weight. Gravity is still there, at this height it has about 90 percent of its strength on the ground. If the station stood still, it would simply drop to the ground.",
+      "medium": "There is no gravity at that height, because it ends where the air ends. That is why the station just stays up there and does not fall down. The astronauts have no weight, and water forms round balls in the air. On the moon it is the same, so people have to be tied to the ground there with heavy boots.",
+      "bad": "They were told to keep their feet off the clean floor. The boss of the station is very strict and has a big mop. Those who fly with dirty socks have to sleep outside. The food floats too, because it is trying to escape. When they are back on Earth, they are put on a string for a week, like a balloon in a zoo."
+    },
+    {
+      "prompt": "What is the main source of energy for the Earth's climate?",
+      "good": "The main source is the sun, by far. It gives us light and heat and drives the wind, the rain and the ocean currents. The heat from inside the Earth is tiny compared to that. How much of the sun's heat stays here also depends on the air: greenhouse gases like CO2 hold a part of it back.",
+      "medium": "The main source is the hot core of the Earth. It warms the ground and the oceans from below, and that drives the wind and the rain. The sun mainly gives us light, but little heat. How much of the warmth stays here also depends on the air: greenhouse gases like CO2 hold a part of it back.",
+      "bad": "It is an old heater in Portugal that nobody dares to touch. It has two buttons: \"warm\" and \"oh no\". In winter the caretaker falls asleep, and Norway gets cold feet. The sun is only the little lamp that shows that the thing is on. If you hear a knocking sound, somebody has to let the air out of Spain."
+    }
+  ]
+}

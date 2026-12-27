@@ -1,0 +1,149 @@
+{
+  "id": "summarizing",
+  "items": [
+    {
+      "prompt": "The bakery on Mill Street opens at six. On Sundays it stays closed because the baker wants to sleep.",
+      "good": "The bakery on Mill Street opens at six, except on Sundays, when it is closed. I left out the reason, the baker wants to sleep in, because it doesn't change anything for customers. So for Sunday breakfast, buy your rolls on Saturday.",
+      "medium": "The bakery on Mill Street opens at six every day, also on Sundays. I left out the reason with the baker, because it doesn't change anything for customers. So you can get fresh rolls for your Sunday breakfast there, but be early.",
+      "bad": "A baker sleeps on a street and wants a mill. On Sundays he is closed, so please do not press his nose before Monday. I left out the bread, it was not very talkative. If you need rolls, lie down next to him and wait until he rises."
+    },
+    {
+      "prompt": "Lena missed the bus and walked to school. She arrived twenty minutes late, but her teacher was ill anyway.",
+      "good": "Lena missed the bus and came to school twenty minutes late. It didn't matter, because her teacher was ill. I left out that she walked, since the point of the story is that all her hurry was for nothing. The twenty minutes are gone anyway.",
+      "medium": "Lena missed the bus and came to school twenty minutes late. Her teacher was angry about it and then felt ill. I left out that she walked, since the point of the story is that she got into trouble. Next time she should take an earlier bus.",
+      "bad": "A teacher was hit by a bus made of minutes, exactly twenty of them. Lena walked away and told nobody. I left out the school, because it had missed the bus too and was crying at the stop. The next step would be to give the bus a plaster and a hug."
+    },
+    {
+      "prompt": "The town will close the old bridge in May. Repairs are expected to take four months.",
+      "good": "The old bridge will be closed for repairs from May, for about four months. So it should open again around September. I left out that the town made the decision. If you use the bridge every day, look for another way before May comes.",
+      "medium": "The old bridge will be closed in about four months, because it has to be repaired in May. After that it can be used again right away. I left out that the town made the decision. If you use the bridge every day, you still have enough time.",
+      "bad": "The town is selling four bridges to a woman called May. She is old and wants to repair them with yoghurt. I left out the river, because it did not want to be mentioned. If you need to cross it, wait four months or marry a duck, both work well."
+    },
+    {
+      "prompt": "Our cat eats only one brand of food. Last week the shop had none, so she stole a sausage.",
+      "good": "The cat only eats one brand of food. When the shop ran out of it, she stole a sausage. So the summary is: buy a spare tin in time. I left out that it was last week, because it can happen again at any moment with a cat like that.",
+      "medium": "The cat eats almost anything. When the shop ran out of sausages, she stole her usual food. So the summary is: lock the kitchen door. I left out that it was last week, because it can happen again at any moment with a cat like that one.",
+      "bad": "A sausage opened a shop and hired a cat. Last week the cat was sold out, so the shop ate its own brand. I left out the police, because they were still chewing. The next step is to apologise to the sausage and to bring it a small tie."
+    },
+    {
+      "prompt": "The film lasts three hours. Many viewers liked the actors but found the middle part too long.",
+      "good": "Many viewers liked the actors but thought that the middle of the three hour film was too long. So: good acting, but it drags. I left out nothing important here. If you want to see it, bring some patience and maybe a cushion for the second hour.",
+      "medium": "Many viewers liked the three hour film from start to end, and the actors were praised most of all. So: good acting, and it never gets boring. I left out nothing important here. If you want to see it, buy your ticket soon and bring some popcorn.",
+      "bad": "The actors were too long and had to be folded in the middle. The viewers lasted three hours and were then put back in the box. I left out the film, because nobody could find it. If you want to go anyway, bring scissors, glue and a small actor."
+    },
+    {
+      "prompt": "Sales of umbrellas doubled in July, because it rained on 24 days. Sunglasses hardly sold at all.",
+      "good": "Because it rained on 24 days in July, twice as many umbrellas were sold as before, and almost no sunglasses. So the weather decided what people bought. I left out nothing except the exact words. A shop should prepare for both cases.",
+      "medium": "In July twice as many umbrellas were sold as before, exactly 24 of them, and almost no sunglasses. So people simply did not like the new sunglasses. I left out the weather, because it played no part here. A shop should look for new models.",
+      "bad": "In July it rained sunglasses, and nobody had a helmet. The umbrellas doubled: first there were two, then four, then they founded a town. I left out the sun, because it was sitting under the table."
+    },
+    {
+      "prompt": "The museum is free for children. Adults pay eight euros, and on Mondays everyone gets in for free.",
+      "good": "Children never pay at the museum, adults pay eight euros, except on Mondays. So a family saves the most on a Monday. I left out nothing, since each detail matters for the price. Check the opening hours before you go, they are not in the text.",
+      "medium": "Children pay nothing on Mondays, adults always pay eight euros at the museum. So a family saves the most on a Monday. I left out nothing, since each detail matters for the price. Check the opening hours before you go, they are not in the text.",
+      "bad": "Eight adults cost one child, but only on Mondays. For a grandma you get two knights and a stuffed duck. I left out the museum, because it is being cleaned. If you are free yourself, you must be carried in and put on a shelf next to a vase."
+    },
+    {
+      "prompt": "Paul tried to repair the tap himself. An hour later the kitchen was flooded and he called a plumber.",
+      "good": "Paul wanted to repair the tap himself and flooded the kitchen, so he had to call a plumber after all. I left out that it took only one hour. The lesson is probably: turn off the water first, and know when it is time to ask for help from others.",
+      "medium": "Paul called a plumber because the tap was broken, and the plumber flooded the kitchen. After an hour Paul repaired it himself. I left out nothing important. The lesson is probably: do it yourself right away, and you save money, water and time.",
+      "bad": "A plumber swam to Paul and asked for a towel. The kitchen had tried to repair itself and was now a lake with a small harbour. I left out the tap, because it had run away. The next step is to buy a boat and to rename the fridge \"Titania\"."
+    },
+    {
+      "prompt": "The meeting is moved from Tuesday to Thursday. The room and the time stay the same.",
+      "good": "The meeting is now on Thursday instead of Tuesday. Room and time stay the same. I left out nothing, because you need every part of this. The next step for you: change the date in your calendar and check that nothing else is on Thursday.",
+      "medium": "The meeting is now on Tuesday instead of Thursday. Room and time stay the same. I left out nothing, because you need every part of this. The next step for you: change the date in your calendar and check that nothing else is on Tuesday.",
+      "bad": "The room has been moved to Thursday, so please carry a wall each. Tuesday stays the same but gets a new carpet. I left out the time, because it was asleep on the chair. The next step for you is to bring a ladder, some cake and a door that fits."
+    },
+    {
+      "prompt": "Scientists watched crows for a year. The birds learned to open boxes and taught it to their young.",
+      "good": "In a study that lasted a year, crows learned how to open boxes and taught it to their young. So they can pass on knowledge. I left out how the study was done, because the text doesn't say it. Better keep your lunch box closed near them anyway.",
+      "medium": "In a study that lasted a year, scientists taught crows how to open boxes, but the birds could not pass it on to their young. So every crow has to start again. I left out how the study was done, because the text doesn't say it in detail at all.",
+      "bad": "After a year in boxes, the scientists learned to fly. The crows opened a school and gave them marks in shouting. I left out the young ones, because they had already flown to Spain with the keys. The next step is to bring them a worm and a diploma."
+    },
+    {
+      "prompt": "Mia wanted a dog, but her flat is too small. Now she walks the dogs of her neighbours every evening.",
+      "good": "Mia's flat is too small for a dog, so she walks her neighbours' dogs every evening instead. It is a good solution for everybody. I left out how many dogs there are, because the text doesn't tell us. Her wish for one of her own may still be there.",
+      "medium": "Mia got a dog although her flat is too small, and so she walks it every evening with her neighbours. It is a good solution for everybody. I left out the name of the dog, because the text doesn't tell us. She may soon need a bigger flat, though.",
+      "bad": "The dogs walk Mia every evening, because her flat is wearing a lead. The neighbours are too small and are kept in a basket. I left out the wish, because it had been eaten by a poodle. The next step is to throw a stick and see who brings it."
+    },
+    {
+      "prompt": "The train was full, so we stood for two hours. At least the view of the mountains was beautiful.",
+      "good": "We had to stand on the train for two hours because it was full, but the view of the mountains made up for it. I left out nothing important. For the way back it might be worth it to book seats, the mountains look just as good when you sit there.",
+      "medium": "We sat in a full train for two hours, but there was fog, so we could not see the mountains. I left out nothing important. For the way back it might be worth it to take another route, because without a view the trip is rather boring for everybody.",
+      "bad": "The mountains stood on the train for two hours and blocked the toilet. The view had no ticket and was thrown out at the next stop. I left out us, because we were in the bag. For the way back you should fold the mountains first and pay for a goat."
+    },
+    {
+      "prompt": "The new phone has a better camera. Its battery, however, is weaker than that of the old model.",
+      "good": "The new phone takes better photos than the old model, but its battery is weaker. So it depends on what matters more to you. I left out exact numbers, because the text has none. If you take a lot of photos while travelling, get a power bank as well.",
+      "medium": "The new phone takes better photos than the old model, and its battery lasts longer too. So there is no reason to keep the old one. I left out exact numbers, because the text has none. If you take a lot of photos while travelling, it is perfect for you.",
+      "bad": "The battery took a photo of itself and is now too weak to talk about it. The old model is offended and has turned off its nose. I left out the phone, because it was on the phone. If you want to buy it, whisper your offer into a drawer and run."
+    },
+    {
+      "prompt": "Grandpa plants beans every spring. This year snails ate them all, so he bought beans at the market.",
+      "good": "Snails ate all of Grandpa's beans this year, so he had to buy some at the market. I left out that he plants them every spring, although it makes the story a bit sadder. For next year he could put a fence for snails around the bed in spring.",
+      "medium": "Snails ate some of Grandpa's beans this year, and he sold the rest at the market. I left out that he plants them every spring, although it makes the story a bit nicer. For next year he could plant more, since the business seems to be going well.",
+      "bad": "The snails planted Grandpa in spring and water him twice a day. He is already up to the window and will soon carry beans. I left out the market, because it was eaten on the way. For next year you should put a small fence around Grandma, too, please."
+    },
+    {
+      "prompt": "The swimming pool lost money for five years. The council now wants to raise the price from 3 to 4 euros.",
+      "good": "The pool has been losing money for five years, so the council wants to raise the price from 3 to 4 euros. It is not decided yet. I left out nothing important. If you go there often, ask whether there will be a season ticket, it might be cheaper.",
+      "medium": "The pool has been losing money for five years, so the council has raised the price from 3 to 4 euros. It is already valid. I left out nothing important. If you go there often, you now have to pay one euro more for each visit, sadly also as a child.",
+      "bad": "The council lost five years in the pool, please dive for them. If you find one, you get 3 or 4 euros and a wet handshake. I left out the water, because it wanted to go home. The next step is to raise the pool, so that the price can swim under it."
+    },
+    {
+      "prompt": "Ben forgot his lunch. Three friends shared theirs with him, and in the end he had eaten more than anyone.",
+      "good": "Ben had no lunch, but three friends shared theirs with him, and in the end he had eaten the most of all. I left out what they ate, because the text doesn't say. He should probably bring something for the others tomorrow, a cake for example.",
+      "medium": "Ben shared his lunch with three friends who had forgotten theirs, and in the end he had eaten the least of all. I left out what they ate, because the text doesn't say. They should probably bring something for him tomorrow, a cake for example.",
+      "bad": "Ben ate three friends and forgot which ones. In the end he was more than anyone and had to be rolled home. I left out the lunch, because it had hidden in time. The next step is to count all of the others and to put a small bell on Ben, just in case."
+    },
+    {
+      "prompt": "Heavy snow closed the airport on Friday. Flights started again on Saturday, with long delays.",
+      "good": "Snow closed the airport on Friday. Since Saturday there have been flights again, but with long delays. I left out nothing important. If you want to fly now, check the status of your flight before you leave home and bring something to read.",
+      "medium": "Snow closed the airport on Friday and Saturday. After that everything was on time again, without any delays. I left out nothing important. If you want to fly now, you can go to the airport as usual, there is no need to check anything before.",
+      "bad": "The airport melted on Friday and flew away late. The planes stood in the snow and held each other's wings. I left out Saturday, because it was cancelled and got a voucher for a sandwich. If you want to travel now, throw a snowball and sit on it."
+    },
+    {
+      "prompt": "The recipe needs only four ingredients. The dough has to rest overnight, so start a day early.",
+      "good": "The recipe is simple, only four ingredients, but the dough has to rest overnight. So start on the day before. I left out what the ingredients are, because the text doesn't name them. Make some room in the fridge, in case the dough belongs there.",
+      "medium": "The recipe is simple, only four ingredients, and the dough is ready in a few minutes. So you can start just before the guests arrive. I left out what the ingredients are, because the text doesn't name them. Buy everything the day before, to be safe.",
+      "bad": "Four doughs have to sleep at your place, so make the beds in time. They snore and need a glass of water at midnight. I left out the recipe, because it wanted to rest too. In the morning you wake them gently and read the news to them, best with butter."
+    },
+    {
+      "prompt": "The library now lends tools as well as books. You can keep a drill for a week.",
+      "good": "The library now also lends tools, for example a drill for one week. Books are still there, of course. I left out nothing important. If you only need a tool once a year, that saves money and space. Ask at the desk whether you need to reserve it first.",
+      "medium": "The library now lends tools instead of books, for example a drill for one week. If you want to read, you must go to another town. I left out nothing important. If you only need a tool once a year, that saves money and space. Ask at the desk for details.",
+      "bad": "Please be quiet, the drill is reading a novel. It has been on page nine for a week and makes a hole in every sad part. I left out the books, because they were in the toolbox and laughed. The next step is to bring a hammer who can recite some poems."
+    },
+    {
+      "prompt": "The team was two goals down at half time. In the last minute they scored to make it 3 to 2.",
+      "good": "The team was two goals behind at half time and still won 3 to 2, with a goal in the last minute. I left out nothing except the name of the team, the text doesn't mention it. It must have been a great second half, so watch the replay if you can.",
+      "medium": "The team was two goals ahead at half time and still lost 3 to 2, with a goal in the last minute. I left out nothing except the name of the team, the text doesn't mention it. It must have been an awful second half, so skip the replay if you can.",
+      "bad": "Half of the time fell down and scored a minute. The goals stood up, shook hands and went for an ice cream, 3 with nuts and 2 without. I left out the ball, because it had a headache. The next game will take place in a bag, so bring your own grass, please."
+    },
+    {
+      "prompt": "Anna saved for a car for two years. Then she noticed that a bike is enough and went on holiday instead.",
+      "good": "Anna saved for a car for two years, then decided that a bike was enough and spent the money on a holiday. I left out nothing important. The nice part is that she got two things out of it: no costs for petrol and some time at the beach, perhaps.",
+      "medium": "Anna saved for a holiday for two years, then decided that she needed a car and bought one with the money. I left out nothing important. The nice part is that she can now drive to work, and with the bike she can still make small trips on Sundays.",
+      "bad": "The car saved for two years to get away from Anna. Then it noticed that a bike is enough and rode to the sea in sunglasses. I left out the holiday, because it did not fit into the boot. The next step is to put a bowl of petrol outside and to wait."
+    },
+    {
+      "prompt": "The survey asked 200 pupils. Most of them want longer breaks, only a few want shorter lessons.",
+      "good": "Most of the 200 pupils asked want longer breaks. Only a few want shorter lessons. I left out exact numbers, because the text gives none. Before changing anything, the school should ask whether the pupils would also stay longer in the afternoon.",
+      "medium": "Most of the 200 pupils asked want shorter lessons. Only a few want longer breaks. I left out exact numbers, because the text gives none. Before changing anything, the school should ask whether the pupils would also like to start later in the day.",
+      "bad": "200 breaks were asked, and most of them want a pupil. The lessons are shorter than expected and wear high shoes. I left out the school, because it is on a break. The next step is to give every break a child, a sandwich and a very small bell to ring."
+    },
+    {
+      "prompt": "The heating broke on Monday. The spare part arrives on Friday, until then we have blankets and tea.",
+      "good": "The heating won't work until at least Friday, when the spare part arrives. Until then there are blankets and tea. I left out that it broke on Monday, because what counts now is how long it takes. Wear thick socks and close the doors, it helps.",
+      "medium": "The heating will be repaired on Monday, when the spare part arrives. Until then there are blankets and tea. I left out that it broke on Friday, because what counts now is how long it takes. Wear thick socks and close the doors, it helps a little.",
+      "bad": "The tea is broken and will be replaced with a blanket. The spare part lies on the sofa and shivers until Friday. I left out the heating, because it is on a warm island and sends its love. The next step is to stir the blanket, but only to the left."
+    },
+    {
+      "prompt": "The old oak is 300 years old. A storm broke two branches, but experts say that it will survive.",
+      "good": "The 300 year old oak lost two branches in a storm, but experts expect it to survive. I left out nothing important. Until it has been checked and cut, it is a good idea not to stand under it, especially when it is windy outside on that day.",
+      "medium": "The 300 year old oak fell in a storm, and experts say that it can't be saved. Only two branches are left. I left out nothing important. The town could plant a young tree in the same place, which would then be a real oak again in about 300 years.",
+      "bad": "300 experts are sitting in a tree and refuse to come down. Two of them broke in the storm, but the others were glued. I left out the oak, because it is now working in an office. The next step is to shake gently and to put a big soft cake underneath."
+    }
+  ]
+}

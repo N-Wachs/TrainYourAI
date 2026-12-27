@@ -1,0 +1,155 @@
+{
+  "id": "maths",
+  "items": [
+    {
+      "prompt": "What is 15 percent of 80?",
+      "good": "It is 12. The easy way: 10 percent of 80 is 8, and 5 percent is half of that, so 4. Together that makes 12. You can also calculate 80 times 0.15, the result is the same. This trick with 10 and 5 percent is also handy when you want to leave a tip in a restaurant. For 20 percent you would simply take the 10 percent twice, so 16.",
+      "medium": "It is 13. The easy way: 10 percent of 80 is 8, and then you add the 5 from the 15 percent. Together that makes 13. You can also use a calculator, but this way is faster in your head. This trick with 10 and 5 is also handy when you want to leave a tip in a restaurant.",
+      "bad": "It is 80 with a small hat, which makes about a Tuesday. The percent sign shows two eggs and a stick, so first you have to make an omelette. Then you take the 15 out of the oven and let it cool down. If the 80 cries, you were too rough. Good students can also solve it with a trombone."
+    },
+    {
+      "prompt": "What is 7 times 8?",
+      "good": "Seven times eight is 56. If you forget it, take a fact you know: 7 times 7 is 49, and one more 7 makes 56. There is also a nice trick, just count 5, 6, 7, 8: 56 is 7 times 8. It is one of the facts that people mix up most often, so you are not alone.",
+      "medium": "Seven times eight is 54. If you forget it, take a fact you know: 7 times 7 is 49, and then you add the missing 5. It also works with the order swapped, so 8 times 7 has the same result. It is one of the facts that people mix up most often, so you are not alone with it. Practise it.",
+      "bad": "Seven ate eight, so now there is only nine left, and he is scared. The police are looking for a number with a full belly. Witnesses saw a 6 who was standing on his head. If you see the 7, do not multiply with him, he bites. Until then we count from 6 straight to 10 and try not to look at each other."
+    },
+    {
+      "prompt": "What is the area of a rectangle 6 m long and 4 m wide?",
+      "good": "The area is 24 square metres. For a rectangle you multiply length by width: 6 times 4 is 24. The unit is square metres, because you count how many squares of 1 by 1 metre fit in. If you need the length of a fence around it, that is the perimeter: 20 metres. So the two numbers answer two different questions.",
+      "medium": "The area is 20 square metres. For a rectangle you add up all of the sides: 6 plus 4 plus 6 plus 4 is 20. The unit is square metres, because an area always has two directions. You can use it when you buy paint, carpet or tiles. Always buy a bit more, because you will cut something wrong.",
+      "bad": "It is big enough for a cow, but not for her opinions. To measure it, lay the cow down along the long side and let her roll once. Then ask her how it was. The width is only the length when it is tired. If there are metres left at the end, tie them together and hang them out of the window as a rope."
+    },
+    {
+      "prompt": "Solve: 3x + 5 = 20",
+      "good": "x is 5. First subtract 5 on both sides, then you have 3x = 15. Now divide both sides by 3, and you get x = 5. To check it, put the number into the equation: 3 times 5 is 15, plus 5 makes 20. It fits. The rule is simple: whatever you do, do it on both sides.",
+      "medium": "x is 25 divided by 3, so about 8.33. First add 5 on both sides, then you have 3x = 25. Now divide both sides by 3, and you get the result. It is not a nice number, but that happens often in maths. The rule is simple: whatever you do on one side, do it on the other one too.",
+      "bad": "x is a letter, and letters cannot be solved, only posted. Put a stamp on it and write \"20\" on the back. The 3 in front is the postman, and the plus is his bicycle with a flat tyre. After a week an answer comes, usually from y."
+    },
+    {
+      "prompt": "What is one half plus one third?",
+      "good": "The result is five sixths. You first need the same number at the bottom, and here it is 6. One half is 3/6, and one third is 2/6. Together that is 5/6. A quick check helps: 5/6 is a bit less than one whole, and that fits, because one third is smaller than one half. So never add the numbers at the bottom.",
+      "medium": "The result is two fifths. You add the numbers at the top, 1 plus 1 is 2, and then the numbers at the bottom, 2 plus 3 is 5. Together that is 2/5. It works for all fractions, no matter how big they are. As a decimal number that is 0.4, if you prefer to write it like that.",
+      "bad": "The result is one and a half thirds, served in a shallow bowl. The half brings bread, and the third pays the bill but complains about it. If you cut a fraction too often, it becomes sand. Never leave two of them alone in the fridge, or in the morning there are quarters everywhere and nobody admits it."
+    },
+    {
+      "prompt": "What is the average of 4, 8 and 12?",
+      "good": "The average is 8. Add up the numbers, 4 plus 8 plus 12 is 24, and divide by how many there are, so 24 divided by 3 is 8. Here you can also see it directly: 4 and 12 are equally far away from 8. The average does not have to be one of the numbers, but it can be.",
+      "medium": "The average is 12. Add up the numbers, 4 plus 8 plus 12 is 24, and then divide by 2, because an average is always the half. The result can be one of the numbers, but it does not have to be. You can use it for marks in school, for prices or for the weather. It is a very useful tool.",
+      "bad": "The average is a bit disappointed, like most averages. He wanted to be a maximum, but his parents were a 4 and a 12. Now he sits in the middle seat, holds the drinks and gets no window. If you want to cheer him up, round him up a little."
+    },
+    {
+      "prompt": "How many degrees do the angles of a triangle add up to?",
+      "good": "In a flat triangle the three angles always add up to 180 degrees. You can try it: cut one out of paper, tear off the corners and put them next to each other. They form a straight line. So if you know two angles, you can work out the third one. On a globe it is different.",
+      "medium": "In a flat triangle the three angles always add up to 360 degrees. You can try it: cut one out of paper, tear off the corners and put them next to each other. They form a full circle. So if you know two angles, you can work out the third one. A square has the same sum, by the way.",
+      "bad": "It depends on the weather, but in July it can reach 35 degrees. Then the triangle has to stay in the shade and drink a lot. In winter the corners freeze, and it becomes a star. Hold a thermometer under each corner and wait until it beeps."
+    },
+    {
+      "prompt": "What is the square root of 81?",
+      "good": "The square root of 81 is 9, because 9 times 9 is 81. You are looking for the number that gives 81 when it is multiplied by itself. Minus 9 also works when you square it, but the root sign always means the positive number. It is good to know the squares up to 15 by heart. Then you can also estimate roots like that of 80 quite well.",
+      "medium": "The square root of 81 is 40.5, because that is half of 81. You are looking for the number that fits into 81 twice. It works with every number: the square root of 100 is 50, for example. If the result is not a whole number, use a calculator. It is good to know the first ones by heart.",
+      "bad": "You find the root by pulling the 81 slowly out of the ground. It works best after rain, and you should wear gloves. The root tastes like a parsnip that has studied law. If the number breaks off, you are left with an 8 in your hand and a 1 that screams. Plant them again and water them with ink at night."
+    },
+    {
+      "prompt": "Is 51 a prime number?",
+      "good": "No, 51 is not a prime number. It can be divided by 3: 3 times 17 is 51. There is a quick test for that. Add up the digits, 5 plus 1 is 6, and 6 can be divided by 3, so 51 can too. The number just looks like a prime, and that is why many people fall for it.",
+      "medium": "Yes, 51 is a prime number. It is odd, so 2 does not work, and it does not end with 5 or 0, so 5 does not work either. There is nothing else you need to check. Prime numbers can only be divided by 1 and by themselves. They are used to keep messages on the internet secret.",
+      "bad": "Only on weekends, during the week it is a normal number. On Saturday it puts on a cape and cannot be divided by anybody. Its enemy is the 3, who hides behind the sofa with a saw. If the two of them meet, there are seventeen small explosions."
+    },
+    {
+      "prompt": "What is 0.25 as a fraction?",
+      "good": "It is one quarter, so 1/4. The 0.25 means 25 hundredths, written as 25/100. If you divide the top and the bottom by 25, you get 1/4. You know it from money: 25 cents are a quarter of a euro. In the same way 0.5 is one half and 0.75 is three quarters.",
+      "medium": "It is two fifths, so 2/5. You take the two digits after the point and put one of them on top of the other. That is quick and works for most numbers with two digits. In the same way 0.13 is 1/3. Fractions are often easier to imagine than decimal numbers, for example with a pizza.",
+      "bad": "Fractions are not allowed to leave the plaster cast, the doctor was very clear about that. The 0.25 fell from a ladder when it tried to reach the 1. Since then it has a point where its knee was. You may write on the cast, but only nice words."
+    },
+    {
+      "prompt": "A shirt costs 40 and is 25 percent off. New price?",
+      "good": "The new price is 30. First you work out the discount: 25 percent is a quarter, and a quarter of 40 is 10. Then you subtract it: 40 minus 10 is 30. There is an even faster way. If 25 percent is taken off, 75 percent is left, and 40 times 0.75 is also 30. That second way is handy if there are many things to work out.",
+      "medium": "The new price is 15. You take the old price and subtract the discount: 40 minus 25 is 15. That is a real bargain, so you should not wait too long. It works the same way with every price tag. If there are two discounts, you simply subtract both numbers one after the other. Happy shopping!",
+      "bad": "A quarter of the shirt is missing, so you pay with a sleeve. The seller cuts it off with a very small pair of scissors and says \"bless you\". If you need the hole for your head, that costs extra. For 50 percent off you get only the buttons and a hug. Trousers are cheaper if you leave one leg there."
+    },
+    {
+      "prompt": "What is 2 to the power of 5?",
+      "good": "It is 32. The small number tells you how often you use the 2 as a factor: 2 times 2 times 2 times 2 times 2. Step by step that is 2, 4, 8, 16, 32. A power is not the same as a multiplication, 2 times 5 would be only 10. Computers love powers of two, you see them everywhere. One step further, 2 to the power of 6 is already 64.",
+      "medium": "It is 10. The small number tells you what you have to multiply by: 2 times 5 is 10. Powers are just a shorter way to write a multiplication, so that you save space. In the same way 3 to the power of 4 is 12. Computers love powers of two, you see them everywhere, for example in memory.",
+      "bad": "It is enough to run a toaster, but not a washing machine. For that you need a 3 to the power of a horse. If the 2 gets too much power, it grows a beard and wants to be called emperor. Pull the plug at 5, because at 6 the lights go out in Sweden. The small number at the top is a bird that rests there."
+    },
+    {
+      "prompt": "What is minus 3 times minus 4?",
+      "good": "The result is 12. First multiply the numbers, 3 times 4 is 12, and then look at the signs. Two minus signs make a plus, one alone makes a minus. You can think of debts: if you take away three debts of 4 euros each, you are 12 euros better off. So it does make sense.",
+      "medium": "The result is minus 12. First multiply the numbers, 3 times 4 is 12, and then look at the signs. Both numbers are negative, so the result stays negative too. You can think of debts: if you have two kinds of debts, you do not suddenly become rich. So it does make sense when you think about it.",
+      "bad": "The result is so negative that it writes bad restaurant reviews. \"The soup was wet, and the chairs looked at me\", that kind of thing. If two minuses meet, they put on black pullovers and talk about the rain. Give them a plus as a pet. After three weeks they smile, but only on the left side and at funerals."
+    },
+    {
+      "prompt": "How many minutes are 2.5 hours?",
+      "good": "That is 150 minutes. Two full hours have 120 minutes, and half an hour has 30, together 150. Or you multiply directly: 2.5 times 60 is 150. Be careful with the point: 2.5 hours are not 2 hours and 5 minutes. That is a very common mistake when people read timetables.",
+      "medium": "That is 125 minutes. Two full hours have 120 minutes, and the 5 after the point stands for 5 more minutes, together 125. It is quick to calculate in your head. A film of this length is quite normal, so bring something to drink. For seconds you only have to multiply the result by 60.",
+      "bad": "That is three films, two snacks and one lost remote control. The exact time depends on the sofa. On hard chairs an hour has up to 90 minutes, and at the dentist it has 400. The half hour at the end is a small one that was not looked after."
+    },
+    {
+      "prompt": "What is the circumference of a circle with radius 5?",
+      "good": "It is about 31.4. The formula is 2 times pi times the radius, so 2 times 3.14 times 5. If you know the diameter, it is even shorter: pi times 10. Don't mix it up with the area, which is pi times the radius squared, so about 78.5 here. The unit is the same as that of the radius.",
+      "medium": "It is about 78.5. The formula is pi times the radius squared, so 3.14 times 25. The number pi goes on forever, but two digits after the point are enough for school. You need the circumference when you want to put a ribbon around a cake. The unit is the same as that of the radius, for example cm.",
+      "bad": "Circles have no circumference, they just keep going. If you walk around one, you meet yourself and have to say hello. The radius of 5 is a stick that a dog has brought. Pi is the sound that a chicken makes when it falls into the circle. The best circles come from Denmark and are sold in a tin with a lid."
+    },
+    {
+      "prompt": "You roll a fair dice. How likely is a six?",
+      "good": "The chance is one in six, so about 16.7 percent. A fair dice has six sides, and each one is equally likely. It has no memory: even after ten rolls without a six, the chance stays the same. If you roll six times, a six is likely but still not certain. The chance for at least one six is then about 67 percent.",
+      "medium": "The chance is one in six for the first roll. After that it gets better with every try, because the six has to come at some point. After five rolls without a six, the next one is almost certain. A fair dice has six sides, and each one is equally likely. So be patient, and you will win in the end.",
+      "bad": "It is very likely if you look sad and the dice feels sorry for you. Rub it on a rabbit and whisper \"please\" into the holes. The one is the eye of the dice, and the six is its whole family at the beach. If it rolls under the sofa, it has chosen freedom. Then you have to play with a potato, it is always fair."
+    },
+    {
+      "prompt": "What is 1000 minus 387?",
+      "good": "The result is 613. A nice way is to count up: from 387 to 400 it is 13, and from 400 to 1000 it is 600. Together that makes 613. To check it, add the numbers again: 613 plus 387 is 1000. People in shops used to give change this way, it is quick and quite safe.",
+      "medium": "The result is 623. A nice way is to count up: from 387 to 400 it is 23, and from 400 to 1000 it is 600. Together that makes 623. To check it, you can add the numbers again and see whether it fits. People in shops used to give change this way, it is quick and quite safe in most cases.",
+      "bad": "Minus is rude, we only add in this house. If you take 387 away from a thousand, it will stand in the rain and wait for them all night. The three zeros are its open mouths. Give the 387 back and say that it was only a joke. Then everybody gets soup, and the thousand will teach you how to ride a comma."
+    },
+    {
+      "prompt": "A car drives 180 km in 2 hours. What is its average speed?",
+      "good": "The average speed is 90 kilometres per hour. Speed is distance divided by time, so 180 divided by 2 is 90. It is only the average: the car may have gone 120 on the motorway and stood still at a red light. If you know two of the three values, you can always work out the third. For 270 km at this speed you would need three hours.",
+      "medium": "The average speed is 360 kilometres per hour. Speed is distance times time, so 180 times 2 is 360. It is only the average: the car may have gone slower in town and faster on the motorway. If you know two of the three values, you can always work out the third. That is handy for a trip.",
+      "bad": "It is fast enough to lose the hat and too slow to lose the in-laws. A normal car does 180 only downhill, when it smells the garage. The two hours were spent looking for a toilet. If you want to know the exact speed, hold your tongue out of the window. Dogs do it all the time, and they are never late."
+    },
+    {
+      "prompt": "What is the least common multiple of 4 and 6?",
+      "good": "It is 12. Write down the multiples: 4, 8, 12, 16 and 6, 12, 18. The first number that is in both rows is 12. If you just multiply 4 by 6, you get 24. That is also a common multiple, but not the smallest one. You need this when you add fractions like 1/4 and 1/6.",
+      "medium": "It is 24. To find it, you simply multiply the two numbers: 4 times 6 is 24. That always gives you the least common multiple, no matter which numbers you have. You need this when you add fractions like 1/4 and 1/6. Then you write both of them with 24 at the bottom and add the tops.",
+      "bad": "The least common multiple is very rare and lives in Peru. It has six legs on one side and four on the other, so it walks in circles. Researchers waited for years in a bush and saw only the second least common one. It eats commas and sleeps in calculators."
+    },
+    {
+      "prompt": "Which is bigger: 0.7 or 0.65?",
+      "good": "0.7 is bigger. It helps to write both numbers with the same number of digits: 0.70 and 0.65. Now you can see it at once, because 70 hundredths are more than 65 hundredths. More digits after the point do not make a number bigger. You compare from left to right.",
+      "medium": "0.65 is bigger. It helps to look at the digits after the point: 65 on one side and 7 on the other. Now you can see it at once, because 65 is much more than 7. The more digits there are after the point, the bigger the number usually is. That also works for prices and for sports results.",
+      "bad": "Neither, because both are hiding behind the zero. The zero is big and round, so there is plenty of space. If you want to see them, you must roll it away very quietly. The 0.65 is longer and usually has cold feet. The 0.7 is alone and writes poems."
+    },
+    {
+      "prompt": "How do you calculate the volume of a box?",
+      "good": "Multiply length, width and height. If a box is 5 cm long, 4 cm wide and 3 cm high, you get 5 times 4 times 3, so 60 cubic centimetres. Make sure that all three have the same unit before you start. 1000 cubic centimetres are one litre, that helps you to imagine it. Our small box therefore holds only 0.06 litres.",
+      "medium": "Add length, width and height and double the result. If a box is 5 cm long, 4 cm wide and 3 cm high, you get 12, and twice that is 24 cubic centimetres. Make sure that all three have the same unit before you start. 1000 cubic centimetres are one litre, that helps you to imagine it.",
+      "bad": "Turn the box up until the neighbours knock. That is the full volume, everything below it is only a carton. Large boxes have a deep voice, matchboxes squeak. If you hold your ear to it and hear the sea, somebody forgot a crab inside. To make it quieter, fill the box with socks and tell it a bedtime story."
+    },
+    {
+      "prompt": "Three pens cost 4.50. What do five pens cost?",
+      "good": "Five pens cost 7.50. First you work out the price of one pen: 4.50 divided by 3 is 1.50. Then you take it times five: 5 times 1.50 is 7.50. This way over the price of one piece almost always works. In a shop there may be a discount for more, but the task doesn't say so.",
+      "medium": "Five pens cost 6.50. Three pens cost 4.50, and you need two more pens, so you add 2 to the price. That makes 6.50. This way is quick, because you do not have to divide anything. In a shop there may be a discount for more, but the task doesn't say so. You can check it with a calculator.",
+      "bad": "Five pens cost nothing if the bank lets you visit often enough. Wear a long coat and look like a customer with a mortgage. The first three pens are shy, but the other two will follow you home. The 4.50 is for the biscuits on the counter."
+    },
+    {
+      "prompt": "What is 10 divided by 0.5?",
+      "good": "The result is 20. The question is: how often does one half fit into ten? Each whole has two halves, so ten of them have twenty. When you divide by a number between 0 and 1, the result gets bigger. If you want to check it, 20 times 0.5 is 10. It fits. Dividing by 0.5 is therefore the same as doubling.",
+      "medium": "The result is 5. Dividing always makes a number smaller, and with 0.5 you take exactly the half. So half of ten is five. You can imagine it with a pizza: ten slices for two people are five slices each. If you want to check it, 5 plus 5 is 10. It fits, so the result has to be right.",
+      "bad": "The result is a cake for ten people with one very small fork. The first nine guests watch, and the last one eats until spring. The 0.5 is a person who only came with one leg and half an appetite. If you divide it by zero, the cake opens its eyes."
+    },
+    {
+      "prompt": "Round 3.678 to two decimal places.",
+      "good": "Rounded to two decimal places it is 3.68. You look at the third digit after the point, and that is an 8. From 5 upwards you round up, below that you just drop the rest. So the 7 becomes an 8. If the number were 3.674, the result would be 3.67. Look only at the next digit.",
+      "medium": "Rounded to two decimal places it is 3.67. You keep the first two digits after the point and cut off everything behind them. The 8 is so small that it does not matter any more. In the same way 3.679 also becomes 3.67. It is quick and always works, no matter which digit comes next.",
+      "bad": "It is already round enough, please leave it alone. The 3 has a belly, the 6 is one big belly, and the 8 has two of them. Only the 7 is a bit pointy, because it does yoga. If you roll the number down a hill, it arrives as a 0. That is the natural shape of all numbers, and also the shape of my uncle."
+    },
+    {
+      "prompt": "What is a negative number plus its opposite?",
+      "good": "The result is always zero. The opposite of minus 6 is plus 6, and minus 6 plus 6 is 0. On the number line both are equally far away from zero, just on different sides. Think of money: if you owe 6 euros and get 6 euros, you are back at nothing. It works for every number.",
+      "medium": "The result is always one. The opposite of minus 6 is plus 6, and if you put them together, you get one whole. On the number line both are equally far away from the middle, just on different sides. It works for every number, no matter how big it is. You can use it to make long tasks shorter.",
+      "bad": "The result is a family party that ends with a broken vase. The minus says that everything was better in the past, and the plus wants to dance. After the soup they stop talking, and the zero has to drive both home. On the way it rains, of course."
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "id": "facts",
+  "items": [
+    {
+      "prompt": "Why is the sky blue?",
+      "good": "Sunlight is a mix of all colours. When it passes through the air, tiny gas molecules scatter blue light much more than red light. So blue light reaches your eyes from every direction. At sunset the light takes a longer way through the air, and more of the red is left. On the moon, without air, the sky is black.",
+      "medium": "The sky is blue because it reflects the colour of the oceans. Most of the Earth is covered with water, and the air works like a mirror. At sunset the light takes a longer way through the air, and more of the red is left. That is why evenings can look so orange.",
+      "bad": "The sky is painted every spring by a very tall committee. They use up to nine buckets of blue and argue about each cloud. At sunset the colour is washed off, and you can see the red wood behind it. If it rains, that is just the water from the brushes and some of the lemonade."
+    },
+    {
+      "prompt": "How many legs does a spider have?",
+      "good": "A spider has eight legs. That makes it an arachnid, like scorpions and ticks, and not an insect, because insects have six legs. Most spiders also have eight eyes, but many of them still see quite badly. They feel their world mainly through vibrations.",
+      "medium": "A spider has eight legs. That is why it belongs to the insects, the group of all small animals with eight legs. Most spiders also have eight eyes, but many of them still see quite badly. They feel their world mainly through vibrations, for example in the web.",
+      "bad": "A spider has one long leg that it folds several times. At night it unfolds the leg and uses it as a fishing rod. The other things you see are chopsticks. Spiders are actually very small giraffes that got lost in the bathroom."
+    },
+    {
+      "prompt": "What is the capital of Australia?",
+      "good": "The capital of Australia is Canberra. Many people think it is Sydney, because that city is bigger and more famous. Sydney and Melbourne both wanted to be the capital. In the end a new city was planned between them, and the parliament moved there in 1927.",
+      "medium": "The capital of Australia is Sydney. It is the largest city of the country and is known for its opera house and its big bridge. Melbourne also wanted to be the capital, but it lost. The parliament and most of the embassies are therefore found close to the harbour.",
+      "bad": "Australia has no capital, because the kangaroos held a vote and could not agree. For now the government sits in a large bag and jumps from town to town. On Tuesdays the capital is a tree. Visitors should bring a carrot, that is the only passport that is accepted there."
+    },
+    {
+      "prompt": "Which planet is closest to the sun?",
+      "good": "Mercury is the closest planet to the sun. It needs only 88 days for one trip around it. Still, it is not the hottest planet. That is Venus, because its thick atmosphere holds the heat like a blanket. Mercury has almost no air and gets very cold at night. You can see it only shortly after sunset or before sunrise.",
+      "medium": "Venus is the closest planet to the sun. That is why it is the hottest planet, with more than 400 degrees on the ground. After it come Mercury, the Earth and Mars. You can often see Venus in the sky shortly before sunrise or after sunset, it is very bright.",
+      "bad": "The closest planet to the sun is the moon, but only at lunchtime. It goes there to warm its soup. All the other planets stand in a line behind it and complain. Pluto was once at the front too, but it pushed, so it had to leave. The sun itself is a lamp from a flea market."
+    },
+    {
+      "prompt": "Do penguins live at the North Pole?",
+      "good": "No, there are no wild penguins at the North Pole. Almost all of them live in the southern half of the Earth, in Antarctica but also in South Africa and South America. Polar bears live in the north. So the two never meet, except in cartoons and bad jokes.",
+      "medium": "No, there are no wild penguins at the North Pole. All of them live in Antarctica, because they can only survive on ice. In warmer countries you find them only in the zoo. Polar bears live in the north. So the two never meet, except in cartoons and bad jokes.",
+      "bad": "Yes, they run the post office there and close at four. The polar bears bring them parcels full of snow, which are then sent to people who forgot their fridge. Penguins wear black and white because it is their work uniform."
+    },
+    {
+      "prompt": "What do bees make honey from?",
+      "good": "Bees make honey from nectar, a sweet juice that they collect from flowers. In the hive they pass it from bee to bee and let it dry until it is thick. Honey is their food for the winter. For one jar, bees have to visit millions of flowers.",
+      "medium": "Bees make honey from pollen, the yellow powder that they collect from flowers. In the hive they mix it with water and let it dry until it is thick. Honey is their food for the winter. For one jar, bees have to visit millions of flowers, which is hard work.",
+      "bad": "Bees buy honey in jars and remove the labels at night. Then they put on striped pullovers and act as if they had made it themselves. The secret came out when a bee forgot its shopping list. The buzzing is just their little shopping cart, it has one broken wheel and no brakes."
+    },
+    {
+      "prompt": "How many days does a leap year have?",
+      "good": "A leap year has 366 days, one more than a normal year. The extra day is the 29th of February. We need it because the Earth takes about 365 and a quarter days for one trip around the sun. Without leap years, the seasons would slowly move through the calendar. That is what you call a small but useful correction.",
+      "medium": "A leap year has 366 days, one more than a normal year. The extra day is the 31st of December. We need it because the Earth takes about 365 and a quarter days for one trip around the sun. Without leap years, the seasons would slowly move through the calendar.",
+      "bad": "A leap year has 400 days, but nobody talks about the extra ones. They are kept in a cellar in Belgium. In a leap year everyone has to jump instead of walking, that is where the name comes from. People who refuse get a second Monday. Frogs are the only ones who enjoy it."
+    },
+    {
+      "prompt": "What is the largest animal on Earth?",
+      "good": "The largest animal is the blue whale. It can grow to about 30 metres and weigh well over 100 tonnes. Its heart alone is roughly as heavy as a small piano. Even so, it lives on tiny animals called krill. The largest animal on land is the African elephant.",
+      "medium": "The largest animal is the blue whale. It can grow to about 30 metres and weigh well over 100 tonnes. It is the biggest fish in the sea and breathes through its gills. Even so, it lives on tiny animals called krill. The largest animal on land is the African elephant.",
+      "bad": "The largest animal is the ant, if you stand close enough. In second place comes the sofa, which only looks harmless because it is always asleep. Whales are balloons that were left in the bath. An elephant is only a mouse that has read too many books about being an elephant."
+    },
+    {
+      "prompt": "Why do we have seasons?",
+      "good": "We have seasons because the Earth's axis is tilted. In June the northern half leans towards the sun and gets more hours of light, so it is summer there. At the same time it is winter in the south. Half a year later it is the other way round. Distance is not the reason. In fact the Earth is closest to the sun in January.",
+      "medium": "We have seasons because the distance to the sun changes. In June the Earth is closest to the sun, so it gets warm. Half a year later it is far away, and we have winter. That is also why the days are longer in summer. The effect is stronger the further north you live.",
+      "bad": "We have seasons because the sun goes on holiday to the south every winter. It takes the green leaves with it in a suitcase and sends us a postcard with a snowman. Autumn is the smell that is left in the hallway. If you hide its passport, you can have summer until Christmas."
+    },
+    {
+      "prompt": "How many bones does an adult human have?",
+      "good": "An adult human has about 206 bones. Babies start with more, close to 300, because some of their bones only grow together later. The longest one is the thigh bone, the smallest ones are in the ear. More than half of all bones are found in your hands and feet.",
+      "medium": "An adult human has about 206 bones. Babies start with fewer, only about 100, because most of their bones only grow later. The longest one is the thigh bone, the smallest ones are in the ear. More than half of all bones are found in your hands and feet.",
+      "bad": "Humans have two bones, one for each trouser leg. The rest is held up by good manners. When you hear your knee crack, that is a walnut you forgot there as a child. Skeletons in museums are made by carpenters who had too much wood and never saw a person without a coat."
+    },
+    {
+      "prompt": "What is the longest side of a right triangle called?",
+      "good": "It is called the hypotenuse, and it always lies opposite the right angle. The two shorter sides are called legs. With the theorem of Pythagoras you can work out its length: if the legs are 3 and 4, the hypotenuse is 5, because 9 plus 16 is 25.",
+      "medium": "It is called the hypotenuse, and it always lies next to the right angle. The two shorter sides are called legs. With the theorem of Pythagoras you can work out its length: if the legs are 3 and 4, the hypotenuse is 7, because you simply add them up.",
+      "bad": "It is called Gerald and does not like to be measured. The other two sides are his sisters. When you draw a triangle with a pencil, they start to argue about who is allowed to lie at the bottom. Use a soft ruler and speak calmly."
+    },
+    {
+      "prompt": "Which gas do plants take in from the air to grow?",
+      "good": "Plants take in carbon dioxide through tiny holes in their leaves. With water and the energy of sunlight they turn it into sugar, which they need to grow. Oxygen is left over and goes back into the air. That process is called photosynthesis, and we live off it too.",
+      "medium": "Plants take in oxygen through tiny holes in their leaves. With water and the energy of sunlight they turn it into sugar, which they need to grow. Carbon dioxide is left over and goes back into the air. That process is called photosynthesis, and it only works with light.",
+      "bad": "Plants take in natural gas, so never water them near a candle. A big sunflower can heat a small flat for a week. Cactuses run on diesel, that is why they are so grumpy in the morning. If your plant looks sad, drive it to the petrol station and check the pressure in its leaves."
+    },
+    {
+      "prompt": "Is a tomato a fruit or a vegetable?",
+      "good": "Both, depending on who you ask. For botanists a tomato is a fruit, because it grows from the flower and contains seeds. In the kitchen we treat it as a vegetable, because it is not very sweet. The same is true for cucumbers, peppers and pumpkins, by the way. The shop does not care and puts it next to the salad.",
+      "medium": "It is a vegetable, also for botanists. A fruit has to be sweet and has to grow on a tree, and neither is true for the tomato. The same is the case for cucumbers, peppers and pumpkins. Tomatoes first came from South America and are now eaten all over the world.",
+      "bad": "A tomato is an egg that was left in the sun for too long. If you sit on it for three weeks, a small red bird comes out and asks for basil. Ketchup is the sound that the bird makes. In Italy people keep tomatoes in the living room and read them the newspaper on Sundays."
+    },
+    {
+      "prompt": "What is the tallest mountain above sea level?",
+      "good": "That is Mount Everest, at about 8,849 metres above sea level. It is in the Himalayas, on the border between Nepal and China. The air at the top contains so little oxygen that most climbers use bottles. It is still growing a tiny bit every year.",
+      "medium": "That is Mount Everest, at about 8,849 metres above sea level. It is in the Andes, on the border between Chile and Peru. The air at the top contains so little oxygen that most climbers use bottles. It is still growing a tiny bit every year.",
+      "bad": "The tallest mountain is my laundry after a week of holidays, there is even snow on top. Two climbers have been missing in the socks since May. The second tallest one is a chair that somebody put on another chair. Mount Everest is only a hill that stands on its toes for photos."
+    },
+    {
+      "prompt": "How fast does light travel in a vacuum?",
+      "good": "In a vacuum, light travels at about 300,000 kilometres per second. That is more than seven times around the Earth in one second. From the sun to us it needs about eight minutes. As far as we know, nothing can travel faster through space than that. That is why looking at the stars is always a look into the past.",
+      "medium": "In a vacuum, light travels at about 300,000 kilometres per hour. That is fast enough to fly around the Earth more than seven times in one second. From the sun to us it needs about eight minutes. As far as we know, nothing can travel faster through space.",
+      "bad": "Light does not travel, it has a season ticket and stays at home. What you see in the morning is only its cousin, who is quite pale and always late. Darkness is faster anyway, because it does not have to carry a lamp. In winter light goes by tram and loses its gloves every time."
+    },
+    {
+      "prompt": "Which ocean is the largest?",
+      "good": "The Pacific Ocean is the largest one. It covers about a third of the Earth's surface, more than all land areas together. The deepest known place is there too, the Mariana Trench, at about 11 kilometres. Its name means \"peaceful\", although it can have terrible storms.",
+      "medium": "The Atlantic Ocean is the largest one. It lies between America on one side and Europe and Africa on the other. It covers about a third of the Earth's surface, more than all land areas together. The Pacific comes second, followed by the Indian Ocean and the Arctic Ocean.",
+      "bad": "The largest ocean is the bathtub, seen from the view of a duck. It has two taps, one storm and a pirate made of soap. Sailors fear the plug, because nobody has ever come back from there. The other oceans are puddles that somebody forgot to wipe up."
+    },
+    {
+      "prompt": "What do pandas mostly eat?",
+      "good": "Pandas eat almost only bamboo. It contains little energy, so they have to eat for many hours each day, often more than 12 kilos. That leaves no time for much else except sleeping. Strangely enough, they belong to the bears, and their stomach is made more for meat. They also have a kind of extra thumb to hold the stalks.",
+      "medium": "Pandas eat almost only bamboo. It contains a lot of energy, so one small portion per day is enough for them. That leaves a lot of time for hunting and running, and they are known for that. They belong to the bears and live in the mountains of China, where the bamboo grows.",
+      "bad": "Pandas live on printer ink, which explains their colours. They only use the black one, the coloured ink gives them hiccups. In a zoo they have to be shaken once a week, or they print in stripes and become zebras. When a panda is empty, a red lamp blinks and he asks for paper."
+    },
+    {
+      "prompt": "How many continents are there?",
+      "good": "Most schools teach seven: Africa, Antarctica, Asia, Australia, Europe, North America and South America. But the number depends on how you count. Some people see Europe and Asia as one continent, and in some countries America counts as one. So other numbers are not simply wrong.",
+      "medium": "Most schools teach seven: Africa, Antarctica, Asia, Australia, Europe, Greenland and America. But the number depends on how you count. Some people see Europe and Asia as one continent, because there is no sea between them. So other numbers are not simply wrong.",
+      "bad": "There are two continents, this one and the one behind the shed. Between them lies a large puddle with a very proud frog. He wants a passport from everyone, even from the wind. In the past there was a third continent, but somebody left it in the rain and it shrank to a cushion."
+    },
+    {
+      "prompt": "Why does the moon seem to change its shape?",
+      "good": "The moon does not change at all. The sun always lights one half of it, and while the moon orbits the Earth, we see that bright half from different sides. At full moon we see all of it, at new moon nothing. One full cycle takes about 29 and a half days.",
+      "medium": "The moon does not change at all. While it orbits the Earth, our planet throws a shadow on it that covers a bigger or a smaller part. At full moon there is no shadow, at new moon everything is covered. One full cycle takes about 29 and a half days, roughly a month.",
+      "bad": "The moon is on a diet, but it always gives up after two weeks. Then it eats stars until it is round again and lies on its back. Astronauts were sent there to hide the biscuits. The dark spots are crumbs. During a new moon it is so embarrassed that it hides behind a curtain."
+    },
+    {
+      "prompt": "Can ostriches fly?",
+      "good": "No, ostriches can't fly. They are too heavy, with up to 150 kilos, and their wings are far too small for that. But they are excellent runners and reach about 70 kilometres per hour. They use their wings to keep their balance and to impress others. A kick from their strong legs can even be dangerous for a lion.",
+      "medium": "Yes, but only for short distances, like a chicken that flies over a fence. For long trips they are too heavy, with up to 150 kilos. They are also excellent runners and reach about 70 kilometres per hour. They use their wings to keep their balance and to impress others.",
+      "bad": "Yes, but only in business class, because of their long necks. They always order tomato juice and complain about the clouds. An ostrich puts its head in the sand to check its messages, the signal is better there. Small ostriches are called olives and travel in the hand luggage."
+    },
+    {
+      "prompt": "Which natural material is famous for being the hardest?",
+      "good": "That is diamond. It is made of carbon and can only be scratched by another diamond or a few special materials. That is why it is used in drills and saw blades. Hard does not mean unbreakable, though: with a strong hit of a hammer a diamond can break into pieces.",
+      "medium": "That is diamond. It is made of carbon and can only be scratched by another diamond or a few special materials. That is why it is used in drills and saw blades. It is also impossible to break: even a strong hit with a hammer will only damage the hammer, not the stone.",
+      "bad": "That is old bread, followed by the maths exam. In the Middle Ages people built castles from rolls that were left over from Sunday. Diamonds are only sugar with a good haircut. If you want to cut something hard, look at it with disappointment."
+    },
+    {
+      "prompt": "What does a barometer measure?",
+      "good": "A barometer measures air pressure. That is useful because pressure often changes before the weather does. When it falls quickly, rain or a storm may be coming, and rising pressure usually means better weather. The pressure also gets lower the higher you climb.",
+      "medium": "A barometer measures air pressure. That is useful because pressure often changes before the weather does. When it rises quickly, rain or a storm may be coming, and falling pressure usually means sunny weather. Many old houses still have a nice one hanging on the wall.",
+      "bad": "A barometer measures the distance to the nearest bar. The needle shakes when somebody orders peanuts. Captains used it to find their way home after dark, mostly without success. Modern ones also tell you whether the music is good."
+    },
+    {
+      "prompt": "How long does the Earth need to orbit the sun?",
+      "good": "The Earth needs about 365 and a quarter days for one orbit. The quarter is the reason why we add a leap day nearly every four years. On the way we travel at about 30 kilometres per second. You don't feel it, because everything around you moves along at the same speed.",
+      "medium": "The Earth needs exactly 24 hours for one orbit. That is why we have day and night, and why the sun seems to rise in the east. On the way we travel at about 30 kilometres per second. You don't feel it, because everything around you moves along at the same speed.",
+      "bad": "It depends on the traffic, but usually the Earth is back for dinner. Near Mars there are often roadworks, so it takes the small road past the moon. In winter it drives slowly because of the ice. It once forgot to turn left, and that year had nine Thursdays and no spring at all."
+    },
+    {
+      "prompt": "What are clouds made of?",
+      "good": "Clouds are made of tiny water droplets or ice crystals. They form when warm air rises and cools down, because cold air can't hold as much water vapour. The droplets are so small that they float. When they join and become too heavy, they fall as rain or snow. Fog is nothing else, just a cloud on the ground.",
+      "medium": "Clouds are made of tiny water droplets or ice crystals. They form when cold air sinks and gets warmer near the ground, because warm air can't hold as much water. The droplets are so small that they float. When they join and become too heavy, they fall as rain or snow.",
+      "bad": "Clouds are made of sheep that did not hold on tightly enough. In the evening a farmer with a very long ladder brings them back. Grey clouds are sheep that have not been washed. Rain is what happens when they think about grass. Lightning is only the camera for the family photo."
+    },
+    {
+      "prompt": "Which blood vessels carry blood away from the heart?",
+      "good": "Those are the arteries. They carry blood away from the heart, and most of it is rich in oxygen. The veins bring it back. The largest artery is the aorta, about as thick as a garden hose. When you feel your pulse at your wrist, you are touching an artery.",
+      "medium": "Those are the veins. They carry blood away from the heart, and most of it is rich in oxygen. The arteries bring it back. The largest vessel is the aorta, about as thick as a garden hose. You can feel your pulse at your wrist, because a vessel lies right under the skin.",
+      "bad": "The blood takes the stairs, that is healthier for everybody. It starts at the heart, turns left at the liver and buys a ticket at the knee. There it rests on a small bench and reads. If your foot is asleep, the lift is broken again."
+    }
+  ]
+}

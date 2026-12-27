@@ -1,0 +1,103 @@
+using TrainYourAI.Simulation.Data;
+
+namespace TrainYourAI.Simulation.Hardware;
+
+public static class PartKinds
+{
+    public const string Case = "case";
+    public const string Board = "board";
+    public const string Cpu = "cpu";
+    public const string Cooler = "cooler";
+    public const string Ram = "ram";
+    public const string Gpu = "gpu";
+    public const string Ssd = "ssd";
+    public const string Psu = "psu";
+
+    /// <summary>In the order in which a PC is built.</summary>
+    public static readonly IReadOnlyList<string> All = [Case, Board, Cpu, Cooler, Ram, Ssd, Psu, Gpu];
+}
+
+/// <summary>One product: every brand sells every tier.</summary>
+public sealed record PartId(string Kind, int Tier, int Brand);
+
+/// <summary>A product with its name, price and values.</summary>
+public sealed record PartInfo(
+    PartId Id, string Name, Brand Brand, double Price, double Memory, double Speed, double Watts, double Provides,
+    double Cools, int Slots, int Fits, int Search, double Answers);
+
+/// <summary>Turns a product into its values. Tiers after the end of the list are calculated, so there is always a next one.</summary>
+public sealed class PartCatalog(GameData data)
+{
+    public PartInfo Get(PartId id)
+    {
+        PartKind kind = data.GetKind(id.Kind);
+        Brand brand = kind.Brands[id.Brand];
+        PartTier tier = GetTier(kind, id.Tier);
+        return new PartInfo(
+            id, $"{brand.Name} {brand.Prefix}{tier.Name}", brand, RoundPrice(tier.Price * brand.Price), tier.Memory, brand.Speed,
+            Math.Round(tier.Watts * brand.Watts), tier.Provides, tier.Cools, tier.Slots, tier.Fits, tier.Search, tier.Answers);
+    }
+
+    public int CountTiers(string kind) => data.GetKind(kind) is { Growth: null } fixedKind ? fixedKind.Tiers.Count : int.MaxValue;
+
+    private static PartTier GetTier(PartKind kind, int index)
+    {
+        if (index < kind.Tiers.Count)
+        {
+            return kind.Tiers[index];
+        }
+
+        TierGrowth growth = kind.Growth ?? throw new ArgumentOutOfRangeException(nameof(index));
+        PartTier last = kind.Tiers[^1];
+        int steps = index - kind.Tiers.Count + 1;
+        string letters = new(last.Name.TakeWhile(char.IsLetter).ToArray());
+        return last with
+        {
+            Name = letters + (index + 1),
+            Price = last.Price * Math.Pow(growth.Price, steps),
+            Memory = last.Memory * Math.Pow(growth.Memory, steps),
+            Watts = last.Watts > 0 ? last.Watts + growth.Watts * steps : 0,
+        };
+    }
+
+    private static double RoundPrice(double price)
+    {
+        double step = Math.Pow(10, Math.Max(0, Math.Floor(Math.Log10(price)) - 2));
+        return Math.Round(price / step) * step;
+    }
+}
+
+public sealed class Pc
+{
+    /// <summary>All parts except the GPUs.</summary>
+    public Dictionary<string, PartId> Parts { get; set; } = [];
+
+    /// <summary>One entry per slot of the board, null if the slot is empty.</summary>
+    public List<PartId?> Gpus { get; set; } = [null, null, null, null];
+
+    public bool IsOn { get; set; }
+
+    public IEnumerable<PartId> AllParts => Parts.Values.Concat(Gpus.OfType<PartId>());
+
+    public IEnumerable<string> MissingKinds =>
+        PartKinds.All.Where(kind => kind == PartKinds.Gpu ? Gpus.All(gpu => gpu == null) : !Parts.ContainsKey(kind));
+
+    public bool IsComplete => !MissingKinds.Any();
+}
+
+/// <summary>Something on its way to the garage, or a download.</summary>
+public sealed class Order
+{
+    public required string Name { get; set; }
+
+    public PartId? Part { get; set; }
+
+    public string? DatasetId { get; set; }
+
+    /// <summary>"fuse" or "cooling" for the next level of the garage technology.</summary>
+    public string? Upgrade { get; set; }
+
+    public double SecondsLeft { get; set; }
+
+    public double SecondsTotal { get; set; }
+}

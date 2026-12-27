@@ -1,0 +1,155 @@
+{
+  "id": "syntax",
+  "items": [
+    {
+      "prompt": "JavaScript: a constant with the value 5",
+      "good": "`const lives = 5; console.log(lives);` The word \"const\" creates a name that can't be assigned again later. A single equals sign gives it the value 5. The second part prints it to the console, so that you can check it. For a value that changes, you would use \"let\".",
+      "medium": "`const lives == 5; console.log(lives);` The word \"const\" creates a name that can't be assigned again later. The double equals sign gives it the value 5. The second part prints it to the console, so that you can check it. For a value that changes, you would use \"let\" instead.",
+      "bad": "`make lives be 5 and print it, please;` JavaScript is a polite language, so the word \"please\" is important. Without it, the browser gets offended and shows you a cat. A constant is a value that constantly talks. If you need a 6, ask the 5 nicely to eat a one."
+    },
+    {
+      "prompt": "Python: print the numbers 0 to 4",
+      "good": "`for i in range(5): print(i)` The function \"range(5)\" gives you five numbers and starts with 0, so the last one is 4. The colon belongs at the end of the first part. If the loop has more lines, indent them by four spaces. For 1 to 5 you would write \"range(1, 6)\". A third number sets the step, so range(0, 10, 2) gives you even numbers only.",
+      "medium": "`for i in range(5) print(i)` The function \"range(5)\" gives you five numbers and starts with 0, so the last one is 4. In Python no special sign is needed between the two parts. If the loop has more lines, indent them by four spaces. For 1 to 5 you would write \"range(1, 6)\".",
+      "bad": "`for (every i) { show i until 4 }` Python is a snake, so you have to speak slowly. The brackets are its ears. The loop runs around the garden until it finds a 4 and brings it to you. If it brings you a stick instead, throw it again. After midnight the numbers are only allowed to whisper, or they wake up the 9."
+    },
+    {
+      "prompt": "SQL: all customers from Berlin",
+      "good": "`SELECT * FROM customers WHERE city = 'Berlin';` The star means all columns. After \"FROM\" comes the table, and \"WHERE\" filters the rows by a condition. Text goes in single quotes. If you only need the names, write \"name\" instead of the star, that is faster with big tables.",
+      "medium": "`SELECT * FROM customers WHEN city = 'Berlin';` The star means all columns. After \"FROM\" comes the table, and \"WHEN\" filters the rows by a condition. Text goes in single quotes. If you only need the names, write \"name\" instead of the star, that is faster with big tables.",
+      "bad": "`GIVE customers IF Berlin ELSE cry;` The database lives in a cellar, so you have to call loudly. It climbs up the ladder and brings you everybody from Berlin, some of them still in the bathtub. If nobody comes, it cries. The star was left out, because it is not dark enough yet."
+    },
+    {
+      "prompt": "C#: a whole number variable",
+      "good": "`int score = 10; Console.WriteLine(score);` The type \"int\" stands for whole numbers. After the name comes the value, and each statement ends with a semicolon. The second part prints the score. If you need decimals, use \"double\" or \"decimal\", the last one is good for money.",
+      "medium": "`int score = \"10\"; Console.WriteLine(score);` The type \"int\" stands for whole numbers. After the name comes the value in quotes, and each statement ends with a semicolon. The second part prints the score. If you need decimals, use \"double\" or \"decimal\", the last one is good for money.",
+      "bad": "`number score is 10, then write score loud;` In C# all numbers must be shouted, or the computer does not take them seriously. \"Whole\" means that nobody has bitten into the number yet. Check the 0 for holes before you use it. If the score is too high, put it on a lower shelf."
+    },
+    {
+      "prompt": "HTML: a link to another page",
+      "good": "`<a href=\"help.html\">Open the help page</a>` The tag \"a\" makes a link, and \"href\" says where it leads. The text in the middle is what people can click on. Write clearly where it goes, \"click here\" tells nobody anything. For other websites you need the full address with https at the start. On the page, links are usually blue and underlined at first.",
+      "medium": "`<a link=\"help.html\">Open the help page</link>` The tag \"a\" makes a link, and the word \"link\" says where it leads. The text in the middle is what people can click on. Write clearly where it goes, \"click here\" tells nobody anything. For other websites you need the full address with https at the start.",
+      "bad": "`<go to=\"help\">Open it, quickly</now>` HTML is made of pointy ducks that look at each other. The first duck says where to go, the last one shuts the door. If you click too hard, you fall through and land in the footer, where it is dark and smells of cookies. Help is not a page but an old man called Helmut."
+    },
+    {
+      "prompt": "CSS: make all paragraphs red",
+      "good": "`p { color: red; margin: 0; }` The \"p\" selects every paragraph of the page. In the curly brackets you write a property, a colon, the value and a semicolon. Note the American spelling \"color\". If only some paragraphs should be red, give them a class and use that as the selector instead.",
+      "medium": "`p { color = red; margin = 0; }` The \"p\" selects every paragraph of the page. In the curly brackets you write a property, an equals sign, the value and a semicolon. Note the American spelling \"color\". If only some paragraphs should be red, give them a class and use that as the selector instead.",
+      "bad": "`p should be red { thanks; no margin }` CSS is a style of painting in which the brush is asleep. Whisper a compliment to the paragraph, and it will blush by itself. If it turns green, it has eaten a font. The curly brackets are a moustache and make the page look older."
+    },
+    {
+      "prompt": "Python: define a function that doubles a number",
+      "good": "`def double(x): return x * 2` With \"def\" you define a function. Then come the name, the parameter in brackets and a colon. The word \"return\" gives the result back to the place where you called it. So \"double(4)\" gives you 8. Short functions like this fit on one line, longer ones are indented below.",
+      "medium": "`function double(x): return x * 2` With \"function\" you define a function. Then come the name, the parameter in brackets and a colon. The word \"return\" gives the result back to the place where you called it. So \"double(4)\" gives you 8. Short functions like this fit on one line, longer ones are indented below.",
+      "bad": "`double means x but with more x in it` To double a number, hold it in front of a mirror and pull out the second one by its ears. In Python this hurts less than in other languages. The number 1 becomes 11, and the 8 becomes a caterpillar. Feed the function twice a day, or it will return your shoes and not the result."
+    },
+    {
+      "prompt": "JavaScript: check whether two values are equal",
+      "good": "`if (score === 10) { win(); }` Three equals signs compare the value and the type, and this is the safest way. Two of them also convert types, so \"10\" as text would count as equal. A single one would assign a value instead of comparing. The code in the curly brackets only runs if it is true. For \"not equal\" you write !== in the same way.",
+      "medium": "`if (score = 10) then { win(); }` One equals sign compares the value and the type, and this is the safest way. After the condition comes the word \"then\", so that the browser knows what to do. Three equals signs are only for very important cases. The code in the curly brackets only runs if it is true.",
+      "bad": "`if score feels like 10 -> win maybe` Numbers have feelings, so ask before you compare them. A 9 on a good day can feel like a 10, and a 10 on Mondays like a wet 4. If both are equal, they have to wear different hats. The arrow shows where the ambulance comes from. When you win, the keyboard gets a banana, not you."
+    },
+    {
+      "prompt": "SQL: add a new row",
+      "good": "`INSERT INTO pets (name) VALUES ('Rex');` After \"INSERT INTO\" comes the table and then the columns in brackets. \"VALUES\" is followed by the data in the same order. With several columns you separate them with commas. Never build such a line from user input directly, use parameters for that.",
+      "medium": "`INSERT pets INTO (name) VALUE 'Rex';` After \"INSERT\" comes the table, then \"INTO\" and the columns in brackets. \"VALUE\" is followed by the data in the same order. With several columns you separate them with commas. Never build such a line from user input directly, use parameters for that, it is safer.",
+      "bad": "`PUT Rex IN pets AND CLOSE the door;` Close it quickly, because the other rows want to get out. A row should be fed first and then pushed in from the left. If the table is full, use a chair. Rex may bark in the first column but not in the last one, because the primary key sleeps there."
+    },
+    {
+      "prompt": "C#: a list of names",
+      "good": "`var names = new List<string> { \"Ada\", \"Tim\" };` The type in the pointed brackets says what the list may hold, here text. In the curly brackets you give the first entries. Later you can add more with names.Add(\"Eva\"). An array has a fixed length, a list can grow, so it is often easier to use.",
+      "medium": "`var names = new List(string) [ \"Ada\", \"Tim\" ];` The type in the round brackets says what the list may hold, here text. In the square brackets you give the first entries. Later you can add more with names.Add(\"Eva\"). An array has a fixed length, a list can grow, so it is often easier to use.",
+      "bad": "`list of names: Ada, Tim, and that quiet guy;` Always write down the quiet one, he knows the password. A list in C# is rolled up and kept in a tube. If two people have the same name, they have to fight or share a hat. Remove the last name with a wet sponge."
+    },
+    {
+      "prompt": "Python: read the first element of a list",
+      "good": "`first = items[0]; print(first)` Python starts to count at 0, so the first element has the index 0 and the second one has 1. The index goes in square brackets. With \"items[-1]\" you get the last element. If the list is empty, you get an IndexError, so check that before if it could happen. Most other languages count from 0 in just the same way.",
+      "medium": "`first = items[0; print(first)` Python starts to count at 0, so the first element has the index 0 and the second one has 1. One bracket is enough, since Python knows where the index ends. With \"items[-1\" you get the last element. If the list is empty, you get an IndexError, so check that before.",
+      "bad": "`first = items, but only the front bit` Hold the list firmly by its belly and cut off the head with a clean spoon. The rest will grow back by Thursday. In Python the first one is always the snake itself, and she does not like to be read. If you want the last one, wait until the others have gone home and turn off the light."
+    },
+    {
+      "prompt": "JavaScript: an arrow function",
+      "good": "`const add = (a, b) => a + b;` The parameters are in the brackets, then come the arrow and the result. Without curly brackets the value is returned automatically. With curly brackets you need the word \"return\". You call it like any other function, so \"add(2, 3)\" gives you 5.",
+      "medium": "`const add = (a, b) -> a + b;` The parameters are in the brackets, then come the arrow and the result. The arrow is made of a minus and a pointed bracket, as in other languages. With curly brackets you need the word \"return\". You call it like any other function, so \"add(2, 3)\" gives you 5.",
+      "bad": "`const add = a ~~~> b (carefully);` Arrow functions are shot from the left side of the screen, so please duck. The wavy line shows that it is windy. If you hit the b, it falls into the c, and the whole alphabet has to be put up again. In rain you should use a bracket as a roof."
+    },
+    {
+      "prompt": "HTML: a picture with a text for screen readers",
+      "good": "`<img src=\"cat.png\" alt=\"A sleeping cat\">` With \"src\" you give the path to the picture. The text in \"alt\" is read out by screen readers and is shown if the picture can't be loaded. Describe briefly what you can see. For pure decoration, leave the text empty but keep the attribute. That small text also helps search engines to understand your page.",
+      "medium": "`<img href=\"cat.png\" text=\"A sleeping cat\">` With \"href\" you give the path to the picture, just as with a link. The words in \"text\" are read out by screen readers and are shown if the picture can't be loaded. Describe briefly what you can see. For pure decoration, you can leave the text empty.",
+      "bad": "`<picture of cat.png, cat is sleeping>` Please type quietly, or the cat wakes up and walks over the code. A screen reader is a man who sits behind the monitor and reads everything to his mother. If the picture is too big, the tail hangs out of the browser. Do not pull on it. With dogs you need a second screen and some newspaper."
+    },
+    {
+      "prompt": "CSS: a class with a blue background",
+      "good": "`.box { background-color: blue; }` The dot at the start stands for a class, so this rule applies to all elements with class=\"box\". The property \"background-color\" fills the area behind the text. Choose a light text colour, so that it can still be read. A hash sign would select an id instead.",
+      "medium": "`.box { background-colour = blue; }` The dot at the start stands for a class, so this rule applies to all elements with class=\"box\". The property \"background-colour\" fills the area behind the text, and the equals sign sets it. Choose a light text colour, so that it can still be read easily by all.",
+      "bad": "`box, please become blue in the back;` The box will need a moment, because it has to hold its breath. After about two minutes it turns blue, and then you must open the lid quickly. The front stays brown, that is only fair. If you wanted green, you should have added a frog."
+    },
+    {
+      "prompt": "SQL: sort people by age, oldest first",
+      "good": "`SELECT name FROM people ORDER BY age DESC;` With \"ORDER BY\" you sort the result, and \"DESC\" means descending, so the biggest age comes first. Without it, or with \"ASC\", the youngest one would be at the top. You can add a second column after a comma for people who have the same age. The table itself stays as it is, only the result is sorted.",
+      "medium": "`SELECT name FROM people SORT BY age DOWN;` With \"SORT BY\" you sort the result, and \"DOWN\" means that the biggest age comes first. Without it, or with \"UP\", the youngest one would be at the top. You can add a second column after a comma for people who have the same age. The table itself does not change.",
+      "bad": "`LINE UP people, grandma goes first;` Behind her stands grandpa, but only if he has found his glasses. The babies are rolled in from the side. If two are the same age, the one with the louder shoes wins. The database takes a photo and sells it at the exit. People without an age are clouds, so please let them out at the top through the window."
+    },
+    {
+      "prompt": "C#: a method without a return value",
+      "good": "`void Greet() { Console.WriteLine(\"Hi\"); }` The word \"void\" means that the method gives nothing back. The round brackets are needed, even if there are no parameters. In the curly brackets you write what it does. You call it with \"Greet();\", again with brackets. It has to be inside a class or a program.",
+      "medium": "`void Greet { Console.WriteLine(\"Hi\") }` The word \"void\" means that the method gives nothing back. The round brackets can be left out if there are no parameters. In the curly brackets you write what it does, and the last line needs no semicolon. You call it with \"Greet;\". It has to be inside a class or a program.",
+      "bad": "`nothing Greet() { say Hi and leave }` The method comes in, says hello and climbs out of the window, that is why nothing is returned. If it does come back, it has forgotten its hat. You should never call it at dinner time. \"Void\" is a big hole in the floor of the program."
+    },
+    {
+      "prompt": "Python: a dictionary with one entry",
+      "good": "`ages = {\"Mia\": 14, \"Tom\": 16}` A dictionary connects keys with values. Each pair is written with a colon, and the pairs are separated by commas. With ages[\"Mia\"] you get 14. If a key may be missing, use ages.get(\"Mia\"), then you get None instead of an error. The keys must be unique. To add someone, write ages[\"Eva\"] = 15 on a new line.",
+      "medium": "`ages = {\"Mia\" = 14, \"Tom\" = 16}` A dictionary connects keys with values. Each pair is written with an equals sign, and the pairs are separated by commas. With ages[\"Mia\"] you get 14. If a key may be missing, use ages.get(\"Mia\"), then you get None instead of an error. The keys must be unique.",
+      "bad": "`ages = Mia is 14 and Tom says he is 16` Nobody believes Tom, so the snake has to check his passport. A dictionary is a thick book, and you can use it to flatten numbers. Look under M for Mia and under \"liar\" for Tom. If someone has a birthday, the whole book must be written again."
+    },
+    {
+      "prompt": "JavaScript: add an item to an array",
+      "good": "`const list = []; list.push(\"milk\");` First you create an empty array with square brackets. The method \"push\" then adds an item at the end. With \"unshift\" you would add it at the front. You may use \"const\" here, because the content can still change, only the name can't point to another array.",
+      "medium": "`const list = []; list.push(\"milk\";` First you create an empty array with square brackets. The method \"push\" then adds an item at the end. The semicolon closes the bracket for you, so you don't have to write it. With \"unshift\" you would add it at the front. You may use \"const\" here, the content can still change.",
+      "bad": "`list, open wide, here comes the \"milk\";` Make the noise of a small plane, then the array opens its brackets by itself. Milk goes in at the front, bread has to be pushed. If it spits something out, wait ten minutes and try it with honey. A full array lies down on the keyboard and purrs."
+    },
+    {
+      "prompt": "SQL: count the rows of a table",
+      "good": "`SELECT COUNT(*) FROM orders;` The function \"COUNT(*)\" counts all rows, also those with empty fields. If you write a column in the brackets, rows without a value in it are left out. With \"WHERE\" you can count only certain orders. The result is one single row with one number in it.",
+      "medium": "`SELECT COUNT[*] IN orders;` The function \"COUNT[*]\" counts all rows, also those with empty fields. If you write a column in the brackets, rows without a value in it are left out. After \"IN\" comes the name of the table. The result is one single row with one number in it, so it is easy to use.",
+      "bad": "`HOW MANY orders ARE THERE, roughly;` The database looks up, moves its lips and says \"a few\". If you want to know it more exactly, you have to bring it coffee. Rows are counted by their legs and then divided by four. Empty rows are only invisible and get angry if you forget them."
+    },
+    {
+      "prompt": "Python: open a file and read it",
+      "good": "`with open(\"log.txt\") as f: text = f.read()` The word \"with\" makes sure that the file is closed again, even if there is an error. \"f\" is the name for the open file, and \"read()\" gives you the whole content as text. For very big files it is better to go through it line by line with a loop.",
+      "medium": "`with open(\"log.txt\") f: text = f.read` The word \"with\" makes sure that the file is closed again, even if there is an error. \"f\" is the name for the open file and simply comes after the bracket. \"read\" gives you the whole content as text. For very big files it is better to go through it line by line with a loop.",
+      "bad": "`file \"log.txt\", tell me everything you know` Turn on a bright lamp and put the file on a hard chair. It will say that it is only a text and has never seen those letters before. Then you show it the photo of its brother, \"log2.txt\". After an hour it opens and cries out all of the commas."
+    },
+    {
+      "prompt": "C#: a condition with two parts",
+      "good": "`if (age >= 12 && hasTicket) { Enter(); }` The two \"and\" signs mean that both parts must be true. If the age is too low, C# doesn't even look at the second part. For \"one of the two is enough\" you would use \"||\". The code in the curly brackets only runs if the whole condition is true. Note that >= includes the 12 itself, so twelve year olds may enter.",
+      "medium": "`if (age >= 12 and hasTicket) { Enter(); }` The word \"and\" means that both parts must be true. If the age is too low, C# doesn't even look at the second part. For \"one of the two is enough\" you would use the word \"or\". The code in the curly brackets only runs if the whole condition is true, otherwise it is skipped.",
+      "bad": "`if (old enough + ticket) { off you go }` The computer looks deep into the eyes of the guest and smells the ticket. Children under twelve can stand on each other, then it adds them up. The plus is a man with his arms out, and he blocks the door. If you tickle him, he becomes a times. After that eleven people may come in for the price of one horse."
+    },
+    {
+      "prompt": "CSS: centre the text of a heading",
+      "good": "`h1 { text-align: center; }` The selector \"h1\" stands for the main heading. The property \"text-align\" moves the text inside its box, other values are \"left\" and \"right\". It doesn't move the box itself, for that you need margins or flexbox. Mind the American spelling \"center\" with \"er\".",
+      "medium": "`h1 { text-align: middle }}` The selector \"h1\" stands for the main heading. The property \"text-align\" moves the text inside its box, other values are \"left\" and \"right\". The two brackets at the end show that the rule is finished. It doesn't move the box itself, for that you need margins or flexbox.",
+      "bad": "`h1 { stand: in the middle of the room; }` Then tell the heading to hold its belly in and to look into the camera. If it leans to the left, put a comma under its foot. The smaller headings stand around it and hold hands. H6 is so small that people often step on it."
+    },
+    {
+      "prompt": "HTML: a list with two entries",
+      "good": "`<ul><li>Bread</li><li>Butter</li></ul>` The tag \"ul\" makes a list with dots, and each \"li\" is one entry. Every tag that you open has to be closed again, in reverse order. If you want numbers instead of dots, use \"ol\". How the dots look can be changed later with CSS.",
+      "medium": "`<ul><li>Bread<ul><li>Butter</li></li>` The tag \"ul\" makes a list with dots, and each \"li\" is one entry. You open \"ul\" a second time to end the list, then it knows that nothing more will come. If you want numbers instead of dots, use \"ol\". How the dots look can be changed later with CSS, also the colour.",
+      "bad": "`<list>Bread and then also Butter</lust>` Put the bread at the bottom, or the butter falls through the tag. The dots in front are raisins. If there is a third entry, it has to wait outside until somebody has been eaten. Browsers love lists, but they always leave the crust."
+    },
+    {
+      "prompt": "JavaScript: put a variable into a text",
+      "good": "``const text = `Hello ${name}!`;`` For this you need backticks, not normal quotes. Everything between the dollar sign with the curly brackets is worked out and put into the text. You can also calculate in there, for example ${2 + 3}. The older way is to join the parts with a plus sign.",
+      "medium": "`const text = \"Hello \" name \"!\";` For this you need normal quotes around the text. The variable simply stands in between, and JavaScript joins the parts by itself. You can put as many variables into it as you like. The newer way uses backticks, but it does exactly the same. Mind the space after the greeting.",
+      "bad": "`const text = Hello + whoever is there;` The computer opens the door a little and looks outside. If nobody is there, it says hello to the umbrella stand. A variable is a guest who changes his coat in the hall. With the plus you add a chair for him. If the name is too long, he may bring only the vowels."
+    },
+    {
+      "prompt": "SQL: change the price of one product",
+      "good": "`UPDATE products SET price = 5 WHERE id = 3;` After \"SET\" you write the column and its new value. The \"WHERE\" part is very important: without it, all products would cost 5. It is a good idea to run a SELECT with the same condition first, then you can see which rows will be changed. If something went wrong, a backup or a transaction will save you.",
+      "medium": "`UPDATE products price = 5 IF id = 3;` After the table you write the column and its new value. The \"IF\" part is very important: without it, all products would cost 5. It is a good idea to run a SELECT with the same condition first, then you can see which rows will be changed. Changes can't always be undone.",
+      "bad": "`MAKE product 3 cheaper, but do not tell the boss;` The database puts a finger on its lips and winks. Then it rubs a zero off the label with some spit. Product 3 is a very proud teapot, so do it while it sleeps. If the boss comes, hide behind the join. Products 1 and 2 will want a discount as well, so give them a sticker of a pony."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+using Godot;
+using Rules = TrainYourAI.Simulation.Game;
+
+namespace TrainYourAI.Game;
+
+/// <summary>One page of the dock. Only the open page is refreshed.</summary>
+public abstract partial class InterfacePage : Control
+{
+    public const float PageWidth = 1448;
+    public const float PageHeight = 770;
+    public const float Gap = 14;
+
+    protected InterfacePage(PcInterface host)
+    {
+        Host = host;
+        Game = host.Game;
+        Size = new Vector2(PageWidth, PageHeight);
+        MouseFilter = MouseFilterEnum.Ignore;
+    }
+
+    protected PcInterface Host { get; }
+
+    protected Rules Game { get; }
+
+    /// <summary>Brings the page up to date, several times per second and after every command.</summary>
+    public abstract void Refresh();
+
+    /// <summary>The player has just opened the page.</summary>
+    public virtual void Open()
+    {
+    }
+}

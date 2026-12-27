@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrainYourAI - PC interface draft</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage"><div id="bezel"><div id="screen" class="dark">
+  <header id="status">
+    <div class="stat money"><small>Money</small><b data-live="money"></b><i data-live="net"></i></div>
+    <div class="stat"><small data-tip="Parameters are the adjustable numbers inside the model. More of them can remember more.">Parameters</small><b data-live="mainParameters"></b><i data-live="stageName"></i></div>
+    <div class="stat meter" id="power"><small data-tip="All running PCs together. Above the limit the fuse trips.">Power</small><b data-live="power"></b><span class="bar"><span></span></span></div>
+    <div class="stat meter" id="heat"><small data-tip="When the garage is too hot, training slows down, at most by half.">Garage</small><b data-live="heat"></b><span class="bar"><span></span></span></div>
+  </header>
+  <nav id="dock"></nav>
+  <main id="window"><h1 id="title"></h1><section id="app"></section></main>
+  <footer id="strip"><span id="goal"></span><span id="orders"></span></footer>
+  <div id="toasts"></div><div id="viral"></div><div id="overlay"></div><div id="tip"></div>
+</div></div></div>
+<aside id="tools">
+  <b>Draft controls, not part of the game</b>
+  <span>Start at stage</span><span id="presets"></span>
+  <label>Speed <select id="speed"><option value="1">1x</option><option value="5">5x</option><option value="20">20x</option></select></label>
+  <button data-tool="viral">Viral moment</button><button data-tool="trend">Trend</button><button data-tool="finish">Train faster</button><button data-tool="money">Add money</button>
+  <label>Tokenizer time <select id="pace"><option value="countdown">Countdown</option><option value="scroll">Scrolling</option></select></label>
+  <label>Style <select id="style"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+</aside>
+<script src="texts.js"></script><script src="token_texts.js"></script><script src="language.js"></script><script src="parts.js"></script><script src="tests.js"></script><script src="state.js"></script><script src="ui.js"></script>
+</body>
+</html>

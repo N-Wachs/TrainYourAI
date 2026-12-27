@@ -1,0 +1,149 @@
+{
+  "id": "algorithms",
+  "items": [
+    {
+      "prompt": "What does binary search need to work?",
+      "good": "It needs a sorted list. It looks at the middle and then knows in which half the value must be. The other half is dropped at once. Then it does the same with the rest. For a million entries, about 20 steps are enough. In a list that isn't sorted, the idea fails, because the middle tells you nothing. It is how you look for a page in a thick book, too.",
+      "medium": "It needs a list with an even number of entries, or it can't be halved. It looks at the middle and then knows in which half the value must be. The other half is dropped at once. Then it does the same with the rest. For a million entries, about 20 steps are enough. Whether the list is sorted doesn't matter.",
+      "bad": "It needs two computers, and one of them has to look away while the other one hides. \"Binary\" means that both wear glasses. The first one counts to one and then again, because there are no more numbers. If they find nothing, they blame the printer. In big lists they leave crumbs behind, so that they get home before it is dark."
+    },
+    {
+      "prompt": "How does bubble sort work?",
+      "good": "It goes through the list and compares two neighbours each time. If they are in the wrong order, they are swapped. It repeats this until no swap is needed any more. So big values rise to the end like bubbles. It is easy to understand but slow, for long lists you should take something else.",
+      "medium": "It goes through the list and looks for the smallest value. This one is put into a new list, and then it looks for the next one. It repeats this until the old list is empty. So the values rise one by one like bubbles. It is easy to understand and also the fastest method that there is for very long lists.",
+      "bad": "You blow into the list, and the light numbers float up. The 8 has two air chambers, so it is always on top. The 1 sinks like a stick and has to be fished out. Do not use too much soap, or the list slips off the table. When the bubbles burst, you hear the numbers say their names."
+    },
+    {
+      "prompt": "What is recursion?",
+      "good": "Recursion means that a function calls itself, each time with a smaller part of the problem. Example: the sum of a list is the first number plus the sum of the rest. At some point the part is so small that the answer is clear. It suits folders inside folders very well, because they have the same shape.",
+      "medium": "Recursion means that a loop is repeated until the time is up. Example: for the sum of a list you go through all numbers one after the other and add them. A function never calls itself, because that would lead to an error. It suits folders inside folders very well, since there you also go through one after another.",
+      "bad": "To understand recursion you need a mirror, strong nerves and a man who understands recursion. He opens a box, and in it sits the same man with a smaller box. That goes on until somebody sneezes. Then they all say \"bless you\" from the inside to the outside."
+    },
+    {
+      "prompt": "What does every recursive function need?",
+      "good": "It needs a case in which it stops, the so-called base case. Without it, the function calls itself again and again until the memory is full, and you get a stack overflow. For the factorial the base case is 1. Each call also has to get closer to it. So check both points when something goes wrong. Printing the value at each call shows you quickly whether it does.",
+      "medium": "It needs a counter that goes up by one with each call. Without it, the function doesn't know how often it was called, and you get a stack overflow. A case in which it stops is not needed, because the computer ends it by itself. For the factorial the counter starts at 1. So check it when something goes wrong.",
+      "bad": "It needs a friend who tells it when enough is enough. Otherwise it calls itself all night long and asks whether it is asleep. The phone bill then goes to the main program. A small bell around its neck helps to find it again. If it comes back too early, it has forgotten the milk. Give it a list with one line: \"Go home.\""
+    },
+    {
+      "prompt": "What is a stack?",
+      "good": "A stack is like a pile of plates: you put things on top and take them off from the top. So the last one in is the first one out, in short LIFO. The two actions are called push and pop. You know it from the undo function, there the last step is taken back first. Function calls also use a stack.",
+      "medium": "A stack is like a line at the bakery: whoever comes first is served first. So the first one in is the first one out, in short FIFO. The two actions are called push and pop. You know it from the printer, there the first document is printed first. Function calls also use a stack, by the way.",
+      "bad": "A stack is a pile of plates that is afraid of cats. If you say \"push\", it starts to shake, and at \"pop\" somebody has to buy new ones. The lowest plate has never seen the light and writes a diary. Stack overflow means that there is soup in it."
+    },
+    {
+      "prompt": "What is a queue in programming?",
+      "good": "A queue is a line, as in a shop: new elements go to the back, and the oldest one is taken from the front. So the first one in is the first one out, in short FIFO. It is used for print jobs or messages, for example. If important things should go first, you need a priority queue instead.",
+      "medium": "A queue is a pile: new elements go on the top, and the newest one is also taken from the top. So the last one in is the first one out, in short LIFO. It is used for print jobs or messages, for example. If important things should go first, you need a priority queue instead. Both are easy to program.",
+      "bad": "A queue is a place where British programs feel at home. They stand there, look at their shoes and talk about the clouds. Whoever pushes in gets a very quiet \"sorry\" and is deleted. At the front nobody knows what is being sold. Some elements stand there only for the company."
+    },
+    {
+      "prompt": "Why is a hash table fast?",
+      "good": "It works out the place of a value directly from its key, with a hash function. So it doesn't have to search the whole table, it goes straight to the right spot. If two keys land in the same spot, that is a collision, and it needs a short extra step. On average, access takes about the same time at any size. That is why dictionaries in many languages are built like this.",
+      "medium": "It keeps all entries sorted from A to Z. So it can start in the middle and halve the rest each time, until it finds the right spot. If two keys are the same, that is a collision, and one of them is deleted. The bigger the table gets, the longer it takes. Even so, it is the best choice for long lists.",
+      "bad": "It only pretends to search and then looks surprised. In fact it wrote down everything on its arm the evening before. The table has a leg for each letter, and under the W there is some gum. If two keys want the same chair, they have to sit on each other's lap. When the table is full, it burps, and all of the keys open the fridge."
+    },
+    {
+      "prompt": "What does O(n) mean?",
+      "good": "It means that the effort grows in step with the size of the input. Twice as many entries take about twice as long. A typical example is looking through a list from front to back. The notation says nothing about seconds, because these depend on the computer. It only describes how the effort grows.",
+      "medium": "It means that the program needs exactly n seconds. With 10 entries it takes 10 seconds, with 100 entries 100 seconds. A typical example is looking through a list from front to back. On a new computer it is the same, because the formula is always true. So you can plan very well how long you have to wait.",
+      "bad": "It is the sound that a programmer makes on Monday. \"Oh\" stands for the surprise, and the n is the nose on the desk. With O(n^2) there are two of them, or one with an echo. The brackets are the hands that hold the head. After the first coffee it becomes a quiet O(1)."
+    },
+    {
+      "prompt": "Which is faster for huge lists: O(n log n) or O(n^2)?",
+      "good": "O(n log n) is much faster for huge lists. For a million entries that is roughly 20 million steps, with O(n^2) it would be a million millions. With very small lists the difference hardly matters, and there the simple method can even win. Merge sort is an example of the first group, bubble sort of the second.",
+      "medium": "O(n^2) is much faster for huge lists. The formula is shorter, so the computer has less to calculate, while the logarithm costs a lot of time. With very small lists the difference hardly matters. Bubble sort is an example of the fast group, and merge sort belongs to the slow one. That is why everybody uses bubble sort.",
+      "bad": "The one that had a better breakfast. O(n log n) eats a log, that is a whole tree trunk, and then lies in the sun. O(n^2) is square and does not roll well. If you let them race, a hedgehog wins, because he has a brother at the finish. For really huge lists you should take the train."
+    },
+    {
+      "prompt": "How do you find the largest number in an unsorted list?",
+      "good": "Take the first number as the biggest one so far. Then look at each of the others: if it is bigger, remember this one instead. At the end you have the largest number. You must look at every number once, because the list isn't sorted. Sorting it first would also work, but it is more work than needed. For the smallest number you just turn the comparison around.",
+      "medium": "Take the number in the middle and compare it with the last one. The bigger of the two is the largest number in the list. That is quick, because you only need one comparison, even if there are a million entries. Sorting it first would also work, but it is more work than needed. For the smallest one it works the same way.",
+      "bad": "Ask all numbers to stand up and look for the tallest. The 1 stands on its toes, and the 6 claims that it is a 9 with a headache. Whoever hits the lamp has won. If two are the same size, they have to pull on a rope. The largest number gets a crown and a flat on the top floor. Next morning a bigger one comes, and it all starts again."
+    },
+    {
+      "prompt": "What does a route planner have to solve?",
+      "good": "It looks for the path with the lowest total cost. The map is a network of places and roads, and each road has a cost, for example its time or length. A well-known method for this is Dijkstra's algorithm. Traffic jams simply make some roads more expensive. So the fastest way isn't always the shortest.",
+      "medium": "It draws a straight line from start to finish and then takes the roads that are closest to it. The map is a network of places and roads, but their length doesn't matter much. Traffic jams can't be taken into account, because they change too often. So the fastest way is always the shortest as well, that is geometry.",
+      "bad": "It has to calm down the driver after every wrong turn. \"Turn around if possible\" is a sentence from couples therapy. Inside sits a small woman with a very big map and cold tea. She has never seen the sea and so she sends everybody there. If you ignore her three times, she talks to your fridge about you."
+    },
+    {
+      "prompt": "What is a greedy algorithm?",
+      "good": "At each step it takes what looks best right now and never goes back. That is fast and simple. When you give change, you always take the biggest coin that fits, and with euro coins this works perfectly. But it doesn't always lead to the best result, for some problems you have to look further ahead.",
+      "medium": "At each step it tries all possibilities and then takes the best one at the end. That is slow but simple. When you give change, you compare all possible sets of coins. The result is always the best one, because nothing was left out. The name comes from the fact that it needs so much memory and computing time.",
+      "bad": "It eats the memory first and then the keyboard. For dessert it wants the cable with the pretty lights. If you ask whether it is full, it says \"one more bit\". Greedy algorithms are bred on farms, where they guard the numbers. Never leave one alone with a buffet, because buffer and buffet look the same to it."
+    },
+    {
+      "prompt": "What does merge sort do?",
+      "good": "It splits the list in half, again and again, until each part has only one element. Then it joins the parts in the right order: it always compares the two front values and takes the smaller one. It also stays fast with long lists. The price for that is some extra memory for the parts. It is a good example of the idea \"divide and conquer\".",
+      "medium": "It splits the list in half, again and again, until each part has only one element. Then it joins the parts and throws away all of the values that appear twice. What is left is sorted. It also stays fast with long lists. The price for that is that the list gets shorter each time you sort it, so make a copy.",
+      "bad": "It locks the numbers in a room until they agree. After an hour the first ones cry, after two hours they have founded a party. Then the door is opened, and they come out in pairs, with matching pullovers. If somebody is still arguing, the room is made smaller. The zero is allowed to stay outside, because nobody notices it there."
+    },
+    {
+      "prompt": "What is a graph in computer science?",
+      "good": "A graph is made of points, the nodes, and lines between them, the edges. The nodes could be towns and the edges roads, or people and their friendships. Edges can have a direction or a weight, for example a distance. With graphs you can plan routes or suggest new friends in a network.",
+      "medium": "A graph is a drawing with two axes that shows how a value changes, for example how fast a program is. At the bottom you see the time, on the left the value. In computer science, graphs with points and lines between them don't exist. With graphs you can see at one look if something got better or worse.",
+      "bad": "A graph is a giraffe that was saved with too few letters. The spots are the nodes, and the long neck is an edge with a view. If you want to get from the tail to the head, you need two lifts and a sandwich. Directed graphs can only look to the left."
+    },
+    {
+      "prompt": "What is brute force?",
+      "good": "It means to try every possibility until you find the right one. A lock with three digits has 1000 combinations, so you would start with 000 and go on to 999. It is simple and always finds the solution if there is one. But with many possibilities it takes far too long. Then you need a smarter idea. For very small problems, though, it is often the best choice.",
+      "medium": "It means to guess at random until the result looks good enough. A lock with three digits has 1000 combinations, so you would just try some of them and stop when you are tired. It is simple and always finds the best solution. Even with many possibilities it stays fast. So you never need a smarter idea than that.",
+      "bad": "It means to hit the computer, but in a scientific way. First from the left, then from the right, and then you write down what fell out. Professionals use a wet towel and a stopwatch. If the program apologises, you may stop. The force is called brute because it has never been to a hairdresser."
+    },
+    {
+      "prompt": "What is the problem with trying every password?",
+      "good": "The number of options explodes with the length. With 26 small letters, 4 characters give about 457,000 options, 8 characters already about 209 thousand million. Each extra character multiplies it by 26. So a long password helps more than a strange one. Websites also block you after some wrong tries.",
+      "medium": "The number of options grows only slowly with the length. With 26 small letters, 4 characters give 104 options, and 8 characters give 208, because you multiply 26 by the length. So a long password hardly helps. The real problem is typing, because a computer can only try one password per minute. Websites don't block you.",
+      "bad": "The passwords get offended and change themselves. If you guess \"123456\", you hear a sigh from inside the computer. \"Password\" is so tired of it that it now opens for everyone who brings cake. Behind the last one waits a librarian with a torch. She asks for your mother's favourite soup."
+    },
+    {
+      "prompt": "When is a simple linear search good enough?",
+      "good": "If the list is short or not sorted. It looks at one entry after the other, and with 50 entries nobody notices that. For a single search, sorting the list first wouldn't be worth it. But if you search in millions of entries again and again, you should use binary search or a hash table instead.",
+      "medium": "If the list is sorted and has millions of entries. It looks at one entry after the other, and the longer the list, the better it works. For short lists the effort isn't worth it. If the list isn't sorted, it doesn't work at all, and you need binary search. A hash table would be the slowest choice for this case.",
+      "bad": "If you are looking for a line. It is usually straight and lies on the floor of a gym. For curves you need a search with a bend in it. Start on the left, walk with your nose close to the ground and hum. If you find something else, for example a sock, sort it by smell."
+    },
+    {
+      "prompt": "What is an algorithm?",
+      "good": "An algorithm is a clear list of steps that solves a problem. A recipe is a good comparison: first this, then that, and at the end there is a cake. Each step has to be so exact that a computer can follow it. You use algorithms every day, for example when you sort cards or add numbers on paper.",
+      "medium": "An algorithm is a program that can learn and thinks like a human. A recipe is therefore not an algorithm, because it can't learn. The steps are kept secret and are different each time, so nobody can follow them. You only find algorithms on the internet and in robots. On paper there are none, since it has no power.",
+      "bad": "An algorithm is the rhythm in which a computer likes to dance. It was invented by a man called Al, who had cold feet. The basic step is left, left, crash. If two programs dance together, one of them has to lead, or they fall into the bin. Old computers can only do the waltz, but with a lot of feeling and a loud fan."
+    },
+    {
+      "prompt": "What does caching do?",
+      "good": "It keeps results that were expensive to get, so that they can be used again quickly. Your browser saves pictures, for example, and doesn't have to load them on each visit. The difficult part is to know when a saved result is out of date. A cache should also be limited, or it will eat up all the memory. You often solve that with a time after which it is thrown away.",
+      "medium": "It deletes results as soon as they have been used, so that there is always free memory. Your browser removes pictures, for example, and loads them again on each visit. That makes pages much faster. There is nothing difficult about it, because old results can never be shown that way. A cache can be as big as you like.",
+      "bad": "It earns money while the programmer is asleep. At night small coins drip out of the processor, and in the morning you empty the tray. \"Cache\" is pronounced like \"cash\", so banks love it. If it gets too full, the computer jingles when you carry it. Burglars therefore first look under the fan. I have saved up for a small train."
+    },
+    {
+      "prompt": "How can you check whether a word is a palindrome?",
+      "good": "Compare the first letter with the last one, then the second with the second last, and so on until you reach the middle. If all pairs match, it is a palindrome, like \"level\" or \"noon\". Or you turn the word around and compare the two. Pay attention to capital letters and to spaces in sentences.",
+      "medium": "Count the letters. If the number is even, it can be split in the middle, and then it is a palindrome, like \"noon\" or \"home\". Words with an odd number of letters, like \"level\", can't be one. Or you turn the word around and count again. Pay attention to capital letters and to spaces in sentences there.",
+      "bad": "Whisper it to a parrot and watch its left foot. If it lifts the foot, the word is fine, if it lifts both, you have a flying parrot. A palindrome is a small horse that has a head on each side, so it never knows where to go. Feed it in the middle."
+    },
+    {
+      "prompt": "What does a compression algorithm use?",
+      "good": "It uses patterns that repeat. Instead of \"aaaaaaaa\" you can store \"8 times a\", which is much shorter. Common letters can also get shorter codes than rare ones. With ZIP you get everything back exactly. With JPEG or MP3 some details are lost, but mostly those that you hardly see or hear. A file that was packed once can hardly be made smaller again.",
+      "medium": "It looks for letters that nobody needs and throws them away. A text can still be read without vowels, so these go first. That is why a ZIP file never contains exactly the same as the original. Patterns that repeat are a problem, because they need more space. With JPEG or MP3, however, nothing at all is lost.",
+      "bad": "It uses a large press and a very quiet room. The file is put between two mattresses, and then a heavy uncle sits on it. The air comes out of the letters, first from the O. If you unpack it, you must step back, because it opens like an umbrella. Films groan while this is done. Never press a file twice, or it becomes a coin."
+    },
+    {
+      "prompt": "Why is a sorted phone list useful?",
+      "good": "You don't have to read all of it. If you look for \"Miller\", you open it in the middle, see whether you are too far, and jump on. After a few steps you are there. In a list that isn't sorted, you would have to check each name. The price is that new names have to go in at the right place.",
+      "medium": "It needs less paper, because sorted names are shorter. If you look for \"Miller\", you still have to read each name from the beginning until you find it. So the order doesn't save you any time. It only looks nicer. New names can simply be written at the end, and the list stays sorted by itself all the time.",
+      "bad": "The names feel safer when they know their neighbours. Abel and Abraham have been sharing a garden for years. Zimmermann lives at the edge and has a dog. If you mix the list, everybody calls everybody at night and asks for sugar. My name is on page nine, next to a plumber who breathes loudly."
+    },
+    {
+      "prompt": "What is depth-first search?",
+      "good": "It follows one path as far as it goes. When it can't go on, it returns to the last fork and tries the next one. You could search a maze like that, with one hand on the wall. The opposite is breadth-first search, which looks at all close neighbours first. That one finds the way with the fewest steps. Which of the two is better depends on what you are looking for.",
+      "medium": "It looks at all close neighbours first and then goes one step further out, like rings in water. You could search for a lost key like that, starting at your feet. The opposite is breadth-first search, which follows one path as far as it goes. The word \"depth\" stands for the depth of the water in this picture.",
+      "bad": "It is a search for keys in a very deep handbag. First you find a tissue, then a second handbag, and in it a lamp and a small man who also lost his keys. You go on until your shoulder is gone. If you hear the sea, turn back. The first thing that you pull out is always a bill. At the bottom there is a sweet from 1998, still warm."
+    },
+    {
+      "prompt": "What does sorting by two keys mean?",
+      "good": "The list is sorted by the first key, and only if two entries are equal there does the second one decide. Example: sort by last name and then by first name. So Anna Smith comes before Ben Smith. In SQL you write ORDER BY last_name, first_name. The order of the two keys is important for the result.",
+      "medium": "The list is sorted by the first key, and then the whole list is sorted again by the second one, so only the second one counts. Example: sort by last name and then by first name. So Anna Smith comes before Ben Adams. In SQL you need two queries for it. The order of the two keys doesn't matter for the result.",
+      "bad": "You need two keys, one for the list and one for the shed. The first one is big and rusty and says \"ouch\" in the lock. The second one hangs around the neck of a goat, who only comes when it rains. If you mix them up, your names are in the garden and the rake is in the table."
+    }
+  ]
+}

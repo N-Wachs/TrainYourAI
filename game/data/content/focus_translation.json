@@ -1,0 +1,155 @@
+{
+  "id": "translation",
+  "items": [
+    {
+      "prompt": "Into English: \"Ich habe gestern meinen Schlüssel im Bus verloren.\"",
+      "good": "\"I lost my key on the bus yesterday.\" The verb \"verlieren\" means \"to lose\", and \"habe verloren\" is the German past form. In English you need the simple past here, because \"yesterday\" is a finished time. \"Der Schlüssel\" is the key, and it can also be a key in music.",
+      "medium": "\"I forgot my key on the train yesterday.\" The verb \"verlieren\" is used when something is gone and you do not know where it is. In English you need the simple past here, because \"yesterday\" is a finished time. \"Der Schlüssel\" is the key, and it can also be a key in music.",
+      "bad": "\"Yesterday my shoe lost the shovel to a bus.\" The word \"Schlüssel\" is a small shoe that is worn only by keys. Germans say this sentence when they are hungry or when a pigeon has married. \"Verloren\" is a village near Berlin where all of the buses go to sleep."
+    },
+    {
+      "prompt": "Into English: \"Wo ist der nächste Bahnhof?\"",
+      "good": "\"Where is the nearest train station?\" The word \"Bahnhof\" means train station, literally something like \"track yard\". Be careful with \"nächste\": it can mean \"next\" or \"nearest\". Here somebody is asking for a place, so \"nearest\" is the better choice. \"Wo\" means \"where\". Without \"nächste\" it also works.",
+      "medium": "\"When does the nearest train station open?\" The word \"Bahnhof\" means train station, literally something like \"track yard\". Be careful with \"nächste\": it can mean \"next\" or \"nearest\". Here somebody is asking for a place, so \"nearest\" is the better choice in English.",
+      "bad": "\"Who is the neighbour of the railway man?\" In German this is a very polite way to say good morning. \"Bahnhof\" is a man who wears a train as a belt. If someone asks you this, point at the sky and cough twice. In the south people use the longer version, which includes a trumpet and a ham."
+    },
+    {
+      "prompt": "Into German: \"The soup is still too hot for me.\"",
+      "good": "\"Die Suppe ist mir noch zu heiß.\" The little word \"mir\" means \"for me\", so you say that it is your own feeling. \"Noch\" means \"still\", and \"zu\" in front of an adjective means \"too\". You could also say \"für mich\", that sounds a bit less elegant but is correct as well.",
+      "medium": "\"Die Suppe ist mir schon zu kalt.\" The little word \"mir\" means \"for me\", so you say that it is your own feeling. \"Zu\" in front of an adjective means \"too\". You could also say \"für mich\", that sounds a bit less elegant but is correct as well. The word \"Suppe\" is feminine.",
+      "bad": "\"Der Suppe hat zwei Hüte für mich.\" The word \"hot\" comes from \"Hut\", so every hot soup wears at least two of them. If it is too hot, you take one off and hang it on a noodle. \"Mich\" is the name of the cook. In Austria you also have to bow to the spoon before you say this sentence."
+    },
+    {
+      "prompt": "Into French: \"I would like a coffee, please.\"",
+      "good": "\"Je voudrais un café, s'il vous plaît.\" The form \"je voudrais\" means \"I would like\" and is much more polite than \"je veux\", which means \"I want\". The word \"café\" is masculine, so you need \"un\". It can mean the drink, but also the place where you drink it. To a friend you would say \"s'il te plaît\" instead.",
+      "medium": "\"Je voudrais une café, s'il vous plaît.\" The form \"je voudrais\" means \"I would like\" and is much more polite than \"je veux\", which means \"I want\". The word \"café\" is feminine, so you need \"une\". It can mean the drink, but also the place where you drink it.",
+      "bad": "\"Je suis un café et je voudrais dormir.\" With this sentence the waiter knows at once what is going on. He will bring you a pillow and pour milk over your head. \"S'il vous plaît\" is the sound of a cup that falls into the Seine. Never order after midnight, because then the coffee orders you."
+    },
+    {
+      "prompt": "Into English: \"Il pleut depuis ce matin.\"",
+      "good": "\"It has been raining since this morning.\" In French the present tense \"il pleut\" is used here, because the rain is still going on. English needs the form \"has been raining\" for that. \"Depuis\" means \"since\" or \"for\". \"Le matin\" is the morning, \"ce matin\" is this morning. You can answer with \"Oui, quel temps !\", then you sound like a local.",
+      "medium": "\"It is going to rain tomorrow morning.\" The verb \"pleuvoir\" means \"to rain\", and \"il pleut\" is always used with \"il\", just like \"it\" in English. \"Le matin\" is the morning, so you can already guess a part of the sentence. The French talk about the weather as much as we do.",
+      "bad": "\"He has been crying into the mattress.\" The word \"pleut\" is the sound of a tear that hits a pillow. \"Depuis\" is his cousin, who sells the mattress and feels a bit guilty about it. French people say this sentence at weddings, when the cake is too small. Answer with \"miaou\" and offer him a sock."
+    },
+    {
+      "prompt": "Into Spanish: \"My sister lives in Madrid.\"",
+      "good": "\"Mi hermana vive en Madrid.\" The word \"hermana\" means sister, and \"hermano\" with an \"o\" means brother. \"Vive\" comes from \"vivir\", which means \"to live\". You don't need a word for \"she\", because \"mi hermana\" is already the subject. In Spanish the \"h\" is silent.",
+      "medium": "\"Mi hermano vive en Madrid.\" The verb \"vive\" comes from \"vivir\", which means \"to live\". You don't need an extra word for \"she\", because the subject is already there. The preposition \"en\" is used for cities and for countries. In Spanish the letter \"h\" is always silent at the start.",
+      "bad": "\"Mi hermana bebe todo Madrid.\" This says that she lives there and is thirsty. In Spain you count as a resident only after you have drunk a fountain. \"Hermana\" is a kind of ham with long hair. Say the sentence loudly at the airport, and somebody will hand you a straw and a small, sad bull."
+    },
+    {
+      "prompt": "Into English: \"Me duele la cabeza desde ayer.\"",
+      "good": "\"I have had a headache since yesterday.\" Word for word it is \"the head hurts me since yesterday\". \"La cabeza\" is the head, and \"me duele\" means that something hurts. With other parts of the body it works the same way: \"me duele el pie\" means \"my foot hurts\".",
+      "medium": "\"My stomach has hurt since yesterday.\" Word for word it is \"the stomach hurts me since yesterday\". \"Me duele\" means that something hurts. With other parts of the body it works the same way: \"me duele el pie\" means \"my foot hurts\". \"Ayer\" is the Spanish word for yesterday.",
+      "bad": "\"My cabbage has been sold out since yesterday.\" The Spanish say this when they stand in front of an empty shelf and cry. \"Duele\" is a fight between two vegetables at dawn. The word \"ayer\" is the cry of the loser. If you hear it, put a lemon on your head and slowly walk backwards out of the shop."
+    },
+    {
+      "prompt": "Into Italian: \"Where is the bathroom, please?\"",
+      "good": "\"Dov'è il bagno, per favore?\" The question word is \"dove\", which means \"where\". Together with \"è\" for \"is\" it becomes \"dov'è\". \"Il bagno\" is the bathroom. With \"per favore\" you sound polite, and you can put it at the end. The answer may come with a lot of hand movements. You may also hear \"Dove si trova il bagno?\", and it means the same.",
+      "medium": "\"Quando è il bagno, per favore?\" The question word stands at the beginning, just as in English, and \"è\" means \"is\". \"Il bagno\" is the bathroom. With \"per favore\" you sound polite, and you can put it at the end. The answer may come with a lot of hand movements, so watch closely.",
+      "bad": "\"Il bagno è un cavallo, per favore?\" Any Italian will understand you and quickly bring a towel and some hay. \"Cavallo\" means \"the second door on the left\". If the bathroom neighs, somebody is already inside. Wait politely and offer a carrot under the door. Paper costs extra, singing is free."
+    },
+    {
+      "prompt": "Into English: \"Mi piace molto il gelato.\"",
+      "good": "\"I like ice cream very much.\" Word for word it is \"ice cream pleases me a lot\", so in Italian the ice cream is the active part. \"Molto\" means \"very\" or \"a lot\". If you like several things, \"piace\" becomes \"piacciono\": \"mi piacciono i gatti\" means \"I like cats\".",
+      "medium": "\"I would like to buy an ice cream.\" Word for word it is \"ice cream pleases me a lot\", so in Italian the ice cream is the active part. \"Molto\" means \"very\" or \"a lot\". If you like several things, \"piace\" becomes \"piacciono\": \"mi piacciono i gatti\" means \"I like cats\".",
+      "bad": "\"My plate is made of frozen jelly.\" Italians say it as a warning when they give you a plate. \"Molto\" is the noise that it makes when it slides off the table. The word \"gelato\" describes the face of the guest. After dinner everyone licks the plates away, so that nobody has to wash them."
+    },
+    {
+      "prompt": "Into German: \"We are going to the cinema tonight.\"",
+      "good": "\"Wir gehen heute Abend ins Kino.\" German often uses the present tense for plans, so \"wir gehen\" is enough for \"we are going to go\". \"Heute Abend\" is literally \"today evening\". \"Ins\" is short for \"in das\", because the cinema is \"das Kino\". The time comes before the place.",
+      "medium": "\"Wir gingen gestern Abend ins Kino.\" German often puts the time before the place, so the evening comes first and then the cinema. \"Ins\" is short for \"in das\", because the cinema is \"das Kino\". The verb is in second position, as in almost all German sentences. Enjoy the film!",
+      "bad": "\"Wir sind ein Kino und gehen heute kaputt.\" With this sentence you can buy two tickets and a broken chair. \"Tonight\" comes from \"Tonne\", which is why Germans watch films in a barrel. The word \"Kino\" is a small chin. Tickle it before the film starts, or it will bite the popcorn out of your hand."
+    },
+    {
+      "prompt": "Into English: \"Das Kind spielt im Garten.\"",
+      "good": "\"The child is playing in the garden.\" German has only one present form, so \"spielt\" can mean \"plays\" or \"is playing\". Here it is happening right now, so English uses \"is playing\". \"Das Kind\" is neuter, even if you talk about a girl or a boy. The plural is \"die Kinder\". With several children the verb changes to \"spielen\".",
+      "medium": "\"The children were playing in the garden.\" German has only one form for this, so \"spielt\" can be used in different ways. \"Das Kind\" is neuter, even if you talk about a girl or a boy. \"Im\" is short for \"in dem\". The word \"Garten\" is close to the English word, so it is easy to remember.",
+      "bad": "\"The chin is spilling in the garage.\" The sentence is a typical start of a German fairy tale. \"Spielt\" means that soup is running down the face. \"Garten\" is a place where people store cars and old aunts. The moral at the end is always the same: never lend a rake to a chin, it will grow a beard."
+    },
+    {
+      "prompt": "Into Portuguese: \"Good morning, how are you today?\"",
+      "good": "\"Bom dia, como você está hoje?\" The greeting \"bom dia\" is used until about noon, after that people say \"boa tarde\". \"Você\" means \"you\" and is very common in Brazil. In Portugal many people would say \"como está\" or, to friends, \"como estás\". \"Hoje\" means \"today\".",
+      "medium": "\"Boa noite, como você está hoje?\" The greeting is used until about noon, after that people say \"boa tarde\". \"Você\" means \"you\" and is very common in Brazil. In Portugal many people would say \"como está\" or, to friends, \"como estás\". The last word, \"hoje\", means \"today\".",
+      "bad": "\"Bom dia, você é um pão hoje?\" With this you ask politely whether the person has been baked enough. If the answer is yes, knock on the head and listen. \"Bom\" is the sound of an oven door. In Lisbon people then throw flour at each other and cry with joy."
+    },
+    {
+      "prompt": "Into English: \"O livro está em cima da mesa.\"",
+      "good": "\"The book is on the table.\" \"O livro\" is the book, and \"a mesa\" is the table. The phrase \"em cima de\" means \"on top of\", and \"de\" plus \"a\" becomes \"da\". For \"under\" you would say \"embaixo da mesa\" in Brazil. \"Está\" is used because the place can change. In Portugal people often say \"debaixo da mesa\" for that.",
+      "medium": "\"The book is under the table.\" \"O livro\" is the book, and \"a mesa\" is the table. The phrase \"em cima de\" tells you where something is, and \"de\" plus \"a\" becomes \"da\". \"Está\" is used because the place of a book can change. For things that never move, you would use another verb.",
+      "bad": "\"The lover is climbing over the mess.\" In Portugal this line is part of every sad song. \"Livro\" is a man with a ladder, \"mesa\" is what his kitchen looks like. \"Está\" is his horse, who is waiting in the lift. In the last verse everyone cleans up together, and the horse gets a new kitchen sponge."
+    },
+    {
+      "prompt": "Into French: \"The dog is sleeping on the sofa.\"",
+      "good": "\"Le chien dort sur le canapé.\" The word \"le chien\" means the dog, and \"dort\" comes from \"dormir\", to sleep. French has no special form for \"is sleeping\", so the simple present is enough. \"Le canapé\" is the sofa, but also a small snack on bread. Both are popular with dogs.",
+      "medium": "\"Le chat dort sur le canapé.\" The verb \"dort\" comes from \"dormir\", to sleep. French has no special form for \"is sleeping\", so the simple present is enough. \"Le canapé\" is the sofa, but it can also be a small snack on bread. Both are popular with dogs, so keep an eye on the plate.",
+      "bad": "\"Le chien mange le canapé avec du sommeil.\" This is how you say it in good company. First the dog eats the sofa, then he adds a little sleep as a sauce. \"Sur\" means \"sour\", because old sofas taste like lemon. If you have two dogs, buy a longer sofa or a shorter afternoon, with extra buttons."
+    },
+    {
+      "prompt": "Into English: \"J'ai oublié mon parapluie dans le train.\"",
+      "good": "\"I left my umbrella on the train.\" The verb \"oublier\" means \"to forget\". But when you name the place, English prefers \"left\" to \"forgot\". \"Le parapluie\" is made of two parts: something against \"la pluie\", the rain. \"Dans le train\" is \"on the train\", not \"in the train\".",
+      "medium": "\"I bought my umbrella on the train.\" The verb is in the past, you can see that from \"ai\" plus the form with \"é\" at the end. \"Le parapluie\" is made of two parts: something against \"la pluie\", the rain. \"Dans le train\" is \"on the train\", not \"in the train\", even if you sit inside.",
+      "bad": "\"I am a train and I obey my parachute.\" In France every train has to say this before it leaves. \"Parapluie\" is a big silk sheet for locomotives that are afraid of heights. \"Oublié\" means that they jump anyway. If you see one in the sky, move your picnic a little to the left and wave with a cheese."
+    },
+    {
+      "prompt": "Into German: \"She has two brothers and a sister.\"",
+      "good": "\"Sie hat zwei Brüder und eine Schwester.\" The plural of \"Bruder\" is \"Brüder\", so only the vowel changes. \"Schwester\" is feminine, and that is why it is \"eine\". If you want one word for all of them, use \"Geschwister\". It covers brothers and sisters together.",
+      "medium": "\"Sie hat zwei Bruder und ein Schwester.\" The word \"Bruder\" stays the same in the plural, so nothing changes there. If you want one word for all of them, use \"Geschwister\". It covers brothers and sisters together. \"Sie hat\" means \"she has\", and the verb is in second position.",
+      "bad": "\"Sie ist zwei Brote und ein Schweißer.\" In English that is one woman, but in German she counts as breakfast. A \"Bruder\" is a bread that went to university. \"Schwester\" is the butter on top of it. At family parties, people sit on a big plate and wait for the ham, who is always late and very loud."
+    },
+    {
+      "prompt": "Into Spanish: \"The shop closes at eight.\"",
+      "good": "\"La tienda cierra a las ocho.\" The verb is \"cerrar\", to close, and the \"e\" turns into \"ie\" in \"cierra\". For the time you use \"a las\" plus the number, only for one o'clock it is \"a la una\". In Spain many shops stay open late but close for a few hours after lunch. To say that it opens, you use \"abre\".",
+      "medium": "\"La tienda abre a las ocho.\" For the time you use \"a las\" plus the number, only for one o'clock it is \"a la una\". \"La tienda\" is the shop, and with \"la\" you can see that the word is feminine. In Spain many shops stay open late but close for a few hours after lunch, so plan for that.",
+      "bad": "\"La tienda es ocho cerezas.\" In Spain the time is measured in cherries. At eight cherries the shop is full and has to lie down. \"Tienda\" is a tent in which the owner cries, because he only wanted to sell pears. If you come too late, throw a cherry at the window."
+    },
+    {
+      "prompt": "Into English: \"Hoy hace mucho frío en la montaña.\"",
+      "good": "\"It is very cold in the mountains today.\" Spanish uses \"hace\", from \"hacer\", which means \"to make\": \"today it makes much cold\". Heat works the same way, \"hace calor\". \"La montaña\" is singular here, but in English \"in the mountains\" sounds more natural. \"Hoy\" is \"today\".",
+      "medium": "\"It is very hot in the mountains today.\" Spanish uses \"hace\", from \"hacer\", which means \"to make\", for many kinds of weather. \"La montaña\" is singular here, but in English \"in the mountains\" sounds more natural. The word \"hoy\" means \"today\", and its \"h\" is silent, as always in Spanish.",
+      "bad": "\"Today I make a lot of fried food on the mountain.\" That is how every trip in Spain begins. \"Frío\" is the sound of a potato in hot oil. \"Hoy\" is what you shout when it burns your fingers. Up there the air is thin, so the potatoes fly by themselves."
+    },
+    {
+      "prompt": "Into Italian: \"I am sorry, I do not understand.\"",
+      "good": "\"Mi dispiace, non capisco.\" The verb is \"capire\", to understand, and \"capisco\" means \"I understand\". With \"non\" in front it becomes negative. \"Mi dispiace\" means \"I am sorry\". If you want people to speak more slowly, add \"più lentamente, per favore\". That helps a lot.",
+      "medium": "\"Mi dispiace, non capisci.\" The verb is \"capire\", to understand, and \"capisci\" means \"I understand\". With \"non\" in front it becomes negative. \"Mi dispiace\" means \"I am sorry\". If you want people to speak more slowly, add \"più lentamente, per favore\". That helps a lot.",
+      "bad": "\"Mi dispiace, sono una capra.\" Now everybody knows that you are a goat, and nobody will ask you difficult questions any more. \"Capire\" and \"capra\" are the same word, only with different ears. You may get some grass and a friendly pat."
+    },
+    {
+      "prompt": "Into English: \"Ich muss morgen früh aufstehen.\"",
+      "good": "\"I have to get up early tomorrow.\" The verb \"aufstehen\" means \"to get up\", and \"muss\" is \"have to\" or \"must\". Watch the word \"morgen\": it can mean \"tomorrow\" or \"morning\". \"Morgen früh\" is \"tomorrow morning\" or \"early tomorrow\". The infinitive goes to the end.",
+      "medium": "\"I had to get up early yesterday.\" The verb \"aufstehen\" means \"to get up\", and \"muss\" is \"have to\" or \"must\". It is one of the verbs that change their vowel, because the infinitive is \"müssen\". The infinitive of the main verb goes to the end of the sentence, which takes some practice.",
+      "bad": "\"I must stand on my mother's fruit.\" In Germany this is a tradition on the first day of school. \"Früh\" is a small green plum, and \"aufstehen\" means to balance on it. Whoever falls down has to eat a clock. \"Morgen\" is the name of the mother."
+    },
+    {
+      "prompt": "Into French: \"Can you help me, please?\"",
+      "good": "\"Pouvez-vous m'aider, s'il vous plaît ?\" The verb \"aider\" means \"to help\". This is the polite form with \"vous\", which you use with strangers. To a friend you would say \"Tu peux m'aider ?\" In French there is a small space in front of the question mark, that is not a typing mistake. Another polite version is \"Pourriez-vous m'aider ?\".",
+      "medium": "\"Pouvez-vous m'aimer, s'il vous plaît ?\" The verb at the end means \"to help\". This is the polite form with \"vous\", which you use with strangers. To a friend you would use \"tu\". In French there is a small space in front of the question mark, that is not a typing mistake but a rule there.",
+      "bad": "\"Pouvez-vous manger ma maison ?\" With this question you ask for help and lose a house. French people start with the roof, because it is the crunchiest part. \"Maison\" is a kind of mayonnaise with windows. If you would like to keep the kitchen, say so in time. The door is usually kept for the dog and his guests."
+    },
+    {
+      "prompt": "Into English: \"La finestra della cucina è aperta.\"",
+      "good": "\"The kitchen window is open.\" Word for word it is \"the window of the kitchen is open\". \"La finestra\" is the window, compare it with the German word \"Fenster\". \"Della\" is \"di\" plus \"la\". The door would be \"la porta\". \"Aperta\" ends with an \"a\", because the window is feminine.",
+      "medium": "\"The kitchen door is open.\" Word for word it is \"the door of the kitchen is open\". \"La finestra\" can be found in every house, and \"della\" is \"di\" plus \"la\". \"La cucina\" is the kitchen, but it can also mean the cooking of a country. \"Aperta\" ends with an \"a\", because the noun is feminine.",
+      "bad": "\"The final cousin is a pear.\" In Italy this is said when somebody closes a family party. \"Finestra\" is the last guest, and \"cucina\" is the cousin who does not want to go home. \"Aperta\" is a pear with a passport. If you hear the sentence, take your coat, kiss the lamp and leave by the nearest cake."
+    },
+    {
+      "prompt": "Into German: \"How much does this shirt cost?\"",
+      "good": "\"Wie viel kostet dieses Hemd?\" The word \"Hemd\" is neuter, so you need \"dieses\". For one thing you ask with \"kostet\", for several things with \"kosten\": \"Wie viel kosten diese Hemden?\" If the price is too high, you can say: \"Das ist mir zu teuer.\" Then smile and wait. With a bit of luck you will get a discount.",
+      "medium": "\"Wie viel kostet diese Hemd?\" The word \"Hemd\" is feminine, so you need \"diese\". For one thing you ask with \"kostet\", for several things with \"kosten\": \"Wie viel kosten diese Hemden?\" If the price is too high, you can say: \"Das ist mir zu teuer.\" Then smile and wait for an offer.",
+      "bad": "\"Wie viel Käse trägt dieses Hemd?\" A good shirt holds up to four kilos, the short ones only a slice. \"Kostet\" means that you should taste it before you buy it. The seller will hold your sleeve and look away. If it is too tight around the cheese, take the size with a cellar."
+    },
+    {
+      "prompt": "Into English: \"Elle travaille la nuit dans un hôpital.\"",
+      "good": "\"She works nights in a hospital.\" The phrase \"la nuit\" means \"at night\" here, French does not need a preposition for it. \"Un hôpital\" has a little hat on the \"o\". It often stands for an old \"s\", and you can still see that letter in the English word \"hospital\". \"Travaille\" is from \"travailler\".",
+      "medium": "\"She works nights in a hotel.\" The phrase \"la nuit\" means \"at night\" here, French does not need a preposition for it. \"Un hôpital\" has a little hat on the \"o\". It often stands for an old \"s\" that is no longer written. The verb \"travaille\" comes from \"travailler\", which means \"to work\".",
+      "bad": "\"She travels at night inside a friendly owl.\" The owl has seats for four people and a small bar. \"Travaille\" is the ticket, and \"hôpital\" is what the owl says when it lands on a church. The trip from Paris to Lyon takes two mice. Please do not smoke, and never pull the brake, it is a tail feather."
+    },
+    {
+      "prompt": "Into Spanish: \"I am hungry, shall we eat something?\"",
+      "good": "\"Tengo hambre, ¿comemos algo?\" In Spanish you don't say \"I am hungry\" but \"I have hunger\". Thirst works the same way: \"tengo sed\". \"Comemos\" means \"we eat\", and as a question it is a friendly suggestion. Don't forget the question mark at the start, it stands on its head.",
+      "medium": "\"Tengo sed, ¿comemos algo?\" In Spanish you don't say \"I am hungry\" but \"I have hunger\", so you need the verb \"tener\". \"Comemos\" means \"we eat\", and as a question it is a friendly suggestion. Don't forget the question mark at the start, it stands on its head and is easy to miss.",
+      "bad": "\"Soy un hombre con hambre de sillas.\" Every waiter will nod and bring you the menu for furniture. The chair with garlic is very good, but the stool is a bit dry. \"Hambre\" is a man who has lost an \"o\" and is looking for it in the soup."
+    }
+  ]
+}

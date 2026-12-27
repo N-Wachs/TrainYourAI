@@ -1,0 +1,149 @@
+{
+  "id": "debugging",
+  "items": [
+    {
+      "prompt": "A loop never ends. What do you check first?",
+      "good": "Check whether the condition of the loop can ever become false. Often the line that changes the counter is missing or stands outside the loop. Print the counter in each round, then you can see what happens. If it always shows the same number, you have found the problem.",
+      "medium": "Check whether your computer is fast enough to finish the loop. A loop that seems endless often just needs more time or more memory. Print the counter in each round, then you can see how it is getting on. If it always shows the same number, wait a bit longer, because it is still thinking.",
+      "bad": "Check whether the loop has had a snack recently. Hungry loops run in circles and bark at the counter. Throw a small number into the brackets, best a ripe 3. If it still does not stop, stand in its way with your arms out and say \"whoa\"."
+    },
+    {
+      "prompt": "The program says \"index out of range\". What is wrong?",
+      "good": "The code tries to read a position that the list doesn't have. A list with 5 items has the positions 0 to 4, so position 5 is already too much. Typical reasons are a loop that runs one step too far or an empty list. Print the index and the length right before the error. Then you can see at one look by how much you are off.",
+      "medium": "The list has become too long for the memory, so some positions can't be reached. Typical reasons are a loop that adds too many items or very long texts. Print the length right before the error. The easiest fix is to delete some items at the start until the message is gone and it runs again.",
+      "bad": "The index has gone for a walk and forgot the time. It was last seen at position 9, with a hat and an ice cream. Call it by its name, but not in capital letters, or it will feel pushed. A list has a fence, but the small numbers climb over it. Put a lamp in the last row, then it will find its way home by itself."
+    },
+    {
+      "prompt": "In JavaScript \"2\" + 2 gives \"22\". Why?",
+      "good": "The first value is a text, because it is in quotes. When one side of the plus is a text, JavaScript turns the other one into text too and joins them. So \"2\" and 2 become \"22\". If you want to calculate, change the text into a number first: Number(\"2\") + 2 gives 4.",
+      "medium": "The first value is a text, because it is in quotes. JavaScript always calculates the plus sign from the right to the left, and that is why the numbers are joined. So \"2\" and 2 become \"22\". If you want to get 4, just swap them: 2 + \"2\" is calculated the right way round.",
+      "bad": "The two and the other two are good friends and like to stand close to each other. If you pull them apart, they cry and become a five. The quotes are little hands that hold on tight. In winter you even get \"222\", because then they need more warmth."
+    },
+    {
+      "prompt": "My Python script reports an IndentationError. What now?",
+      "good": "Look at the spaces at the start of the lines. In Python they show which lines belong together, for example inside a loop. The error message names the line, so check that one and the one before it. Use four spaces per level and never mix tabs and spaces. Many editors can fix this for you. After that the message should be gone, or it moves on to the next spot.",
+      "medium": "Look at the ends of the lines. In Python each line needs a semicolon there, and blocks need curly brackets, so that it is clear which lines belong together. The error message names the line, so check that one and the one before it. The spaces at the start are only there for the eye, you can ignore them.",
+      "bad": "Tilt the screen until the code slides to the left. Knock on the back, so that the small letters come off too. An indentation is a dent, and it usually comes from a snake that slept on the line. Iron the script from the inside on level two. If it hisses, you hit a comment. Let it hang on a door overnight, with a clip."
+    },
+    {
+      "prompt": "The page shows an old version after an update. Why?",
+      "good": "The browser probably still shows its saved copy, the cache. Try Ctrl + F5 or open the page in a private window. If the new version appears there, your code is fine. For your visitors it helps to change the file name or to add a version, for example style.css?v=2.",
+      "medium": "The server is probably still busy sending the new version to all the other visitors first. Everyone gets it in turn, so it may take some days. Try Ctrl + F5 to move up in the line. For your visitors it helps to use a bigger server, because then the update arrives everywhere at the same time.",
+      "bad": "The new version is shy and waits behind the old one until somebody asks it to dance. Dim the lights and play some slow music. The old version has made itself comfortable and has even hung up pictures. If you shout \"update\", both of them hide in the footer."
+    },
+    {
+      "prompt": "Calling a method on null crashes. What helps?",
+      "good": "Null means that there is no object, so there is nothing you could call a method on. Check it first, for example with if (user != null). But also ask why it is null: maybe a search found nothing or a value was never set. The stack trace shows you in which line it happened.",
+      "medium": "Null means the number zero, so the method has nothing to calculate with. Add 1 before the call, then it works. It can also help to call the method a second time, in case the first try was too early. The stack trace shows you in which line it happened, and you should put the second call right there.",
+      "bad": "Give null a name, so that it feels like an object. I suggest Günther. Then put a small hat on it and introduce it to the other variables. If you call a method and nobody is at home, leave a note on the door. Null is not empty, it is only very, very deep."
+    },
+    {
+      "prompt": "The bug happens only sometimes. How do you begin?",
+      "good": "First try to make it happen every time. Write down what you did, which data you used and in which order. Typical causes are timing, random values or leftovers from an earlier run. Log messages with a time help a lot. Once you can trigger the bug, you have won half the battle.",
+      "medium": "First wait and see whether it happens less often, because many of these bugs heal by themselves. Write down how often you see it. If it is less than once a day, you can count it as fixed. Typical causes are timing, random values or a tired computer. Users usually don't notice such a thing anyway.",
+      "bad": "First put a small cage with cheese next to the keyboard. The bug comes out at night, when the fan is quiet. If you hear a snap, do not turn on the light, or it will turn into a feature. Some bugs only appear when the boss is watching, so hire a cheap boss made of wood."
+    },
+    {
+      "prompt": "0.1 + 0.2 is not exactly 0.3 in my program. Why?",
+      "good": "Computers store such numbers in binary, and 0.1 has no exact form there, just as 1/3 has none as a decimal. So a tiny error remains, and you get 0.30000000000000004. Don't compare such values with ==, but check whether the difference is very small. For money use whole cents or a decimal type. This is not a bug of your language, almost all of them do it like that.",
+      "medium": "Your computer has a small fault in its processor, because a healthy one gives exactly 0.3. Such tiny errors remain when the chip gets old, and then you get 0.30000000000000004. Test it on another computer, and the result will be right. For money you should therefore only use new machines and a decimal type.",
+      "bad": "The 0.3 was delivered to a neighbour by mistake. What you have there is a similar number with a long tail. The many zeros are tiny wheels, it rolls away if you let go of it. Computers have only two fingers, so they lose a crumb each time. Collect the crumbs in a jar, and at the end of the year you get a free 1."
+    },
+    {
+      "prompt": "My SQL query returns no rows. What do I test?",
+      "good": "Take away the conditions one by one and see when rows appear. The last one that you removed is the culprit. Typical reasons are a typo, extra spaces, a wrong date or a comparison with NULL, for that you need IS NULL. Also check that you are connected to the right database.",
+      "medium": "Add more conditions one by one until rows appear. The more exactly you describe what you want, the more the database will find. Typical reasons are a typo, extra spaces or a wrong date. For empty fields you write = NULL. Also check that you are connected to the right database, that happens to everybody.",
+      "bad": "Say the query louder, because databases often live in the cellar. If no rows come, they may be on strike or in the bath. Lay a trail of commas from the table to the door. Then hide behind a join and wait. The first row is always the bravest. Do not grab it, let it sniff your hand first and then ask for its primary key."
+    },
+    {
+      "prompt": "The code worked yesterday. What do you do?",
+      "good": "Find out what has changed since then. With version control you can compare today's code with yesterday's. If the code is the same, look around it: new data, an update, another setting or an expired password. Undo the changes one by one until it works again. The last one was the reason. Next time, save small versions often, then the search is shorter.",
+      "medium": "Nothing can have changed, because code doesn't change by itself. So the computer must be the reason. Restart it several times and then install everything again. Version control won't help you here. If it still doesn't work, write the program again from memory. It usually gets better the second time, anyway.",
+      "bad": "Set the clock back by one day and never speak of it. The code still thinks that it is yesterday and works happily. You only have to bring it the old newspaper and the same soup. If someone asks for the date, faint. After a week you will be so far back that the bug has not been born yet, and you can take away its pram."
+    },
+    {
+      "prompt": "What does a stack trace tell you?",
+      "good": "It shows which calls led to the error, one per line, with the file and the line number. In many languages the place where it crashed is at the top, in Python it is at the bottom. Look for the first line that comes from your own code. The message itself says what kind of error it was.",
+      "medium": "It shows which user made the error, one per line, with the name and the time. So you know whom you have to talk to. In many languages the most important one is at the top, in Python at the bottom. The lines with files and numbers are not important for you, only the maker of the language needs those.",
+      "bad": "It shows how many pancakes can be put on top of the server before it falls over. The lines are the pancakes, the numbers are the syrup. If you read it from the bottom, you hear a sad song about a waiter. Never climb a stack trace without a rope."
+    },
+    {
+      "prompt": "A button does nothing when clicked. First idea?",
+      "good": "First open the console of the browser and click. If there is an error, start there. If nothing comes, the click handler may not be connected, for example because the id is wrong or the script ran before the button existed. Put a console.log into the handler to see whether it is reached.",
+      "medium": "First make the button bigger, because users often click next to it. If that doesn't help, change the colour, red ones work best. The console of the browser is only for experts, so leave it closed. It may also be your mouse, so try another one. Buttons need some time to get used to a new page, by the way.",
+      "bad": "The button is on strike and wants more padding. Sit down with it and listen, but do not press it, that is the whole problem. Buttons have been pushed around all their life. If you agree on a rounded corner and a longer lunch, it will work again on Monday."
+    },
+    {
+      "prompt": "The total is always one too small. What is likely?",
+      "good": "That is typical for an off by one error: the loop stops one step too early. Look at the condition, maybe there is a < where you need a <=. Or the loop starts at 1 although the first index is 0. Test it with a tiny list of two or three items, then you can count along by hand. If the small list is right, try an empty one as well.",
+      "medium": "That is typical for rounding: the computer always rounds the result down at the end. Just add 1 to the total, and it is right. The loop itself is not the problem, so leave the condition with the < as it is. Test it with a very long list, because then the mistake is hardly visible any more in the result.",
+      "bad": "That is typical for a thief who takes one out every night. Install a camera and count the numbers before you go to bed. The police will want a photo of the missing one, but it looks like all the others. Maybe it fell through the hole in the zero. Leave a plate with a small plus outside, then it will come back by itself."
+    },
+    {
+      "prompt": "What is a breakpoint?",
+      "good": "It is a place in the code where the program pauses while you debug it. Then you can look at the values of all variables and go on step by step. You usually set it with a click next to the line. It is often faster than many print lines. Just remember that other people don't have your breakpoints.",
+      "medium": "It is a place in the code where the program always crashes because of a mistake. The editor marks it with a red dot, so that you can find it. You remove it with a click, and then the bug is fixed too. Good programs have no breakpoints at all. If you see one, do not run the program until it is gone.",
+      "bad": "It is the moment when the programmer throws the mouse. The red dot shows where it landed. After that you should breathe, eat a banana and pick up the letters. Some offices have a soft wall for it. A program that is standing at a breakpoint uses the time to smoke."
+    },
+    {
+      "prompt": "A variable has the wrong value. How do you find out why?",
+      "good": "Follow it from the start and check where it changes. Set a breakpoint or print the value after each important step. At some point it goes from right to wrong, and the mistake is between these two places. In a long program, start in the middle, that halves the search each time. When you have found the line, the reason is mostly easy to see.",
+      "medium": "Set the right value again at the end, just before you print it. Then the result is correct, and the mistake in the middle doesn't matter. You can use a calculator to find the right value. In a long program you do that in several places. This saves time, and users can't see the difference in most cases.",
+      "bad": "Ask the variable in private, away from the constants. It is probably going through a phase and wants to be something else. Do not laugh if it says \"seven\". Take it for a walk around the function and buy it an ice cream. If it lies to you, look at its feet, true values have round heels."
+    },
+    {
+      "prompt": "My CSS rule has no effect. What could be the reason?",
+      "good": "Often another rule wins, because its selector is more specific or it comes later. Open the developer tools and click on the element. Rules that lose are shown crossed out there. A typo in the class name or a missing semicolon in the line above are also common. Avoid !important if you can.",
+      "medium": "Often the computer hasn't noticed the change yet, because CSS is only read when it starts. So restart it after each change. If that doesn't help, write the rule twice, then it is twice as strong. A typo in the class name doesn't matter, the browser corrects it. Avoid the developer tools, they slow it down.",
+      "bad": "The colour red has used up all of its holidays at once and is now in Italy. Take a strong pink until August. Selectors are small snobs, they only talk to elements with the right shoes. If you whisper \"important\", they all turn around at the same time and fall over the margin."
+    },
+    {
+      "prompt": "The app is slow. What do you do before changing code?",
+      "good": "Measure first. A profiler shows you which part takes the most time, and that is often a surprise. It may be a slow database query, a big picture or a loop inside a loop. Then change only this one place and measure again. Without numbers you may spend days on something that doesn't matter.",
+      "medium": "Rewrite the longest file first, because long files are always the slow ones. Shorter names for the variables also help a lot, since the computer has less to read. Measuring is not needed, because you can feel whether it is faster. It may take some days, but after that the code is also much nicer to look at.",
+      "bad": "Paint a flame on the side of the computer, best in red. That gives you nine more horses, but they need hay. If the app still creeps, tilt the desk, so that the data runs downhill. Take the heavy letters out, for example W and M. My app was so slow that it overtook itself from behind and is now a grandfather."
+    },
+    {
+      "prompt": "\"File not found\", but the file is there. Why?",
+      "good": "The program probably looks in another folder than you think. A relative path like \"data/log.txt\" starts from the folder in which the program was started. Print the current folder to check that. Also look at the ending, because Windows may hide it, and then the file is really called log.txt.txt. If in doubt, try it once with the full path.",
+      "medium": "The file is probably too big, and the program only sees files up to a certain size. Split it into smaller parts, then it will be found. The path is not the reason, because a program always searches the whole computer. Also look at the ending, because Windows may hide it, but that has no effect on the name.",
+      "bad": "The file has moved to the coast and is not taking calls at the moment. It wrote you a card, but the card was not found either. Files need tenderness, not only double clicks. Put a bowl of bytes outside the folder and rattle it. If a different file comes, act happy. The old one will look through the window in autumn."
+    },
+    {
+      "prompt": "In C# 5 / 2 gives 2. Why is it not 2.5?",
+      "good": "Both numbers are whole numbers, so C# does a whole number division and simply drops the rest. If one side has a decimal point, you get what you want: 5.0 / 2 gives 2.5. With variables you write (double)a / b. If you need the rest, use the percent sign: 5 % 2 gives 1.",
+      "medium": "Both numbers are whole numbers, so C# rounds the result to the nearest whole number. That is why 7 / 4 gives 2 as well. If one side has a decimal point, you get what you want: 5.0 / 2 gives 2.5. With variables you write (double)a / b. If you need the rest, use the percent sign: 5 % 2.",
+      "bad": "The other half was kept by the compiler as a tip. That is normal, it has three children and a small boat. If you divide politely, you get it back in small coins. A 5 is hard to cut, because it has a belly at the bottom and a roof on top. Use a warm knife."
+    },
+    {
+      "prompt": "Someone fixed a bug and a new one appeared. What helps?",
+      "good": "Write automatic tests. For every bug that you fix, add a test that would have found it, and run all of them after each change. Then you notice at once when something else breaks. Small changes help too, because you know where to look. Ask someone to read your code before it goes live. It takes some time at first, but later it saves you whole evenings.",
+      "medium": "Undo every fix, because old bugs are better known than new ones. Tests don't help much, since they also have bugs. It is better to change many things at once, then you only have to look for problems one time. Don't let anyone read your code, because they would only find more. Users will get in touch.",
+      "bad": "Give the bugs names, so that they come when they are called. The old one was called Fridolin, and the new one is surely his son. If you remove one, two of them come to the funeral. Put out a dish of old brackets, they love these. After a while they are tame and carry your slippers. In our program there are now nine families."
+    },
+    {
+      "prompt": "Letters like \"ä\" look broken in my text. Why?",
+      "good": "The text is read with a different encoding than the one it was saved with. A typical sign is that \"ä\" turns into \"Ã¤\". Save everything as UTF-8 and also open it as UTF-8. On a web page you add <meta charset=\"utf-8\"> in the head. Check the database connection too if the text comes from there.",
+      "medium": "The font is too small for letters with dots, so they melt together. A typical sign is that \"ä\" turns into \"Ã¤\". Take a bigger font size, 14 or more is good. The encoding of the file has nothing to do with it. Check the screen too if the text still looks strange there, and wipe it with a soft cloth.",
+      "bad": "The dots were not screwed on tightly enough and fell off during transport. Look under the keyboard, they usually roll there. The \"ä\" is an \"a\" with two small birds, and if somebody shouts, they fly away. Glue them on with jam. In France they put little sticks on top, so that the birds cannot land."
+    },
+    {
+      "prompt": "Two tests fail only when run together. What do you suspect?",
+      "good": "They probably share something, for example a file, a database or a static variable. The first test changes it, and the second one expects a clean start. Let each test create its own data and tidy up afterwards. Then the order doesn't matter any more. Swap the order once to check the idea.",
+      "medium": "There are probably too many tests, and the computer gets mixed up. Delete one of the two, best the longer one. What they share, for example a file or a database, doesn't play a role, because tests can't influence each other. Then run the other one alone, and everything is green. The order doesn't matter anyway.",
+      "bad": "They had an argument at the summer party, and it was about a potato salad. Since then they have been pulling out each other's cables. Put them in different folders and speak to each one alone. A small present helps, for example a true with a bow. If they meet in the hall, turn off the light."
+    },
+    {
+      "prompt": "What does explaining the code to a rubber duck do?",
+      "good": "If you explain the code aloud, you have to go through it step by step. In doing so you often notice where your idea and the code don't fit. The duck does nothing, it is only patient and never interrupts. A colleague works too, but costs more time. Say what each line should do and then what it really does. The mistake is often hiding between those two sentences.",
+      "medium": "If you explain the code aloud, you take a break, and during that time the bug often goes away by itself. What you say isn't important, so you can also talk about the weekend. The duck must be yellow, or it doesn't work. A colleague works too, but costs more time. When you are done, simply start the program again.",
+      "bad": "The duck repairs the bug, but she charges by the hour and wants bread. She comes from an old family of programmers, her uncle was a mouse. If you press her, she says \"undefined\". Do not leave her alone in the bath with the server, because one of them always gets wet feet. My duck was promoted last year and has a car now."
+    },
+    {
+      "prompt": "The variable \"username\" is undefined, I set \"userName\". Why?",
+      "good": "Many languages tell upper and lower case letters apart. So \"username\" and \"userName\" are two different names, and only one of them has a value. Decide on one way of writing and keep to it. An editor with suggestions helps against such mistakes. In JavaScript \"use strict\" also reports some of them.",
+      "medium": "The name is too long, that is the reason. Names with more than seven letters are cut off, so the program no longer finds the value. Upper and lower case letters make no difference in most languages. Take a short name with one letter, for example \"u\". An editor with suggestions also helps you to type it faster.",
+      "bad": "One of them is the evil twin, look for the moustache. The big N in the middle is a tent, and in it sits the value and refuses to come out. The small n has already given up. If you call both of them at the same time, they point at each other. Real twins can be told apart by their shadow."
+    }
+  ]
+}
