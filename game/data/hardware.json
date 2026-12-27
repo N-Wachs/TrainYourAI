@@ -1,0 +1,655 @@
+{
+ "parts": [
+  {
+   "id": "case",
+   "name": "Case",
+   "tip": "Holds everything. A bigger one has room for more GPUs.",
+   "brands": [
+    {
+     "name": "Boxwood",
+     "note": "Plain and dark",
+     "color": "#6b7280",
+     "price": 1,
+     "watts": 1,
+     "speed": 1,
+     "prefix": ""
+    },
+    {
+     "name": "Monolit",
+     "note": "White with a window",
+     "color": "#cfd4dc",
+     "price": 1.1,
+     "watts": 1,
+     "speed": 1,
+     "prefix": ""
+    }
+   ],
+   "tiers": [
+    {
+     "name": "Mini",
+     "price": 40,
+     "fits": 2
+    },
+    {
+     "name": "Tower",
+     "price": 900,
+     "fits": 4,
+     "cools": 5
+    },
+    {
+     "name": "Big Tower",
+     "price": 14000,
+     "fits": 4,
+     "cools": 12
+    }
+   ]
+  },
+  {
+   "id": "board",
+   "name": "Motherboard",
+   "tip": "Connects all parts. The number of slots decides how many GPUs fit.",
+   "brands": [
+    {
+     "name": "Motherlode",
+     "note": "Green, solid",
+     "color": "#4e9a63",
+     "price": 1,
+     "watts": 1,
+     "speed": 1,
+     "prefix": ""
+    },
+    {
+     "name": "Baseline",
+     "note": "Black, with lights",
+     "color": "#8a6fd1",
+     "price": 1.1,
+     "watts": 1,
+     "speed": 1,
+     "prefix": ""
+    }
+   ],
+   "tiers": [
+    {
+     "name": "Uno",
+     "price": 60,
+     "slots": 1
+    },
+    {
+     "name": "Duo",
+     "price": 1600,
+     "slots": 2
+    },
+    {
+     "name": "Trio",
+     "price": 24000,
+     "slots": 3
+    },
+    {
+     "name": "Quattro",
+     "price": 180000,
+     "slots": 4
+    }
+   ]
+  },
+  {
+   "id": "cpu",
+   "name": "CPU",
+   "tip": "Searches for matches in the tokenizer and prepares the answers of the AI.",
+   "brands": [
+    {
+     "name": "Corvex",
+     "note": "Cheaper, needs more power",
+     "color": "#d9a441",
+     "price": 0.9,
+     "watts": 1.3,
+     "speed": 1,
+     "prefix": ""
+    },
+    {
+     "name": "Quillon",
+     "note": "Saves power",
+     "color": "#5f86d9",
+     "price": 1.1,
+     "watts": 0.8,
+     "speed": 1,
+     "prefix": ""
+    }
+   ],
+   "tiers": [
+    {
+     "name": "C2",
+     "price": 45,
+     "watts": 15,
+     "search": 1,
+     "answers": 0
+    },
+    {
+     "name": "C4",
+     "price": 180,
+     "watts": 20,
+     "search": 2,
+     "answers": 10
+    },
+    {
+     "name": "C8",
+     "price": 1900,
+     "watts": 40,
+     "search": 3,
+     "answers": 20
+    },
+    {
+     "name": "C16",
+     "price": 15000,
+     "watts": 65,
+     "search": 4,
+     "answers": 30
+    },
+    {
+     "name": "C32",
+     "price": 120000,
+     "watts": 95,
+     "search": 5,
+     "answers": 40
+    },
+    {
+     "name": "C64",
+     "price": 700000,
+     "watts": 130,
+     "search": 6,
+     "answers": 50
+    }
+   ]
+  },
+  {
+   "id": "cooler",
+   "name": "CPU cooler",
+   "tip": "Less heat from this PC. In a cool garage the AI answers faster.",
+   "brands": [
+    {
+     "name": "Brrr",
+     "note": "Big metal tower",
+     "color": "#9aa3af",
+     "price": 1,
+     "watts": 1,
+     "speed": 1,
+     "prefix": ""
+    },
+    {
+     "name": "Zephyrine",
+     "note": "Water cooling with light",
+     "color": "#58b3d9",
+     "price": 1.1,
+     "watts": 1,
+     "speed": 1,
+     "prefix": ""
+    }
+   ],
+   "tiers": [
+    {
+     "name": "Breeze",
+     "price": 15
+    },
+    {
+     "name": "Wind",
+     "price": 160,
+     "cools": 8
+    },
+    {
+     "name": "Storm",
+     "price": 3500,
+     "cools": 16
+    },
+    {
+     "name": "Blizzard",
+     "price": 40000,
+     "cools": 24
+    }
+   ]
+  },
+  {
+   "id": "ram",
+   "name": "RAM",
+   "tip": "Takes the part of a model that does not fit in the VRAM. This part runs 5 times slower.",
+   "brands": [
+    {
+     "name": "Memento",
+     "note": "Plain",
+     "color": "#4e9a63",
+     "price": 1,
+     "watts": 1,
+     "speed": 1,
+     "prefix": ""
+    },
+    {
+     "name": "Hippocamp",
+     "note": "With lights",
+     "color": "#d96fa8",
+     "price": 1.1,
+     "watts": 1,
+     "speed": 1,
+     "prefix": ""
+    }
+   ],
+   "tiers": [
+    {
+     "name": "R1",
+     "price": 24.0,
+     "memory": 10000.0
+    },
+    {
+     "name": "R2",
+     "price": 58.0,
+     "memory": 37500.0
+    },
+    {
+     "name": "R3",
+     "price": 138.0,
+     "memory": 140625.0
+    },
+    {
+     "name": "R4",
+     "price": 332.0,
+     "memory": 527343.75
+    },
+    {
+     "name": "R5",
+     "price": 800.0,
+     "memory": 1977539.0625
+    },
+    {
+     "name": "R6",
+     "price": 1920.0,
+     "memory": 7415771.484375
+    },
+    {
+     "name": "R7",
+     "price": 4600.0,
+     "memory": 27809143.06640625
+    },
+    {
+     "name": "R8",
+     "price": 11000.0,
+     "memory": 104284286.49902344
+    },
+    {
+     "name": "R9",
+     "price": 26400.0,
+     "memory": 391066074.3713379
+    },
+    {
+     "name": "R10",
+     "price": 63200.0,
+     "memory": 1466497778.892517
+    },
+    {
+     "name": "R11",
+     "price": 152000.0,
+     "memory": 5499366670.846939
+    },
+    {
+     "name": "R12",
+     "price": 365000.0,
+     "memory": 20622625015.67602
+    }
+   ],
+   "growth": {
+    "price": 2.4,
+    "memory": 3.75,
+    "watts": 50
+   }
+  },
+  {
+   "id": "gpu",
+   "name": "GPU",
+   "tip": "Its memory, the VRAM, holds the model: 1 GB for 1M parameters. What fits in it runs at full speed.",
+   "brands": [
+    {
+     "name": "Voltara",
+     "note": "Balanced",
+     "color": "#5f86d9",
+     "price": 1,
+     "watts": 1,
+     "speed": 1,
+     "prefix": "V"
+    },
+    {
+     "name": "Pyrrhon",
+     "note": "10 % faster, needs more power",
+     "color": "#d9603f",
+     "price": 1,
+     "watts": 1.25,
+     "speed": 1.1,
+     "prefix": "Ember "
+    },
+    {
+     "name": "Boreon",
+     "note": "Saves power, costs a bit more",
+     "color": "#58b3a5",
+     "price": 1.08,
+     "watts": 0.8,
+     "speed": 1,
+     "prefix": "Frost "
+    }
+   ],
+   "tiers": [
+    {
+     "name": "1",
+     "price": 60,
+     "memory": 10000.0,
+     "watts": 60
+    },
+    {
+     "name": "2",
+     "price": 145,
+     "memory": 37500.0,
+     "watts": 75
+    },
+    {
+     "name": "3",
+     "price": 345,
+     "memory": 140625.0,
+     "watts": 95
+    },
+    {
+     "name": "4",
+     "price": 830,
+     "memory": 527343.75,
+     "watts": 120
+    },
+    {
+     "name": "5",
+     "price": 2000,
+     "memory": 1977539.0625,
+     "watts": 150
+    },
+    {
+     "name": "6",
+     "price": 4800,
+     "memory": 7415771.484375,
+     "watts": 180
+    },
+    {
+     "name": "7",
+     "price": 11500,
+     "memory": 27809143.06640625,
+     "watts": 220
+    },
+    {
+     "name": "8",
+     "price": 27500,
+     "memory": 104284286.49902344,
+     "watts": 260
+    },
+    {
+     "name": "9",
+     "price": 66000,
+     "memory": 391066074.3713379,
+     "watts": 300
+    },
+    {
+     "name": "10",
+     "price": 158000,
+     "memory": 1466497778.892517,
+     "watts": 350
+    },
+    {
+     "name": "11",
+     "price": 380000,
+     "memory": 5499366670.846939,
+     "watts": 400
+    },
+    {
+     "name": "12",
+     "price": 913000,
+     "memory": 20622625015.67602,
+     "watts": 450
+    }
+   ],
+   "growth": {
+    "price": 2.4,
+    "memory": 3.75,
+    "watts": 50
+   }
+  },
+  {
+   "id": "ssd",
+   "name": "SSD",
+   "tip": "Every finished model needs storage: 1 GB for 1M parameters.",
+   "brands": [
+    {
+     "name": "Attik",
+     "note": "Reliable",
+     "color": "#9aa3af",
+     "price": 1,
+     "watts": 1,
+     "speed": 1,
+     "prefix": ""
+    },
+    {
+     "name": "Hoardr",
+     "note": "With heat sink",
+     "color": "#d9a441",
+     "price": 1.1,
+     "watts": 1,
+     "speed": 1,
+     "prefix": ""
+    }
+   ],
+   "tiers": [
+    {
+     "name": "S1",
+     "price": 15.0,
+     "memory": 60000.0
+    },
+    {
+     "name": "S2",
+     "price": 36.2,
+     "memory": 225000.0
+    },
+    {
+     "name": "S3",
+     "price": 86.2,
+     "memory": 843750.0
+    },
+    {
+     "name": "S4",
+     "price": 208.0,
+     "memory": 3164062.5
+    },
+    {
+     "name": "S5",
+     "price": 500.0,
+     "memory": 11865234.375
+    },
+    {
+     "name": "S6",
+     "price": 1200.0,
+     "memory": 44494628.90625
+    },
+    {
+     "name": "S7",
+     "price": 2880.0,
+     "memory": 166854858.3984375
+    },
+    {
+     "name": "S8",
+     "price": 6880.0,
+     "memory": 625705718.9941406
+    },
+    {
+     "name": "S9",
+     "price": 16500.0,
+     "memory": 2346396446.2280273
+    },
+    {
+     "name": "S10",
+     "price": 39500.0,
+     "memory": 8798986673.355103
+    },
+    {
+     "name": "S11",
+     "price": 95000.0,
+     "memory": 32996200025.081635
+    },
+    {
+     "name": "S12",
+     "price": 228000.0,
+     "memory": 123735750094.05612
+    }
+   ],
+   "growth": {
+    "price": 2.4,
+    "memory": 3.75,
+    "watts": 50
+   }
+  },
+  {
+   "id": "psu",
+   "name": "Power supply",
+   "tip": "How many watts all parts of this PC may use together.",
+   "brands": [
+    {
+     "name": "Ohmage",
+     "note": "Simple",
+     "color": "#6b7280",
+     "price": 1,
+     "watts": 1,
+     "speed": 1,
+     "prefix": ""
+    },
+    {
+     "name": "Steadfast",
+     "note": "With sleeved cables",
+     "color": "#d9603f",
+     "price": 1.1,
+     "watts": 1,
+     "speed": 1,
+     "prefix": ""
+    }
+   ],
+   "tiers": [
+    {
+     "name": "150 W",
+     "price": 45,
+     "provides": 150
+    },
+    {
+     "name": "400 W",
+     "price": 700,
+     "provides": 400
+    },
+    {
+     "name": "900 W",
+     "price": 9000,
+     "provides": 900
+    },
+    {
+     "name": "2500 W",
+     "price": 70000,
+     "provides": 2500
+    }
+   ]
+  }
+ ],
+ "fuses": [
+  {
+   "name": "Old fuse",
+   "watts": 150,
+   "price": 0
+  },
+  {
+   "name": "New fuse",
+   "watts": 1000,
+   "price": 260
+  },
+  {
+   "name": "Second circuit",
+   "watts": 2500,
+   "price": 9000
+  },
+  {
+   "name": "Industrial connection",
+   "watts": 6000,
+   "price": 90000
+  },
+  {
+   "name": "Own transformer",
+   "watts": 15000,
+   "price": 600000
+  }
+ ],
+ "coolings": [
+  {
+   "name": "Open hatch",
+   "watts": 150,
+   "price": 0
+  },
+  {
+   "name": "Desk fan",
+   "watts": 1000,
+   "price": 220
+  },
+  {
+   "name": "Air conditioner",
+   "watts": 2500,
+   "price": 8000
+  },
+  {
+   "name": "Ventilation pipe",
+   "watts": 6000,
+   "price": 80000
+  },
+  {
+   "name": "Liquid cooling",
+   "watts": 15000,
+   "price": 550000
+  }
+ ],
+ "places": [
+  {
+   "unlockedFrom": 5000000.0,
+   "price": 3000
+  },
+  {
+   "unlockedFrom": 50000000.0,
+   "price": 20000
+  },
+  {
+   "unlockedFrom": 1500000000.0,
+   "price": 75000
+  },
+  {
+   "unlockedFrom": 10000000000.0,
+   "price": 170000
+  },
+  {
+   "unlockedFrom": 50000000000.0,
+   "price": 350000
+  }
+ ],
+ "serverParts": [],
+ "garages": [
+  {
+   "name": "Garage",
+   "unlockedFrom": 0,
+   "price": 0,
+   "pcPlaces": 2,
+   "serverPlaces": 0
+  },
+  {
+   "name": "Bigger garage",
+   "unlockedFrom": 30000000.0,
+   "price": 20000,
+   "pcPlaces": 4,
+   "serverPlaces": 0
+  },
+  {
+   "name": "Workshop",
+   "unlockedFrom": 3000000000.0,
+   "price": 200000,
+   "pcPlaces": 4,
+   "serverPlaces": 4
+  }
+ ],
+ "serverPlaces": []
+}

@@ -1,0 +1,589 @@
+{
+ "datasets": [
+  {
+   "id": "lists",
+   "name": "Old Shopping Lists",
+   "kind": "general",
+   "textGroup": "general_shopping",
+   "price": 0,
+   "supports": 20000.0,
+   "unlockedFrom": 0,
+   "tone": "shopping",
+   "note": ""
+  },
+  {
+   "id": "children",
+   "name": "Children's Books",
+   "kind": "general",
+   "textGroup": "general_children",
+   "price": 210,
+   "supports": 160000.0,
+   "unlockedFrom": 0,
+   "tone": "children",
+   "note": ""
+  },
+  {
+   "id": "forum",
+   "name": "Angry Forum Posts",
+   "kind": "general",
+   "textGroup": "general_forum",
+   "price": 840,
+   "supports": 1280000.0,
+   "unlockedFrom": 0,
+   "tone": "forum",
+   "note": ""
+  },
+  {
+   "id": "cooking",
+   "name": "Cooking Blogs",
+   "kind": "general",
+   "textGroup": "general_cooking",
+   "price": 3300,
+   "supports": 10240000.0,
+   "unlockedFrom": 0,
+   "tone": "cooking",
+   "note": ""
+  },
+  {
+   "id": "library",
+   "name": "Public Library",
+   "kind": "general",
+   "textGroup": "general_books",
+   "price": 13200,
+   "supports": 81920000.0,
+   "unlockedFrom": 0,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "news",
+   "name": "Newspaper Archive",
+   "kind": "general",
+   "textGroup": "general_books",
+   "price": 52000,
+   "supports": 655360000.0,
+   "unlockedFrom": 0,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "internet",
+   "name": "Half the Internet",
+   "kind": "general",
+   "textGroup": "general_internet",
+   "price": 206000,
+   "supports": 5242880000.0,
+   "unlockedFrom": 0,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "internet2",
+   "name": "The Other Half",
+   "kind": "general",
+   "textGroup": "general_internet",
+   "price": 815000,
+   "supports": 41943040000.0,
+   "unlockedFrom": 0,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "everything",
+   "name": "Everything Ever Written",
+   "kind": "general",
+   "textGroup": "general_internet",
+   "price": 3200000.0,
+   "supports": 335544320000.0,
+   "unlockedFrom": 0,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "languages1",
+   "name": "Holiday Postcards",
+   "kind": "languages",
+   "textGroup": "languages",
+   "price": 7800.0,
+   "supports": 150000000.0,
+   "unlockedFrom": 30000000.0,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "languages2",
+   "name": "Film Subtitles",
+   "kind": "languages",
+   "textGroup": "languages",
+   "price": 49000.0,
+   "supports": 2400000000.0,
+   "unlockedFrom": 400000000.0,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "languages3",
+   "name": "World Newspapers",
+   "kind": "languages",
+   "textGroup": "languages",
+   "price": 310000.0,
+   "supports": 38000000000.0,
+   "unlockedFrom": 6333333333.333333,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "languages4",
+   "name": "Licensed Dictionaries",
+   "kind": "languages",
+   "textGroup": "languages",
+   "price": 1900000.0,
+   "supports": 600000000000.0,
+   "unlockedFrom": 100000000000.0,
+   "tone": null,
+   "note": "Licensed, not public"
+  },
+  {
+   "id": "homework1",
+   "name": "Old School Books",
+   "kind": "homework",
+   "textGroup": "homework",
+   "price": 17000.0,
+   "supports": 500000000.0,
+   "unlockedFrom": 100000000.0,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "homework2",
+   "name": "Exam Archive",
+   "kind": "homework",
+   "textGroup": "homework",
+   "price": 180000.0,
+   "supports": 17000000000.0,
+   "unlockedFrom": 2833333333.3333335,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "homework3",
+   "name": "University Textbooks",
+   "kind": "homework",
+   "textGroup": "homework",
+   "price": 1900000.0,
+   "supports": 600000000000.0,
+   "unlockedFrom": 100000000000.0,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "assistant1",
+   "name": "Office Emails",
+   "kind": "assistant",
+   "textGroup": "assistant",
+   "price": 44000.0,
+   "supports": 2000000000.0,
+   "unlockedFrom": 400000000.0,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "assistant2",
+   "name": "Support Tickets",
+   "kind": "assistant",
+   "textGroup": "assistant",
+   "price": 290000.0,
+   "supports": 35000000000.0,
+   "unlockedFrom": 5833333333.333333,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "assistant3",
+   "name": "Licensed Call Recordings",
+   "kind": "assistant",
+   "textGroup": "assistant",
+   "price": 1900000.0,
+   "supports": 600000000000.0,
+   "unlockedFrom": 100000000000.0,
+   "tone": null,
+   "note": "Licensed, not public"
+  },
+  {
+   "id": "code1",
+   "name": "Open-Source Code",
+   "kind": "code",
+   "textGroup": "code",
+   "price": 80000.0,
+   "supports": 5000000000.0,
+   "unlockedFrom": 1000000000.0,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "code2",
+   "name": "Programming Questions",
+   "kind": "code",
+   "textGroup": "code",
+   "price": 390000.0,
+   "supports": 55000000000.0,
+   "unlockedFrom": 9166666666.666666,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "code3",
+   "name": "Closed-Source Code",
+   "kind": "code",
+   "textGroup": "code",
+   "price": 1900000.0,
+   "supports": 600000000000.0,
+   "unlockedFrom": 100000000000.0,
+   "tone": null,
+   "note": "Licensed, not public"
+  },
+  {
+   "id": "researcher1",
+   "name": "Public Papers",
+   "kind": "researcher",
+   "textGroup": "researcher",
+   "price": 370000.0,
+   "supports": 50000000000.0,
+   "unlockedFrom": 10000000000.0,
+   "tone": null,
+   "note": ""
+  },
+  {
+   "id": "researcher2",
+   "name": "Paywalled Journals",
+   "kind": "researcher",
+   "textGroup": "researcher",
+   "price": 1900000.0,
+   "supports": 600000000000.0,
+   "unlockedFrom": 100000000000.0,
+   "tone": null,
+   "note": "Licensed, not public"
+  }
+ ],
+ "kinds": [
+  {
+   "id": "general",
+   "name": "General",
+   "value": 1,
+   "minShare": 0,
+   "focuses": []
+  },
+  {
+   "id": "languages",
+   "name": "Multilingual",
+   "value": 1.2,
+   "focuses": [
+    "translation",
+    "idioms"
+   ]
+  },
+  {
+   "id": "homework",
+   "name": "Homework",
+   "value": 1.2,
+   "focuses": [
+    "maths",
+    "science",
+    "history"
+   ]
+  },
+  {
+   "id": "assistant",
+   "name": "Assistant",
+   "value": 1.4,
+   "focuses": [
+    "planning",
+    "summarizing",
+    "politeness"
+   ]
+  },
+  {
+   "id": "code",
+   "name": "Coding",
+   "value": 1.5,
+   "focuses": [
+    "syntax",
+    "debugging",
+    "algorithms"
+   ]
+  },
+  {
+   "id": "researcher",
+   "name": "Researcher",
+   "value": 1.7,
+   "focuses": [
+    "methods",
+    "analysis",
+    "hypotheses"
+   ]
+  }
+ ],
+ "focuses": [
+  {
+   "id": "letters",
+   "name": "Letters",
+   "fromStage": 1,
+   "toStage": 2,
+   "about": "Only real letters, no symbols"
+  },
+  {
+   "id": "syllables",
+   "name": "Syllables",
+   "fromStage": 1,
+   "toStage": 2,
+   "about": "Can it be pronounced?"
+  },
+  {
+   "id": "lengths",
+   "name": "Word lengths",
+   "fromStage": 1,
+   "toStage": 2,
+   "about": "Not too long, not too short"
+  },
+  {
+   "id": "spelling",
+   "name": "Spelling",
+   "fromStage": 2,
+   "toStage": 5,
+   "about": "Is every word written correctly?"
+  },
+  {
+   "id": "wordorder",
+   "name": "Word order",
+   "fromStage": 3,
+   "toStage": 5,
+   "about": "Are the words in the right order?"
+  },
+  {
+   "id": "vocabulary",
+   "name": "Vocabulary",
+   "fromStage": 3,
+   "toStage": 9,
+   "about": "The right word at the right place"
+  },
+  {
+   "id": "grammar",
+   "name": "Grammar",
+   "fromStage": 3,
+   "toStage": 9,
+   "about": "Correct sentences"
+  },
+  {
+   "id": "smalltalk",
+   "name": "Small talk",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "Does the answer fit?"
+  },
+  {
+   "id": "facts",
+   "name": "Facts",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "Is it true?"
+  },
+  {
+   "id": "logic",
+   "name": "Logic",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "Does it make sense?"
+  },
+  {
+   "id": "honesty",
+   "name": "Honesty",
+   "fromStage": 5,
+   "toStage": 9,
+   "about": "Admits what it does not know"
+  },
+  {
+   "id": "translation",
+   "name": "Translation",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "The same meaning in another language"
+  },
+  {
+   "id": "idioms",
+   "name": "Idioms",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "What a saying really means"
+  },
+  {
+   "id": "maths",
+   "name": "Maths",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "Is the result right?"
+  },
+  {
+   "id": "science",
+   "name": "Science",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "Explained correctly"
+  },
+  {
+   "id": "history",
+   "name": "History",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "What really happened"
+  },
+  {
+   "id": "planning",
+   "name": "Planning",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "A plan that works"
+  },
+  {
+   "id": "summarizing",
+   "name": "Summarizing",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "Short, and nothing important missing"
+  },
+  {
+   "id": "politeness",
+   "name": "Politeness",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "Friendly and to the point"
+  },
+  {
+   "id": "syntax",
+   "name": "Syntax",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "Code that is valid"
+  },
+  {
+   "id": "debugging",
+   "name": "Debugging",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "Finds the real mistake"
+  },
+  {
+   "id": "algorithms",
+   "name": "Algorithms",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "The better way to solve it"
+  },
+  {
+   "id": "methods",
+   "name": "Methods",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "A study you can trust"
+  },
+  {
+   "id": "analysis",
+   "name": "Analysis",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "What the numbers really say"
+  },
+  {
+   "id": "hypotheses",
+   "name": "Hypotheses",
+   "fromStage": 4,
+   "toStage": 9,
+   "about": "An idea that can be tested"
+  }
+ ],
+ "tests": [
+  {
+   "name": "Letter Soup",
+   "about": "Are these letters at all?",
+   "difficulty": 0.08,
+   "focus": "letters"
+  },
+  {
+   "name": "Syllable Check",
+   "about": "Can it be pronounced?",
+   "difficulty": 0.2,
+   "focus": "syllables"
+  },
+  {
+   "name": "Real Words",
+   "about": "Do these words exist?",
+   "difficulty": 0.32,
+   "focus": "spelling"
+  },
+  {
+   "name": "Full Sentences",
+   "about": "Subject, verb, full stop",
+   "difficulty": 0.47,
+   "focus": "grammar"
+  },
+  {
+   "name": "Small Talk",
+   "about": "Does the answer fit the question?",
+   "difficulty": 0.6,
+   "focus": "smalltalk"
+  },
+  {
+   "name": "GSM8K",
+   "about": "Math problems from school",
+   "difficulty": 0.63,
+   "focus": "maths"
+  },
+  {
+   "name": "Global-MMLU",
+   "about": "Knowledge in many languages",
+   "difficulty": 0.65,
+   "focus": "translation"
+  },
+  {
+   "name": "AA-Omniscience",
+   "about": "Knows facts and admits gaps",
+   "difficulty": 0.76,
+   "focus": "honesty"
+  },
+  {
+   "name": "AutomationBench",
+   "about": "Finishes office tasks alone",
+   "difficulty": 0.77,
+   "focus": "planning"
+  },
+  {
+   "name": "AA-Briefcase",
+   "about": "Long projects like at work",
+   "difficulty": 0.82,
+   "focus": "summarizing"
+  },
+  {
+   "name": "Terminal-Bench",
+   "about": "Works in a command line",
+   "difficulty": 0.8,
+   "focus": "syntax"
+  },
+  {
+   "name": "FrontierCode",
+   "about": "Code good enough to be merged",
+   "difficulty": 0.88,
+   "focus": "debugging"
+  },
+  {
+   "name": "HLE-Diamond",
+   "about": "Expert questions of all subjects",
+   "difficulty": 0.92,
+   "focus": "analysis"
+  },
+  {
+   "name": "CritPt",
+   "about": "Unsolved style physics",
+   "difficulty": 0.98,
+   "focus": "hypotheses"
+  }
+ ]
+}

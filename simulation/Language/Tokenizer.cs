@@ -15,6 +15,10 @@ public sealed class Tokenizer
     public List<string> DatasetIds { get; set; } = [];
 }
 
+/// <summary>A possible new token.</summary>
+/// <param name="Saved">So many tokens fewer the texts would need with it, as a share of all tokens now.</param>
+public readonly record struct TokenCandidate(string Token, double Saved);
+
 /// <summary>Splits texts with the tokens of a tokenizer and measures how good they are.</summary>
 public sealed class TokenizerRules(GameData data)
 {

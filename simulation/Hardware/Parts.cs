@@ -17,8 +17,15 @@ public static class PartKinds
     public static readonly IReadOnlyList<string> All = [Case, Board, Cpu, Cooler, Ram, Ssd, Psu, Gpu];
 }
 
+/// <summary>Parts of servers only fit into servers. Both forms have the same eight kinds of parts.</summary>
+public static class PartForms
+{
+    public const string Pc = "pc";
+    public const string Server = "server";
+}
+
 /// <summary>One product: every brand sells every tier.</summary>
-public sealed record PartId(string Kind, int Tier, int Brand);
+public sealed record PartId(string Kind, int Tier, int Brand, string Form = PartForms.Pc);
 
 /// <summary>A product with its name, price and values.</summary>
 public sealed record PartInfo(
@@ -30,7 +37,7 @@ public sealed class PartCatalog(GameData data)
 {
     public PartInfo Get(PartId id)
     {
-        PartKind kind = data.GetKind(id.Kind);
+        PartKind kind = data.GetKind(id.Kind, id.Form);
         Brand brand = kind.Brands[id.Brand];
         PartTier tier = GetTier(kind, id.Tier);
         return new PartInfo(
@@ -38,7 +45,7 @@ public sealed class PartCatalog(GameData data)
             Math.Round(tier.Watts * brand.Watts), tier.Provides, tier.Cools, tier.Slots, tier.Fits, tier.Search, tier.Answers);
     }
 
-    public int CountTiers(string kind) => data.GetKind(kind) is { Growth: null } fixedKind ? fixedKind.Tiers.Count : int.MaxValue;
+    public int CountTiers(string kind, string form = PartForms.Pc) => data.GetKind(kind, form) is { Growth: null } fixedKind ? fixedKind.Tiers.Count : int.MaxValue;
 
     private static PartTier GetTier(PartKind kind, int index)
     {
@@ -67,8 +74,14 @@ public sealed class PartCatalog(GameData data)
     }
 }
 
+/// <summary>One machine: a PC or a server.</summary>
 public sealed class Pc
 {
+    /// <summary>One of <see cref="PartForms"/>.</summary>
+    public string Form { get; set; } = PartForms.Pc;
+
+    public MachineJob Job { get; set; } = new();
+
     /// <summary>All parts except the GPUs.</summary>
     public Dictionary<string, PartId> Parts { get; set; } = [];
 

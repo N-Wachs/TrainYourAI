@@ -129,6 +129,9 @@ public sealed class TrainingRun
 
     public double TestSecondsTotal { get; set; }
 
+    /// <summary>The machine that trains the model.</summary>
+    public int PcIndex { get; set; }
+
     /// <summary>RSI: a finished model rates instead of the player and needs a PC for itself.</summary>
     public int? HelperModelId { get; set; }
 

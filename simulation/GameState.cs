@@ -37,7 +37,10 @@ public sealed class Trend
 /// <summary>Everything that is saved. Only changed by <see cref="Game"/>.</summary>
 public sealed class GameState
 {
-    public int Version { get; set; } = 1;
+    /// <summary>Saves of version 1 had no jobs for machines and cannot be continued.</summary>
+    public const int CurrentVersion = 2;
+
+    public int Version { get; set; } = CurrentVersion;
 
     public double Money { get; set; }
 
@@ -45,6 +48,9 @@ public sealed class GameState
 
     /// <summary>The biggest model that was properly trained. New hardware, places and datasets depend on it.</summary>
     public double BestParameters { get; set; }
+
+    /// <summary>Index in the list of garages.</summary>
+    public int GarageLevel { get; set; }
 
     public int FuseLevel { get; set; }
 
@@ -99,6 +105,10 @@ public enum GameEventType
     NewStage,
     Purchase,
     TokenCompleted,
+    /// <summary>A model has found a token by itself. The text is the token.</summary>
+    TokenFound,
+    /// <summary>The player has moved into a bigger garage. The text is its name, the value its level.</summary>
+    GarageMoved,
 }
 
 /// <summary>Something that happened, for messages, sounds and light.</summary>

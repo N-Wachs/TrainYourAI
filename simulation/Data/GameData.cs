@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace TrainYourAI.Simulation.Data;
 
@@ -31,11 +32,25 @@ public sealed record GarageLevel(string Name, double Watts, double Price);
 
 public sealed record PcPlace(double UnlockedFrom, double Price);
 
-/// <summary>All numbers of the game, from game/data/balance.json.</summary>
+/// <summary>One size of the garage. PCs and servers have their own places.</summary>
+public sealed record GarageSize(string Name, double UnlockedFrom, double Price, int PcPlaces, int ServerPlaces);
+
+/// <summary>How many tokens fit into a tokenizer and how a model searches for them.</summary>
+/// <param name="StartLimit">Limit with StartMemory, grows with (memory / StartMemory) ^ Exponent up to MaxLimit.</param>
+/// <param name="SearchTokens">So many tokens a model writes per attempt, which takes ShortestSearch to LongestSearch seconds.</param>
+/// <param name="ChancePerTenfold">So much worse is a model that has a tenth of the parameters of the biggest one.</param>
+/// <param name="BestChoices">The biggest model takes one of so many best tokens, the weakest one of WorstChoices.</param>
+public sealed record TokenBalance(
+    double StartLimit, double StartMemory, double Exponent, int MaxLimit,
+    double SearchTokens, double ShortestSearch, double LongestSearch,
+    double BestChance, double WorstChance, double ChancePerTenfold, int BestChoices, int WorstChoices);
+
+/// <summary>All numbers of the game, from balance.json, hardware.json and datasets.json in game/data.</summary>
 public sealed record Balance(
     double StartMoney, double DeliverySeconds, double DownloadSeconds, double SellShare, double RamSlower,
     double HalfLife, double Floor, List<PartKind> Parts, List<Dataset> Datasets, List<ModelKind> Kinds,
-    List<Focus> Focuses, List<AiTest> Tests, List<GarageLevel> Fuses, List<GarageLevel> Coolings, List<PcPlace> Places);
+    List<Focus> Focuses, List<AiTest> Tests, List<GarageLevel> Fuses, List<GarageLevel> Coolings, List<PcPlace> Places,
+    List<PartKind> ServerParts, List<PcPlace> ServerPlaces, List<GarageSize> Garages, TokenBalance Tokens);
 
 public sealed record RatingItem(string Prompt, string Good, string Medium, string Bad);
 
@@ -62,7 +77,7 @@ public sealed class GameData
     /// <summary>Files that are missing are left out, so the rules also work without all texts.</summary>
     public static GameData Load(Func<string, string?> readFile)
     {
-        var balance = Read<Balance>(readFile("balance.json")) ?? throw new InvalidDataException("balance.json is missing");
+        Balance balance = ReadBalance(readFile);
         var items = new Dictionary<string, List<RatingItem>>();
         foreach (Focus focus in balance.Focuses)
         {
@@ -83,7 +98,9 @@ public sealed class GameData
         };
     }
 
-    public PartKind GetKind(string kind) => Balance.Parts.First(part => part.Id == kind);
+    /// <param name="form">One of <see cref="Hardware.PartForms"/>.</param>
+    public PartKind GetKind(string kind, string form = Hardware.PartForms.Pc) =>
+        (form == Hardware.PartForms.Server ? Balance.ServerParts : Balance.Parts).First(part => part.Id == kind);
 
     /// <summary>After the last dataset of the list there is always a next one: "future0", "future1" and so on.</summary>
     public Dataset GetDataset(string id)
@@ -145,6 +162,22 @@ public sealed class GameData
         }
 
         return texts;
+    }
+
+    /// <summary>The numbers are spread over three files, together they are one object.</summary>
+    private static Balance ReadBalance(Func<string, string?> readFile)
+    {
+        var all = new JsonObject();
+        foreach (string file in new[] { "balance.json", "hardware.json", "datasets.json" })
+        {
+            JsonNode part = JsonNode.Parse(readFile(file) ?? throw new InvalidDataException($"{file} is missing"))!;
+            foreach ((string name, JsonNode? value) in part.AsObject())
+            {
+                all[name] = value?.DeepClone();
+            }
+        }
+
+        return all.Deserialize<Balance>(Options)!;
     }
 
     private static T? Read<T>(string? json) where T : class => json == null ? null : JsonSerializer.Deserialize<T>(json, Options);
