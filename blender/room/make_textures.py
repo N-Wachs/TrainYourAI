@@ -112,6 +112,7 @@ def save(name, picture, suffix=""):
     os.makedirs(FOLDER, exist_ok=True)
     array = (np.clip(picture, 0, 1) * 255 + 0.5).astype(np.uint8)
     path = os.path.join(FOLDER, name + suffix + ".png")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     Image.fromarray(array).save(path, optimize=True)
     print(os.path.basename(path), array.shape, os.path.getsize(path) // 1024, "KB")
 
@@ -668,6 +669,21 @@ def labels():
     centered(draw, (0, 0, w, h), "T-YAI 175", 92, "#14161c", name="bahnschrift.ttf")
     put("licence", part, 0.1)
 
+    part, draw, w, h = new("sign_server", "#e4e6e6")
+    draw.rectangle((0, 0, w, h * 0.42), fill="#1f4f86")
+    centered(draw, (0, 0, w, h * 0.40), "SERVER AREA", 58, "#f2f2ee", name="bahnschrift.ttf")
+    centered(draw, (0, h * 0.44, w, h * 0.70), "KEEP THE AIR WAYS CLEAR", 30, "#20262e", name="bahnschrift.ttf")
+    centered(draw, (0, h * 0.70, w, h * 0.94), "NO LIQUIDS", 34, "#a0261c", name="bahnschrift.ttf")
+    put("sign_server", part, 0.05)
+
+    part, draw, w, h = new("sign_extinguisher", "#b3221a")
+    draw.rectangle((6, 6, w - 7, h - 7), outline="#f0ece6", width=5)
+    draw.rounded_rectangle((w * 0.34, h * 0.34, w * 0.62, h * 0.86), 16, fill="#f0ece6")
+    draw.rectangle((w * 0.43, h * 0.24, w * 0.53, h * 0.35), fill="#f0ece6")
+    draw.polygon([(w * 0.36, h * 0.17), (w * 0.66, h * 0.13), (w * 0.66, h * 0.19), (w * 0.36, h * 0.25)], fill="#f0ece6")
+    draw.line([(w * 0.46, h * 0.27), (w * 0.28, h * 0.30), (w * 0.24, h * 0.48), (w * 0.25, h * 0.66)], fill="#f0ece6", width=9, joint="curve")
+    put("sign_extinguisher", part, 0.05)
+
     part, draw, w, h = new("plan", "#e6e2d6")
     centered(draw, (0, 10, w, 60), "FUSE PLAN", 36, "#1d2430", name="bahnschrift.ttf")
     rows = ["Main lamp", "Desk", "Workbench left", "Rack right", "Rack right", "Door", "Cooling", "Cooling", "Free", "Do not touch!", "???", "Radio"]
@@ -698,7 +714,100 @@ def keyboard():
     return picture
 
 
-ALL = [plaster, brick, concrete, wood_desk, wood_rough, metal_paint, metal_bare, rust, cardboard, rubber, plastic, fabric, grime, masks, labels]
+# ---------- cleaner masks for the bigger garages ----------
+
+def clean_wall_mask(name, length, height, seed, cracks=(), runs=(), dirtiness=0.5):
+    """Wall without holes, the same channels as wall_mask. Smaller, because there are no fine edges of plaster."""
+    scale = 256
+    height_px, width_px = round(height * scale), round(length * scale)
+    y, x = np.mgrid[0:height_px, 0:width_px].astype(np.float32)
+    up, along = (height_px - y) / scale, x / scale
+    big, fine = noise(width_px, height_px, seed, 2, 60, 1.15), noise(width_px, height_px, seed + 1, 20, 400, 0.7)
+    picture = Image.new("L", (width_px * 3, height_px * 3), 0)
+    draw = ImageDraw.Draw(picture)
+    generator = np.random.default_rng(seed + 2)
+    for cx, cy, direction, crack_length in cracks:
+        crack_line(draw, generator, cx * scale * 3, (height - cy) * scale * 3, math.radians(direction), crack_length * scale * 3, 3)
+    crack = np.asarray(picture.resize((width_px, height_px), Image.LANCZOS), np.float32) / 255
+    streaks = noise(width_px, height_px, seed + 3, 4, 300, 0.7, (1, 14))
+    stain = np.zeros_like(x)
+    for rx, ry, run_width in runs:
+        across = np.abs(along - rx + 0.03 * big) / run_width
+        down = np.clip(ry - up, 0, 3)
+        body = np.exp(-(across * (1 + 0.25 * down)) ** 2 * 2) * smooth(-0.02, 0.05, ry - up) * np.exp(-down * 1.3)
+        stain = np.maximum(stain, body * np.clip(0.55 + 0.38 * streaks, 0, 1.2) * 0.7)
+    stain = np.maximum(stain, smooth(0.25, 0.0, up - 0.05 * big) * 0.3 * dirtiness)
+    dirt = 0.08 + 0.06 * big + 0.03 * fine + 0.42 * np.exp(-up * 6.0) + 0.14 * np.exp(-(height - up) * 7)
+    dirt += 0.16 * np.exp(-along * 7) + 0.16 * np.exp(-(length - along) * 7) + 0.08 * np.clip(streaks, 0, 2) * np.exp(-(height - up) * 1.6)
+    save(name, np.stack([stain, np.zeros_like(x), crack, dirt * dirtiness * 1.6], -1))
+
+
+def clean_floor_mask(name, width, depth, seed, spots, cracks, dirtiness, ways):
+    """Like floor_mask, top of the picture = back wall. spots: (x, z, radius, strength), ways: (x1, z1, x2, z2, half width)."""
+    scale = 128
+    width_px, height_px = round(width * scale), round(depth * scale)
+    y, x = np.mgrid[0:height_px, 0:width_px].astype(np.float32)
+    mx, mz = x / scale - width / 2, y / scale - depth / 2
+    big, fine = noise(width_px, height_px, seed, 2, 60, 1.15), noise(width_px, height_px, seed + 1, 20, 400, 0.7)
+    oil = np.zeros_like(x)
+    for sx, sz, radius, strength in spots:
+        value = 1.15 - np.hypot(mx - sx, mz - sz) / radius + 0.22 * big * min(1, radius * 6) + 0.05 * fine
+        oil = np.maximum(oil, smooth(0.05, 0.4, value) * (0.55 + 0.45 * smooth(0.2, 0.9, value)) * strength)
+    way = np.zeros_like(x)
+    for x1, z1, x2, z2, half in ways:
+        t = np.clip(((mx - x1) * (x2 - x1) + (mz - z1) * (z2 - z1)) / ((x2 - x1) ** 2 + (z2 - z1) ** 2), 0, 1)
+        distance = np.hypot(mx - x1 - t * (x2 - x1), mz - z1 - t * (z2 - z1))
+        way = np.maximum(way, np.exp(-(distance / half) ** 2) * (0.6 + 0.25 * big))
+    picture = Image.new("L", (width_px * 3, height_px * 3), 0)
+    draw = ImageDraw.Draw(picture)
+    generator = np.random.default_rng(seed + 3)
+    for cx, cz, direction, length in cracks:
+        crack_line(draw, generator, (cx + width / 2) * scale * 3, (cz + depth / 2) * scale * 3, math.radians(direction), length * scale * 3, 3, 1)
+    crack = np.asarray(picture.resize((width_px, height_px), Image.LANCZOS), np.float32) / 255
+    border = np.minimum(width / 2 - np.abs(mx), depth / 2 - np.abs(mz))
+    dirt = (0.16 + 0.13 * big + 0.06 * fine + 0.6 * np.exp(-border * 5.5)) * dirtiness
+    save(name, np.stack([oil, np.clip(way, 0, 1), crack, dirt], -1))
+
+
+def clean_ceiling_mask(name, seed, cracks, dirtiness):
+    size = 768
+    big, fine = noise(size, size, seed, 2, 60, 1.15), noise(size, size, seed + 1, 20, 400, 0.7)
+    picture = Image.new("L", (size * 3, size * 3), 0)
+    draw = ImageDraw.Draw(picture)
+    generator = np.random.default_rng(seed + 2)
+    for x, y, direction, length in cracks:
+        crack_line(draw, generator, x * size * 3, y * size * 3, math.radians(direction), length * size * 3, 4, 1)
+    crack = np.asarray(picture.resize((size, size), Image.LANCZOS), np.float32) / 255
+    y, x = np.mgrid[0:size, 0:size].astype(np.float32) / size
+    border = np.minimum(np.minimum(x, 1 - x), np.minimum(y, 1 - y)) * 8
+    save(name, np.stack([np.zeros_like(x), np.zeros_like(x), crack, (0.14 + 0.10 * big + 0.04 * fine + 0.25 * np.exp(-border * 5)) * dirtiness], -1))
+
+
+def garage_masks():
+    """Masks of garage_2 (8 x 8 x 2.9 m) and garage_3 (10 x 9 x 3.2 m). garage_1 uses the masks from masks()."""
+    clean_wall_mask("garage_2/mask_back", 8.0, 2.9, 310, [(2.0, 2.9, 80, 0.9)], [(7.6, 2.9, 0.25)], 0.7)
+    clean_wall_mask("garage_2/mask_left", 8.0, 2.9, 320, [(4.2, 2.9, 100, 0.7)], [(1.0, 2.9, 0.2)], 0.7)
+    clean_wall_mask("garage_2/mask_right", 8.0, 2.9, 330, [(6.6, 2.9, 95, 1.1)], [(0.3, 2.9, 0.25), (5.2, 2.9, 0.15)], 0.7)
+    clean_wall_mask("garage_2/mask_door", 8.0, 2.9, 340, [(6.35, 2.35, 310, 0.5)], [(1.0, 2.9, 0.2)], 0.7)
+    clean_ceiling_mask("garage_2/mask_ceiling", 350, [(0.05, 0.30, 10, 0.35), (0.80, 0.98, 250, 0.3)], 0.8)
+    generator = np.random.default_rng(362)
+    spots = [(0.4, 2.2, 0.26, 0.8), (0.75, 2.55, 0.12, 0.7), (-0.5, 1.5, 0.13, 0.6), (1.7, 0.9, 0.10, 0.6)]
+    spots += [(generator.uniform(-2.6, 2.6), generator.uniform(-1, 3.5), generator.uniform(0.010, 0.030), generator.uniform(0.4, 0.9)) for _ in range(34)]
+    clean_floor_mask("garage_2/mask_floor", 8.0, 8.0, 360, spots, [(-4.0, 0.9, 10, 1.6), (4.0, 2.9, 190, 1.3)], 0.75,
+                     [(0.2, -2.6, -0.8, 3.4, 0.8), (0.2, -1.6, 2.6, -1.3, 0.6), (0.0, -1.8, -2.8, -1.8, 0.6)])
+    clean_wall_mask("garage_3/mask_back", 10.0, 3.2, 410, [], [], 0.45)
+    clean_wall_mask("garage_3/mask_left", 9.0, 3.2, 420, [(3.6, 3.2, 95, 0.5)], [], 0.45)
+    clean_wall_mask("garage_3/mask_right", 9.0, 3.2, 430, [], [(8.0, 3.2, 0.2)], 0.45)
+    clean_wall_mask("garage_3/mask_door", 10.0, 3.2, 440, [], [], 0.45)
+    clean_ceiling_mask("garage_3/mask_ceiling", 450, [(0.95, 0.80, 200, 0.25)], 0.55)
+    generator = np.random.default_rng(462)
+    spots = [(-1.9, 2.6, 0.12, 0.5)]
+    spots += [(generator.uniform(-3, 3), generator.uniform(-2, 4), generator.uniform(0.008, 0.020), generator.uniform(0.3, 0.7)) for _ in range(18)]
+    clean_floor_mask("garage_3/mask_floor", 10.0, 9.0, 460, spots, [], 0.55,
+                     [(-1.4, 3.6, -1.6, -2.8, 0.7), (-3.6, -2.6, -3.6, 1.2, 0.5), (-1.6, -2.4, 3.4, -2.2, 0.6)])
+
+
+ALL = [plaster, brick, concrete, wood_desk, wood_rough, metal_paint, metal_bare, rust, cardboard, rubber, plastic, fabric, grime, masks, garage_masks, labels]
 
 if __name__ == "__main__":
     wanted = sys.argv[1:]

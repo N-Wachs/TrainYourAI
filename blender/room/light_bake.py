@@ -84,13 +84,13 @@ def _calm(picture):
     return mean
 
 
-def _save(name, picture, size):
+def _save(name, picture, size, folder):
     image = bpy.data.images.new(name, size, size, alpha=False, float_buffer=True)
     image.colorspace_settings.name = "Non-Color"
     pixels = np.ones((size, size, 4), np.float32)
     pixels[..., :3] = np.maximum(picture, 0)
     image.pixels.foreach_set(pixels.ravel())
-    image.filepath_raw = os.path.join(FOLDER, name + ".exr")
+    image.filepath_raw = os.path.join(folder, name + ".exr")
     image.file_format = "OPEN_EXR"
     settings = bpy.context.scene.render.image_settings
     settings.file_format = "OPEN_EXR"
@@ -100,7 +100,9 @@ def _save(name, picture, size):
     print("saved", image.filepath_raw, os.path.getsize(image.filepath_raw) // 1024, "KB")
 
 
-def bake(objects, moving, samples=256, size=1024):
+def bake(objects, moving, samples=256, size=1024, lamps=(LAMP,), desk_lamp=DESK, folder=FOLDER):
+    """lamps and desk_lamp: position, size, energy and colour in units of Godot. The defaults belong to room.glb."""
+    os.makedirs(folder, exist_ok=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     preferences = bpy.context.preferences.addons["cycles"].preferences
@@ -129,30 +131,54 @@ def bake(objects, moving, samples=256, size=1024):
         image.colorspace_settings.name = "Non-Color"
 
     # A Godot area light of energy E gives E * cos / distance^2 like a small flat lamp, a Blender area light of P watts P / pi^2 * cos / distance^2.
-    lamp_data = bpy.data.lights.new("Lamp", "AREA")
-    lamp_data.shape = "RECTANGLE"
-    lamp_data.size, lamp_data.size_y = LAMP["size"]
-    lamp_data.energy = LAMP["energy"] * math.pi ** 2
-    lamp_data.color = LAMP["color"]
-    lamp = bpy.data.objects.new("LampLight", lamp_data)
-    lamp.location = TO_BLENDER @ Vector(LAMP["position"])
-    scene.collection.objects.link(lamp)
+    lights, up_lights = [], []
+    for number, entry in enumerate(lamps):
+        lamp_data = bpy.data.lights.new("Lamp", "AREA")
+        lamp_data.shape = "RECTANGLE"
+        lamp_data.size, lamp_data.size_y = entry["size"]
+        lamp_data.energy = entry["energy"] * math.pi ** 2
+        lamp_data.color = entry["color"]
+        lamp = bpy.data.objects.new(f"LampLight{number}", lamp_data)
+        lamp.location = TO_BLENDER @ Vector(entry["position"])
+        scene.collection.objects.link(lamp)
+        lights.append(lamp)
+        if entry.get("up"):
+            # share of the light that goes up to the ceiling, only calculated here, the game adds nothing for it
+            up_data = lamp_data.copy()
+            up_data.energy = lamp_data.energy * entry["up"]
+            # large and soft, otherwise the ceiling is too bright directly above the lamp
+            up_data.size, up_data.size_y = entry["size"][0] + 1.6, entry["size"][1] + 1.6
+            up = bpy.data.objects.new(f"UpLight{number}", up_data)
+            up.location = TO_BLENDER @ (Vector(entry["position"]) + Vector((0, 0.10, 0)))
+            up.rotation_euler = (math.pi, 0, 0)
+            up.hide_render = True
+            scene.collection.objects.link(up)
+            up_lights.append(up)
     desk_data = bpy.data.lights.new("Desk", "SPOT")
-    desk_data.energy = DESK["energy"] * 4 * math.pi ** 2
-    desk_data.color = DESK["color"]
+    desk_data.energy = desk_lamp["energy"] * 4 * math.pi ** 2
+    desk_data.color = desk_lamp["color"]
     desk_data.spot_size = math.radians(116)
     desk_data.shadow_soft_size = 0.02
     desk = bpy.data.objects.new("DeskLight", desk_data)
-    desk.location = TO_BLENDER @ Vector(DESK["position"])
+    desk.location = TO_BLENDER @ Vector(desk_lamp["position"])
     desk.rotation_mode = "QUATERNION"
-    desk.rotation_quaternion = (TO_BLENDER.to_3x3() @ Vector(DESK["direction"])).to_track_quat("-Z", "Y")
+    desk.rotation_quaternion = (TO_BLENDER.to_3x3() @ Vector(desk_lamp["direction"])).to_track_quat("-Z", "Y")
     scene.collection.objects.link(desk)
+    lights.append(desk)
 
     for name in ("GlowLamp", "GlowDesk", "GlowEmergency", "GlowWindow", "GlowGreen", "GlowRed", "GlowCyan"):
         _emission(name, 0)
 
-    lamps = _pass(objects, images, size, samples, False, True)
-    lamp.hide_render = desk.hide_render = True
+    bounce = _pass(objects, images, size, samples, False, True)
+    for light in lights:
+        light.hide_render = True
+    if up_lights:
+        for light in up_lights:
+            light.hide_render = False
+        upward = _pass(objects, images, size, samples, True, True)
+        bounce = [first + second for first, second in zip(bounce, upward)]
+        for light in up_lights:
+            light.hide_render = True
     _emission("GlowWindow", WINDOW_GLOW)
     window = _pass(objects, images, size, samples, True, True)
     _emission("GlowWindow", 0)
@@ -161,8 +187,8 @@ def bake(objects, moving, samples=256, size=1024):
 
     for index in range(len(objects)):
         evening = _calm(window[index])
-        on = _calm(lamps[index]) + evening * WINDOW_SHARE["on"]
+        on = _calm(bounce[index]) + evening * WINDOW_SHARE["on"]
         off = _calm(emergency[index]) + evening * WINDOW_SHARE["off"]
-        _save(f"light_on_{index}", on, size)
-        _save(f"light_off_{index}", off, size)
+        _save(f"light_on_{index}", on, size, folder)
+        _save(f"light_off_{index}", off, size, folder)
 
