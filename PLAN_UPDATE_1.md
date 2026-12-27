@@ -331,3 +331,10 @@ Several trainings at the same time, if the player has the machines for them. Not
 - Cables are shown by state: `srv_cable_power_<1-5>`, `srv_cable_network_<1-5>`, `srv_cable_power_network`, `srv_cable_power_mains`.
 - All fans turn the same way. `Power_Button` presses along -Z.
 - `ServerMaterials` uses material names of `PartMaterials`. A full rack has about 500,000 triangles and 360 to 440 draw calls, the frame rate is not measured yet.
+
+**PC parts (F)**
+- `PartModels.GetGpuSize` is replaced by `GetGeneration(kind, tier)`. Cables use `Math.Min(generation, 3)`.
+- `PartView.AddName` picks the text colour by brand (dark for Ohmage, Boreon and Attik), the text size comes from the scale of the `Label` node.
+- Materials named `Glow*` go dark without power.
+- For I: the shop still shows the same drawn symbol for every generation of a brand, so the new models are not visible there. `PartPictures` shows RAM almost only from its edge, a camera angle more from the front (+Z) would be better.
+- For the finish: the frame rate with a garage full of top PCs is not measured. Pyrrhon 4 has 26,000 triangles, Boreon 3 has 22,700 (goal was 22,000).
