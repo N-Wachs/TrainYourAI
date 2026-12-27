@@ -171,6 +171,11 @@ def ceiling_conduit(m, garage, x, z1, z2, beams):
                 m.box((0.018, 0.022, 0.02), (x, y + 0.01, z), "PvcGrey", 0)
 
 
+def lamp_box(m, garage, x, z):
+    """Junction box at the ceiling where the cable of a lamp ends."""
+    m.box((0.075, 0.035, 0.075), (x, garage.h - 0.0175, z), "PvcGrey", 0.004)
+
+
 def desk_power(m, garage, x, end):
     """Conduit along the back wall from the right (end) to the desk and its sockets, the same as at the first desk."""
     z = -garage.d
@@ -305,8 +310,10 @@ def garage_2():
     g.add("Shell", shell(g, beams))
 
     fixtures = Model()
-    door_wall_power(fixtures, g, fuse_shift, beams, (0.55, -1.2))
-    furniture.conduit(fixtures, [(0.55, g.h - 0.03, 2.2), (0.05, g.h - 0.03, 2.2)])
+    door_wall_power(fixtures, g, fuse_shift, beams, (0.55, -1.0))
+    furniture.conduit(fixtures, [(0.55, g.h - 0.03, 2.45), (0.09, g.h - 0.03, 2.45)])
+    for x, z in ((0.55, -1.0), (0.55, 2.45), (0.09, 2.45)):
+        lamp_box(fixtures, g, x, z)
     desk_power(fixtures, g, 0, g.w - 0.02)
     wall_duct(fixtures, g, -2.7, g.d - 0.30)
     furniture.conduit(fixtures, [(g.w - 0.02, 2.42, -2.7), (g.w - 0.02, 2.42, -g.d + 0.02), (g.w - 0.30, 2.42, -g.d + 0.018)])
@@ -495,8 +502,11 @@ def garage_3():
         things.batten_lamp(f, center, length, g.h, along)
         size = (length, 0.14) if along == "x" else (0.14, length)
         g.lamp((center[0], center[1] - 0.02, center[2]), size, energy, color, 0.08)
-    furniture.conduit(f, [(-2.10, g.h - 0.03, 0.42), (2.30, g.h - 0.03, 0.42)])
-    f.box((0.075, 0.035, 0.075), (0.10, g.h - 0.0175, 0.42), "PvcGrey", 0.004)
+    y = g.h - 0.03
+    furniture.conduit(f, [(-2.10, y, -0.95), (-2.10, y, 0.42), (2.30, y, 0.42), (2.30, y, -0.43)])
+    furniture.conduit(f, [(4.06, y, -2.35), (4.06, y, -2.10), (g.w - 0.02, y, -2.10), (g.w - 0.02, 2.42, -2.10), (g.w - 0.02, 2.42, -1.95)])
+    for x, z in ((0.10, 0.42), (-2.10, -0.95), (2.30, -0.43), (4.06, -2.35)):
+        lamp_box(f, g, x, z)
     g.add("Fixtures", f, moved(furniture.led_board(), (desk_x, 0, back)))
 
     # desk

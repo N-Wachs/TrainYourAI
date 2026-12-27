@@ -93,7 +93,7 @@ def make(number, with_light, samples, size):
     write_json(garage)
     roomlib.MATERIALS.update(normal_materials)
     if with_light:
-        light_bake.bake(groups, moving, samples, size, garage.lamps, garage.desk_lamp, os.path.join(TEXTURES, f"garage_{number}"))
+        light_bake.bake(groups, moving, samples, size, garage.lamps, garage.desk_lamp, os.path.join(TEXTURES, f"garage_{number}"), 8)
 
 
 def main():

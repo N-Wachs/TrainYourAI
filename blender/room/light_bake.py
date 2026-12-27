@@ -100,8 +100,9 @@ def _save(name, picture, size, folder):
     print("saved", image.filepath_raw, os.path.getsize(image.filepath_raw) // 1024, "KB")
 
 
-def bake(objects, moving, samples=256, size=1024, lamps=(LAMP,), desk_lamp=DESK, folder=FOLDER):
-    """lamps and desk_lamp: position, size, energy and colour in units of Godot. The defaults belong to room.glb."""
+def bake(objects, moving, samples=256, size=1024, lamps=(LAMP,), desk_lamp=DESK, folder=FOLDER, window_samples=1):
+    """lamps and desk_lamp: position, size, energy and colour in units of Godot. The defaults belong to room.glb.
+    window_samples: so many times more samples for the evening light, its small windows make the most grain in large rooms."""
     os.makedirs(folder, exist_ok=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -180,7 +181,7 @@ def bake(objects, moving, samples=256, size=1024, lamps=(LAMP,), desk_lamp=DESK,
         for light in up_lights:
             light.hide_render = True
     _emission("GlowWindow", WINDOW_GLOW)
-    window = _pass(objects, images, size, samples, True, True)
+    window = _pass(objects, images, size, samples * window_samples, True, True)
     _emission("GlowWindow", 0)
     _emission("GlowEmergency", EMERGENCY_GLOW)
     emergency = _pass(objects, images, size, samples, True, True)
