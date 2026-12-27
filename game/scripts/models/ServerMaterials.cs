@@ -100,19 +100,19 @@ public static class ServerMaterials
     {
         "StratoPaint" => Tinted("PaintBlack", "5f8f86", 0.1f),
         "StratoPanel" => Tinted("PaintBlack", "46524f", 0.2f),
-        "ColossumPaint" => Tinted("PaintBlack", "b4472f", 0.1f),
-        "ColossumPanel" => Tinted("PaintBlack", "443033", 0.2f),
+        "ColossumPaint" => Tinted("PaintBlack", "9e3b2d", 0.1f),
+        "ColossumPanel" => Tinted("PaintBlack", "42292b", 0.2f),
         "VentSteel" => Tinted("HolesBlackFine", "b2b4b5", 0.5f),
         "VentDark" => Tinted("HolesBlackFine", "44464b", 0.3f),
-        "RackPaint" => Tinted("PaintBlack", "34373c", 0.15f),
+        "RackPaint" => Tinted("PaintBlack", "3c4046", 0.15f),
         "RackInside" => Tinted("PaintBlack", "4a4e54", 0.2f),
         "SleeveAccentStrato" => Tinted("SleeveAccent", "6fa89d", 0),
-        "SleeveAccentColossum" => Tinted("SleeveAccent", "cc5038", 0),
+        "SleeveAccentColossum" => Tinted("SleeveAccent", "a8402f", 0),
         "CableGreen" => Tinted("WireBlue", "4f9a72", 0),
         "PlasticFrost" => Tinted("PlasticWhite", "b9c2c8", 0),
         "ServerDecals" => Stickers(),
-        "ClearCover" => Clear(new Color(0.75f, 0.8f, 0.82f, 0.05f), 0.08f),
-        "DoorGlass" => Clear(new Color(0.02f, 0.024f, 0.028f, 0.16f), 0.03f),
+        "ClearCover" => Clear(new Color(0.75f, 0.8f, 0.82f, 0.04f), 0.08f, 0.25f),
+        "DoorGlass" => Clear(new Color(0.02f, 0.024f, 0.028f, 0.16f), 0.03f, 0.4f),
         "Display" => Tinted("PlasticGloss", "05080c", 0),
         "GlowStrato" => Tinted("GlowTeal", "6fe8cf", 0),
         "GlowColossum" => Tinted("GlowOrange", "ff5232", 0),
@@ -143,11 +143,12 @@ public static class ServerMaterials
         return material;
     }
 
-    private static StandardMaterial3D Clear(Color colour, float roughness)
+    private static StandardMaterial3D Clear(Color colour, float roughness, float specular)
     {
         var material = (StandardMaterial3D)PartMaterials.Get("Glass").Duplicate();
         material.AlbedoColor = colour;
         material.Roughness = roughness;
+        material.MetallicSpecular = specular;
         material.CullMode = BaseMaterial3D.CullModeEnum.Disabled;
         return material;
     }

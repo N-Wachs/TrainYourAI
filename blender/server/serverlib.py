@@ -92,6 +92,16 @@ class ServerGeo(Geo):
         """Plate that faces the front."""
         self.prism(np.eye(4), outline, z0, z1, mat, holes, bevel, smooth)
 
+    def screw(self, at, axis, radius=0.0028, mat="Screw", height=None):
+        """Same screw as in the PC parts with fewer triangles, a rack has hundreds of them."""
+        height = height or radius * 0.55
+        m = frame_axis(at, axis)
+        self.lathe(m, [(radius, 0), (radius * 0.94, height * 0.6), (radius * 0.6, height), (0, height)], mat, 10, 60)
+        self.push(m)
+        for size in ((radius * 1.05, radius * 0.24), (radius * 0.24, radius * 1.05)):
+            self.quad((0, 0, height + 0.00004), X, Y, size[0], size[1], "SlotDark")
+        self.pop()
+
     def rect_mesh(self, matrix, a0, a1, b0, b1, mat):
         """Perforated sheet, rectangle in local x/y."""
         self.mesh_patch(matrix, [(a0, b0), (a1, b0), (a1, b1), (a0, b1)], mat)
@@ -364,7 +374,7 @@ def led(shape, x, y, mat, z=0.0, radius=0.0017):
 
 
 def led_ring(shape, x, y, z=0.0, radius=0.0017):
-    shape.ring((x, y, z - 0.0002), Z, radius, radius * 1.45, 0.0010, "PlasticBlack", 12, 0.0002)
+    shape.lathe(place(x, y, z), [(radius * 1.45, -0.0002), (radius * 1.40, 0.0008), (radius, 0.0008), (radius, -0.0002)], "PlasticBlack", 12, 40)
 
 
 def wheel(radius, hub, blades, sticker, mat="PlasticFan", height=0.018, sweep=0.5):
@@ -397,6 +407,11 @@ def fan_wall(shape, centres, radius, outline, z, depth, mat="PlasticBlack", segm
     return z - depth * 0.48
 
 
+def washer(shape):
+    """Black disc below a screw on the front, at the origin of the current matrix."""
+    shape.lathe(np.eye(4), [(0.0062, -0.0002), (0.0060, 0.0010), (0.0036, 0.0010)], "ScrewBlack", 14, 40)
+
+
 # ---------------------------------------------------------------- body and front of a module
 
 def plate_outline(brand, height):
@@ -425,7 +440,7 @@ def front_plate(shape, brand, generation, kind, windows, height, unit_screws):
         for y in unit_screws:
             m = place(side * HOLE_X, y, 0)
             shape.push(m)
-            shape.ring((0, 0, -0.0002), Z, 0.0036, 0.0062, 0.0012, "ScrewBlack", 14, 0.0003)
+            washer(shape)
             shape.pop()
             shape.screw((side * HOLE_X, y, 0.0004), Z, 0.0046, "Screw", 0.0038)
     # Strip in the colour of the brand on the left edge
@@ -503,8 +518,11 @@ def body(shape, brand, generation, kind, height, open_top, back_windows, floor="
         for y in (lo + 0.010, hi - 0.010):
             for z in np.linspace(-0.03, -DEPTH + 0.02, 8):
                 shape.lathe(frame_axis((side * BODY, y, z), X * side), [(0.0022, 0), (0.0016, 0.0008), (0, 0.0010)], metal, 8, 60)
-    # Rear wall
-    shape.sheet(BACK @ place(0, 0, DEPTH - t), -BODY, BODY, lo, hi, t, metal, [(-x1, -x0, y0, y1) for x0, x1, y0, y1 in back_windows], 0.06)
+    # Rear wall. Empty holes around the sockets only add corners, they keep the soft shadow close to the socket.
+    windows = [(-x1, -x0, y0, y1) for x0, x1, y0, y1 in back_windows]
+    margin = 0.006
+    guards = [(a - margin, b + margin, y, y) for a, b, c, d in windows if d - c < 0.040 for y in (c - margin, d + margin)]
+    shape.sheet(BACK @ place(0, 0, DEPTH - t), -BODY, BODY, lo, hi, t, metal, windows + guards, 0.06)
     # Lid: narrow strip at the front, a big piece at the back, a frame around the opening
     d0, d1 = open_top
     shape.sheet(floor_frame(hi - t), -BODY, BODY, PLATE, DEPTH, t, metal, [(-BODY + 0.014, BODY - 0.014, d0, d1)], 0.06)
@@ -534,9 +552,16 @@ def rect_outline(x, y, w, h):
 
 UPLINK_CUT = rect_outline(*UPLINK, 0.0130, 0.0108)
 # Holes in the rear wall for the sockets of rear_side: (x0, x1, y0, y1)
-REAR_CUTS = [(INLET[0] - 0.0140, INLET[0] + 0.0140, INLET[1] - 0.0102, INLET[1] + 0.0102)]
-REAR_CUTS += [(-0.055 + i * 0.0165 - 0.0064, -0.055 + i * 0.0165 + 0.0064, 0.0346, 0.0454) for i in range(4)]
-REAR_CUTS += [(x - 0.0090, x + 0.0090, 0.0615, 0.0705) for x in (-0.050, -0.026)]
+NET_PLATE = (-0.0680, 0.0040, 0.0290, 0.0770)
+REAR_CUTS = [(INLET[0] - 0.0140, INLET[0] + 0.0140, INLET[1] - 0.0102, INLET[1] + 0.0102), tuple(v + s for v, s in zip(NET_PLATE, (0.003, -0.003, 0.003, -0.003)))]
+
+
+def socket_plate(shape, rect, sockets, mat="AluminiumBlack"):
+    """Small plate over a hole of the rear wall. sockets: (x, y, width, height) of the openings, x as in the module."""
+    x0, x1, y0, y1 = rect
+    shape.prism(BACK @ place(0, 0, DEPTH), rounded(-x1, -x0, y0, y1, 0.0020, 2), -0.0002, 0.0010, mat, [rect_outline(-x, y, w, h) for x, y, w, h in sockets], 0.0003)
+    for x, y in ((x0 + 0.0030, y0 + 0.0030), (x1 - 0.0030, y1 - 0.0030)):
+        shape.screw((x, y, -DEPTH - 0.0010), -Z, 0.0016, "Screw", 0.0007)
 
 
 def rear_side(shape, brand, kind):
@@ -544,11 +569,14 @@ def rear_side(shape, brand, kind):
     z = -DEPTH
     mains_socket(shape, BACK @ place(-INLET[0], INLET[1], DEPTH))
     shape.decal("data_" + kind + "_" + brand, (-0.150, 0.110, z), -X, Y, width=0.075)
-    shape.push(BACK @ place(0, 0, DEPTH))
-    for i in range(4):
-        jack(shape, 0.055 - i * 0.0165, 0.040, 0)
-    cage(shape, 0.050, 0.066, 0)
-    cage(shape, 0.026, 0.066, 0)
+    jacks = [(-0.0565 + i * 0.0165, 0.0400) for i in range(4)]
+    cages = [(-0.0520, 0.0660), (-0.0290, 0.0660)]
+    socket_plate(shape, NET_PLATE, [(x, y, 0.0130, 0.0108) for x, y in jacks] + [(x, y, 0.0172, 0.0082) for x, y in cages])
+    shape.push(BACK @ place(0, 0, DEPTH + 0.0010))
+    for x, y in jacks:
+        jack(shape, -x, y)
+    for x, y in cages:
+        cage(shape, -x, y)
     shape.pop()
     grip_z = -DEPTH
     for y in (0.232,):

@@ -94,12 +94,12 @@ def toroid(shape, x, y, z, radius, mat):
     m = frame((x, y, z), X, Y)
     ring = [(radius * 0.72 + radius * 0.28 * math.cos(a), radius * 0.45 * math.sin(a)) for a in np.linspace(0, math.tau, 9)]
     shape.lathe(m, ring, "Ferrite", 24, 80)
-    turns = 18
+    turns = 14
     for i in range(turns):
         a = i * math.tau / turns
         d = np.array([math.cos(a), math.sin(a), 0])
         centre = np.array([x, y, z]) + d * radius * 0.72
-        points = [centre + d * radius * 0.34 * math.cos(b) + Z * radius * 0.52 * math.sin(b) for b in np.linspace(0, math.tau, 9)]
+        points = [centre + d * radius * 0.34 * math.cos(b) + Z * radius * 0.52 * math.sin(b) for b in np.linspace(0, math.tau, 7)]
         shape.tube(points, radius * 0.075, mat, 5)
 
 
@@ -134,15 +134,18 @@ def psu(brand, generation):
     for i in range(10):
         target, mat = (lights, "GlowBusy3" if i == 7 else "GlowGreen") if i < 8 else (shape, "PlasticGrey")
         target.box((0.112 + i * 0.0072, y - 0.0042, top - 0.0002), (0.117 + i * 0.0072, y + 0.0042, top + 0.0006), mat, 0.0002)
-    cuts = [(ox - 0.0116, ox + 0.0116, oy - 0.0086, oy + 0.0086) for ox, oy in OUTLETS]
-    cuts += [(mx - 0.0190, mx + 0.0190, my - 0.0140, my + 0.0140) for mx, my in MAINS]
+    plates = [((OUTLETS[0][0] - 0.0180, OUTLETS[-1][0] + 0.0180, OUTLETS[0][1] - 0.0140, OUTLETS[0][1] + 0.0140), [(ox, oy, 0.0232, 0.0172) for ox, oy in OUTLETS])]
+    plates += [((mx - 0.0250, mx + 0.0250, my - 0.0190, my + 0.0190), [(mx, my, 0.0380, 0.0280)]) for mx, my in MAINS]
+    cuts = [(a + 0.003, b - 0.003, c + 0.003, d - 0.003) for (a, b, c, d), _ in plates]
     vents = [(0.095, 0.150, 0.020, 0.066), (0.157, 0.205, 0.020, 0.066)]
     body(shape, brand, generation, "psu", height, (0.030, 0.560), cuts + vents)
     back_mesh(shape, vents, "VentSteel" if brand == "stratorack" else "VentDark")
+    for rect, sockets in plates:
+        socket_plate(shape, rect, sockets)
     for ox, oy in OUTLETS:
-        mains_socket(shape, BACK @ place(-ox, oy, DEPTH), (0.0250, 0.0190), female=True)
+        mains_socket(shape, BACK @ place(-ox, oy, DEPTH + 0.0010), (0.0250, 0.0190), female=True)
     for mx, my in MAINS:
-        mains_socket(shape, BACK @ place(-mx, my, DEPTH), (0.0400, 0.0300))
+        mains_socket(shape, BACK @ place(-mx, my, DEPTH + 0.0010), (0.0400, 0.0300))
     shape.decal("data_psu_" + brand, (-0.165, 0.034, -DEPTH), -X, Y, width=0.082)
     shape.decal("warning_volt", (-0.020, 0.034, -DEPTH), -X, Y, width=0.052)
 
@@ -317,9 +320,25 @@ def network(brand, generation):
     # Glass fibres in loops from the uplinks to the switch
     for i, (x, _) in enumerate(NETWORK_PORTS):
         target = big[-1][0] + big[-1][2] + 0.0120
-        shape.tube([(x, 0.0420, -0.0300), (x, 0.0440, -0.0600), (x * 0.8 + 0.030, 0.0480 + i * 0.002, -0.1150), (target + 0.030 - i * 0.004, 0.0380, -0.1700), (target + i * 0.001, 0.0220, -0.2000 - i * 0.012)], 0.0014, "WireYellow" if i % 2 else "WireOrange", 6, False, 6)
+        shape.tube([(x, 0.0420, -0.0300), (x, 0.0440, -0.0600), (x * 0.55 + target * 0.45 + i * 0.002, 0.0480, -0.1150), (target + 0.010 + i * 0.005, 0.0380, -0.1700), (target + i * 0.001, 0.0220, -0.2500 + i * 0.012)], 0.0014, "WireYellow" if i % 2 else "WireOrange", 6, False, 6)
+    # Second row of coolers, a processor for the settings and a card with its own chip
+    for i in range(4):
+        x = 0.0350 + i * 0.0440
+        heat_sink(shape, x - 0.0170, x + 0.0170, -0.4600, -0.4000, floor, 0.0420, metal, 0.0050)
+        blocked.append((x - 0.019, x + 0.019, -0.462, -0.398))
+    shape.box((-0.0500, floor + 0.0080, -0.5850), (0.0700, floor + 0.0100, -0.4900), "PcbBlack" if generation == 1 else "PcbGreen", 0.0002)
+    for x in (-0.0450, 0.0650):
+        for z in (-0.5800, -0.4950):
+            shape.cylinder((x, floor, z), Y, 0.0028, 0.0108, "Nickel", 6)
+    heat_sink(shape, -0.0250, 0.0200, -0.5600, -0.5150, floor + 0.0100, 0.0260, "AluminiumBlack", 0.0044)
+    for i in range(3):
+        chip(shape, 0.0400, -0.5150 - i * 0.0200, 0.0220, 0.0130, floor + 0.0100, f"chip{i + 1}")
+    blocked.append((-0.052, 0.072, -0.587, -0.488))
+    for i in range(3):
+        can(shape, 0.0900 + i * 0.0220, -0.5150, floor, 0.0085, 0.0300, "Aluminium", 14)
+        blocked.append((0.080, 0.150, -0.526, -0.504))
     small_parts(shape, -0.205, 0.205, -0.560, -0.040, floor, 260, 51, blocked)
-    spots = [(-0.0500 + i * 0.0500, 0.0410) for i in range(6)]
+    spots = [(-0.0480 + i * 0.0460, 0.0410) for i in range(6)]
     z = fan_wall(shape, spots, 0.0220, rounded(-0.0800, 0.2080, 0.0120, 0.0700, 0.002, 2), -0.6300, 0.0300, segments=22)
     part.copies("Fan", wheel(0.0220, 0.0085, 7, "hub_fan", height=0.0150), wheel_places(spots, z))
     finish(part, shape, lights, (0.0400, y, top + 0.0002))

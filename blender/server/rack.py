@@ -20,11 +20,11 @@ def rails(shape):
             y = unit_number * UNIT + hole
             holes.append((HOLE_X - 0.00475, HOLE_X + 0.00475, y - 0.00475, y + 0.00475))
     height = UNITS * UNIT
-    for z, sign in ((RAIL_Z, 1), (REAR_RAIL, -1)):
+    for z, sign, step in ((RAIL_Z, 1, 1), (REAR_RAIL, -1, 3)):
         for side in (-1, 1):
             turned = sign * side
             base = frame((0, UNIT_BASE, z), X * sign, Y)
-            cuts = [(min(turned * h[0], turned * h[1]), max(turned * h[0], turned * h[1]), h[2], h[3]) for h in holes]
+            cuts = [(min(turned * h[0], turned * h[1]), max(turned * h[0], turned * h[1]), h[2], h[3]) for h in holes[(step - 1) // 2::step]]
             a, b = sorted((turned * 0.2255, turned * 0.2530))
             shape.sheet(base @ place(0, 0, -0.0020), a, b, 0, height, 0.0020, "SteelDark", cuts, 0.2)
             # Bent edge that reaches back
@@ -32,10 +32,12 @@ def rails(shape):
             shape.box((x0, UNIT_BASE, z - sign * 0.0020), (x1, UNIT_BASE + height, z - sign * 0.0480), "SteelDark", 0, 0.12)
             x0, x1 = sorted((side * 0.2510, side * 0.2530))
             shape.box((x0, UNIT_BASE, z - sign * 0.0020), (x1, UNIT_BASE + height, z - sign * 0.0300), "SteelDark", 0, 0.12)
-    # Numbers lie on their side on the sheet
+    # Number of every unit next to the front plates. The numbers lie on their side on the sheet, 19 in a strip.
     for side in (-1, 1):
-        for name, y in (("units_low", UNIT_BASE + height * 0.25), ("units_high", UNIT_BASE + height * 0.75)):
-            shape.decal(name, (side * 0.24460, y, RAIL_Z), -Y, X, width=height / 2)
+        for number in range(1, UNITS + 1):
+            name, place_in_strip = ("units_low", number) if number <= 19 else ("units_high", number - 19)
+            share = ((19 - place_in_strip + 0.06) / 19, (20 - place_in_strip) / 19)
+            shape.part_of_decal(name, share, (side * 0.2472, UNIT_BASE + (number - 0.5) * UNIT, RAIL_Z), -Y, X, 0.0088, 0.0094)
 
 
 def slide_rails(shape):
@@ -89,7 +91,7 @@ def body_frame(shape):
     for side in (-1, 1):
         x0, x1 = sorted((side * 0.2984, side * 0.2996))
         base = side_frame(x0)
-        slits = [(d, d + 0.0045, y, y + 0.0600) for y in (0.150, 1.720) for d in np.arange(-0.300, 0.300, 0.0140)]
+        slits = [(d, d + 0.0045, y, y + 0.0600) for y in (0.150, 1.720) for d in np.arange(-0.300, 0.300, 0.0200)]
         slits = [(round(a, 4), round(b, 4), c, d) for a, b, c, d in slits]
         shape.sheet(base, -0.4240, 0.4470, 0.0800, y1 - 0.014, x1 - x0, paint, slits, 0.12)
         outer = frame((side * 0.2996, 0, 0), -Z * side, Y)
@@ -181,7 +183,9 @@ def rear(shape):
         shape.cylinder((0.2590, y, REAR_RAIL - 0.0125), -X, 0.0042, 0.0032, "Screw", 6, 0.0003)
     for y in (0.3000, 0.9500, 1.6200):
         shape.box((0.2630, y - 0.0100, REAR_RAIL - 0.0190), (0.2750, y + 0.0100, REAR_RAIL + 0.0008), "PlasticWhite", 0.0010)
-        shape.tube([(0.2570, y + 0.0300, REAR_RAIL - 0.0125), (0.2480, y + 0.0310, REAR_RAIL - 0.0160), (0.2440, y + 0.0500, REAR_RAIL - 0.0220), (0.2560, y + 0.0850, REAR_RAIL - 0.0400), (0.2820, y + 0.1000, REAR_RAIL - 0.0600)], 0.0024, "CableGreen", 7, False, 6)
+        shape.tube([(0.2570, y + 0.0300, REAR_RAIL - 0.0125), (0.2480, y + 0.0310, REAR_RAIL - 0.0160), (0.2440, y + 0.0500, REAR_RAIL - 0.0220), (0.2560, y + 0.0850, REAR_RAIL - 0.0400), (0.2860, y + 0.1000, REAR_RAIL - 0.0540), (0.2955, y + 0.1000, REAR_RAIL - 0.0560)], 0.0024, "CableGreen", 7, False, 6)
+        shape.box((0.2950, y + 0.0940, REAR_RAIL - 0.0620), (0.2970, y + 0.1060, REAR_RAIL - 0.0500), "Copper", 0.0004)
+        shape.screw((0.2950, y + 0.1000, REAR_RAIL - 0.0520), -X, 0.0028)
     shape.decal("warning_volt", (-0.2350 - 0.0540, 1.2000, -0.4480), -X, Y, width=0.017)
     shape.decal("inventory", (0, 0.0905, -0.4480), -X, Y, height=0.0240)
 
@@ -197,13 +201,13 @@ def cover(kind, height, number=None):
         for side in (-1, 1):
             for i in range(9):
                 y = 0.0480 + i * 0.0215
-                slits.append(rounded(min(side * 0.0550, side * 0.1850), max(side * 0.0550, side * 0.1850), y - 0.0028, y + 0.0028, 0.0027, 3))
+                slits.append(rounded(min(side * 0.0550, side * 0.1850), max(side * 0.0550, side * 0.1850), y - 0.0028, y + 0.0028, 0.0024, 1))
     else:
         for side in (-1, 1):
             count = 3 if kind == "psu" else 2
             for i in range(count):
                 y = height / 2 + (i - (count - 1) / 2) * 0.0215
-                slits.append(rounded(min(side * 0.0550, side * 0.1850), max(side * 0.0550, side * 0.1850), y - 0.0028, y + 0.0028, 0.0027, 3))
+                slits.append(rounded(min(side * 0.0550, side * 0.1850), max(side * 0.0550, side * 0.1850), y - 0.0028, y + 0.0028, 0.0024, 1))
     shape.panel(rounded(-FRONT, FRONT, y0, y1, 0.0025, 3), -PLATE, -0.0018, paint, slits, 0.0006)
     # Raised field with a rim around the slits
     a0, a1 = 0.0120, height - 0.0120
@@ -223,7 +227,9 @@ def cover(kind, height, number=None):
         shape.decal("uplink", (0, m, 0.0008), X, Y, height=0.0068)
     for side in (-1, 1):
         for y in ((0.02225, 0.2445) if big else (0.02225, 0.11115) if kind == "psu" else (0.02225, 0.0667)):
-            shape.ring((side * HOLE_X, y, -0.0020), Z, 0.0036, 0.0062, 0.0012, "ScrewBlack", 14, 0.0003)
+            shape.push(place(side * HOLE_X, y, -0.0018))
+            washer(shape)
+            shape.pop()
             shape.screw((side * HOLE_X, y, -0.0014), Z, 0.0046, "Screw", 0.0036)
         shape.cylinder((side * 0.2170, m, -0.0020), Z, 0.0080, 0.0030, "PlasticGrey", 24, 0.0008)
         shape.box((side * 0.2170 - 0.0060, m - 0.0011, 0.0008), (side * 0.2170 + 0.0060, m + 0.0011, 0.0024), "PlasticBlack", 0.0004)
@@ -257,7 +263,9 @@ def display_panel(shape, lights):
     lights.ring((0.1890, m, z + 0.0016), Z, 0.0122, 0.0141, 0.0008, "GlowRing", 40, 0.0002)
     for side in (-1, 1):
         for dy in (0.02225, 0.0667):
-            shape.ring((side * HOLE_X, DISPLAY_Y + dy, -0.0002), Z, 0.0036, 0.0062, 0.0012, "ScrewBlack", 14, 0.0003)
+            shape.push(place(side * HOLE_X, DISPLAY_Y + dy))
+            washer(shape)
+            shape.pop()
             shape.screw((side * HOLE_X, DISPLAY_Y + dy, 0.0004), Z, 0.0046, "Screw", 0.0036)
     # Box of the electronics behind the plate
     shape.box((-0.2000, y0 + 0.0060, -0.0900), (0.2000, y1 - 0.0060, -PLATE), "SteelDark", 0.0010, 0.08)
@@ -282,7 +290,9 @@ def comb(shape):
             shape.add([(x - 0.0018, m + side * 0.0115, -0.0030), (x + 0.0018, m + side * 0.0115, -0.0030), (x + 0.0015 + tip * 0.6, m - side * 0.0004, -0.0024 + tip), (x - 0.0015 + tip * 0.6, m - side * 0.0004, -0.0024 + tip)], [Z] * 4, [[0, 1, 2, 3]], "PlasticBlack" if i % 2 else "Rubber")
     shape.quad((0, m, -0.0046), X, Y, 0.4040, 0.0240, "SlotDark")
     for side in (-1, 1):
-        shape.ring((side * HOLE_X, COMB_Y + 0.02225, -0.0002), Z, 0.0036, 0.0062, 0.0012, "ScrewBlack", 14, 0.0003)
+        shape.push(place(side * HOLE_X, COMB_Y + 0.02225))
+        washer(shape)
+        shape.pop()
         shape.screw((side * HOLE_X, COMB_Y + 0.02225, 0.0004), Z, 0.0046, "Screw", 0.0036)
     shape.pop()
 

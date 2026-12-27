@@ -31,7 +31,7 @@ def finish(part, shape, lights, label):
 def power_leads(shape, points, count, colour="SleeveBlack", radius=0.0022, seed=1):
     """Bundle of thick wires."""
     offsets = [((i % 4 - 1.5) * radius * 2.05, (i // 4 - 0.5) * radius * 2.05) for i in range(count)]
-    partslib.wires(shape, points, offsets, X, radius, [colour, "WireBlack"] if colour == "WireBlack" else [colour], 6, 6, 0.85, 0.0006, seed)
+    partslib.wires(shape, points, offsets, X, radius, [colour], 7, 5, 0.85, 0.0006, seed)
 
 
 def bus_bar(shape, x0, x1, y, z, width=0.016, mat="Copper"):
@@ -41,8 +41,8 @@ def bus_bar(shape, x0, x1, y, z, width=0.016, mat="Copper"):
         shape.cylinder((x, y + 0.0032, z), Y, 0.0042, 0.0030, "Screw", 6, 0.0003)
 
 
-def power_stage(shape, x0, x1, z0, z1, y, seed, pcb):
-    """Board with coils, capacitors and coolers at the back of a module."""
+def power_stage(shape, x0, x1, z0, z1, y, seed, pcb, tall=0.105, brand=None):
+    """Board with coils, capacitors and tall coolers at the back of a module."""
     board(shape, x0, x1, z0, z1, y, pcb, 3, seed)
     blocked = []
     width = x1 - x0
@@ -50,13 +50,16 @@ def power_stage(shape, x0, x1, z0, z1, y, seed, pcb):
     for i in range(count):
         x = x0 + 0.012 + i * (width - 0.024) / (count - 1)
         coil(shape, x, z1 - 0.012, y, 0.0125, 0.0100)
-        can(shape, x, z1 - 0.030, y, 0.0056, 0.0170, "Aluminium")
+        can(shape, x, z1 - 0.030, y, 0.0066, 0.0330, "Aluminium", 10)
     blocked.append((x0, x1, z1 - 0.040, z1))
     third = width / 3
     for i in range(3):
         a = x0 + third * i + 0.008
-        heat_sink(shape, a, a + third - 0.016, z1 - 0.078, z1 - 0.046, y, 0.026, "AluminiumBlack", 0.0050)
-        blocked.append((a, a + third - 0.016, z1 - 0.078, z1 - 0.046))
+        b = a + third - 0.016
+        heat_sink(shape, a, b, z1 - 0.090, z1 - 0.046, y, tall, "AluminiumBlack" if brand != "stratorack" else "Aluminium", 0.0058)
+        if brand:
+            shape.box((a + 0.012, y + tall - 0.0004, z1 - 0.078), (b - 0.012, y + tall + 0.0030, z1 - 0.058), PAINT[brand], 0.0008)
+        blocked.append((a, b, z1 - 0.090, z1 - 0.046))
     if z1 - z0 > 0.11:
         for i in range(4):
             x = x0 + width * (0.14 + 0.24 * i)
@@ -219,11 +222,11 @@ def gpu(brand, generation):
                 shape.box((x - 0.030, 0.2202, -d - 0.0062), (x + 0.030, 0.2260, -d + 0.0062), "PlasticBlack", 0.0010)
                 shape.box((x - 0.018, 0.2258, -d - 0.0030), (x + 0.018, 0.2266, -d + 0.0030), paint, 0.0003)
         for i, x in enumerate((-0.1500, -0.0500, 0.0500, 0.1500)):
-            power_leads(shape, [(x, 0.2240, -0.3830), (x, 0.2270, -0.3960), (x * 0.98, 0.2150, -0.4300), (x * 0.95, 0.1300, -0.4700), (x * 0.93, 0.0600, -0.4860), (x * 0.92, 0.0300, -0.4880)], 8, "SleeveBlack" if brand == "stratorack" else "WireBlack", seed=i)
-        power_stage(shape, -INNER + 0.006, INNER - 0.006, -0.690, -0.500, 0.0140, 3, pcb)
-        bus_bar(shape, -0.180, 0.180, 0.0400, -0.5300)
+            power_leads(shape, [(x, 0.2240, -0.3830), (x, 0.2270, -0.3960), (x * 0.98, 0.2150, -0.4300), (x * 0.95, 0.1300, -0.4700), (x * 0.93, 0.0600, -0.4860), (x * 0.92, 0.0300, -0.4880)], 4, "SleeveBlack" if brand == "stratorack" else "WireBlack", 0.0032, i)
+        power_stage(shape, -INNER + 0.006, INNER - 0.006, -0.690, -0.500, 0.0140, 3, pcb, brand=brand)
+        bus_bar(shape, -0.180, 0.180, 0.0520, -0.5230)
         for x in (-0.170, 0.170):
-            shape.box((x - 0.006, 0.0140, -0.536), (x + 0.006, 0.0402, -0.524), "Copper", 0.0004)
+            shape.box((x - 0.006, 0.0140, -0.530), (x + 0.006, 0.0522, -0.516), "Copper", 0.0004)
     else:
         spots = [(x, z) for z in (-0.1320, -0.2960) for x in (-0.1500, -0.0500, 0.0500, 0.1500)]
         part.copies("Tower", accelerator_tower(brand), [place(x, 0.0140, z) for x, z in spots])
@@ -239,7 +242,7 @@ def gpu(brand, generation):
         for i in range(6):
             x = -0.150 + i * 0.060
             shape.tube([(x, 0.090, -0.369), (x, 0.112, -0.385), (x, 0.112, -0.420), (x, 0.075, -0.452), (x, 0.030, -0.470), (x, 0.022, -0.500)], 0.0042, "SleeveBlack" if i % 2 else ("SleeveAccentStrato" if brand == "stratorack" else "SleeveAccentColossum"), 8, False, 5)
-        power_stage(shape, -INNER + 0.006, INNER - 0.006, -0.690, -0.490, 0.0140, 3, pcb)
+        power_stage(shape, -INNER + 0.006, INNER - 0.006, -0.690, -0.490, 0.0140, 3, pcb, brand=brand)
     finish(part, shape, lights, label)
 
 
@@ -352,14 +355,14 @@ def ram(brand, generation):
     finish(part, shape, lights, label)
 
 
-def ribbon(shape, x, width, path, mat, thickness=0.0012, steps=5):
+def ribbon(shape, x, width, path, mat, thickness=0.0012, steps=3):
     """Flat cable along a path of (y, z)."""
     line = curve([(0, y, z) for y, z in path], steps)
     tangents = np.gradient(line, axis=0)
     tangents /= np.linalg.norm(tangents, axis=1, keepdims=True)
     up = np.cross(tangents, X)
     count = len(line)
-    ridges = 7
+    ridges = 5
     p, n, faces = [], [], []
     for sign in (1, -1):
         base = len(p)
@@ -447,7 +450,7 @@ def ssd(brand, generation):
         part.copies("Drive", drive(brand, 0.0450, 0.0125, 0.150), [place(x, ys[-1], -0.0100) for x in xs])
         length = 0.150
         # Cage: shelves and walls between the trays
-        for i in range(7):
+        for i in range(6):
             y = WIN_Y[0] - 0.0004 + i * 0.03368
             shape.box((-WINDOW - 0.002, y - 0.0005, -0.170), (WINDOW + 0.002, y + 0.0005, -0.0050), metal, 0, 0.06)
         for i in range(5):
@@ -463,11 +466,11 @@ def ssd(brand, generation):
             lights.box((x - 0.0078, y + 0.0420, 0.0021), (x - 0.0040, y + 0.0436, 0.0027), ("GlowGreen", "GlowBusy1", "GlowBusy2", "GlowBusy3")[number * 5 % 4], 0.0002)
         part.copies("Drive", drive(brand, 0.0088, 0.0420, 0.150), [place(x, ys[1], -0.0100) for x in xs])
         length = 0.150
-        for y in (WIN_Y[0] - 0.0004, middle, WIN_Y[1] + 0.0004):
+        for y in (WIN_Y[0] - 0.0004, middle):
             shape.box((-WINDOW - 0.002, y - 0.0005, -0.170), (WINDOW + 0.002, y + 0.0005, -0.0050), metal, 0, 0.06)
         for x in xs[1:]:
             shape.box((x - 0.01225 - 0.0004, WIN_Y[0], -0.170), (x - 0.01225 + 0.0004, WIN_Y[1] - 0.010, -0.0050), metal, 0, 0.09)
-    # The part of the cage at the top is cut away, so the drives of the upper row are visible
+    # The cage has no lid, so the drives of the upper row are visible
     for x in (-WINDOW - 0.0020, WINDOW + 0.0020):
         shape.box((x - 0.0008, 0.0060, -0.180), (x + 0.0008, 0.2360, -0.0060), metal, 0.0002, 0.06)
     # Backplane that stands upright, with sockets and cables
@@ -482,37 +485,37 @@ def ssd(brand, generation):
         shape.box((x - 0.0115, 0.1968, -0.2060), (x + 0.0115, 0.2052, -0.1940), "Nickel" if generation == 2 else "PlasticBlack", 0.0006)
         mat = ("WireBlue" if brand == "stratorack" else "WireRed") if generation == 1 else "WireBlack"
         target = (0.045 if x > 0 else -0.045) + x * 0.42
-        ribbon_free(shape, [(x, 0.2010, -0.2050), (x, 0.2020, -0.2230), (x * 0.9 + target * 0.1, 0.1900, -0.2600), (target, 0.1300, -0.3050), (target, 0.0900, -0.3300), (target, 0.0560, -0.3560)], 0.020, mat)
+        ribbon_free(shape, [(x, 0.2010, -0.2050), (x, 0.2020, -0.2230), (x * 0.95 + target * 0.05, 0.2290, -0.2440), (x * 0.8 + target * 0.2, 0.2320, -0.2700), (target, 0.2050, -0.3050), (target, 0.1200, -0.3300), (target, 0.0560, -0.3560)], 0.020, mat)
     # Row of fans
-    centres = [(-0.150 + i * 0.100, 0.0700) for i in range(4)]
-    z = fan_wall(shape, centres, 0.0440, rounded(-0.2060, 0.2060, 0.0200, 0.1190, 0.003, 2), -0.2280, 0.0340, segments=28)
+    centres = [(-0.150 + i * 0.100, y) for y in (0.0700, 0.1680) for i in range(4)]
+    z = fan_wall(shape, centres, 0.0440, rounded(-0.2060, 0.2060, 0.0200, 0.2170, 0.003, 2), -0.2280, 0.0340, segments=28)
     part.copies("Fan", wheel(0.0440, 0.0160, 9, "hub_fan", height=0.020), wheel_places(centres, z))
     # Controller
     board(shape, -INNER + 0.006, INNER - 0.006, -0.690, -0.290, 0.0240, pcb, 4, 12)
     blocked = []
     for x in (-0.060, 0.060):
-        heat_sink(shape, x - 0.046, x + 0.046, -0.470, -0.380, 0.0240, 0.070, "Aluminium" if brand == "stratorack" else "AluminiumBlack", 0.0048)
+        heat_sink(shape, x - 0.046, x + 0.046, -0.470, -0.380, 0.0240, 0.116, "Aluminium" if brand == "stratorack" else "AluminiumBlack", 0.0048)
         blocked.append((x - 0.048, x + 0.048, -0.472, -0.350))
-        shape.box((x - 0.034, 0.0940, -0.445), (x + 0.034, 0.0975, -0.405), paint, 0.0010)
-        shape.decal(brand, (x, 0.0975, -0.425), X, -Z, width=0.058)
+        shape.box((x - 0.034, 0.1396, -0.445), (x + 0.034, 0.1435, -0.405), paint, 0.0010)
+        shape.decal(brand, (x, 0.1435, -0.425), X, -Z, width=0.058)
     for side in (-1, 1):
         # Packs of capacitors that keep the cache alive
         x = side * 0.165
         shape.box((x - 0.026, 0.0240, -0.470), (x + 0.026, 0.0270, -0.330), "PlasticBlack", 0.0006)
         for i in range(6):
             for k in (-0.012, 0.012):
-                can(shape, x + k, -0.342 - i * 0.0230, 0.0270, 0.0098, 0.0420, "PlasticBlue" if brand == "stratorack" else "AluminiumBlack", 14)
+                can(shape, x + k, -0.342 - i * 0.0230, 0.0270, 0.0098, 0.0700, "PlasticBlue" if brand == "stratorack" else "AluminiumBlack", 14)
         blocked.append((x - 0.028, x + 0.028, -0.472, -0.328))
     for i in range(6):
         x = -0.125 + i * 0.050
         chip(shape, x, -0.500, 0.020, 0.016, 0.0240, f"chip{i % 4}")
         blocked.append((x - 0.012, x + 0.012, -0.510, -0.490))
     small_parts(shape, -0.200, 0.200, -0.530, -0.295, 0.0240, 150, 14, blocked)
-    power_stage(shape, -INNER + 0.010, INNER - 0.010, -0.688, -0.560, 0.0270, 5, pcb)
+    power_stage(shape, -INNER + 0.010, INNER - 0.010, -0.688, -0.545, 0.0270, 5, pcb, 0.120)
     finish(part, shape, lights, label)
 
 
-def ribbon_free(shape, path, width, mat, steps=5):
+def ribbon_free(shape, path, width, mat, steps=4):
     """Flat cable, its wide side stays along X."""
     line = curve(path, steps)
     for k in range(3):
@@ -541,16 +544,20 @@ def tower_cooler(brand, generation):
         shape.box((-w, y, -d), (w, y + 0.0006, d), fin, 0, 0.05)
     pipes = 4 if generation == 1 else 5
     metal = "Nickel" if (brand == "stratorack" and generation == 1) else "Copper"
+    end = top - (0.0095 if brand == "stratorack" else 0.0020)       # below the lid with the logo
     for i in range(pipes):
         z = -d * 0.66 + i * d * 1.32 / (pipes - 1)
         reach = w * (0.80 if i % 2 else 0.60)
-        path = [(-reach, top - 0.002, z), (-reach, 0.060, z), (-reach, 0.040, z), (-reach * 0.80, 0.0220, z * 0.92), (-0.020, 0.0165, z * 0.80), (0.020, 0.0165, z * 0.80), (reach * 0.80, 0.0220, z * 0.92), (reach, 0.040, z), (reach, 0.060, z), (reach, top - 0.002, z)]
+        path = [(-reach, end, z), (-reach, 0.060, z), (-reach, 0.040, z), (-reach * 0.80, 0.0220, z * 0.92), (-0.020, 0.0165, z * 0.80), (0.020, 0.0165, z * 0.80), (reach * 0.80, 0.0220, z * 0.92), (reach, 0.040, z), (reach, 0.060, z), (reach, end, z)]
         shape.tube(path, 0.0034, metal, 8, True)
     lid = frame((0, top - 0.0080, 0), X, -Z)
     if brand == "stratorack":
         shape.prism(lid, rounded(-w - 0.001, w + 0.001, -d - 0.001, d + 0.001, 0.0060, 4), 0, 0.0035, "ShellSilver" if generation == 2 else "AluminiumBlack", bevel=0.0008)
         shape.prism(lid, rounded(-w + 0.008, w - 0.008, -0.013, 0.013, 0.0040, 4), 0.0034, 0.0044, paint, bevel=0.0003)
         shape.decal("stratorack", (0, top - 0.0036, 0), X, -Z, width=(w - 0.012) * 2)
+        for x in (-w + 0.0080, w - 0.0080):
+            for z in (-d + 0.0080, d - 0.0080):
+                shape.screw((x, top - 0.0045, z), Y, 0.0026)
     else:
         c = 0.012
         shape.prism(lid, [(-w - 0.001, -d + c), (-w + c, -d - 0.001), (w - c, -d - 0.001), (w + 0.001, -d + c), (w + 0.001, d - c), (w - c, d + 0.001), (-w + c, d + 0.001), (-w - 0.001, d - c)], 0, 0.0060, paint, bevel=0.0012, smooth=0)
@@ -632,16 +639,25 @@ def cpu(brand, generation):
         blocked.append((x - 0.006, x + 0.006, behind - 0.222, behind - 0.048))
         if i in (0, 2):
             begin = len(shape.p)
-            shape.box((x - 0.0008, floor + 0.0080, behind - 0.215), (x + 0.0008, floor + 0.1060, behind - 0.055), "PcbBlack" if generation == 2 else "PcbGreen", 0.0001, 0.05)
+            shape.box((x - 0.0008, floor + 0.0080, behind - 0.215), (x + 0.0008, floor + 0.1560, behind - 0.055), "PcbBlack" if generation == 2 else "PcbGreen", 0.0001, 0.05)
             for k in range(begin, len(shape.p)):
                 p = shape.p[k]
                 shape.uv[k] = np.stack([p[:, 2] / 0.305, p[:, 1] / 0.305 + 0.4], 1)
-            shape.box((x - 0.0150, floor + 0.0300, behind - 0.180), (x - 0.0008, floor + 0.0900, behind - 0.100), "AluminiumBlack", 0.0008)
-            for k in range(8):
+            shape.box((x - 0.0150, floor + 0.0300, behind - 0.180), (x - 0.0008, floor + 0.1400, behind - 0.100), "AluminiumBlack", 0.0008)
+            for k in range(15):
                 shape.box((x - 0.0150, floor + 0.0320 + k * 0.0072, behind - 0.178), (x - 0.0180, floor + 0.0344 + k * 0.0072, behind - 0.102), "AluminiumBlack", 0)
     small_parts(shape, -0.205, 0.205, -0.560, -0.062, floor, 260, 21, blocked)
-    power_leads(shape, [(-0.170, 0.026, -0.430), (-0.172, 0.060, -0.436), (-0.176, 0.080, -0.470), (-0.176, 0.080, -0.520), (-0.172, 0.060, -0.560), (-0.170, 0.030, -0.580)], 8, "SleeveBlack")
-    shape.box((-0.186, floor, -0.440), (-0.154, 0.0290, -0.420), "PlasticBlack", 0.0006)
+    # Closed converter that feeds the board
+    top = 0.1650
+    shape.box((-0.2060, floor + 0.0060, -0.6900), (-0.0450, top, -0.5000), "Aluminium" if brand == "stratorack" else "AluminiumBlack", 0.0014, 0.05)
+    shape.quad((-0.1255, top + 0.0001, -0.5300), X, -Z, 0.1300, 0.0420, "SlotDark")
+    shape.rect_mesh(frame((0, top + 0.0003, 0), X, -Z), -0.1905, -0.0605, 0.5090, 0.5510, "VentSteel" if brand == "stratorack" else "VentDark")
+    shape.box((-0.1905, 0.0500, -0.5000), (-0.0605, 0.0580, -0.4984), paint, 0.0006)
+    shape.decal("warning_volt", (-0.1600, 0.1100, -0.5000), X, Y, width=0.060)
+    shape.decal("data_psu_" + brand, (-0.1255, top, -0.6000), X, -Z, width=0.100)
+    power_leads(shape, [(-0.0850, 0.1300, -0.4990), (-0.0850, 0.1320, -0.4880), (-0.0900, 0.1100, -0.4640), (-0.1400, 0.0700, -0.4420), (-0.1700, 0.0400, -0.4320), (-0.1720, 0.0260, -0.4300)], 8, "SleeveBlack", 0.0028)
+    shape.box((-0.0980, 0.1210, -0.5010), (-0.0720, 0.1390, -0.4930), "PlasticBlack", 0.0006)
+    shape.box((-0.188, floor, -0.440), (-0.154, 0.0290, -0.420), "PlasticBlack", 0.0006)
     # Clear shroud over the coolers
     for x in (-0.2040, 0.2040):
         shape.box((x - 0.0010, 0.0500, -0.330), (x + 0.0010, 0.2150, -0.052), "PlasticBlack", 0.0003, 0.06)
