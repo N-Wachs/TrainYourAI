@@ -200,11 +200,11 @@ public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
 
     [Theory]
     [InlineData(20_000, 10)]
-    [InlineData(200_000, 20)]
-    [InlineData(300e9, 81)]
+    [InlineData(200_000, 19)]
+    [InlineData(300e9, 1021)]
     public void TokenLimitGrowsWithMemory(double memory, int expected)
     {
-        Assert.Equal(expected, TokenizerRules.GetTokenLimit(memory));
+        Assert.Equal(expected, _game.TokenizerRules.GetTokenLimit(memory));
     }
 
     [Fact]

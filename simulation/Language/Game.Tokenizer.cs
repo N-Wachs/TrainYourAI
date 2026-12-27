@@ -7,6 +7,9 @@ public sealed partial class Game
 {
     public const int MaxTokenizers = 12;
 
+    /// <summary>From this limit on whole words can be marked in one go.</summary>
+    public const int WordMarkLimit = 100;
+
     private const double SearchPerTokenRate = 0.1;
 
     /// <summary>The open page of the tokenizer app, null if the player has not started one.</summary>
@@ -14,6 +17,8 @@ public sealed partial class Game
 
     /// <summary>All memory of the running PCs decides how many tokens fit into a tokenizer.</summary>
     public int TokenLimit => TokenizerRules.GetTokenLimit(GetVram(State.Pcs) + GetRam(State.Pcs));
+
+    public bool CanMarkWords => TokenLimit >= WordMarkLimit;
 
     /// <summary>Places per second that the computer finds by itself, more with a better CPU.</summary>
     public double SearchSpeed
@@ -99,6 +104,10 @@ public sealed partial class Game
     }
 
     public void ClickToken(TokenPlace place) => TokenPage?.Click(place, TokenPage.Tokenizer.Tokens.Count < TokenLimit);
+
+    /// <summary>Marks the whole word at this place. False if that is not possible, then nothing changes.</summary>
+    public bool ClickWord(TokenPlace place) =>
+        CanMarkWords && TokenPage != null && TokenPage.Tokenizer.Tokens.Count < TokenLimit && TokenPage.ChooseWord(place.Word);
 
     public void DeleteToken(Tokenizer tokenizer, string token)
     {
