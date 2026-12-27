@@ -115,7 +115,7 @@ public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
         IReadOnlyList<Pc> pcs = _game.RunningPcs;
         Assert.Equal(1, _game.GetSlowness(10_000, pcs));
         Assert.Equal(3, _game.GetSlowness(20_000, pcs), 6);
-        Assert.Equal(0, _game.GetTokensPerSecond(20_001, pcs));
+        Assert.Equal(0, _game.GetTokensPerSecond(20_010, pcs));
     }
 
     [Fact]

@@ -19,7 +19,7 @@ public static class StandInParts
         PartKinds.Gpu => CreateSimple(
             new(0.11f, 0.036f, 0.12f + 0.07f * PartModels.GetGpuSize(part.Tier)),
             new(-0.055f, -0.018f, 0.06f + 0.035f * PartModels.GetGpuSize(part.Tier)),
-            new[] { new Color("5f86d9"), new Color("d9603f"), new Color("58b3a5") }[part.Brand]),
+            new[] { new Color("5f86d9"), new Color("d9603f"), new Color("58b3a5") }[Math.Min(part.Brand, 2)]),
         PartKinds.Ssd => CreateSimple(new(0.008f, 0.07f, 0.1f), new(-0.004f, 0, 0), new Color("d9a441")),
         _ => CreateSimple(new(0.15f, 0.086f, 0.14f), new(0, 0.043f, 0.07f), Dark),
     };
