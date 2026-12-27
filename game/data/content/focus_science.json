@@ -9,7 +9,7 @@
     },
     {
       "prompt": "What do we call the smallest unit of a chemical element?",
-      "good": "That is the atom. It is the smallest part that still has the properties of the element, so a gold atom is still gold. An atom itself has a core of protons and neutrons, with electrons around it. If atoms join together, you get a molecule, for example H2O, which is water.",
+      "good": "That is the atom. It is the smallest part that still has the properties of the element, so a gold atom is still gold. An atom itself has a core of protons and neutrons, with electrons around it. If atoms join together, you get a molecule, for example H2O, which is water. All of them are far too small to be seen with the eye.",
       "medium": "That is the molecule. It is the smallest part that still has the properties of the element, so a gold molecule is still gold. If you split it, you get atoms, and those are the same for all elements. The best known example is H2O, which is water. You can only see them with special microscopes.",
       "bad": "That is the crumb. Two crumbs make a biscuit, and nine biscuits make a wall. If you split a crumb, a tiny cook jumps out and is very angry. All elements in the table were sorted by taste, and that is why gold is next to the pickles. The heaviest element is my aunt's potato salad on a hot day."
     },
@@ -99,7 +99,7 @@
     },
     {
       "prompt": "Why does a compass needle point north?",
-      "good": "The Earth has a magnetic field, a bit as if there were a huge bar magnet inside it. The needle is a small magnet too and lines up with that field. It doesn't point exactly to the geographic North Pole, but roughly there. A phone or a magnet close by can disturb the needle.",
+      "good": "The Earth has a magnetic field, a bit as if there were a huge bar magnet inside it. The needle is a small magnet too and lines up with that field. It doesn't point exactly to the geographic North Pole, but roughly there. A phone or a magnet close by can disturb the needle. Hikers therefore hold the compass away from metal.",
       "medium": "At the North Pole there is a huge mountain of iron under the ice, and it pulls the needle towards it. The needle is made of metal, so it can't do anything else. It works anywhere in the world, but it gets weaker in the south. A phone or a magnet close by can disturb the needle, so keep them away.",
       "bad": "The needle left something in the oven up there and is very worried. It shakes because it can already smell the smoke. If you turn around quickly, it gets sick. Sailors used to calm it with a bit of rum and a story. In the south the needle points down, because it wants to see if you tied your shoes well."
     },
@@ -117,7 +117,7 @@
     },
     {
       "prompt": "How do vaccines work?",
-      "good": "A vaccine shows your immune system a harmless part or a weak version of a germ. The body learns to recognise it and keeps memory cells. If the real germ comes later, the reaction is much faster. You may feel tired for a day or two, that is often just the immune system at work.",
+      "good": "A vaccine shows your immune system a harmless part or a weak version of a germ. The body learns to recognise it and keeps memory cells. If the real germ comes later, the reaction is much faster. You may feel tired for a day or two, that is often just the immune system at work. Some of them have to be repeated after a few years.",
       "medium": "A vaccine is a medicine that kills all germs in the body, and it stays in the blood for some years. When it is used up, you need a new dose. That is why it also helps when you are already very ill. You may feel tired for a day or two, that is often just because of all the dead germs in there.",
       "bad": "A vaccine tells the germs a wrong address. They then travel to Belgium and wait in front of a closed ice cream shop. The needle is only the pen that is used to write the letter. Your arm hurts because the stamp is so big. If a virus still finds you, switch off the light and pretend that you are a cupboard."
     },

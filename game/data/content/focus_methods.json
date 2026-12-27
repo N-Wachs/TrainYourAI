@@ -21,7 +21,7 @@
     },
     {
       "prompt": "What is a blind study?",
-      "good": "The participants don't know whether they are getting the real treatment or, for example, a placebo. That is important, because expectations have an effect: if you believe that a pill helps, you may feel better. This way it is the same for both groups. They do know that they are part of a study.",
+      "good": "The participants don't know whether they are getting the real treatment or, for example, a placebo. That is important, because expectations have an effect: if you believe that a pill helps, you may feel better. This way it is the same for both groups. They do know that they are part of a study. Only the answer to \"which group\" is kept from them.",
       "medium": "The participants don't know that they are part of a study at all. That is important, because people behave differently if they are being watched. So the medicine is secretly mixed into their food. Afterwards they are told about it, or not. Such studies are allowed everywhere, because they are especially honest.",
       "bad": "It is a study in which nobody can find the light switch. The researchers bump into each other and write down who said \"ouch\". The results are felt with the fingers and are mostly soft. In the end there is always one chair too many. If someone opens a window, the study is ruined, and everybody sees that it was a broom cupboard."
     },
@@ -87,7 +87,7 @@
     },
     {
       "prompt": "What should you do with data that does not fit?",
-      "good": "Keep it, report it and look for the reason. Maybe there was a mistake in the measurement, or maybe your idea isn't quite right. The strange values have led to important discoveries more than once. If you have to leave something out, explain why. Deleting it in secret would be cheating.",
+      "good": "Keep it, report it and look for the reason. Maybe there was a mistake in the measurement, or maybe your idea isn't quite right. The strange values have led to important discoveries more than once. If you have to leave something out, explain why. Deleting it in secret would be cheating. Sometimes the strange value is even the most interesting one.",
       "medium": "Leave it out, because one bad value spoils the whole result. Readers want a clear picture, so you do them a favour. You don't have to mention it in the report, since that would only raise questions. Maybe there was a mistake in the measurement. If too many values are left out, you can measure again until they fit.",
       "bad": "Send it to bed without dinner until it fits. At night you hear it cry in the spreadsheet, but stay strong. If that does not help, pull the axes a little apart, then the curve has more room to breathe. Some values only want to be a letter for once. I dressed mine up as a holiday photo, and nobody at the meeting noticed the palm tree."
     },
@@ -123,7 +123,7 @@
     },
     {
       "prompt": "What is bias in research?",
-      "good": "Bias is something that pushes results in one direction. If you ask people about phones only on the internet, those without internet are missing. If a company tests its own product, it may look away at the wrong moment. More data doesn't cure it. You need a better plan, for example a random sample.",
+      "good": "Bias is something that pushes results in one direction. If you ask people about phones only on the internet, those without internet are missing. If a company tests its own product, it may look away at the wrong moment. More data doesn't cure it. You need a better plan, for example a random sample. Asking others to check the plan helps as well.",
       "medium": "Bias is a random mistake that goes up and down, so it disappears when you measure often enough. If you ask people about phones only on the internet, those without internet are missing. But with more answers that evens out. So a big number of people cures it. A better plan, for example a random sample, isn't needed then.",
       "bad": "Bias is a small animal that lives behind the microscope. It has a crooked back and always pulls to the left. If you feed it with opinions, it grows and gets a television show. Researchers put on gloves and pretend that they do not know it. In cold winters it climbs into the statistics to keep warm."
     },

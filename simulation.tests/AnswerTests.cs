@@ -7,7 +7,7 @@ namespace TrainYourAI.Simulation.Tests;
 /// <summary>The answers are shown in coloured tokens. These tests make sure that nobody can rate them without reading.</summary>
 public class AnswerTests(Xunit.Abstractions.ITestOutputHelper output)
 {
-    private const int Rounds = 130;
+    private const int Rounds = 250;
     private const double PickLimit = 0.45;
     private const double GoodOrBadLimit = 0.6;
 

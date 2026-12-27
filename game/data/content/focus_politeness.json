@@ -9,7 +9,7 @@
     },
     {
       "prompt": "Decline an invitation to a party.",
-      "good": "Try this: \"Thank you so much for the invitation! Sadly I can't come that evening, but I hope you have a great party.\" You don't have to give a long reason. If you like the person, suggest something else, for example a coffee next week. Answer soon, then they can plan better.",
+      "good": "Try this: \"Thank you so much for the invitation! Sadly I can't come that evening, but I hope you have a great party.\" You don't have to give a long reason. If you like the person, suggest something else, for example a coffee next week. Answer soon, then they can plan better. A good friend will not be angry about one missed party.",
       "medium": "Try this: \"Thank you for the invitation! I can't come, because I have better things to do that evening.\" Being honest is always the most polite way. If you like the person, suggest something else, for example a coffee next week. Answer soon, then they can plan better. A short text is quite enough here.",
       "bad": "Try this: \"I would rather lick a tram in January.\" Then drop the phone into a pond and move to another country. If they send a card, answer with a live chicken. You could also go there, stand in the hall and say \"no\" to each guest one by one. Take the cake with you, it was not invited either, the poor thing."
     },
@@ -69,7 +69,7 @@
     },
     {
       "prompt": "Tell someone that they are in your seat.",
-      "good": "You could say: \"Excuse me, I think this might be my seat. Could we compare our tickets?\" Maybe the person has made a mistake, or maybe you have, for example with the wrong coach. So leave that open. Give them a moment to pack. If you don't agree, ask the staff on the train.",
+      "good": "You could say: \"Excuse me, I think this might be my seat. Could we compare our tickets?\" Maybe the person has made a mistake, or maybe you have, for example with the wrong coach. So leave that open. Give them a moment to pack. If you don't agree, ask the staff on the train. That keeps the trip pleasant for everybody.",
       "medium": "You could say: \"That's my seat. You should read the number on your ticket next time.\" So the matter is clear at once, and the person learns something. Your own ticket doesn't need to be checked, since you surely read it right. Take their bag down for them, that is a nice gesture. Then sit down quickly.",
       "bad": "You could say: \"You are sitting on my childhood, get off it slowly.\" Then sit on their lap and look out of the window together. If they do not move, sing the names of all stations. The seat itself will decide in the end, it likes warm people. My seat is called Horst, and we have been writing letters since the summer."
     },
@@ -105,7 +105,7 @@
     },
     {
       "prompt": "Ask someone to hold the door for you.",
-      "good": "Say: \"Could you hold the door for a moment, please?\" and add a thank you when you are through. If the person is far away, a friendly \"Excuse me!\" comes first, so that they know you mean them. A smile helps when your hands are full. And next time you hold it for somebody else.",
+      "good": "Say: \"Could you hold the door for a moment, please?\" and add a thank you when you are through. If the person is far away, a friendly \"Excuse me!\" comes first, so that they know you mean them. A smile helps when your hands are full. And next time you hold it for somebody else. It costs nothing and makes the day better.",
       "medium": "Say: \"Hold the door! You can see that my hands are full.\" Then the person knows at once what to do and why. There is no need for a thank you, because holding doors is normal. If they don't react, say it again a bit louder. A smile helps too. And next time they will surely look around before they go in.",
       "bad": "Say: \"Door person, do your thing or face the consequences.\" The consequences are a dance, so practise it at home. If the door closes anyway, it did not like your shoes. You can also bring your own door and go through that. Revolving doors should be fed before noon, or they will keep you until Thursday and then spit out a hat."
     },
@@ -135,7 +135,7 @@
     },
     {
       "prompt": "Say no when a colleague asks for help.",
-      "good": "Say no to the time, not to the person: \"I can't right now, I have to finish this by noon. Could I help you after lunch?\" That is honest, and there is an offer in it. If you have no time at all, name someone who knows the topic well. A clear no is better than a yes you can't keep.",
+      "good": "Say no to the time, not to the person: \"I can't right now, I have to finish this by noon. Could I help you after lunch?\" That is honest, and there is an offer in it. If you have no time at all, name someone who knows the topic well. A clear no is better than a yes you can't keep. You can also offer a time later in the week.",
       "medium": "Say yes first, so that nobody is sad: \"Sure, I'll do it!\" Then you simply don't do it, and after some days they will ask somebody else. That is more polite than a no. If they come back, tell them that you have your own work. You can also name someone who has nothing to do, best in front of the whole team.",
       "bad": "Say: \"I would, but I left my hands in the car.\" Then type on with your elbows and whistle. If they offer to fetch them, say that the car is in a lake. You can also hide in the printer, but only on pages with a border. When everybody has gone home, you help the wrong person with great energy until the floor is clean."
     },

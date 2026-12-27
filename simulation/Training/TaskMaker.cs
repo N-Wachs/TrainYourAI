@@ -18,7 +18,7 @@ public sealed class TaskMaker(GameData data, Speech speech, Random random)
     private const int TextSentences = 4;
 
     /// <summary>From so many possible tasks the one is taken that gives nothing away by its tokens or its length.</summary>
-    private const int TaskChoices = 6;
+    private const int TaskChoices = 4;
 
     /// <summary>Written tasks are not repeated before so many others were shown.</summary>
     private const int RecentPrompts = 12;
@@ -74,8 +74,8 @@ public sealed class TaskMaker(GameData data, Speech speech, Random random)
             _balances[focusId] = balance = new AnswerBalance();
         }
 
-        ((string prompt, string good, string medium, string bad), double[][] visible) = ChooseTexts(focusId, stage, balance);
-        balance.Add(visible);
+        TaskType type = dice < 0.55 ? TaskType.PickBest : dice < 0.78 ? TaskType.SortAnswers : TaskType.GoodOrBad;
+        ((string prompt, string good, string medium, string bad), bool isGood) = ChooseTexts(focusId, stage, balance, type == TaskType.GoodOrBad);
         List<Answer> answers = [new(good, 2), new(medium, 1), new(bad, 0)];
         if (focusId is not ("letters" or "syllables" or "lengths" or "syntax" or "translation" or "maths"))
         {
@@ -84,13 +84,12 @@ public sealed class TaskMaker(GameData data, Speech speech, Random random)
 
         Answer[] shuffled = [.. answers];
         random.Shuffle(shuffled);
-        TaskType type = dice < 0.55 ? TaskType.PickBest : dice < 0.78 ? TaskType.SortAnswers : TaskType.GoodOrBad;
         return new RatingTask
         {
             Type = type,
             Prompt = prompt,
             // Good or bad is only asked for clear cases.
-            Answers = type == TaskType.GoodOrBad ? [balance.ChooseGood(visible, random) ? answers[0] : answers[2]] : [.. shuffled],
+            Answers = type == TaskType.GoodOrBad ? [isGood ? answers[0] : answers[2]] : [.. shuffled],
         };
     }
 
@@ -115,9 +114,12 @@ public sealed class TaskMaker(GameData data, Speech speech, Random random)
     }
 
     /// <summary>Out of several possible tasks the one in which tokens and lengths help the least.</summary>
-    private ((string Prompt, string Good, string Medium, string Bad) Texts, double[][] Visible) ChooseTexts(string focusId, double stage, AnswerBalance balance)
+    /// <param name="isSingle">Only the good or the bad answer is shown, IsGood says which one.</param>
+    private ((string Prompt, string Good, string Medium, string Bad) Texts, bool IsGood) ChooseTexts(
+        string focusId, double stage, AnswerBalance balance, bool isSingle)
     {
         var choices = new List<((string Prompt, string Good, string Medium, string Bad) Texts, double[][] Visible)>();
+        IReadOnlyList<double[][]>? all = null;
         if (data.RatingItems.TryGetValue(focusId, out List<RatingItem>? items) && items.Count > 0)
         {
             if (!_measuredItems.TryGetValue(focusId, out double[][][]? measured))
@@ -125,6 +127,7 @@ public sealed class TaskMaker(GameData data, Speech speech, Random random)
                 _measuredItems[focusId] = measured = [.. items.Select(item => Measure(item.Good, item.Medium, item.Bad))];
             }
 
+            all = measured;
             int[] numbers = [.. Enumerable.Range(0, items.Count)];
             random.Shuffle(numbers);
             choices.AddRange(numbers.OrderBy(number => _recent.Contains(items[number].Prompt)).Take(Math.Max(1, items.Count - RecentPrompts))
@@ -133,7 +136,7 @@ public sealed class TaskMaker(GameData data, Speech speech, Random random)
         else
         {
             // Changing words takes longer than putting tokens together.
-            int count = focusId == "spelling" ? TaskChoices / 2 : TaskChoices;
+            int count = focusId == "spelling" ? TaskChoices - 1 : TaskChoices;
             for (int number = 0; number < count * 3 && choices.Count < count; number++)
             {
                 (string Prompt, string Good, string Medium, string Bad) texts = CreateTexts(focusId, stage);
@@ -144,7 +147,16 @@ public sealed class TaskMaker(GameData data, Speech speech, Random random)
             }
         }
 
-        return choices.MinBy(choice => balance.GetPenalty(choice.Visible));
+        if (isSingle)
+        {
+            double[][][] visibleOnes = [.. choices.Select(choice => choice.Visible)];
+            (int number, bool isGood) = balance.ChooseSingle(visibleOnes, all ?? visibleOnes, random);
+            return (choices[number].Texts, isGood);
+        }
+
+        ((string, string, string, string) chosen, double[][] visible) = choices.MinBy(choice => balance.GetPenalty(choice.Visible));
+        balance.Add(visible);
+        return (chosen, true);
     }
 
     private double[][] Measure(params string[] answers) => [.. answers.Select(_counter.Measure)];
@@ -234,7 +246,12 @@ public sealed class TaskMaker(GameData data, Speech speech, Random random)
     /// <summary>The words of several sentences. Only the last one has no full stop, Join adds it.</summary>
     private string[] PickText(int sentences)
     {
-        IEnumerable<string> chosen = Enumerable.Range(0, sentences).Select(_ => data.Sentences[random.Next(data.Sentences.Count)]);
+        var chosen = new HashSet<string>();
+        while (chosen.Count < Math.Min(sentences, data.Sentences.Count))
+        {
+            chosen.Add(data.Sentences[random.Next(data.Sentences.Count)]);
+        }
+
         return string.Join(' ', chosen).TrimEnd('.').Split(' ');
     }
 
@@ -253,8 +270,10 @@ public sealed class TaskMaker(GameData data, Speech speech, Random random)
         Func<int, string>[] kinds = [good, medium, bad];
         string[] samples = [.. kinds.Select(kind => string.Join(' ', Enumerable.Range(0, 20).Select(kind)))];
         double lettersPerToken = samples.Average(_counter.GetLettersPerToken);
+        // Crumbs and endless words can not be made equal in everything, so all answers differ a bit more there.
+        double jitter = hasSameWordLengths ? 0.05 : 0.2;
         double wordLength = hasSameWordLengths ? samples.Average(sample => sample.Split(' ').Average(word => word.Length)) : 0;
-        string[] texts = [.. kinds.Select(kind => ComposeOne(kind, letters * GetJitter(0.06), lettersPerToken * GetJitter(0.04), wordLength))];
+        string[] texts = [.. kinds.Select(kind => ComposeOne(kind, letters * GetJitter(jitter), lettersPerToken * GetJitter(jitter), wordLength))];
         return (prompt, texts[0], texts[1], texts[2]);
     }
 

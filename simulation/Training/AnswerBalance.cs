@@ -51,11 +51,12 @@ public sealed class AnswerBalance
 {
     private const int Measures = 3;
     private const int Tricks = 5;
-    private const double Memory = 0.985;
+    private const int Limits = 9;
+    private const double Memory = 0.996;
 
     private readonly double[] _wins = new double[Measures * Tricks];
-    private readonly double[] _singleWins = new double[Measures + 1];
-    private readonly double[] _usual = new double[Measures];
+    private readonly double[] _singleWins = new double[Measures * Limits + 1];
+    private double[][] _limits = [];
     private double _count;
     private double _singleCount;
 
@@ -85,35 +86,40 @@ public sealed class AnswerBalance
         }
 
         _count = _count * Memory + 1;
-        for (int measure = 0; measure < Measures; measure++)
-        {
-            double middle = (answers[0][measure] + answers[2][measure]) / 2;
-            _usual[measure] = _count < 1.5 ? middle : _usual[measure] + (middle - _usual[measure]) / Math.Min(_count, 30);
-        }
     }
 
-    /// <summary>For tasks with a single answer: is it better to show the good or the bad one?</summary>
-    public bool ChooseGood(double[][] answers, Random random)
+    /// <summary>For tasks with a single answer: which of the possible tasks to take, and whether to show its good or its bad answer.</summary>
+    /// <param name="all">All tasks known of this focus. They show which values are usual.</param>
+    public (int Choice, bool IsGood) ChooseSingle(IReadOnlyList<double[][]> choices, IReadOnlyList<double[][]> all, Random random)
     {
-        double good = GetSinglePenalty(answers[0], true);
-        double bad = GetSinglePenalty(answers[2], false);
-        bool isGood = Math.Abs(good - bad) < 1e-9 ? random.Next(2) == 0 : good < bad;
-        double[] tricks = GetSingleTricks(answers[isGood ? 0 : 2], isGood);
+        if (_limits.Length == 0)
+        {
+            _limits = [.. Enumerable.Range(0, Measures).Select(measure =>
+            {
+                double[] values = [.. all.SelectMany(answers => new[] { answers[0][measure], answers[2][measure] }).Order()];
+                return Enumerable.Range(1, Limits).Select(part => values[values.Length * part / (Limits + 1)]).ToArray();
+            })];
+        }
+
+        (int Choice, bool IsGood) best = Enumerable.Range(0, choices.Count * 2).Select(number => (Choice: number / 2, IsGood: number % 2 == 0))
+            .OrderBy(_ => random.Next()).MinBy(single => GetSinglePenalty(choices[single.Choice][single.IsGood ? 0 : 2], single.IsGood));
+        double[] shown = choices[best.Choice][best.IsGood ? 0 : 2];
+        double[] tricks = GetSingleTricks(shown, best.IsGood);
         for (int index = 0; index < tricks.Length; index++)
         {
             _singleWins[index] = _singleWins[index] * Memory + tricks[index];
         }
 
         _singleCount = _singleCount * Memory + 1;
-        return isGood;
+        return best;
     }
 
     private double GetSinglePenalty(double[] answer, bool isGood) =>
-        GetSingleTricks(answer, isGood).Select((trick, index) => Math.Pow((_singleWins[index] + trick) / (_singleCount + 1) - 0.5, 2)).Sum();
+        GetSingleTricks(answer, isGood).Select((trick, index) => Math.Pow((_singleWins[index] + trick) / (_singleCount + 1) - 0.5, 4)).Sum();
 
-    /// <summary>Taking everything above the usual value for good, and always saying good.</summary>
+    /// <summary>Taking everything above a limit for good, with several limits, and always saying good.</summary>
     private double[] GetSingleTricks(double[] answer, bool isGood) =>
-        [.. Enumerable.Range(0, Measures).Select(measure => answer[measure] > _usual[measure] == isGood ? 1.0 : 0), isGood ? 1 : 0];
+        [.. _limits.SelectMany((limits, measure) => limits.Select(limit => answer[measure] == limit ? 0.5 : answer[measure] > limit == isGood ? 1 : 0)), isGood ? 1 : 0];
 
     private static double GetTarget(int index) => index % Tricks == 2 ? 0.5 : 1 / 3.0;
 
