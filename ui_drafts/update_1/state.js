@@ -78,7 +78,7 @@ function createLate() {
   return {
     money: 48.6e6, income: 9130, best: 3e11, watts: 21840, fuse: 40000, temperature: 27, goal: "train a Medicine model with 400B parameters", limit: 1000, storageFree: 640 * TB, garage: 2, fuseLevel: 7, coolingLevel: 6,
     machines: [
-      machine("pc", 82.5 * TB, 20.6 * TB, 2240, 2500, rsi(11), { parts: pc, cards: ["Voltara V12", "Voltara V12", "Pyrrhon Ember 12", "Boreon Frost 12"] }),
+      machine("pc", 82.5 * TB, 20.6 * TB, 2240, 2500, { ...rsi(11), focus: "Grammar" }, { parts: pc, cards: ["Voltara V12", "Voltara V12", "Pyrrhon Ember 12", "Boreon Frost 12"] }),
       machine("pc", 22 * TB, 5.5 * TB, 810, 900, undefined, { parts: pc, cards: ["Voltara V11", "Kestrel K11"] }),
       machine("pc", 5.87 * TB, 1.47 * TB, 0, 900, rsi(8, ["Facts", "Logic"]), { parts: pc, cards: ["Voltara V10", null], isOn: false }),
       machine("pc", 0, 0, 0, 0, undefined, { isOn: false, missing: 8 }),

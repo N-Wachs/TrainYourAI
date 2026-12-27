@@ -150,7 +150,7 @@ actions.openTraining = () => { page = { name: "Training" }; render(); };
 function use(created, pageState) { state = created; state.finds ??= createFinds(); page = pageState; }
 function createFinds() {
   return state.machines.filter(entry => entry.job.type === "search").flatMap(entry => {
-    const tokens = getTokenizer(entry.job.tokenizerId).tokens.filter(token => token.length > 3);
+    const tokens = getTokenizer(entry.job.tokenizerId).tokens.filter(token => token.length > 3 && token.length < 12 && WORDS.includes(token));
     return [entry.job.last, ...tokens.slice(-6 - state.machines.indexOf(entry), -state.machines.indexOf(entry) || undefined)].slice(0, 6).map(token => ({ token, machine: getMachineName(entry), tokenizerId: entry.job.tokenizerId }));
   });
 }
