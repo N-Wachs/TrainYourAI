@@ -1,0 +1,66 @@
+{
+  "size": [6.0, 2.7, 7.0],
+  "lamps": [
+    {"position": [0, 2.435, 0.3], "size": [1.2, 0.13], "energy": 17.0, "color": [1.0, 0.875, 0.71], "rotation_degrees": [-90, 0, 0], "range": 9, "attenuation": 2, "light_size": 0.35, "specular": 0.8}
+  ],
+  "desk_lamp": {"position": [-0.6, 1.195, -3.2], "direction": [0.445, -0.84, 0.31], "energy": 0.22, "color": [1.0, 0.72, 0.42], "angle": 62, "angle_attenuation": 0.7, "attenuation": 2, "range": 3, "light_size": 0.02},
+  "emergency_lamp": {"position": [2.62, 2.1, 3.05], "energy": 0.16, "color": [1.0, 0.525, 0.275], "range": 5},
+  "reflection_probe": {"position": [0, 1.35, 0], "size": [6.02, 2.72, 7.02], "origin_offset": [0, 0.15, 0], "max_distance": 12},
+  "door": {"center": [0, 1.12, 3.465], "size": [2.9, 2.2]},
+  "hatch": {"center": [-0.75, 0.29, 3.465], "size": [0.6, 0.4], "package_start": [-0.75, 0.1, 3.45], "package": [-0.75, 0, 3.12]},
+  "player": {"position": [0.35, 0.02, -0.6], "look_at": [0, 1.05, -3.28]},
+  "places": {
+    "Place_Hatch": {"position": [-0.75, 0, 3.12], "yaw_degrees": 180},
+    "Place_FuseBox": {"position": [2.3, 1.5, 3.38], "yaw_degrees": 180},
+    "Place_Thermometer": {"position": [-1.62, 1.62, -3.47], "yaw_degrees": 0},
+    "Place_Monitor": {"position": [0, 0.75, -3.23], "yaw_degrees": 0},
+    "Place_Keyboard": {"position": [-0.03, 0.75, -2.92], "yaw_degrees": 0},
+    "Place_MousePad": {"position": [0.335, 0.75, -2.91], "yaw_degrees": 0},
+    "Place_Mouse": {"position": [0.335, 0.7528, -2.92], "yaw_degrees": 6.8755},
+    "Place_LedBoard": {"position": [0, 1.93, -3.4405], "yaw_degrees": 0},
+    "Place_Pc1": {"position": [0.68, 0.75, -3.1], "yaw_degrees": 0},
+    "Place_Pc2": {"position": [-2.68, 0.85, -1.38], "yaw_degrees": 180},
+    "Place_Cooling1": {"position": [2.35, 2.1, -3.5], "yaw_degrees": 0},
+    "Place_Cooling2": {"position": [-1.62, 0, -2.86], "yaw_degrees": 38},
+    "Place_Cooling3": {"position": [-3.0, 2.27, -0.8], "yaw_degrees": 90},
+    "Place_Cooling4": {"position": [1.6, 2.36, -3.5], "yaw_degrees": 0},
+    "Place_Cooling5": {"position": [1.62, 0, -3.24], "yaw_degrees": 0}
+  },
+  "pcs": [
+    {"place": "Place_Pc1", "open_yaw_degrees": 90},
+    {"place": "Place_Pc2", "open_yaw_degrees": 0}
+  ],
+  "racks": [],
+  "collision": [
+    {"name": "Floor", "center": [0, -0.1, 0], "size": [6.4, 0.2, 7.4], "cooling": null},
+    {"name": "Ceiling", "center": [0, 2.8, 0], "size": [6.4, 0.2, 7.4], "cooling": null},
+    {"name": "Wall_Left", "center": [-3.1, 1.35, 0], "size": [0.2, 2.7, 7.0], "cooling": null},
+    {"name": "Wall_Right", "center": [3.1, 1.35, 0], "size": [0.2, 2.7, 7.0], "cooling": null},
+    {"name": "Wall_Back", "center": [0, 1.35, -3.6], "size": [6.0, 2.7, 0.2], "cooling": null},
+    {"name": "Wall_Door", "center": [0, 1.35, 3.56], "size": [6.0, 2.7, 0.2], "cooling": null},
+    {"name": "Cooling2", "center": [-1.62, 0.65, -2.86], "size": [0.34, 1.3, 0.34], "cooling": 2},
+    {"name": "Cooling5", "center": [1.62, 0.63, -3.24], "size": [0.64, 1.26, 0.5], "cooling": 5},
+    {"name": "Desk", "center": [0, 0.375, -3.12], "size": [2.0, 0.75, 0.75], "cooling": null},
+    {"name": "Workbench", "center": [-2.65, 0.425, -0.8], "size": [0.7, 0.85, 2.37], "cooling": null},
+    {"name": "Shelf", "center": [-2.77, 1, 1.7], "size": [0.46, 2, 1.54], "cooling": null},
+    {"name": "Broom", "center": [-2.04, 0.7, 3.36], "size": [0.16, 1.4, 0.36], "cooling": null},
+    {"name": "Crates", "center": [-2.7, 0.3, 3.05], "size": [0.5, 0.6, 0.6], "cooling": null},
+    {"name": "Tyres", "center": [2.62, 0.4, 0.98], "size": [0.64, 0.8, 0.64], "cooling": null},
+    {"name": "Cartons below the bicycle", "center": [2.7, 0.35, 2.05], "size": [0.56, 0.7, 1.4], "cooling": null},
+    {"name": "Bicycle", "center": [2.87, 1.55, 2.25], "size": [0.26, 0.9, 1.75], "cooling": null},
+    {"name": "Cupboard", "center": [2.77, 0.43, -2.2], "size": [0.45, 0.86, 1.02], "cooling": null},
+    {"name": "Things on the cupboard", "center": [2.8, 1.05, -2.2], "size": [0.36, 0.38, 0.92], "cooling": null},
+    {"name": "Garden tools", "center": [2.93, 1.2, -0.98], "size": [0.16, 1.6, 0.9], "cooling": null},
+    {"name": "Lawn mower", "center": [2.49, 0.27, -0.75], "size": [0.54, 0.54, 1.1], "cooling": null},
+    {"name": "Handle of the lawn mower", "center": [2.43, 0.62, -1.43], "size": [0.46, 0.92, 0.44], "cooling": null},
+    {"name": "Cartons", "center": [2.72, 0.4, 0.3], "size": [0.46, 0.8, 0.56], "cooling": null}
+  ],
+  "wall_materials": {
+    "Wall_Back": {"mask": "mask_back", "surface_size": [6.0, 2.7]},
+    "Wall_Door": {"mask": "mask_door", "surface_size": [6.0, 2.7]},
+    "Wall_Left": {"mask": "mask_left", "surface_size": [7.0, 2.7]},
+    "Wall_Right": {"mask": "mask_right", "surface_size": [7.0, 2.7]},
+    "Floor": {"mask": "mask_floor", "surface_size": [6.0, 7.0]},
+    "Ceiling": {"mask": "mask_ceiling", "surface_size": [6.0, 7.0]}
+  }
+}
