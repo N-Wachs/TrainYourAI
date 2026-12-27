@@ -290,12 +290,12 @@ def obsidra_2(geo):
     r, h, centres = 0.0465, 0.0680, (0.0590, 0.1690)
     outline = [(0.0045, 0.0150), (0.1960, 0.0150), (0.2400, 0.0400), (0.2480, 0.0780), (0.2240, 0.1220), (0.1240, 0.1220), (0.1140, 0.1180), (0.0045, 0.1180)]
     modern_inside(geo, length, edge, [(0.010, 0.1130), (0.1190, 0.2310)], 0.226, 5, "AluminiumBlack", outline=outline)
-    rims = [polygon(z, h, r + 0.0036, 10, 0.2) for z in centres]
+    rims = [polygon(z, h, r + 0.0050, 10) for z in centres]
     down(geo, outline, 0.0315, 0.0333, "ShellObsidianMatt", [circle(r + 0.0012, 40, (z, h)) for z in centres], 0.0005)
     facets(geo, DOWN, outline, 0.0331, (0.0338, 0.0360), ("ShellObsidianMatt", "ShellObsidianLight", "ShellObsidian"), 9, 26, rims, 0.0356, 0.012, 0.045)
     for z in centres:
         funnel(geo, z, h, r, "PlasticBlack", None, 0.0350)
-        down(geo, polygon(z, h, r + 0.0038, 10, 0.2), 0.0330, 0.0358, "AccentViolet", [circle(r + 0.0012, 40, (z, h))], 0.0003, 0)
+        down(geo, polygon(z, h, r + 0.0052, 10), 0.0330, 0.0358, "AccentViolet", [circle(r + 0.0019, 48, (z, h))], 0.0003, 0)
     # Long side: facets around a flat field for the name
     field = [(0.0560, -0.0318), (0.1980, -0.0318), (0.1940, -0.0142), (0.0620, -0.0142)]
     line = [(0.0100, LOW), (0.2180, LOW), (0.2260, -0.0200), (0.2140, 0.0020), (0.1800, 0.0020), (0.1680, -0.0128), (0.0680, -0.0128), (0.0480, 0.0030), (0.0100, 0.0030)]
@@ -455,7 +455,7 @@ def obsidra_3(geo):
     facets(geo, DOWN, outline, 0.0325, (0.0332, 0.0358), ("ShellObsidian", "ShellObsidianLight", "ShellObsidianMatt"), 17, 46, rims, 0.0350, 0.010, 0.035)
     for (z, r), rim in zip(fans, rims):
         funnel(geo, z, h, r, "PlasticBlack", None, 0.0344)
-        down(geo, rim, 0.0325, 0.0357, "GoldTrim", [circle(r + 0.0012, 40, (z, h))], 0.0005)
+        down(geo, rim, 0.0325, 0.0357, "GoldTrim", [circle(r + 0.0019, 48, (z, h))], 0.0005)
     line = [(0.0070, LOW), (0.2760, LOW), (0.2920, -0.0180), (0.2800, 0.0010), (0.2480, TOP), (0.1625, TOP), (0.1625, -0.0130), (0.1375, -0.0130), (0.1375, TOP), (0.0070, TOP)]
     left = [(0.0300, -0.0255), (0.1290, -0.0255), (0.1240, -0.0040), (0.0360, -0.0040)]
     right = [(0.1660, -0.0275), (0.2620, -0.0275), (0.2580, -0.0125), (0.1700, -0.0125)]
