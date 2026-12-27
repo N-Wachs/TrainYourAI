@@ -19,7 +19,7 @@ pages.Hud = () => {
 };
 
 const look = (index, more) => ({ name: "Hud", index, ...more });
-const withJob = job => change(createTwo(), created => { created.machines[1].job = job; if (job.type === "training") { created.run.machineIndex = 1; created.machines[0].job = { type: "free" }; } });
+const withJob = job => change(createTwo(), created => { created.goal = "rate the answers of your model"; created.machines[1].job = job; if (job.type === "training") { created.run.machineIndex = 1; created.machines[0].job = { type: "free" }; } });
 const HUD_STATES = [
   { id: "rsi", name: "RSI", setup: () => use(withJob(rsi(4)), look(1)) },
   { id: "free", name: "Free", setup: () => use(createTwo(), look(1)) },
@@ -27,8 +27,8 @@ const HUD_STATES = [
   { id: "search", name: "Token search", setup: () => use(withJob(search(4, 1, 12, "house", 20)), look(1)) },
   { id: "search-full", name: "Token search paused", setup: () => use(change(withJob(search(4, 2, 12, "house", 20)), created => created.limit = 12), look(1)) },
   { id: "off", name: "Switched off with a job", setup: () => use(change(withJob(rsi(4)), created => created.machines[1].isOn = false), look(1)) },
-  { id: "no-case", name: "No case yet", setup: () => use(change(createTwo(), created => created.machines[1] = machine("pc", 0, 0, 0, 0, undefined, { isOn: false, missing: 8 })), look(1)) },
-  { id: "parts", name: "Parts missing", setup: () => use(change(createTwo(), created => created.machines[1] = machine("pc", 0, 0, 0, 0, undefined, { isOn: false, missing: 3 })), look(1)) },
+  { id: "no-case", name: "No case yet", setup: () => use(change(createTwo(), created => { created.goal = "order a case for PC 2"; created.machines[1] = machine("pc", 0, 0, 0, 0, undefined, { isOn: false, missing: 8 }); }), look(1)) },
+  { id: "parts", name: "Parts missing", setup: () => use(change(createTwo(), created => { created.goal = "install the missing parts of PC 2"; created.machines[1] = machine("pc", 0, 0, 0, 0, undefined, { isOn: false, missing: 3 }); }), look(1)) },
   { id: "server", name: "Server", setup: () => use(createLate(), look(6)) },
   { id: "long", name: "Long names", setup: () => use(change(makeLongNames(createLate()), created => { created.limit = 612; created.tokenizers[0].tokens = created.tokenizers[2].tokens; created.limit = 88; created.machines[6].job.modelId = 11; }), look(6)) },
 ];

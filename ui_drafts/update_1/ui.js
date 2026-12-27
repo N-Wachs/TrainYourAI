@@ -59,7 +59,7 @@ const badge = entry => { const [name, color] = JOBS[getStatus(entry)]; return `<
 const getUsedFocuses = job => state.run ? state.run.focuses.filter(focus => !job.focuses.length || job.focuses.includes(focus)) : [];
 function getFocusText(job) {
   if (!state.run) return "Waits for the next training";
-  if (!getUsedFocuses(job).length) return "Waits, the running model has none of its focuses";
+  if (!getUsedFocuses(job).length) return "Waits for a model with its focuses";
   return `Practises ${job.focus || getUsedFocuses(job)[0]}`;
 }
 const isTokenizerFull = tokenizer => tokenizer.tokens.length >= state.limit;

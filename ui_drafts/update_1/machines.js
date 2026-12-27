@@ -32,7 +32,7 @@ function getCardJob(entry, job, status) {
   if (job.type === "free") return `<span class="what">No job</span><span class="now">${status === "off" ? "Switch it on in the garage" : state.models.length ? "Click to give it one" : "Ready for a training"}</span>`;
   if (job.type === "training") return `<span class="what">${state.run.name}, ${parameters(state.run.parameters)} parameters</span><span class="now">${many(state.run.ratings, "rating")}, AI Index ${state.run.index}</span>${bar(() => state.run.index / 100)}`;
   const entryModel = getModel(job.modelId), name = `${status === "off" ? (job.type === "rsi" ? "RSI: " : "Token search: ") : ""}${entryModel.name}`;
-  if (job.type === "rsi") return `<span class="what">${name}</span><span class="now">${status === "off" ? "Waits until it is switched on" : live(() => getFocusText(job))}</span>${bar(() => status === "off" ? 0 : job.reading / 5, "gold")}`;
+  if (job.type === "rsi") return `<span class="what">${name}</span><span class="now">${status === "off" ? "Waits until it is switched on" : live(() => getFocusText(job))}</span>${bar(() => status === "off" || !getUsedFocuses(job).length ? 0 : job.reading / 5, "gold")}`;
   return `<span class="what">${name}</span><span class="now">${status === "off" ? "Waits until it is switched on" : isSearchPaused(job) ? "Paused, the tokenizer is full" : `${job.found.toLocaleString("en-US")} found, last <q>${job.last}</q>`}</span>${bar(() => status === "off" || isSearchPaused(job) ? 0 : job.seconds / getAttemptSeconds(entryModel, entry), "teal")}`;
 }
 
@@ -67,7 +67,7 @@ function getNewJob(entry) {
   const isPaused = !isRsi && isSearchPaused({ tokenizerId: page.tokenizerId });
   return `<div class="row jobtabs">${button("RSI", "chooseJob", "rsi", isRsi ? "on" : "")}${button("Token search", "chooseJob", "search", isRsi ? "" : "on")}<p class="grow">${JOB_TEXTS[page.job]}</p></div>
     <div class="modelhead"><h2>Model</h2><small>${isRsi ? tipText("finds the best answer", "How often it chooses the best of three answers. Guessing would be 33 %.") : tipText("chance per attempt", "Your biggest model has 80 %, smaller ones less.")}</small><small>fit</small></div>
-    <div class="modellist" data-scroll="models">${models.map(other => { const otherFit = getFit(other.parameters, entry); return `<button class="${other === chosen ? "on" : ""}" data-do="chooseModel" data-argument="${other.id}">${dot(other.kind)}<b>${other.name}</b><span>${parameters(other.parameters)}</span><strong>${percent(isRsi ? getAccuracy(other) : getChance(other))}</strong><em class="${FIT_COLORS[otherFit.status]}">${otherFit.result}</em></button>`; }).join("")}</div>
+    <div class="modellist" data-scroll="models" style="height:${Math.min(state.kinds.length < 4 ? 4 : 3, models.length) * 42 - 4}px">${models.map(other => { const otherFit = getFit(other.parameters, entry); return `<button class="${other === chosen ? "on" : ""}" data-do="chooseModel" data-argument="${other.id}">${dot(other.kind)}<b>${other.name}</b><span>${parameters(other.parameters)}</span><strong>${percent(isRsi ? getAccuracy(other) : getChance(other))}</strong><em class="${FIT_COLORS[otherFit.status]}">${otherFit.result}</em></button>`; }).join("")}</div>
     ${fitLine(chosen.parameters, entry)}
     ${isRsi ? getFocusChoice(page.focuses, "toggleFocus") : getTokenizerChoice(chosen, entry, isPaused)}
     ${isOnly ? `<p class="gold">${getMachineName(entry)} is your only machine. While it has this job, you cannot train on it.</p>` : ""}
@@ -97,7 +97,7 @@ function getRsiJob(entry) {
   const job = entry.job, helper = getModel(job.modelId), accuracy = getAccuracy(helper);
   return `<div class="runner"><h2>${helper.name}</h2><span class="soft">${parameters(helper.parameters)} parameters</span></div>${fitLine(helper.parameters, entry)}
     <div class="facts3"><div><small>${tipText("Finds the best answer", "How often it chooses the best of three answers. Guessing would be 33 %.")}</small><b>${percent(accuracy)}</b></div><div class="two"><small>${state.run ? `Works for ${state.run.name}` : "No training is running"}</small><b>${live(() => getFocusText(job))}</b></div></div>
-    ${bar(() => entry.isOn ? job.reading / 5 : 0, "gold")}
+    ${bar(() => entry.isOn && getUsedFocuses(job).length ? job.reading / 5 : 0, "gold")}
     ${getFocusChoice(job.focuses, "toggleJobFocus")}
     ${button("Stop RSI", "stopJob", "", "start")}`;
 }

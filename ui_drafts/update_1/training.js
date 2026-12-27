@@ -8,7 +8,7 @@ pages.Training = () => state.run ? getRunning() : getPlan();
 function getPlan() {
   const free = entry => getStatus(entry) === "free";
   if (!page.mix) page.mix = [{ id: state.datasets.map(getDataset).filter(dataset => dataset.kind === "general").pop().id, share: 100 }];
-  if (page.machineIndex === undefined || !free(state.machines[page.machineIndex])) page.machineIndex = state.machines.reduce((best, entry, index) => free(entry) && (best < 0 || entry.vram > state.machines[best].vram) ? index : best, -1);
+  if (!state.machines[page.machineIndex] || !free(state.machines[page.machineIndex])) page.machineIndex = state.machines.reduce((best, entry, index) => free(entry) && (best < 0 || entry.vram > state.machines[best].vram) ? index : best, -1);
   page.kind ??= getDataset(page.mix[0].id).kind;
   page.share ??= getShareOf(getMachine() ? getMachine().vram : SMALLEST);
   page.tokenizerId ??= [...state.tokenizers].sort((a, b) => getUses(b).letters - getUses(a).letters)[0].id;
@@ -130,10 +130,10 @@ actions.startTraining = () => {
 
 // ---------- running training ----------
 function getRunning() {
-  const run = state.run, helper = getHelper(), entry = state.machines[run.machineIndex], focus = helper ? helper.job.focus || getUsedFocuses(helper.job)[0] : run.focus;
-  return `<div class="running"><section class="panel rating"><div class="row"><h1>${focus}</h1><p class="grow">${focus === "Grammar" ? TASK.about : ""}</p><p>${run.name} on ${getMachineName(entry)}, ${parameters(run.parameters)} parameters</p></div>
-    <div class="question">${TASK.question}</div><h2>${helper ? `${getModel(helper.job.modelId).name} chooses the best answer` : page.rated === undefined ? "Which answer is the best?" : page.rated === TASK.best ? "Right" : "That was not the best one"}</h2>
-    <div class="answers">${TASK.answers.map((answer, index) => `<button class="${page.rated === undefined ? "" : index === TASK.best ? "best" : index === page.rated ? "wrong" : ""}" data-do="rate" data-argument="${index}">${answer}</button>`).join("")}</div>
+  const run = state.run, helper = getHelper(), entry = state.machines[run.machineIndex], task = run.parameters < 5e4 ? EARLY_TASK : TASK, focus = helper ? helper.job.focus || getUsedFocuses(helper.job)[0] : run.focus;
+  return `<div class="running"><section class="panel rating"><div class="row"><h1>${focus}</h1><p class="grow">${focus === "Grammar" || task === EARLY_TASK ? task.about : ""}</p><p>${run.name} on ${getMachineName(entry)}, ${parameters(run.parameters)} parameters</p></div>
+    <div class="question">${task.question}</div><h2>${helper ? `${getModel(helper.job.modelId).name} chooses the best answer` : page.rated === undefined ? "Which answer is the best?" : page.rated === task.best ? "Right" : "That was not the best one"}</h2>
+    <div class="answers">${task.answers.map((answer, index) => `<button class="${page.rated === undefined ? "" : index === task.best ? "best" : index === page.rated ? "wrong" : ""}" data-do="rate" data-argument="${index}">${answer}</button>`).join("")}</div>
     <p style="margin-top:20px">${helper ? "You can still rate yourself, your click counts first." : page.rated === undefined ? "" : button("Next task", "nextTask", "", "main")}</p></section>
     <section class="panel tests"><div class="row"><small>${tipText("AI Index", "Sums up what a model can do. The same scale for all models.")}</small><span class="index">${run.index ? run.index.toFixed(1) : "?"}</span><small class="grow" style="text-align:right">last test ${run.lastIndex || "none"}<br>${many(run.ratings, "rating")}</small></div>
     ${getTests(run)}<p class="note">${run.testLeft > 0 ? "The training pauses while the model answers the tests." : run.ratings < 5 ? "Rate some answers, then test how good the model is." : `${(run.index - run.lastIndex).toFixed(1)} points better than in the last test.`}</p>

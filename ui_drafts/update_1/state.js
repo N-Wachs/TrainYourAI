@@ -34,8 +34,8 @@ const machine = (form, vram, ram, watts, provides, job = { type: "free" }, more 
 const rsi = (modelId, focuses = []) => ({ type: "rsi", modelId, focuses, focus: null, reading: 1.1 });
 const search = (modelId, tokenizerId, found, last, attempts) => ({ type: "search", modelId, tokenizerId, found, last, attempts, seconds: 8.4 });
 
-const PC_PARTS = [["Case", "Boxwood Tower"], ["Motherboard", "Baseline Duo"], ["CPU", "Quillon C8"], ["CPU cooler", "Zephyrine Wind"], ["RAM", "Hippocamp R7"], ["SSD", "Hoardr S7"], ["Power supply", "Steadfast 900 W"]];
-const SERVER_PARTS = [["Chassis", "Boxwood Rack 4U"], ["Board", "Motherlode Octo"], ["CPU", "Corvex E64"], ["Fan wall", "Brrr Gale"], ["RAM", "Memento E12"], ["Storage", "Attik E12"], ["Power supply", "Ohmage 9,000 W"]];
+const PC_PARTS = [["Case", "Boxwood Tower"], ["Motherboard", "Baseline Duo"], ["CPU", "Quillon C8"], ["CPU cooler", "Zephyrine Wind"], ["RAM", "Hippocamp R6"], ["SSD", "Hoardr S6"], ["Power supply", "Steadfast 900 W"]];
+const SERVER_PARTS = [["Chassis", "Boxwood Rack 2U"], ["Board", "Motherlode Octo"], ["CPU", "Corvex E64"], ["Fan wall", "Brrr Gale"], ["RAM", "Memento E12"], ["Storage", "Attik E12"], ["Power supply", "Ohmage 9,000 W"]];
 
 function createRun(kind, parameters, machineIndex, more = {}) {
   return { name: "General 7", kind, parameters, machineIndex, ratings: 37, focus: "Grammar", index: 31.4, lastIndex: 28.9, testLeft: 0, ...more,
@@ -45,7 +45,7 @@ function createRun(kind, parameters, machineIndex, more = {}) {
 /** The first hours: one old PC. */
 function createEarly() {
   return {
-    money: 85, income: 0.42, best: 0, watts: 80, fuse: 150, temperature: 26, goal: "train your first model", limit: 10, storageFree: 60 * MB, garage: 0, fuseLevel: 1, coolingLevel: 1,
+    money: 85, income: 0.42, best: 0, watts: 80, fuse: 150, temperature: 26, goal: "train your first model", limit: 10, storageFree: 60 * MB, garage: 0, fuseLevel: 0, coolingLevel: 0,
     machines: [machine("pc", 10 * MB, 10 * MB, 80, 150, undefined, { parts: Object.fromEntries([["Case", "Boxwood Mini"], ["Motherboard", "Motherlode Uno"], ["CPU", "Corvex C2"], ["CPU cooler", "Brrr Breeze"], ["RAM", "Memento R1"], ["SSD", "Attik S1"], ["Power supply", "Ohmage 150 W"]]), cards: ["Voltara V1"] })],
     models: [], run: null, kinds: ["general"], datasets: ["Old Shopping Lists", "Children's Books"],
     tokenizers: [{ id: 1, name: "Tokenizer 1", datasets: ["Old Shopping Lists"], tokens: ["th", "he", "in", "an", "er", "the"] }],
@@ -58,7 +58,7 @@ function createTwo() {
   return {
     money: 18240, income: 31.5, best: 1.1e7, watts: 655, fuse: 1000, temperature: 24, goal: "give PC 2 a job", limit: 74, storageFree: 44 * GB, garage: 0, fuseLevel: 2, coolingLevel: 2,
     machines: [
-      machine("pc", 16 * GB, 8 * GB, 420, 900, { type: "training" }, { parts, cards: ["Voltara V7", "Pyrrhon Ember 5"] }),
+      machine("pc", 16 * GB, 8 * GB, 420, 900, { type: "training" }, { parts, cards: ["Voltara V6", "Pyrrhon Ember 6"] }),
       machine("pc", 6 * GB, 4 * GB, 235, 400, undefined, { parts, cards: ["Boreon Frost 6", null] }),
     ],
     models: [model(4, "General 4", "general", 5.2e6, 0.86), model(5, "General 5", "general", 8e6, 0.81), model(6, "General 6", "general", 1.6e7, 0.78), model(2, "General 2", "general", 4.2e5, 0.9)],
@@ -73,10 +73,10 @@ function createTwo() {
 
 /** Hours later: 4 PCs and 4 servers. */
 function createLate() {
-  const pc = Object.fromEntries(PC_PARTS), server = Object.fromEntries(SERVER_PARTS);
+  const pc = Object.fromEntries(PC_PARTS.map(([kind, name]) => [kind, name.replace(/([RS])6$/, (_, letter) => letter + "12")])), server = Object.fromEntries(SERVER_PARTS);
   const v = "Voltara A12", p = "Pyrrhon Ember A12", b = "Boreon Frost A12", k = "Kestrel K11";
   return {
-    money: 48.6e6, income: 9130, best: 3e11, watts: 21840, fuse: 40000, temperature: 27, goal: "train a Medicine model with 400B parameters", limit: 1000, storageFree: 640 * TB, garage: 2, fuseLevel: 7, coolingLevel: 6,
+    money: 48.6e6, income: 9130, best: 3e11, watts: 21840, fuse: 37000, temperature: 27, goal: "train a Medicine model with 400B parameters", limit: 1000, storageFree: 640 * TB, garage: 2, fuseLevel: 6, coolingLevel: 6,
     machines: [
       machine("pc", 82.5 * TB, 20.6 * TB, 2240, 2500, { ...rsi(11), focus: "Grammar" }, { parts: pc, cards: ["Voltara V12", "Voltara V12", "Pyrrhon Ember 12", "Boreon Frost 12"] }),
       machine("pc", 22 * TB, 5.5 * TB, 810, 900, undefined, { parts: pc, cards: ["Voltara V11", "Kestrel K11"] }),
@@ -109,14 +109,16 @@ function makeAllBusy(state) {
 function makeLongNames(state) {
   state.models[0].name = "Multilingual 1,024";
   state.models[1].name = "Storyteller 1,023";
+  state.models[3].name = "Storyteller 1,022";
   state.run.name = "Multilingual 1,025";
   state.tokenizers[0].name = "Tokenizer 12";
   state.tokenizers[0].datasets = ["Licensed Call Recordings, volume 2", "Collected World Literature", "Anonymous Patient Records", "University Textbooks, volume 2"];
-  state.machines[1].job = search(11, 1, 4096, "straightforward", 5120);
+  state.machines[1].job = search(9, 1, 4096, "straightforward", 5120);
   return state;
 }
 
 const TASK = { about: "Correct sentences", question: "What does the cat do in the morning?", answers: ["She sit on my head in the morning and want her breakfast. After this she sleep at the keyboard.", "She sits on my head and wants her breakfast. Then she sleeps on the keyboard.", "Sits my head on she and breakfast wants. Keyboard the sleeps on then she."], best: 1 };
+const EARLY_TASK = { about: "Only real letters, no symbols", question: "Say something", answers: ["br#dla m%o te;ri", "bredla mo teri", "b7#:%?+ 0&;4 t#"], best: 1 };
 const TESTS = { early: ["Letter Soup", "Syllable Check", "Real Words", "Full Sentences"], late: ["Real Words", "Full Sentences", "Small Talk", "GSM8K", "Terminal-Bench", "FrontierCode"] };
 
 // ---------- shop. The new brands and all numbers are examples until package A is merged ----------
