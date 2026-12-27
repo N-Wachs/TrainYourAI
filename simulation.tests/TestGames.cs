@@ -80,6 +80,45 @@ public static class TestGames
         }
     }
 
+    /// <summary>Adds a complete machine that runs, with the same tier of memory in all its slots.</summary>
+    public static Pc AddMachine(Game game, int gpuTier, int gpus = 1, string form = PartForms.Pc, int ramTier = 0)
+    {
+        Pc pc = form == PartForms.Server ? Pc.CreateServer() : new Pc();
+        foreach (string kind in PartKinds.All.Where(kind => kind != PartKinds.Gpu))
+        {
+            int best = Data.GetKind(kind, form).Tiers.Count - 1;
+            pc.Parts[kind] = new PartId(kind, kind is PartKinds.Ram or PartKinds.Ssd ? ramTier : best, 0, form);
+        }
+
+        for (int slot = 0; slot < gpus; slot++)
+        {
+            pc.Gpus[slot] = new PartId(PartKinds.Gpu, gpuTier, 0, form);
+        }
+
+        game.State.Pcs.Add(pc);
+        game.State.FuseLevel = Math.Max(game.State.FuseLevel, 6);
+        game.State.CoolingLevel = Math.Max(game.State.CoolingLevel, 6);
+        Assert.True(game.SwitchPc(pc, true));
+        return pc;
+    }
+
+    public static void Wait(Game game, double seconds)
+    {
+        for (double passed = 0; passed < seconds; passed += 0.1)
+        {
+            game.Step(0.1);
+        }
+    }
+
+    /// <summary>Trains a good model and keeps it.</summary>
+    public static AiModel Train(Game game, double parameters)
+    {
+        Start(game, parameters);
+        Rate(game, 15, 1, new Random(3));
+        game.FinishTraining();
+        return game.KeepModel()!;
+    }
+
     public static void InstallAll(Game game, Pc pc)
     {
         bool wasOn = pc.IsOn;

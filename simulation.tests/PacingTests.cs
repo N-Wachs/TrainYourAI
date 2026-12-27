@@ -56,7 +56,7 @@ public class PacingTests(ITestOutputHelper output)
 
             if (game.State.BestParameters >= nextMilestone)
             {
-                output.WriteLine($"{style.Name}: {nextMilestone:0e0} after {now / 60:0} min, ${game.Income:0.#}/s, {game.State.Pcs.Count} PCs, {game.State.Releases.Count} kinds, tokens {game.TokenLimit}");
+                output.WriteLine($"{style.Name}: {nextMilestone:0e0} after {now / 60:0} min, ${game.Income:0.#}/s, {game.Garage.Name}, {game.State.Pcs.Count} machines, {game.UsedWatts:0} W, {game.State.Releases.Count} kinds, tokens {game.TokenLimit}");
                 nextMilestone *= 10;
             }
 
@@ -133,7 +133,7 @@ public class PacingTests(ITestOutputHelper output)
     private static void StartBest(Game game, Style style, Random random)
     {
         // The kind whose income suffers most from its age. A clearly bigger general model always goes first.
-        double fullSpeed = game.GetVram(game.RunningPcs);
+        double fullSpeed = game.BestVram;
         var plans = new List<(Dictionary<string, double> Mix, double Size, double Gain)>();
         Dataset general = game.State.DatasetIds.Select(game.Data.GetDataset).Where(d => d.Kind == "general").MaxBy(d => d.Supports)!;
         foreach (ModelKind kind in game.Data.Balance.Kinds)
@@ -194,7 +194,10 @@ public class PacingTests(ITestOutputHelper output)
         }
     }
 
-    /// <summary>Always saves for the thing that holds the next bigger model back, and buys specialised texts in between.</summary>
+    /// <summary>
+    /// Always saves for the thing that holds the next bigger model back, and buys specialised texts in between.
+    /// All good parts go into one machine: first the PC at the desk, later the first server.
+    /// </summary>
     private static void Shop(Game game)
     {
         if (game.State.Orders.Count > 0 || game.State.Package.Count > 0)
@@ -203,8 +206,13 @@ public class PacingTests(ITestOutputHelper output)
         }
 
         GameState state = game.State;
-        double vram = game.GetVram(state.Pcs);
-        double nextWatts = state.Pcs.Sum(game.GetPcWatts) * 1.25 + 60;
+        Pc main = GetMain(game);
+        double vram = game.BestVram;
+        PartId better = new(PartKinds.Gpu, 0, 0, main.Form);
+        better = better with { Tier = Math.Min(game.GetHighestTier(PartKinds.Gpu, main.Form), main.Gpus.Max(gpu => gpu?.Tier ?? -1) + 1) };
+        // A new server gets its first cards right after its place.
+        double extra = Math.Max(60, game.Parts.Get(better).Watts);
+        double nextWatts = state.Pcs.Sum(game.GetPcWatts) + extra * 1.3;
         if (nextWatts > game.FuseWatts && game.NextFuse != null)
         {
             game.BuyFuse();
@@ -221,32 +229,36 @@ public class PacingTests(ITestOutputHelper output)
         if (unfinished != null)
         {
             string missing = unfinished.MissingKinds.First();
-            int tier = missing == PartKinds.Gpu ? Math.Max(0, BestGpu(game) - 1) : missing is PartKinds.Ssd or PartKinds.Ram ? Math.Max(0, BestGpu(game) - 2) : missing == PartKinds.Psu ? 1 : 0;
-            game.Buy(new PartId(missing, tier, 0));
+            // Two cards of this tier already hold more than the PC.
+            int tier = missing != PartKinds.Gpu ? missing == PartKinds.Board ? 1 : 0 : Enumerable.Range(0, game.GetHighestTier(PartKinds.Gpu, unfinished.Form) + 1)
+                .Append(int.MaxValue).First(t => t == int.MaxValue || game.Parts.Get(new PartId(PartKinds.Gpu, t, 0, unfinished.Form)).Memory * 2 > vram);
+            game.Buy(new PartId(missing, Math.Min(tier, game.GetHighestTier(missing, unfinished.Form)), 0, unfinished.Form));
             return;
         }
 
-        if (game.CanBuyPlace && state.Money > game.NextPlace!.Price * 1.5)
+        if (game.GetGarageProblem() == null && state.Money > game.NextGarage!.Price * 1.2)
         {
-            game.BuyPlace();
+            game.BuyGarage();
             return;
         }
 
-        foreach (Pc pc in state.Pcs)
+        if (main.Form == PartForms.Pc && game.CanBuyServerPlace && state.Money > game.NextServerPlace!.Price * 3)
         {
-            PartInfo psu = game.Parts.Get(pc.Parts[PartKinds.Psu]);
-            if (game.GetPcWatts(pc) + 90 > psu.Provides && pc.Parts[PartKinds.Psu].Tier < 3)
-            {
-                game.Buy(new PartId(PartKinds.Psu, pc.Parts[PartKinds.Psu].Tier + 1, 0));
-                return;
-            }
+            game.BuyServerPlace();
+            return;
+        }
+
+        PartId psu = main.Parts[PartKinds.Psu];
+        if (game.GetPcWatts(main) + extra > game.Parts.Get(psu).Provides && psu.Tier < game.GetHighestTier(PartKinds.Psu, main.Form))
+        {
+            game.Buy(psu with { Tier = psu.Tier + 1 });
+            return;
         }
 
         double data = game.GetBestDataLimit();
         if (game.StorageTotal < 3.2 * Math.Min(vram, data))
         {
-            Pc weakest = state.Pcs.MinBy(pc => pc.Parts[PartKinds.Ssd].Tier)!;
-            game.Buy(new PartId(PartKinds.Ssd, Math.Min(game.GetHighestTier(PartKinds.Ssd), weakest.Parts[PartKinds.Ssd].Tier + 1), 0));
+            game.Buy(new PartId(PartKinds.Ssd, Math.Min(game.GetHighestTier(PartKinds.Ssd, main.Form), main.Parts[PartKinds.Ssd].Tier + 1), 0, main.Form));
             return;
         }
 
@@ -271,19 +283,19 @@ public class PacingTests(ITestOutputHelper output)
             return;
         }
 
-        Pc target = state.Pcs.MinBy(pc => pc.Gpus.OfType<PartId>().Min(gpu => gpu.Tier))!;
-        int newTier = Math.Min(game.GetHighestTier(PartKinds.Gpu), target.Gpus.OfType<PartId>().Min(gpu => gpu.Tier) + 1);
-        PartInfo card = game.Parts.Get(new PartId(PartKinds.Gpu, newTier, 0));
+        Pc target = main;
+        int newTier = Math.Min(game.GetHighestTier(PartKinds.Gpu, main.Form), target.Gpus.OfType<PartId>().Min(gpu => gpu.Tier) + 1);
+        PartInfo card = game.Parts.Get(new PartId(PartKinds.Gpu, newTier, 0, main.Form));
         PartId board = target.Parts[PartKinds.Board];
-        if (board.Tier < 3 && game.Parts.Get(new PartId(PartKinds.Board, board.Tier + 1, 0)).Price < card.Price * 0.5)
+        if (board.Tier < 3 && game.Parts.Get(board with { Tier = board.Tier + 1 }).Price < card.Price * 0.5)
         {
-            if (game.Parts.Get(target.Parts[PartKinds.Case]).Fits < board.Tier + 2)
+            if (game.Parts.Get(target.Parts[PartKinds.Case]).Fits < game.Parts.Get(board with { Tier = board.Tier + 1 }).Slots)
             {
-                game.Buy(new PartId(PartKinds.Case, 1, 0));
+                game.Buy(new PartId(PartKinds.Case, 1, 0, main.Form));
                 return;
             }
 
-            game.Buy(new PartId(PartKinds.Board, board.Tier + 1, 0));
+            game.Buy(board with { Tier = board.Tier + 1 });
             return;
         }
 
@@ -293,14 +305,14 @@ public class PacingTests(ITestOutputHelper output)
         }
     }
 
-    private static int BestGpu(Game game) => game.State.Pcs.SelectMany(pc => pc.Gpus).OfType<PartId>().Max(gpu => gpu.Tier);
+    /// <summary>The machine that trains and gets all new parts. A server takes over as soon as it is complete.</summary>
+    private static Pc GetMain(Game game) => game.State.Pcs.Find(pc => pc.Form == PartForms.Server && pc.IsComplete) ?? game.State.Pcs[0];
 
     private static void InstallWhereNeeded(Game game)
     {
         foreach (PartId part in game.State.Inventory.ToArray())
         {
-            Pc pc = game.State.Pcs.FirstOrDefault(p => !p.IsComplete && p.MissingKinds.Contains(part.Kind))
-                ?? game.State.Pcs.MinBy(p => part.Kind == PartKinds.Gpu ? p.Gpus.Take(game.CountGpuSlots(p)).Min(g => g?.Tier ?? -1) : p.Parts[part.Kind].Tier)!;
+            Pc pc = game.State.Pcs.Find(p => p.Form == part.Form)!;
             bool isUpgrade = part.Kind == PartKinds.Gpu ? pc.Gpus.Take(game.CountGpuSlots(pc)).Min(g => g?.Tier ?? -1) < part.Tier || !pc.IsComplete
                 : !pc.Parts.TryGetValue(part.Kind, out PartId? old) || old.Tier < part.Tier;
             if (isUpgrade)

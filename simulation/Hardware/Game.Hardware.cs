@@ -409,7 +409,8 @@ public sealed partial class Game
     /// <summary>What a full machine needs with GPUs of this tier and the hungriest brands.</summary>
     private double GetMostWatts(int gpuTier, string form)
     {
-        double GetWatts(string kind, int tier) => Parts.Get(new PartId(kind, tier, 0, form)).Watts * Data.GetKind(kind, form).Brands.Max(brand => brand.Watts);
+        double GetWatts(string kind, int tier) =>
+            Enumerable.Range(0, Data.GetKind(kind, form).Brands.Count).Max(brand => Parts.Get(new PartId(kind, tier, brand, form)).Watts);
         int slots = Data.GetKind(PartKinds.Board, form).Tiers.Max(board => board.Slots);
         return slots * GetWatts(PartKinds.Gpu, gpuTier) + GetWatts(PartKinds.Cpu, Data.GetKind(PartKinds.Cpu, form).Tiers.Count - 1);
     }
