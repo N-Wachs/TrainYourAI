@@ -14,6 +14,12 @@ public sealed class Speech
     private static readonly string[] Syllables =
         ["the", "ing", "er", "ro", "stro", "wan", "ea", "ts", "bre", "ad", "co", "ld", "mo", "on", "la", "mp", "ki", "ch", "en", "is", "ba", "lu", "ter", "ma", "ni"];
 
+    private static readonly string[] Beginnings =
+        ["bl", "br", "ch", "cl", "cr", "dr", "fl", "fr", "gl", "gr", "kn", "pl", "pr", "sc", "sh", "sk", "sl", "sm", "sn", "sp", "st", "sw", "th", "tr", "tw", "wh", "wr"];
+
+    private static readonly string[] Ends =
+        ["ch", "ck", "ct", "ff", "ft", "gh", "ld", "lf", "lk", "ll", "lp", "lt", "mp", "nd", "ng", "nk", "ns", "nt", "pt", "rd", "rk", "rm", "rn", "rs", "rt", "sh", "sk", "sp", "ss", "st", "th", "ts"];
+
     private readonly string[] _words;
     private readonly Dictionary<string, List<string>> _following = [];
     private readonly Dictionary<(string, string), List<string>> _followingTwo = [];
@@ -46,19 +52,72 @@ public sealed class Speech
         return 1;
     }
 
-    public static string CreateNoise(Random random, int length, double symbolShare)
+    /// <param name="tokens">Tokens of a tokenizer. With them the noise consists of random tokens, like that of a real model.</param>
+    public static string CreateNoise(Random random, int length, double symbolShare, IReadOnlyList<string>? tokens = null)
     {
-        return string.Concat(Enumerable.Range(0, length).Select(_ =>
-            random.NextDouble() < symbolShare ? Symbols[random.Next(Symbols.Length)] : Letters[random.Next(Letters.Length)]));
+        string text = "";
+        while (text.Length < length)
+        {
+            bool isSymbol = random.NextDouble() < symbolShare;
+            string? token = isSymbol || tokens is not { Count: > 0 } || random.Next(3) == 0 ? null : tokens[random.Next(tokens.Count)];
+            text += token ?? (isSymbol ? Symbols[random.Next(Symbols.Length)] : Letters[random.Next(Letters.Length)]).ToString();
+        }
+
+        return text;
     }
 
-    public static string CreateSyllableWord(Random random, int syllables)
+    /// <param name="tokens">Tokens of a tokenizer. Those that can be pronounced are used as well.</param>
+    public static string CreateSyllableWord(Random random, int syllables, IReadOnlyList<string>? tokens = null)
     {
-        return string.Concat(Enumerable.Range(0, syllables).Select(_ => Syllables[random.Next(Syllables.Length)]));
+        string word = "";
+        for (int number = 0; number < syllables; number++)
+        {
+            string syllable = Syllables[random.Next(Syllables.Length)];
+            for (int attempt = 0; attempt < 5 && tokens is { Count: > 0 }; attempt++)
+            {
+                string token = tokens[random.Next(tokens.Count)];
+                if (token.Length is > 1 and < 7 && CanBePronounced(word + token))
+                {
+                    syllable = token;
+                    break;
+                }
+            }
+
+            word += syllable;
+        }
+
+        return word;
     }
 
-    public string Say(double stage, int length, Random random)
+    public static bool IsVowel(char letter) => "aeiouyAEIOUY".Contains(letter);
+
+    public static int GetLongestConsonants(string word)
     {
+        int longest = 0;
+        int now = 0;
+        foreach (char letter in word)
+        {
+            now = char.IsAsciiLetter(letter) && !IsVowel(letter) ? now + 1 : 0;
+            longest = Math.Max(longest, now);
+        }
+
+        return longest;
+    }
+
+    /// <summary>Only letters, at least one vowel, no long groups of consonants or vowels, and a usual beginning and end.</summary>
+    public static bool CanBePronounced(string word)
+    {
+        int first = word.TakeWhile(letter => !IsVowel(letter)).Count();
+        int last = word.Reverse().TakeWhile(letter => !IsVowel(letter)).Count();
+        return word.All(char.IsAsciiLetterLower) && first < word.Length && GetLongestConsonants(word) <= 2
+            && (first < 2 || Beginnings.Contains(word[..first])) && (last < 2 || Ends.Contains(word[^last..]))
+            && !Enumerable.Range(0, Math.Max(0, word.Length - 2)).Any(start => word.Skip(start).Take(3).All(IsVowel));
+    }
+
+    /// <param name="tokens">Tokens of the model that speaks. Small models then say random tokens instead of random letters.</param>
+    public string Say(double stage, int length, Random random, IReadOnlyList<string>? tokens = null)
+    {
+        string[] known = [.. (tokens ?? []).Where(token => token.All(char.IsAsciiLetterLower))];
         var words = new List<string>();
         string previous = ".";
         string beforePrevious = "";
@@ -68,8 +127,8 @@ public sealed class Speech
             int now = Math.Min(4, (int)stage + (random.NextDouble() < stage % 1 * 0.6 ? 1 : 0));
             string word = now switch
             {
-                1 => CreateNoise(random, 2 + random.Next(5), 0.35),
-                2 => CreateSyllableWord(random, 1 + random.Next(2)),
+                1 => CreateNoise(random, 2 + random.Next(5), 0.35, known),
+                2 => CreateSyllableWord(random, 1 + random.Next(2), known),
                 3 => Pick(random, random.NextDouble() < 0.35 ? _following.GetValueOrDefault(previous) : null),
                 _ => Pick(random, _followingTwo.GetValueOrDefault((beforePrevious, previous)) ?? _following.GetValueOrDefault(previous)),
             };

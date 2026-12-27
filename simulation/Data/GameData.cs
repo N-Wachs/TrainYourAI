@@ -136,15 +136,17 @@ public sealed class GameData
         const int lineLetters = 60;
         string[] special = [.. balance.Kinds.SelectMany(kind => kind.Focuses)];
         string[] generalGroups = [.. balance.Datasets.Where(dataset => dataset.Kind == "general").Select(dataset => dataset.TextGroup).Distinct()];
-        var generalAnswers = items.Where(entry => !special.Contains(entry.Key)).OrderBy(entry => entry.Key, StringComparer.Ordinal)
-            .SelectMany(entry => entry.Value).Select(item => item.Good).ToList();
+        var generalItems = items.Where(entry => !special.Contains(entry.Key)).OrderBy(entry => entry.Key, StringComparer.Ordinal)
+            .SelectMany(entry => entry.Value).ToList();
         foreach ((string group, List<string> lines) in texts)
         {
             int index = Array.IndexOf(generalGroups, group);
-            IEnumerable<string> answers = index >= 0
-                ? generalAnswers.Where((_, number) => number % generalGroups.Length == index)
+            // Wrong answers as well, otherwise long tokens would only occur in the good ones and give them away.
+            IEnumerable<string> answers = (index >= 0
+                ? generalItems.Where((_, number) => number % generalGroups.Length == index)
                 : balance.Kinds.Where(kind => kind.Id == group).SelectMany(kind => kind.Focuses)
-                    .SelectMany(focus => items.GetValueOrDefault(focus, [])).Select(item => item.Good);
+                    .SelectMany(focus => items.GetValueOrDefault(focus, [])))
+                .SelectMany(item => new[] { item.Good, item.Medium, item.Bad });
             foreach (string answer in answers.ToArray())
             {
                 string line = "";
