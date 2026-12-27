@@ -1,0 +1,149 @@
+{
+  "id": "style",
+  "items": [
+    {
+      "prompt": "Describe a rainy street like in a crime novel.",
+      "good": "The rain had been falling since midnight, and the street shone like a wet knife. A single lamp flickered in front of the closed bar. Somewhere a car door slammed. The man in the grey coat did not turn around. He knew that the steps behind him had stopped when he did.",
+      "medium": "The rain is falling on the street, and all the little puddles are happy! Splish, splash, says the yellow boot. A nice man in a grey coat waves at the lamp, and the lamp waves back. Then the sun comes out, everybody gets an ice cream, and they all sing a song about ducks.",
+      "bad": "The rain was made of trousers, and the street had to iron them all. A lamp ate the bar and burped in green. The man in the grey coat was in fact four pigeons with a mortgage. Behind him the steps were playing cards."
+    },
+    {
+      "prompt": "Tell a bedtime story about a hedgehog.",
+      "good": "Once there was a little hedgehog who could not fall asleep. He counted the stars, but he only got as far as seven. So his mother covered him with a big soft leaf and hummed a quiet song. The wind hummed along. And before the song was over, the little hedgehog was asleep.",
+      "medium": "The hedgehog had not slept for three days. He knew that they would come for him tonight. Outside something scratched at the leaves, slowly and patiently. He held his breath. The light went out.",
+      "bad": "Once there was a little hedgehog who was plugged in the wrong way round. The stars were counted by an angry sofa. His mother was a staircase and only hummed on the third floor. Then the leaf bought a drum kit and played until the moon called the police. Good night, said the tax office, and it exploded."
+    },
+    {
+      "prompt": "Write one verse of a poem about autumn.",
+      "good": "The leaves are turning red and gold, / the evenings smell of smoke and rain. / The swallows know that it gets cold / and leave, but they will come again. / The old tree lets its last leaf go, / it knows the coat that waits is snow. / And I stay at the window long / and listen to the blackbird's song.",
+      "medium": "Autumn is one of the four seasons of the year. In the northern half of the world it begins in September. The days get shorter, and it gets colder. Many trees lose their leaves, because they save water that way. Some birds fly south. The average temperature falls by several degrees every month.",
+      "bad": "Autumn, autumn, four wet cheese, / the ladder has a cold in the knees. / A swallow swallowed a swallowed car, / and nobody knows how loud plums are. / Leaf, said the leaf to the leaf of the leaf, / and then it hailed Tuesdays made of beef. / My window coughs, my coat is a bee, / so please put the forest back into the tea."
+    },
+    {
+      "prompt": "Describe a sandwich like an advertisement.",
+      "good": "Fresh bread, still warm from the oven. Crisp salad, ripe tomatoes and cheese that melts at the first bite. This is not just lunch, this is the best part of your day. Made by hand every morning, ready when you are. Come in, take one, and try to eat it slowly. We bet that you can't.",
+      "medium": "It is two slices of bread with something in between. The cheese is all right, the salad was fresh this morning. It costs more than it should. There are better ones across the street, to be honest. If you are hungry, it will do. Please do not expect too much, we did not either. The bread is a bit dry.",
+      "bad": "This sandwich knows your address! Bread on the outside, a small thunderstorm on the inside. Now with 40 percent more elbow. It sings when you cut it, and it never forgives. Put one under your pillow and wake up as a tractor. Buy two and get a horse, whether you want to or not."
+    },
+    {
+      "prompt": "Tell the news about an escaped cow.",
+      "good": "A cow escaped from a farm near Millbrook on Tuesday morning. According to the police, she walked along the main road for about two hours. Nobody was hurt. The traffic had to stop for twenty minutes. A farmer finally led the animal back with a bucket of apples. The fence has been repaired since.",
+      "medium": "Oh, you should have seen her, my sweet Berta! My heart was beating like mad when she looked at me with those brown eyes. I love her so much, and I cried for an hour. Dear diary, will she ever come back to me? I am sending her a thousand kisses and a poem. The police do not understand our love at all.",
+      "bad": "A road escaped from a cow on Tuesday morning. According to the milk, it was the fault of the moon. Four policemen were milked and gave a statement. The apples were not hungry and turned back. An expert explained that a fence is only a very long chair. We now go over to the weather, who is crying again."
+    },
+    {
+      "prompt": "Write the beginning of a fairy tale.",
+      "good": "Once upon a time, behind the seven hills, there lived a miller who had three daughters. The youngest one could talk to the birds, but she had never told anyone. One cold morning a raven sat down on the window sill. He had a golden ring in his beak, and he bowed to her.",
+      "medium": "The meeting began at nine. Present were the miller and his three daughters. Item one was the raven, item two the ring. The youngest daughter asked for more time to check the figures. A decision was put off until the next quarter.",
+      "bad": "Once upon a time, behind the seven refrigerators, there lived a time. It had three millers and used them as candles. The youngest one could talk to gravel, but the gravel never called back. One cold morning a ring sat down with a golden raven on its finger."
+    },
+    {
+      "prompt": "Describe a football match like an excited reporter.",
+      "good": "Ninety minutes gone, still one all, and here comes Santos! He goes past one, past two, he looks up, he shoots! Off the post! No, wait, it's in! The ball is in the net! The whole stadium is on its feet! What a finish, what a night! Nobody here is going to bed before sunrise!",
+      "medium": "Some people were running after a ball for a rather long time. One of them kicked it into a net, which seems to be allowed. I looked at my notes. The grass was green and quite short. There was a bit of noise afterwards. Then everybody went home, and I had a cup of tea.",
+      "bad": "And here comes the goalkeeper, he is grating the ball! He goes past a wardrobe, past two, he looks up a word in the dictionary! The referee is on fire, but only on the left! Foul by the moon! The stadium stands up and leaves the city, what a pudding! It is now eleven to Thursday, and the grass has scored!"
+    },
+    {
+      "prompt": "Say \"I am hungry\" like a polite butler.",
+      "good": "If I may be so bold, sir, it has been quite some time since breakfast. The kitchen informs me that a small roast could be ready at one. I would not object to a modest plate myself, once you have been served, of course. Shall I set the table in the garden or in the blue room today?",
+      "medium": "Yo, I'm starving, dude! Got any grub? I could eat a whole cow right now, no kidding. Move over and give me those chips. The kitchen is totally empty, what a joke of a house. If there's no pizza in five minutes, I'm out of here.",
+      "bad": "If I may be so fried, sir, my stomach has been elected mayor. It has invited the kitchen to a duel with wet feathers. The roast is reading the newspaper and does not wish to be disturbed. Shall I iron the soup, or would you like to wear it as it is?"
+    },
+    {
+      "prompt": "Write a diary entry about a boring day.",
+      "good": "Dear diary, nothing happened today. It rained, so I stayed at home and sorted my socks. For lunch there was soup, the same one as yesterday. Around three a fly came to visit, and that was the best part. I tried to teach it to sit. Now it is nine, and I am already in bed. Maybe tomorrow.",
+      "medium": "The hero raised his sword, and the mountain trembled! A thousand enemies stormed out of the dark valley, but he only laughed. Fire fell from the sky. With one single blow he split the gate of the fortress. The people cheered his name for three days. No day had ever been as great as this one!",
+      "bad": "Dear dairy, today I was sorted by my socks. They put me between the grey ones and the ones that bite. The soup rained, and yesterday was served with a lemon. A fly taught me to sit, and I got a biscuit for it. At nine the bed went to me."
+    },
+    {
+      "prompt": "Describe a storm at sea in a dramatic way.",
+      "good": "The waves rose like black walls, higher than the mast. The wind tore the words from their lips. Again and again the ship fell into the deep, and each time it seemed to be the last. Then lightning split the sky, and for one heartbeat they all saw it: the rocks, right in front of them.",
+      "medium": "It was a bit windy, and the water moved up and down. The ship moved too. Some people did not feel like eating. Around four there was a flash and then a noise. The captain said that this was normal. There were also some rocks, but they are marked on the map. Later it got better. The soup was fine.",
+      "bad": "The waves were wearing hats, and each hat had a smaller sea in it. The wind had lost its glasses and blew into the wrong ship. The mast was a very long uncle and complained about his back. Lightning split a banana, and everyone got half. Then the rocks were served with butter, and the storm paid the bill in shells."
+    },
+    {
+      "prompt": "Explain rain to a small child.",
+      "good": "Do you see the clouds up there? They are made of lots and lots of tiny drops of water. When the drops hold hands, they get bigger and heavier. At some point the cloud can't carry them any more, and then they fall down to us. Plip, plop! And the flowers get something to drink.",
+      "medium": "Precipitation forms when water vapour condenses on aerosol particles. By coalescence the droplets reach a radius at which their terminal velocity exceeds the updraught. The intensity is given in millimetres per hour. For convective systems, the vertical profile of the humidity is of great importance, as you know.",
+      "bad": "Do you see the clouds up there? They are the sheep of the electricity company, and someone wrings them out. The water comes from a big nose with a diploma. If you get wet, you become a sponge and have to live under the sink. Plip, plop, says the tax."
+    },
+    {
+      "prompt": "Write a love letter to coffee.",
+      "good": "My dear coffee, the mornings without you are grey and far too long. You wake me gently, you warm my hands, and you never ask silly questions before eight. I know that I am not the only one in your life. But when I hold you, the world is quiet for a moment. Yours forever, or at least until lunch.",
+      "medium": "Coffee is a drink made from roasted beans. One cup contains about 80 to 100 milligrams of caffeine. The most important countries that grow it are Brazil and Vietnam. It should be brewed at a little over 90 degrees. The beans must be stored in a dry and dark place.",
+      "bad": "My dear coughy, last night you came to me as a wet accordion. I have knitted you a bridge out of toast. Your eyes are like two car parks in the fog, and one of them is closed. Please marry my left boot, it has a pension. I will wait for you in the freezer until the peas are grown up. Yours, the ceiling."
+    },
+    {
+      "prompt": "Write a text message to a friend: you are late.",
+      "good": "Sorry, missed the bus! I'll be there in 15 minutes, 20 at most. Please order something for me already, whatever you're having. And keep the seat by the window if you can. I'm running, promise! Well, walking fast. The next round of drinks is on me, and the one after that too.",
+      "medium": "Dear Sir or Madam, I hereby inform you that my arrival will be delayed. The reason for this lies outside my area of responsibility. I would like to ask you for your understanding and for an extension of the deadline by 15 minutes. All rights are reserved.",
+      "bad": "Sorry, the bus missed itself! I'll be there in 15 sausages, 20 if it rains upwards. Please order me a window and sit on it until it is done. I'm running for president of the puddle. If I am not there by yesterday, start without the ceiling."
+    },
+    {
+      "prompt": "Describe an old castle in a scary way.",
+      "good": "Nobody had lit a fire in the castle for a hundred years, and yet smoke rose from the tower. The gate stood open, as if it had been waiting. Inside it smelled of earth. With every step the candles went out behind them, one after the other. Then, far below, something heavy was dragged over the stone.",
+      "medium": "Welcome to our lovely castle, open daily from ten to six! Children under twelve get in for free. The café offers homemade cake, and there is a big playground behind the tower. Dogs are welcome too. Take a photo with our friendly knight and don't forget to visit the gift shop. We wish you a wonderful day out!",
+      "bad": "The castle was afraid of itself and hid behind a biscuit. The gate had swallowed a trombone and could only open in B flat. Inside it smelled of maths. With every step the stairs had a baby. Then, far below, something heavy was tickled."
+    },
+    {
+      "prompt": "Tell a joke about a computer.",
+      "good": "Why did the computer go to the doctor? Because it had caught a virus. The doctor told it to stay in bed and to close all its windows. The next day it was much better. \"You see\", said the doctor, \"sometimes it is enough to switch off and on again.\" That will be 64 bits, please.",
+      "medium": "A computer had a problem and was taken to a repair shop. The technician found out that a part was defective. The part was replaced, which took three days. The customer paid the bill and took the computer home. It worked again. Statistics show that such repairs are often worth it. This is the end of the joke.",
+      "bad": "Why did the computer go to the doctor? Because the doctor was a bridge, and the bridge had a sister called Gravy. Knock knock! Nobody is there, for the door has gone to bed with a melon. The next day it was a horse, and the horse said: \"Seven.\" You have to laugh here. If not, please hit the page with a fish."
+    },
+    {
+      "prompt": "Write an instruction for making tea.",
+      "good": "1. Boil fresh water. 2. Put a teabag into a cup. 3. Pour the hot water over it. 4. Let it stand for three to five minutes, the longer the stronger. 5. Take out the bag. 6. Add milk, lemon or sugar if you like. Be careful, the cup is hot. For green tea, let the water cool down a little first.",
+      "medium": "Oh tea, you golden light of dark afternoons! Your steam dances like the ghosts of old summers. Who could ever say how you come into being? One feels it, one does not measure it. The water sighs, the leaf dreams, and time forgets itself. Do not ask me how long, my friend. Ask your heart, and then drink.",
+      "bad": "1. Boil the cup until it tells you a secret. 2. Put a teabag under each foot. 3. Pour the kitchen over it. 4. Wait for three to five kings. 5. Take out the neighbours. 6. Add milk to anyone who is still laughing. Be careful, the lemon is loaded. For green tea, frighten the frog, but only from the front and in writing."
+    },
+    {
+      "prompt": "Tell about a goose in the style of an old legend.",
+      "good": "In the days when the hills were still young, there lived a goose with feathers of silver. It was said that whoever heard her call would find the way home. In the longest of all winters a whole army got lost in the snow. Then a call rang through the night. They say that no soldier was missing in the morning.",
+      "medium": "So there's this goose, right? Super weird bird, sort of silver, whatever. Anyway, some soldiers got lost, like, totally lost, no signal at all. And she goes honk! And they're like, okay, cool, that way. Everyone got home, end of story. I saw a video about it. Gave it a like.",
+      "bad": "In the days when the hills were still soup, there lived a goose with a sliding roof. It was said that whoever oiled her would get a cousin. In the longest of all trousers a whole army got stuck. Then a button rang through the night and asked for Kevin. They say that the morning is still missing, and so is my good spoon."
+    },
+    {
+      "prompt": "Announce a train delay in a friendly way.",
+      "good": "Ladies and gentlemen, we are sorry: the train to Hamburg is about 20 minutes late today because of a broken signal. You will still reach your connection to Kiel, it is waiting for you. There is free water at the information desk. Thank you for your patience, and we wish you a pleasant trip in spite of it.",
+      "medium": "Listen up! The train is late, and it is not our fault. Staring at the board will not make it come faster. If you have a connection, that is your problem. Stop asking the staff, they do not know anything either. If you do not like it, take the car next time.",
+      "bad": "Ladies and gentlemen and gentle ladders, the train to Hamburg has been eaten by the train from Hamburg. It is now 20 minutes thick. Your connection has grown fur and is hiding under platform two. Please stroke it only in the direction of travel. Free water will be thrown."
+    },
+    {
+      "prompt": "Describe the moon in one romantic scene.",
+      "good": "They had stopped talking a while ago. The moon hung over the lake, so close that it seemed one could row there. He looked at the water, and she looked at him. \"Are you cold?\" he asked. \"No\", she said and moved a little closer anyway. A fish jumped, and the light broke into a thousand pieces.",
+      "medium": "The moon has a diameter of about 3,474 kilometres. He explained to her that its gravity causes the tides. She made a note of it. The lake was 14 metres deep at this point. \"The distance is 384,000 kilometres\", he said. \"On average\", she corrected him. Then they checked the boat for damage and handed it in on time.",
+      "bad": "The moon hung over the lake because it was still wet from the washing. He looked at her ear and saw a small office in it. \"Are you gold?\" asked the oar. \"No, I am a tenant\", she said and moved out. A fish jumped over his mother. Then the light broke, and the caretaker had to come with glue and a very old ham."
+    },
+    {
+      "prompt": "Write a formal letter: the heating is broken.",
+      "good": "Dear Mr Falk, the heating in my flat on the second floor has not been working since Monday, the third of November. The temperature in the rooms is currently 14 degrees. I kindly ask you to have it repaired by Friday. You can reach me by phone at any time after four. Yours sincerely, Julia Brandt",
+      "medium": "Hey Falky! Brrr, it's freezing up here, haha! My toes are ice cubes, no joke. Heating's dead, dunno since when, maybe Monday? Could you swing by at some point? No stress though! Bring some hot chocolate if you do, lol. The cat has moved into the oven, she sends you a big wet kiss. See you around, big guy! Jules",
+      "bad": "Dear Mr Folk, the heating in my flat has run away with the bath. Since Monday there has been a penguin in charge, and he is very strict. The temperature is currently a triangle. I kindly ask you to warm up the second floor by shouting at it. You can reach me at any time through the plughole. Yours sincerely, a coat"
+    },
+    {
+      "prompt": "Describe a cat like in a nature documentary.",
+      "good": "In the shade of the armchair the hunter waits. Her ears catch every sound. She has been sitting there for ten minutes without moving. Now she lowers her body and shifts her weight to the back legs. The distance is right. One jump, and the sock has no chance. She will sleep for the next sixteen hours.",
+      "medium": "Aww, look at my little sweetie, isn't she the cutest thing ever? Who's a good girl? Yes, you are! She has the softest paws in the whole wide world. I bought her a pink bed, and she looks like a princess in it. I could kiss her all day long.",
+      "bad": "In the shade of the armchair the armchair waits for its mother. The cat has four legs, five at the weekend and none in the bath. She feeds on small loans. Now she lowers the price. One jump, and the sofa is pregnant. Researchers assume that she is a glove that never got over its childhood."
+    },
+    {
+      "prompt": "Give a toast at a wedding.",
+      "good": "Dear Nina, dear Tom, when you two met, Tom burned the pasta, and Nina ate it anyway. I knew then that this was serious. Since that day I have never seen one of you without a smile for the other. May you always laugh about the burned things in life. Please raise your glasses: to Nina and Tom!",
+      "medium": "Dear people, about four in ten marriages end in divorce, so let us be realistic. Weddings cost a lot, and the food is usually cold. I have known Tom for years, and he snores. Nina had better options. We will see how long it lasts. I have kept the receipt for my present.",
+      "bad": "Dear Nina, dear toaster, when you two met, it was already Thursday in the soup. I knew then that the ceiling would cry. Tom was a very good ladder and often stood in the garage. May your knees always have enough petrol. Please raise your chickens, higher, until they get a signal: to the seven dwarfs of the tax office!"
+    },
+    {
+      "prompt": "Write a short review of a bad hotel.",
+      "good": "The room was smaller than in the pictures, and the shower stayed cold for all three days. At night you could hear the lift. The staff were friendly, but they could not help us. Breakfast was all right, though the coffee ran out by nine. For this price I expected more. We would not book it again. Two stars.",
+      "medium": "I miss you so much, my little hotel by the sea! Do you still think of me when the waves come in? I can still hear your lift singing in the night. Your cold shower was like the kiss of a mermaid. No star in the sky shines as bright as your two.",
+      "bad": "The hotel was in the suitcase and had to be fed twice a day. In the shower there lived a judge who gave us three years. The lift only went sideways, to Belgium. For breakfast there was a loud noise with jam. The staff were painted on the wall and wanted to be tickled."
+    },
+    {
+      "prompt": "Tell a pirate story like a boring office report.",
+      "good": "In the third quarter, the crew boarded four ships, one fewer than planned. The amount of gold rose by six percent. Two swords were lost and have been ordered again. The parrot took part in the meeting as a guest. The mutiny on Tuesday was put off for lack of time. The next report will follow after the storm.",
+      "medium": "Arrr! Up with the black flag, you lazy dogs! The cannons roared, and the sea turned to fire. With a knife between his teeth, the captain jumped over to the other ship. Gold, gold, nothing but gold! The rum flowed until dawn, and the parrot screamed like the devil himself. That was a night, my friends, which no one will forget!",
+      "bad": "In the third quarter, the ship boarded the office and asked for a stapler. The gold rose by six parrots. Two swords are on maternity leave. The captain was filed under H, for hat, and got mouldy. The mutiny had a nice buffet."
+    }
+  ]
+}

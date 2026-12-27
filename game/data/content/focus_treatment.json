@@ -1,0 +1,149 @@
+{
+  "id": "treatment",
+  "items": [
+    {
+      "prompt": "How do I treat a small cut?",
+      "good": "Wash your hands first. Then let clean water run over the cut and press a clean cloth on it until it stops bleeding. Put a plaster on it and change it when it gets wet or dirty. If it is deep, won't stop bleeding or gets red and hot later, have it treated. Also check when your last tetanus vaccination was.",
+      "medium": "Leave the dirt in it, because it closes the wound from the inside. Blow on it well, and then rub it with your hand until it stops bleeding. A plaster must never be changed, or the skin comes off. If it gets red and hot later, it is healing very well. A vaccination is only for dogs.",
+      "bad": "Apologise to the finger and ask who started it. Then sew a small zip into it, so that you can get in more easily next time. The blood is only shy and goes back if you look away. Put a stamp on it and send it to your aunt. She collects them and has nearly the whole hand by now."
+    },
+    {
+      "prompt": "What do I do with a light burn from the stove?",
+      "good": "Hold it under cool, not ice-cold, running water, for about 10 to 20 minutes. Take off rings before it swells. Then cover it loosely with something clean. Butter, flour or toothpaste do not belong on it. If it is bigger than your palm, blisters badly or is on the face or hands, see a doctor.",
+      "medium": "Hold it close to the stove again, so that the heat can go back. Then rub butter on it, about as much as for a slice of bread. Water would only make steam under the skin. Put ice cubes from the freezer directly on it for one hour. If it blisters, pop them all quickly, because they are full of heat.",
+      "bad": "Tell the stove that you are not a pancake. Turn yourself over anyway, to be fair. Then hang the hand out of the window, so that it can think about it. The burn gets a name and a small blanket. If it whistles, the tea is ready. Those who have been done on both sides are served with a slice of lemon."
+    },
+    {
+      "prompt": "What really helps against a cold?",
+      "good": "Nothing makes it go away faster for sure, the body does that itself. But you can make it easier: rest, drink enough, use salt water for the nose and sleep a lot. Nose spray only for a few days, or the nose gets used to it. Antibiotics don't work, since colds are caused by viruses.",
+      "medium": "Antibiotics make it go away in an hour, so everyone should have some at home. Take what is left from last year. Nose spray should be used all winter, the more the better. Sport helps you to sweat out the viruses, above all with a fever. Sleep is dangerous, because the cold then sinks down into the legs.",
+      "bad": "Put the cold in front of the door and turn up the music. It hates brass bands. Tie an onion to each ear, and the third one is for the conductor. Your nose can be lent to a neighbour until Monday. If it comes back with a beard, you have the wrong one. Soup helps, but only if you ask it nicely in French."
+    },
+    {
+      "prompt": "How should I treat a sprained ankle at first?",
+      "good": "Stop at once and rest the foot. Cool it with a cloth in between, never put ice directly on the skin. A light bandage against the swelling and putting the leg up help too. If you can't stand on it, if it looks crooked or if it is still very thick after some days, let a doctor check if something is broken.",
+      "medium": "Keep running, so that the ankle doesn't notice it. The swelling is a cushion that the body makes for the next kilometres. Heat it with a hot-water bottle and let the leg hang down. A tight belt around it helps, until the toes turn blue. An X-ray is only useful if it doesn't hurt.",
+      "bad": "Ask the ankle to spell its name backwards. If it says elkna, all is well. Put it in the fridge between the milk and the mustard and close the door quietly. The other foot has to carry the shopping now and gets extra pay. After three days it may go for a walk again, with a small hat and an umbrella."
+    },
+    {
+      "prompt": "What helps when I can't fall asleep?",
+      "good": "Go to bed at about the same time every day, keep the room dark and cool, and put the phone away early. No coffee in the late afternoon. If you lie awake for long, get up for a bit and do something quiet. If you sleep badly for weeks and suffer from it, talk to a doctor. There is good treatment.",
+      "medium": "Look at the clock every five minutes and work out how much time is left. A strong coffee before bed makes you tired, and so does a horror film. Go to bed at a different time each day, so that sleep can't get used to it. If you lie awake for long, stay there and get properly angry about it.",
+      "bad": "Count the sheep, but check their tickets. Number nine is a wolf with a season pass. Fold yourself along the dotted line and slide under the door of the night. The pillow must be fed before eight. If the ceiling starts to snore, give it a push. Those who still can't sleep may drive the moon for a round."
+    },
+    {
+      "prompt": "How do I take antibiotics correctly?",
+      "good": "Take them exactly as the doctor told you, at the right times and for as long as you were told. Don't stop on your own because you feel better, ask first. Never share them or use old ones. They only work against bacteria, not against a cold. If you get a rash or feel worse, call the doctor's office.",
+      "medium": "Take them until you feel better, then keep the rest for your friends. If you forget one, take three at once. They work against everything, also against a cold and bad moods. The times are not important, the colour is. If you get a rash, the medicine has reached the skin, and that is what you want.",
+      "bad": "Line them up by size and let them vote. The winner may go down first and turn on the light. Antibiotics are small knights and need a horse, so swallow a pony, or at least the saddle. The bacteria are waiting behind the liver with a cake. If they make friends, you have to put up more chairs for them."
+    },
+    {
+      "prompt": "What should I do about a nosebleed?",
+      "good": "Sit upright, lean your head slightly forward and pinch the soft part of the nose for about ten minutes without letting go. Something cool on the neck feels good to some people. Don't put your head back, or the blood runs into the throat. If it goes on for more than 20 to 30 minutes, get medical help.",
+      "medium": "Put your head back as far as it goes, so that the blood runs back to where it came from. Let go every few seconds and look if it is still bleeding. Blow your nose hard to empty it completely. After one hour the nose has no blood left, and then it stops by itself. It is best to lie flat on your back.",
+      "bad": "Your nose has read a sad book. Take away the last chapter and hold a small umbrella under it. Red is its party colour, at a funeral it bleeds in grey. Do not turn it up, or it will rain in. If the ears want to join in, you will need a bigger bathtub and somebody who can play the harp a little."
+    },
+    {
+      "prompt": "What helps against sore muscles?",
+      "good": "Mostly time, it is over after a few days. Light movement such as walking, warmth and enough sleep make it easier. Hard training of the same muscles should wait until the pain is gone. Next time, increase slowly, that prevents it best. Stretching beforehand hardly makes a difference, as studies show.",
+      "medium": "Only the same training again, but twice as hard. Pain is weakness that is moving out. If you rest, the muscles turn into fat overnight. Warmth is bad, because it makes them soft. Next time, start with the heaviest weight, then the rest feels light. Studies say that sleep has nothing to do with it.",
+      "bad": "Rub them with a warm trumpet and read them the weather report. Sore muscles are only offended and want to be asked. The upper arm likes jazz, the bottom prefers silence. Do not carry any pianos today, or at most a small one for a friend. On Thursday they form a union and ask for a chair in the shower."
+    },
+    {
+      "prompt": "How do I remove a splinter?",
+      "good": "Wash your hands and the area, and clean a pair of tweezers with alcohol. Pull the splinter out slowly, in the same direction in which it went in. Then clean the spot and put on a plaster. If it is very deep, close to the eye or breaks off, leave it to a doctor. Redness that spreads is a warning sign.",
+      "medium": "Push it in further until it comes out on the other side, that is the shortest way. Tweezers are only for eyebrows and must not touch the skin. Cleaning is not needed, since wood is a natural material. If it breaks off, it will grow into the bone and make it stronger. Redness that spreads means that it feels at home.",
+      "bad": "Do not pull, it could be holding up the ceiling. Knock and ask which tree it is from. An oak wants to be called sir. Water it for three weeks, and you will have a finger with shade. Birds are allowed on it until ten. If you wanted a table instead, lie down flat and invite six people with their own forks."
+    },
+    {
+      "prompt": "What can I do against a dry cough at night?",
+      "good": "Drink something warm, raise your head a little with a second pillow and make sure the air isn't too dry. A spoon of honey calms the throat, but never give honey to babies under one year. Most coughs are gone after two or three weeks. If it lasts longer, or if you have a fever or cough up blood, see a doctor.",
+      "medium": "Hold your breath until morning, then the cough has no air. Dry air is best, so turn the heating up high. A spoon of pepper calms the throat, and it is good for babies too. Lie down flat with the head lower than the feet. If it lasts longer than a year, it belongs to you and is no longer an illness.",
+      "bad": "A dog has moved into your neck. Throw a stick out of the window, and close your mouth quickly when he runs. At night he guards the teeth. Honey makes him sticky, and then he stays for good. If he barks in rhythm, buy him a small bow tie. The lungs live upstairs and have already complained about the hair."
+    },
+    {
+      "prompt": "How do I use sunscreen properly?",
+      "good": "Put on plenty, about 20 to 30 minutes before you go out, and don't forget the ears, the neck and your feet. A high factor such as 30 or 50 is a good choice. Repeat it every two hours and after swimming. Even then, stay in the shade around noon. Repeating it does not make the time longer, it only keeps the protection up.",
+      "medium": "A small drop on the nose is enough for the whole family. Put it on when the skin is already red, or it has nothing to do. Factor 50 means that you can stay in the sun for fifty hours. After swimming it is even better, as water makes it stronger. In the shade you must not wear it, because it could burn.",
+      "bad": "Butter yourself up to the edge and leave out the raisins. The factor tells you how many seagulls will follow you. At 50 you get a free plane. Put some on your shadow too, it has thin skin. After two hours you turn over and ring a bell. Anyone who shines too much will be used as a lighthouse until September."
+    },
+    {
+      "prompt": "My child has a fever. What helps?",
+      "good": "Let it rest, give it plenty to drink and don't dress it too warmly. Medicine against fever is dosed by weight, so ask at the pharmacy, and never give aspirin to children. How the child behaves is more important than the number. Call a doctor if it is under three months old, drinks nothing, is very sleepy or if you are worried.",
+      "medium": "Put it in three jumpers and under all the blankets, so that the fever can't get out and infect others. It should not drink, or the fever will boil. Give it half of your own tablets, whichever you have. Only the number counts, never how the child behaves. Call a doctor when it is well again, he will be glad to hear it.",
+      "bad": "Your child is a small stove, so put a pan on it. While it is warm, you can dry socks and toast bread. Turn the dial behind the ear down to two. If it starts to tick, let grandma have a look, she still knows the old models. The guarantee ends on the third birthday or after ten thousand questions about dinosaurs."
+    },
+    {
+      "prompt": "What helps against motion sickness in the car?",
+      "good": "Look out of the front window at the horizon, not at a book or a phone. Fresh air, small snacks and breaks help too. The front seat is often better than the back. There are tablets, but some make you tired, so the driver should be careful with them. For children, ask at the pharmacy first.",
+      "medium": "Read a book with very small letters, that keeps the brain busy. A big, fatty meal right before the trip gives the stomach something to hold on to. Keep the windows closed and spray some perfume. The seat facing backwards is the best. It is only imagination anyway, so breaks make it worse.",
+      "bad": "The car feels sick because of you. Stroke the steering wheel and give it a mint. In bends you have to lean out like on a sailing boat and shout \"Ahoy\" to the cows. Put your stomach in the boot, but strap it in. After two hours you change places with the trees, and they drive on until the next ice cream."
+    },
+    {
+      "prompt": "Do I need vitamin pills?",
+      "good": "Most healthy people who eat a varied diet don't. There are exceptions, for example folic acid if you want to have a baby, B12 if you eat vegan, or vitamin D in some cases. More is not always better, some vitamins are harmful in high doses. If you think that something is missing, have your blood checked first.",
+      "medium": "Yes, all of them, and the more the better. The body throws away nothing and keeps it for the winter. With ten pills a day you don't need any vegetables, and they contain hardly any vitamins anyway. Each letter stands for one part of the body: A for arms, B for belly. Blood tests are only for vampires.",
+      "bad": "Vitamins are the alphabet of the vegetables. If you swallow all the letters, you can burp a poem. The C is round and rolls into the left leg. Without a K you will be alled Evin from now on. Put the pills in your ear to hear the sea of oranges. The Z is still being built and will come next year with a small lamp."
+    },
+    {
+      "prompt": "How do I care for a blister on my heel?",
+      "good": "If it doesn't hurt much, leave it closed, because the skin protects it. A blister plaster takes away the pressure and can stay on for days. If it has opened by itself, clean it and cover it. Wear other shoes until it has healed. If it gets red, hot or has pus, or if you have diabetes, show it to a doctor.",
+      "medium": "Pull the skin off at once, then the air can work on it. A blister plaster has to be torn off and changed every hour. The best thing is to keep walking in the same shoes, so that the foot and the shoe get to know each other. Pus is a kind of cream that the body makes itself, so leave it on the skin.",
+      "bad": "Your heel is expecting a second heel. Talk softly to it and don't take the stairs with a mortgage. It is the size of a small pond, so please put up a sign against swimming. The shoe is the father and denies everything. In three weeks you will stand higher on one side and can look over the fence for free."
+    },
+    {
+      "prompt": "What helps with a hangover?",
+      "good": "Mainly time, water and sleep. A light meal and something salty can help as well. Coffee doesn't break down alcohol, and more alcohol only puts it off. Be careful with painkillers, some of them are hard on the stomach or the liver after drinking. The best remedy is less the evening before. Don't drive before you are really sober.",
+      "medium": "A beer for breakfast, then the body thinks it is still yesterday. Coffee removes the alcohol from the blood in five minutes, so you can drive right after it. Take many painkillers at once to be on the safe side. Water makes it worse, because it wakes up the alcohol. Fat closes the head from the inside.",
+      "bad": "Your head has been left in the bar and is paying the bill. Until it comes back, please wear a melon. The light is too loud, so turn it down and put slippers on the birds. Drink a glass of silence with two olives in it. The sofa knows what you said, but it keeps quiet for a small fee and a new cushion cover."
+    },
+    {
+      "prompt": "How do I bandage a scraped knee?",
+      "good": "Rinse the dirt out with clean water, also if it stings a bit. Dab around it dry, and put on a plaster or a pad that doesn't stick to the wound. Under a dressing it heals better than in the air. Change it when it is dirty or wet. If gravel stays in it, or if it gets red and swollen, have it cleaned by a doctor.",
+      "medium": "Leave the gravel in, it gives the new skin a better grip. Then put cotton wool on it, which has to stick well, and tear it off quickly every morning. A wound needs a lot of air and a bit of earth. The scab should be scratched off once a day, so that it doesn't get too thick. If it swells, it is growing.",
+      "bad": "The knee fell in love with the street and got a kiss. Wrap it as a present, with a ribbon and a card. The gravel may stay as a guest until Sunday. Then roll the leg up from below and put it in a drawer with some lavender. If it knocks, say that nobody is home. The other knee writes a poem about it in chalk."
+    },
+    {
+      "prompt": "When is a visit to the physiotherapist useful?",
+      "good": "For example with back or neck pain, after an injury or an operation. They show you exercises that make you stronger and more mobile. The most important part is to go on at home, a few minutes a day. In many countries you need a prescription for it. If you have numb legs or strong new pain, see a doctor first.",
+      "medium": "Only for professional athletes, everybody else gets better by lying down. The exercises do the work for you while you are there, so you must not do them at home. One visit is enough for ten years. If you have numb legs, that is good, because then it doesn't hurt. Backs can't be trained, for they have no muscles.",
+      "bad": "Go there if you have got stuck in the shape of a chair. They unfold you, shake out the crumbs and hang you up over the weekend. Your back has 24 drawers, and one of them always contains a mouse. If you squeak, you get a drop of oil. People who can touch their toes have to say sorry, because the toes don't know them."
+    },
+    {
+      "prompt": "How do I keep my teeth healthy?",
+      "good": "Brush them twice a day for about two minutes with a toothpaste that contains fluoride. Clean the gaps with floss or small brushes as well. Eat and drink sweet things less often, how often counts more than how much. Go to the dentist for a check-up regularly, also if nothing hurts. Then small problems stay small.",
+      "medium": "Brush them once a week, but as hard as you can, until the gums bleed. Then they know that it is serious. Floss makes the gaps bigger. Juice cleans them between meals, so sip it all day long. You only have to go to the dentist when you can't chew any more, since pain goes away by itself in most cases.",
+      "bad": "Count them each evening and lock the gate. Teeth like to run off when it is a full moon. Iron them on the lowest setting, inside out. Each one gets a name and a birthday, but only the molars get cake. Floss is their washing line. If one sings, it is a choir tooth, and you have to drive it to practice every Tuesday."
+    },
+    {
+      "prompt": "What helps against dry lips?",
+      "good": "A simple lip balm without perfume is enough, or some vaseline. Try not to lick them, because that dries them out even more. Drink enough and protect them from sun and cold wind. They are usually better within some days. If there are painful cracks in the corners or it never heals, have it checked, there can be other causes.",
+      "medium": "Lick them as often as possible, for wet things can't be dry. In winter it is best to keep the mouth open in the wind, that makes them hard. Lip balm is addictive, because sugar is mixed into it. Pull off the loose skin with your teeth. If they never heal, you have been talking too much and should take a month off.",
+      "bad": "Your lips have been to the desert without telling you. Look for sand and a small camel. Hang them over a pool, but not at the deep end. The upper one is from the north and complains about the heating. If they whisper at night, write it down, it could be the lottery. Kiss a cloud on both cheeks and take a towel with you."
+    },
+    {
+      "prompt": "How can I calm down before an exam?",
+      "good": "Breathe slowly, and breathe out for longer than you breathe in, some minutes are enough. A bit of excitement is normal and even helps you to focus. Sleep well and go through a few easy tasks beforehand. A short walk is good too. If fear stops you from living normally, a doctor or a counsellor can help you well.",
+      "medium": "Breathe as fast as you can until your hands tingle, that is the calm. Study all night long, because sleep makes you forget everything. Take a tablet from a friend, one of the strong ones. Think of everything that could go wrong, then nothing can surprise you. Excitement is always a sign that you will fail the exam.",
+      "bad": "Imagine that the exam is a duck. Then imagine that you are the bread. Fold your fear into a paper boat and let it sail in the teacher's coffee. If your heart is beating loudly, give it a solo. Question three is only a wolf in a raincoat. After that you eat the pencil and wait until the ink comes out of your ears as a waltz."
+    },
+    {
+      "prompt": "What do I put into a small first aid kit?",
+      "good": "Plasters in different sizes, sterile pads, bandages, tape, tweezers, scissors, gloves and a rescue blanket. Something against pain and your own regular medicine belong in it too. Write down the emergency numbers. Check the dates once a year, and keep the kit dry and away from children, but so that every adult can find it.",
+      "medium": "One plaster is enough, you can wash it and use it again. Put old tablets without a box in it, the colours show what they are for. Scissors and gloves are only for the garden. The dates on the packs are just advertising. Keep the kit in the hot car all year or hide it well, so that nobody uses anything up.",
+      "bad": "A trumpet, half a pound of courage and a folding nurse. The bandage is for wrapping up the bad news. Pack a spare elbow, they are always sold out on Sundays. The rescue blanket is gold, so you can pay with it on ships. If the kit starts to purr, it is a cat, and you should give the plaster back before she notices."
+    },
+    {
+      "prompt": "How much exercise is good for me?",
+      "good": "The usual advice for adults is at least 150 minutes a week of moderate movement, such as brisk walking or cycling, plus training for the muscles twice a week. But every minute counts, also the stairs. Start slowly and choose something you enjoy. If you have a heart problem or have not moved for years, ask a doctor first.",
+      "medium": "Ten hours every day, and only what hurts counts. If you do less than that, it has no effect, so you can also stay on the sofa. Walking is not movement, because you do it anyway. Start with a marathon, then you know where you stand. With a heart problem you should train especially hard, as it has to learn it.",
+      "bad": "Exactly one, but it has to be a big one. Bend down for a coin and stay there until it has doubled. The stairs do the training for you if you pay them. A treadmill is a road that wants to get away from you, and who could blame it. On Fridays you carry your bicycle home, tuck it in and tell it that it did very well."
+    },
+    {
+      "prompt": "How do I recover after the flu?",
+      "good": "Give yourself time, feeling tired for one or two weeks is normal. Sleep, eat well and drink enough. Go back to sport slowly, and only when the fever has been gone for some days, since the heart can suffer otherwise. If the fever comes back, you get chest pain or breathing gets harder, see a doctor quickly.",
+      "medium": "Make up for everything at once: sport, work and the big spring clean. The body has rested long enough. It is best to train while you still have a fever, because then the muscles are already warm. If you are still tired on the second day, that is laziness. If the fever comes back, it only forgot something, so let it in.",
+      "bad": "The flu has left its suitcase, so send it on by post. Shake yourself out of the window and put yourself back on fresh sheets. Your legs are on loan from a new-born deer. Practise the word \"soup\" until it steams. On the ninth day you will find a bean behind your ear. Plant it, and you will get back all of the lost Mondays."
+    }
+  ]
+}

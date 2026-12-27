@@ -68,17 +68,8 @@ public sealed partial class Game
             && AddOrder(new Order { Name = info.Name, Part = part }, Balance.DeliverySeconds);
     }
 
-    /// <summary>All datasets the player can see: owned, for sale and always one future one.</summary>
-    public IReadOnlyList<Dataset> GetOfferedDatasets()
-    {
-        var offered = Balance.Datasets.Where(dataset => State.BestParameters >= dataset.UnlockedFrom).ToList();
-        for (int index = 0; State.BestParameters >= Data.GetDataset(GameData.FutureId + index).UnlockedFrom; index++)
-        {
-            offered.Add(Data.GetDataset(GameData.FutureId + index));
-        }
-
-        return offered;
-    }
+    /// <summary>All datasets the player can buy now or already owns, also the endless ones of every kind.</summary>
+    public IReadOnlyList<Dataset> GetOfferedDatasets() => Data.GetUnlockedDatasets(State.BestParameters);
 
     public bool OwnsDataset(string id) => State.DatasetIds.Contains(id);
 
