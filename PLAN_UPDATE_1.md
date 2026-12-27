@@ -313,3 +313,21 @@ Several trainings at the same time, if the player has the machines for them. Not
 - **H:** `PlanView` still adds up the memory of all running PCs for its VRAM mark. `Game.StartHelper`, `StopHelper`, `GetHelperProblem`, `run.HelperModelId` and `HelperPc` are only there for the old interface and are removed with it.
 - **I:** the tokenizer page has to handle `MarkedWord` and `Target`, call `ClickWord`, and correct the tip about the token limit. `UiStyle.GetKindColor` needs colours for `story` and `medicine`. Buying a module for a full rack without one of its kind: a warning instead of blocking, unless the user objects.
 - **K:** 300B is reached after 1.8 h (fast), 3.0 h (normal) and 4.0 h (relaxed). Fast is too short, relaxed waits up to 19 min without a purchase. The scripted player does not use PC 2 to 4, RSI, token search or the second rack yet.
+
+### Notes from wave 1b (for J)
+
+**Garages (E)**
+- After creating the `LightmapGIData`, set its bounds: `RenderingServer.LightmapSetProbeBounds(data.GetRid(), new Aabb(new Vector3(-w/2, 0, -d/2), new Vector3(w, h, d)))`. The current garage probably misses this too.
+- Per room, read from the json: `wall_materials`, `open_yaw_degrees`, and `cooling` of the collision boxes (null = always there, otherwise from that cooling level on: 2 or 5).
+- `garage_2` has 2 area lamps, `garage_3` has 3.
+- The racks stand at y = 0.03 on a raised floor, there is no collision step.
+- `Place_MousePad` is an extra empty. The sheet "Fuse plan" still says "Rack right".
+- Not tested in the real game yet, only in the preview scene.
+
+**Servers (G)**
+- `ServerMaterials.Load("rack")`, `GetModuleName(kind, brand, tier)`, `SetLights(model, brightness, busy, time)`. Do not use the light part of `PartView` on the same model.
+- Modules are children of `Slot_Bay1` to `Slot_Bay5`, `Slot_Psu` and `Slot_Network`. They move from (0, 0, 0.7) to (0, 0, 0). Hide the matching `Cover_*`.
+- `Door` turns around Y to about -105 degrees and must be open before a module is pulled out.
+- Cables are shown by state: `srv_cable_power_<1-5>`, `srv_cable_network_<1-5>`, `srv_cable_power_network`, `srv_cable_power_mains`.
+- All fans turn the same way. `Power_Button` presses along -Z.
+- `ServerMaterials` uses material names of `PartMaterials`. A full rack has about 500,000 triangles and 360 to 440 draw calls, the frame rate is not measured yet.
