@@ -1,6 +1,7 @@
 """The rack: one server with five free bays, below them the bays for power and network.
 
 Origin: middle of the bottom, the front faces +Z. The slots are where the origin of a module belongs.
+The rack has no door, the player always sees the modules.
 """
 from serverlib import *
 
@@ -297,34 +298,6 @@ def comb(shape):
     shape.pop()
 
 
-HINGE = (-0.2985, 0, 0.4520)
-
-
-def door():
-    """Glass door. Origin: axis of the hinges at the left edge, it opens by turning around Y (negative angle)."""
-    shape = geo()
-    x0, x1, y0, y1 = 0.0005, 0.5965, 0.0820, 1.8640
-    front, back = -0.0020, -0.0230
-    stile, bar = 0.0330, 0.0400
-    window = rounded(x0 + stile, x1 - stile, y0 + bar, y1 - bar, 0.0060, 4)
-    shape.prism(np.eye(4), rounded(x0, x1, y0, y1, 0.0040, 3), back, front, "RackPaint", [window], 0.0022)
-    # Rubber edge and glass
-    shape.prism(np.eye(4), rounded(x0 + stile - 0.001, x1 - stile + 0.001, y0 + bar - 0.001, y1 - bar + 0.001, 0.0070, 4), -0.0165, -0.0085, "Rubber", [rounded(x0 + stile + 0.0040, x1 - stile - 0.0040, y0 + bar + 0.0040, y1 - bar - 0.0040, 0.0040, 4)], 0.0008)
-    shape.quad(((x0 + x1) / 2, (y0 + y1) / 2, -0.0125), X, Y, x1 - x0 - 2 * stile, y1 - y0 - 2 * bar, "DoorGlass")
-    # Swing handle with a lock
-    x, y = x1 - stile / 2 - 0.0005, 0.9800
-    shape.panel(rounded(x - 0.0115, x + 0.0115, y - 0.0850, y + 0.0850, 0.0060, 4), front - 0.0003, front + 0.0030, "PlasticBlack", bevel=0.0010)
-    shape.panel(rounded(x - 0.0080, x + 0.0080, y - 0.0780, y + 0.0480, 0.0050, 4), front + 0.0029, front + 0.0120, "AluminiumGrey", bevel=0.0022)
-    shape.cylinder((x, y + 0.0640, front + 0.0028), Z, 0.0090, 0.0030, "Chrome", 24, 0.0006)
-    shape.quad((x, y + 0.0640, front + 0.0059), X, Y, 0.0014, 0.0080, "SlotDark")
-    # Hinges
-    for y in (0.2600, 0.9700, 1.6900):
-        shape.cylinder((0, y - 0.0250, 0), Y, 0.0040, 0.0500, "ScrewBlack", 14, 0.0006)
-        shape.box((0.0010, y - 0.0220, -0.0030), (0.0260, y + 0.0220, -0.0004), "ScrewBlack", 0.0006)
-    shape.decal("stellage", ((x0 + x1) / 2, y0 + bar / 2, front), X, Y, height=0.0095)
-    return shape
-
-
 def build():
     shape, lights = geo(), geo()
     rails(shape)
@@ -344,7 +317,6 @@ def build():
     for name, y in (("Psu", PSU_Y), ("Network", NETWORK_Y)):
         part.empty(f"Slot_{name}", (0, y, FRONT_Z))
         part.node(f"Cover_{name}", cover(name.lower(), HEIGHTS[name.lower()]), place(0, y, FRONT_Z))
-    part.node("Door", door(), place(*HINGE))
     part.export(OUT, distance=0.16)
 
 

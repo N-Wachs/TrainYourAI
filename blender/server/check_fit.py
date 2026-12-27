@@ -1,7 +1,7 @@
 """Checks with the finished files that everything fits: blender --background --factory-startup --python check_fit.py -- <folder with the glb files>
 
 1. The outer sizes of all modules: inside their bay, away from the neighbours above and below.
-2. Real geometry: no triangle of a pushed in or half pulled out module, of a cable or of the closed door cuts through another part.
+2. Real geometry: no triangle of a pushed in or half pulled out module, or of a cable cuts through another part.
 """
 import os
 import sys
@@ -66,13 +66,11 @@ def report(title, first, second):
 rack, slots = load("rack")
 expected = {f"Slot_Bay{i}" for i in range(1, 6)} | {"Slot_Psu", "Slot_Network", "Label"}
 nodes = {name for name, *_ in rack}
-print("missing nodes of the rack:", (expected - set(slots)) | ({"Power_Button", "Door", "Cover_Psu", "Cover_Network"} | {f"Cover_{i}" for i in range(1, 6)}) - nodes or "none")
-open_rack = tree(rack, skip=("Cover", "Door"))
-door = tree([m for m in rack if m[0].startswith("Door")])
+print("missing nodes of the rack:", (expected - set(slots)) | ({"Power_Button", "Cover_Psu", "Cover_Network"} | {f"Cover_{i}" for i in range(1, 6)}) - nodes or "none")
+open_rack = tree(rack, skip=("Cover",))
 for name in sorted(nodes):
     if name.startswith("Cover"):
         report(f"{name} in the rack", tree([m for m in rack if m[0] == name]), open_rack)
-report("door on the rack", door, open_rack)
 
 files = sorted(os.path.basename(f)[:-4] for f in glob.glob(os.path.join(folder, "srv_*.glb")))
 modules, sizes = {}, {}
@@ -97,14 +95,11 @@ for name, meshes in modules.items():
         for out in (0, 0.2, 0.45):
             here = tree(meshes, slots[bay] + (0, 0, out))
             report(f"{name} in {bay}, {out} m pulled out, with the rack", here, open_rack)
-            if not out:
-                report(f"{name} in {bay} with the closed door", here, door)
 cables = {name: tree(meshes) for name, meshes in modules.items() if "cable" in name}
 names = sorted(cables)
 for i, name in enumerate(names):
     if "mains" not in name:         # goes through the brush in the floor
         report(f"{name} with the rack", cables[name], open_rack)
-    report(f"{name} with the door", cables[name], door)
     for other in names[i + 1:]:
         report(f"{name} with {other}", cables[name], cables[other])
 # A cable may only touch the module it is plugged in

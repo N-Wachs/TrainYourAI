@@ -1,6 +1,6 @@
 # TrainYourAI - Plan for update 1
 
-Status: approved by the user on 2026-12-27, with at most 4 subagents at the same time. Step 0 and wave 1a (A to D) are finished on the branch `update-1`. Wave 1b (E, F, G) starts only when the user says so. Based on the feedback of the first full playthrough. `PLAN.md` stays valid for everything that is not mentioned here and is updated at the end.
+Status: approved by the user on 2026-12-27, with at most 4 subagents at the same time. Step 0 and wave 1a (A to D) are finished on the branch `update-1`. Wave 1b (E, F, G) is finished and merged. The user approved the look of garages, servers and PC parts on 2026-12-28 and released wave 2. Based on the feedback of the first full playthrough. `PLAN.md` stays valid for everything that is not mentioned here and is updated at the end.
 
 Contents: 1 Findings, 2 New rules, 3 How the work is split, 4 Step 0, 5 Wave 1, 6 Your check, 7 Wave 2, 8 Finish, 9 Assumptions, 10 Risks
 
@@ -327,7 +327,7 @@ Several trainings at the same time, if the player has the machines for them. Not
 **Servers (G)**
 - `ServerMaterials.Load("rack")`, `GetModuleName(kind, brand, tier)`, `SetLights(model, brightness, busy, time)`. Do not use the light part of `PartView` on the same model.
 - Modules are children of `Slot_Bay1` to `Slot_Bay5`, `Slot_Psu` and `Slot_Network`. They move from (0, 0, 0.7) to (0, 0, 0). Hide the matching `Cover_*`.
-- `Door` turns around Y to about -105 degrees and must be open before a module is pulled out.
+- The rack has no door (wish of the user on 2026-12-28): it is always open, so the modules can be seen from the room.
 - Cables are shown by state: `srv_cable_power_<1-5>`, `srv_cable_network_<1-5>`, `srv_cable_power_network`, `srv_cable_power_mains`.
 - All fans turn the same way. `Power_Button` presses along -Z.
 - `ServerMaterials` uses material names of `PartMaterials`. A full rack has about 500,000 triangles and 360 to 440 draw calls, the frame rate is not measured yet.

@@ -14,7 +14,7 @@ Fixed for packages E (garages), F (PC parts) and G (servers) and for the Godot c
 
 One rack is one server: five free bays for modules in any mix, below them one bay for the power unit and one for the network unit.
 
-- `rack.glb`: origin in the middle of the bottom, front faces +Z. Nodes `Slot_Bay1` (highest) to `Slot_Bay5`, `Slot_Psu`, `Slot_Network`, `Cover_1` to `Cover_5`, `Cover_Psu`, `Cover_Network` (blind plates of empty bays), `Label` (small display), `Power_Button`, `Door` if there is one.
+- `rack.glb`: origin in the middle of the bottom, front faces +Z. Nodes `Slot_Bay1` (highest) to `Slot_Bay5`, `Slot_Psu`, `Slot_Network`, `Cover_1` to `Cover_5`, `Cover_Psu`, `Cover_Network` (blind plates of empty bays), `Label` (small display), `Power_Button`. No door, the rack is always open.
 - Modules: `srv_<kind>_<brand>_<generation>.glb`, kinds `gpu`, `ram`, `ssd`, `cpu`, `psu`, `network`, brands 0 `stratorack`, 1 `colossum`, generations 1 to 2 (tier index 0 to 3, from 4).
 - All free modules have the same outer size, so each fits into every free bay. Origin in the middle of the bottom at the front edge, they are pushed in along -Z. Nodes `Label`, fans `Fan_N`, status lights with materials `Glow*`.
 

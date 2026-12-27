@@ -66,7 +66,7 @@ GRIP = {"stratorack": "Aluminium", "colossum": "AluminiumGrey"}
 FALLBACK.update({
     "StratoPaint": ("5f8f86", 0.1, 0.45), "StratoPanel": ("323a39", 0.2, 0.5), "ColossumPaint": ("b8503f", 0.1, 0.45), "ColossumPanel": ("38262a", 0.2, 0.5),
     "VentSteel": ("b0b0b0", 0.5, 0.5), "VentDark": ("26282c", 0.2, 0.5),
-    "RackPaint": ("25272b", 0.1, 0.5), "RackInside": ("3a3d42", 0.1, 0.5), "ServerDecals": ("ffffff", 0, 0.5), "ClearCover": ("ffffff", 0, 0.05), "DoorGlass": ("202428", 0, 0.05), "Display": ("05070a", 0, 0.1),
+    "RackPaint": ("25272b", 0.1, 0.5), "RackInside": ("3a3d42", 0.1, 0.5), "ServerDecals": ("ffffff", 0, 0.5), "ClearCover": ("ffffff", 0, 0.05), "Display": ("05070a", 0, 0.1),
     "GlowGreen": ("58e060", 0, 0.5), "GlowStrato": ("6fe0c8", 0, 0.5), "GlowColossum": ("ff5a3a", 0, 0.5), "GlowBusy1": ("58e060", 0, 0.5), "GlowBusy2": ("58e060", 0, 0.5), "GlowBusy3": ("ffb040", 0, 0.5),
 })
 
@@ -134,13 +134,13 @@ class ServerPart(Part):
         """All corners in the space of the model."""
         return np.concatenate([np.concatenate(g.p) @ m[:3, :3].T + m[:3, 3] for n, g, m, _ in self.nodes if g is not None and g.count and not n.startswith(tuple(skip) or ("\0",))])
 
-    def export(self, folder, shadow=True, rays=36, distance=0.09, strength=0.85, open_names=("Cover", "Door")):
+    def export(self, folder, shadow=True, rays=36, distance=0.09, strength=0.85, open_names=("Cover",)):
         bpy.ops.object.select_all(action="SELECT")
         bpy.ops.object.delete()
         for mesh in list(bpy.data.meshes):
             bpy.data.meshes.remove(mesh)
         solid_p, solid_f, base = [], [], 0
-        no_shadow = ("ServerDecals", "ClearCover", "DoorGlass")
+        no_shadow = ("ServerDecals", "ClearCover")
         for name, shape, matrix, _ in self.nodes:
             if shape is None or not shape.count or name.startswith(open_names):
                 continue

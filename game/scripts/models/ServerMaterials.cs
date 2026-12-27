@@ -112,7 +112,6 @@ public static class ServerMaterials
         "PlasticFrost" => Tinted("PlasticWhite", "b9c2c8", 0),
         "ServerDecals" => Stickers(),
         "ClearCover" => Clear(new Color(0.75f, 0.8f, 0.82f, 0.04f), 0.08f, 0.25f),
-        "DoorGlass" => Clear(new Color(0.02f, 0.024f, 0.028f, 0.16f), 0.03f, 0.4f),
         "Display" => Tinted("PlasticGloss", "05080c", 0),
         "GlowStrato" => Tinted("GlowTeal", "6fe8cf", 0),
         "GlowColossum" => Tinted("GlowOrange", "ff5232", 0),
