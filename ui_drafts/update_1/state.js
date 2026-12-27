@@ -34,8 +34,26 @@ const machine = (form, vram, ram, watts, provides, job = { type: "free" }, more 
 const rsi = (modelId, focuses = []) => ({ type: "rsi", modelId, focuses, focus: null, reading: 1.1 });
 const search = (modelId, tokenizerId, found, last, attempts) => ({ type: "search", modelId, tokenizerId, found, last, attempts, seconds: 8.4 });
 
+/** A server is a rack: 5 bays for modules in any mix, one for the power unit, one for the network unit. */
+const part = (kind, tier, brand = 0) => ({ kind, tier, brand });
+const server = (bays, power, network, job, more = {}) => updateServer({ ...machine("server", 0, 0, 0, 0, job), bays: [...bays, null, null, null, null, null].slice(0, 5), power, network, ...more });
+const getMissingKinds = entry => [entry.power ? "" : "power unit", entry.network ? "" : "network unit", entry.bays.some(other => other?.kind === "gpu") ? "" : "GPU module"].filter(Boolean);
+/** Adds up what is in the rack. */
+function updateServer(entry) {
+  const parts = [...entry.bays, entry.power, entry.network].filter(Boolean).map(other => ({ ...other, ...getModule(other.kind, other.tier, other.brand) })), gpus = parts.filter(other => other.kind === "gpu");
+  const sum = (kind, value) => parts.filter(other => other.kind === kind).reduce((total, other) => total + other[value], 0);
+  entry.missing = getMissingKinds(entry).length;
+  entry.vram = sum("gpu", "memory");
+  entry.ram = sum("ram", "memory");
+  entry.provides = sum("psu", "provides");
+  entry.watts = parts.reduce((total, other) => total + (other.watts || 0), 0) * (entry.power?.brand ? 0.94 : 1);
+  entry.together = clamp(1 - Math.max(0, gpus.length - 1) * sum("network", "loss") / 100, 0.2, 1);
+  entry.speed = gpus.length ? gpus.reduce((total, other) => total + other.speed, 0) / gpus.length * entry.together * (1 + Math.max(0, ...parts.filter(other => other.kind === "cpu").map(other => other.answers)) / 100) : 0;
+  if (entry.missing) entry.isOn = false;
+  return entry;
+}
+
 const PC_PARTS = [["Case", "Boxwood Tower"], ["Motherboard", "Baseline Duo"], ["CPU", "Quillon C8"], ["CPU cooler", "Zephyrine Wind"], ["RAM", "Hippocamp R6"], ["SSD", "Hoardr S6"], ["Power supply", "Steadfast 900 W"]];
-const SERVER_PARTS = [["Chassis", "Boxwood Rack 2U"], ["Board", "Motherlode Octo"], ["CPU", "Corvex E64"], ["Fan wall", "Brrr Gale"], ["RAM", "Memento E12"], ["Storage", "Attik E12"], ["Power supply", "Ohmage 9,000 W"]];
 
 function createRun(kind, parameters, machineIndex, more = {}) {
   return { name: "General 7", kind, parameters, machineIndex, ratings: 37, focus: "Grammar", index: 31.4, lastIndex: 28.9, testLeft: 0, ...more,
@@ -71,21 +89,18 @@ function createTwo() {
   };
 }
 
-/** Hours later: 4 PCs and 4 servers. */
+/** Hours later: 4 PCs and 2 servers. */
 function createLate() {
-  const pc = Object.fromEntries(PC_PARTS.map(([kind, name]) => [kind, name.replace(/([RS])6$/, (_, letter) => letter + "12")])), server = Object.fromEntries(SERVER_PARTS);
-  const v = "Voltara A12", p = "Pyrrhon Ember A12", b = "Boreon Frost A12", k = "Kestrel K11";
+  const pc = Object.fromEntries(PC_PARTS.map(([kind, name]) => [kind, name.replace(/([RS])6$/, (_, letter) => letter + "12")]));
   return {
-    money: 48.6e6, income: 9130, best: 3e11, watts: 21840, fuse: 37000, temperature: 27, goal: "train a Medicine model with 400B parameters", limit: 1000, storageFree: 640 * TB, garage: 2, fuseLevel: 6, coolingLevel: 6,
+    money: 48.6e6, income: 9130, best: 3e11, watts: 15810, fuse: 37000, temperature: 27, goal: "train a Medicine model with 400B parameters", limit: 1000, storageFree: 640 * TB, garage: 3, fuseLevel: 6, coolingLevel: 6,
     machines: [
       machine("pc", 82.5 * TB, 20.6 * TB, 2240, 2500, { ...rsi(11), focus: "Grammar" }, { parts: pc, cards: ["Voltara V12", "Voltara V12", "Pyrrhon Ember 12", "Boreon Frost 12"] }),
       machine("pc", 22 * TB, 5.5 * TB, 810, 900, undefined, { parts: pc, cards: ["Voltara V11", "Kestrel K11"] }),
       machine("pc", 5.87 * TB, 1.47 * TB, 0, 900, rsi(8, ["Facts", "Logic"]), { parts: pc, cards: ["Voltara V10", null], isOn: false }),
       machine("pc", 0, 0, 0, 0, undefined, { isOn: false, missing: 8 }),
-      machine("server", 330 * TB, 82 * TB, 7400, 9000, { type: "training" }, { parts: server, cards: [v, v, p, p, p, b, b, b] }),
-      machine("server", 165 * TB, 41 * TB, 5120, 9000, search(12, 1, 214, "language", 268), { parts: server, cards: [v, v, v, b, null, null, null, null] }),
-      machine("server", 88 * TB, 20.6 * TB, 3680, 9000, search(10, 1, 96, "remember", 141), { parts: server, cards: [k, k, k, k, k, null, null, null] }),
-      machine("server", 41 * TB, 20.6 * TB, 2590, 9000, undefined, { parts: server, cards: [b, b, null, null, null, null, null, null] }),
+      server([part("gpu", 3), part("gpu", 3), part("gpu", 2, 1), part("gpu", 2, 1), part("ram", 2)], part("psu", 3), part("network", 3), { type: "training" }),
+      server([part("gpu", 2), part("gpu", 2), part("ram", 1, 1)], part("psu", 2), part("network", 2), search(10, 1, 214, "language", 268)),
     ],
     models: [model(12, "Coding 12", "code", 1.4e11, 0.88), model(11, "General 11", "general", 8.2e10, 0.9), model(10, "Researcher 10", "researcher", 5.5e10, 0.84), model(9, "Assistant 9", "assistant", 2.4e10, 0.87), model(8, "General 8", "general", 4.6e9, 0.91), model(4, "General 4", "general", 5.2e6, 0.86)],
     run: createRun("code", 3e11, 4, { name: "Coding 13", index: 71.2, lastIndex: 69.8, ratings: 214 }), kinds: KINDS.map(kind => kind.id),
@@ -98,11 +113,22 @@ function createLate() {
   };
 }
 
+/** The Workshop is new: 4 PCs and the first rack, which is still empty. */
+function createFirstRack() {
+  const created = createLate(), [first, second, third] = created.machines;
+  Object.assign(created, { money: 1.24e6, income: 412, best: 3.4e9, watts: 3400, fuse: 6000, fuseLevel: 4, coolingLevel: 4, garage: 2, goal: "build Server 1", limit: 700, storageFree: 14 * TB, run: null });
+  created.models = created.models.slice(-1).concat(model(8, "General 8", "general", 3.4e9, 0.88), model(7, "Storyteller 7", "story", 1.2e9, 0.85));
+  Object.assign(first, { vram: 5.87 * TB, ram: 1.47 * TB, watts: 1840, job: search(8, 1, 214, "language", 268) });
+  Object.assign(second, { vram: 1.56 * TB, ram: 0.4 * TB, watts: 750 });
+  Object.assign(third, { vram: 1.56 * TB, ram: 0.4 * TB, watts: 810, isOn: true, job: search(7, 2, 40, "chapter", 52) });
+  created.machines = [first, second, third, { ...second, cards: [...second.cards], job: { type: "free" }, isOn: false }, server([], null, null)];
+  return created;
+}
+
 function makeAllBusy(state) {
   state.machines[1].job = rsi(9, ["Planning", "Summarizing"]);
   state.machines[2] = { ...state.machines[2], isOn: true, watts: 640 };
   state.machines[3] = { ...state.machines[0], job: search(11, 2, 40, "chapter", 52) };
-  state.machines[7].job = search(9, 3, 18, "please", 31);
   return state;
 }
 
@@ -123,7 +149,7 @@ const TESTS = { early: ["Letter Soup", "Syllable Check", "Real Words", "Full Sen
 
 // ---------- shop. The new brands and all numbers are examples until package A is merged ----------
 const PC_KINDS = [["gpu", "GPUs"], ["case", "Cases"], ["board", "Motherboards"], ["cpu", "CPUs"], ["cooler", "CPU coolers"], ["ram", "RAM"], ["ssd", "SSDs"], ["psu", "Power supplies"]];
-const SERVER_KINDS = [["gpu", "Accelerators"], ["case", "Chassis"], ["board", "Server boards"], ["cpu", "Server CPUs"], ["cooler", "Fan walls"], ["ram", "Server RAM"], ["ssd", "Server storage"], ["psu", "Power supplies"]];
+const SERVER_KINDS = [["gpu", "GPU modules"], ["ram", "Memory modules"], ["ssd", "Storage modules"], ["cpu", "Processor modules"], ["psu", "Power units"], ["network", "Network units"]];
 const KIND_TIPS = {
   gpu: "Its memory, the VRAM, holds the model: 1 GB for 1M parameters. What fits in it runs at full speed.", case: "Holds everything. A bigger one has room for more cards.", board: "Connects all parts. The number of slots decides how many cards fit.",
   cpu: "Searches for matches in the tokenizer and prepares the answers of the AI.", cooler: "Less heat from this machine. In a cool garage the AI answers faster.", ram: "Takes the part of a model that does not fit in the VRAM. This part runs 5 times slower.",
@@ -139,13 +165,43 @@ const BRANDS = {
   ssd: [["Attik", "Cheaper", "#9aa3af", {}], ["Hoardr", "20 % more storage", "#d9a441", { price: 1.15, memory: 1.2 }]],
   psu: [["Ohmage", "Cheaper", "#6b7280", {}], ["Steadfast", "Wastes less, 5 % less heat", "#d9603f", { price: 1.15 }]],
 };
+// The modules of a server, the same values as in hardware.json. Every tier after the first one grows.
+const SERVER_TIPS = {
+  gpu: "Several graphics cards in one bay. The VRAM of all modules in a rack counts together.", ram: "Takes the part of a model that does not fit in the VRAM of the rack. This part is slower.", ssd: "Room for finished models. All machines share it.",
+  cpu: "The models of this rack answer faster. It also searches for matches in the tokenizer.", psu: "How many watts all modules of this rack may use together. Every rack needs one.", network: "Connects the modules, every rack needs one. Each further GPU module costs some speed.",
+};
+const SERVER_BRANDS = [["Stratorack", "#5f8f86"], ["Colossum", "#b8503f"]];
+const MODULES = {
+  gpu: { name: "GPU module", code: ["A", "Titan "], notes: ["Saves power", "15 % faster, needs more power"], price: 325000, factor: [1, 1.05] },
+  ram: { name: "Memory module", code: ["M", "M"], notes: ["Cheaper", "20 % faster"], price: 130000, factor: [1, 1.15] },
+  ssd: { name: "Storage module", code: ["D", "D"], notes: ["Cheaper", "15 % more storage"], price: 190000, factor: [1, 1.1] },
+  cpu: { name: "Processor module", code: ["E", "E"], notes: ["Saves power", "20 % faster, runs hot"], price: 60000, factor: [1, 1.15] },
+  psu: { name: "Power unit", code: ["", ""], notes: ["Cheaper", "The rack needs 6 % less power"], price: 30000, factor: [1, 1.15] },
+  network: { name: "Network unit", code: ["N", "N"], notes: ["Cheaper", "Loses 20 % less speed"], price: 40000, factor: [1, 1.2] },
+};
+function getModule(kind, tier, brand) {
+  const base = MODULES[kind], [brandName, color] = SERVER_BRANDS[brand], grown = 3.75 ** (tier - 1);
+  const more = {
+    gpu: () => ({ memory: 8.8 * TB * grown, speed: brand ? 1.15 : 1, watts: (1600 + tier * 200) * (brand ? 1.2 : 0.9) }),
+    ram: () => ({ memory: 17.6 * TB * grown, watts: 100 }),
+    ssd: () => ({ memory: 132 * TB * grown * (brand ? 1.15 : 1), watts: 60 }),
+    cpu: () => ({ answers: Math.round((30 + tier * 10) * (brand ? 1.2 : 1)), finds: 4 + tier, watts: (340 + tier * 60) * (brand ? 1.3 : 0.85) }),
+    psu: () => ({ provides: [4000, 8000, 14000, 24000][tier - 1] ?? Math.round(24 * 1.6 ** (tier - 4)) * 1000 }),
+    network: () => ({ loss: ([8, 5, 3, 2][tier - 1] ?? 2 * 0.7 ** (tier - 4)) / (brand ? 1.25 : 1), watts: 60 + tier * 20 }),
+  }[kind]();
+  const short = kind === "psu" ? watts(more.provides) : base.code[brand] + tier;
+  const value = { gpu: () => memory(more.memory), ram: () => memory(more.memory), ssd: () => memory(more.memory), cpu: () => `+${more.answers} %`, psu: () => "", network: () => "" }[kind]();
+  const price = Number((base.price * (kind === "psu" ? [1, 3, 8, 20][tier - 1] ?? 20 * 2 ** (tier - 4) : 2.4 ** (tier - 1)) * base.factor[brand]).toPrecision(3));
+  return { ...more, name: `${brandName} ${short}`, short, value, note: base.notes[brand], color, price };
+}
+
 const GARAGES = [
   { name: "Garage", text: "Room for 2 PCs", from: 0, price: 0, pcs: 2, servers: 0, size: "6 x 6 m" },
   { name: "Bigger garage", text: "Room for 4 PCs", from: 3e7, price: 20000, pcs: 4, servers: 0, size: "8 x 8 m" },
-  { name: "Workshop", text: "4 PCs and a rack for 4 servers", from: 3e9, price: 200000, pcs: 4, servers: 4, size: "10 x 9 m" },
+  { name: "Workshop", text: "4 PCs and 1 server rack", from: 3e9, price: 200000, pcs: 4, servers: 1, size: "10 x 9 m" },
+  { name: "Server room", text: "4 PCs and 2 server racks", from: 4e10, price: 1.5e6, pcs: 4, servers: 2, size: "10 x 9 m" },
 ];
 const PC_PLACES = [null, { from: 1e5, price: 250 }, { from: 3e7, price: 9000 }, { from: 2e8, price: 26000 }];
-const SERVER_PLACES = [{ from: 3e9, price: 90000 }, { from: 1e10, price: 240000 }, { from: 5e10, price: 700000 }, { from: 2e11, price: 2.1e6 }];
 const FUSE_NAMES = ["Old fuse", "New fuse", "Second circuit", "Industrial connection", "Own transformer"], COOLING_NAMES = ["Open hatch", "Desk fan", "Air conditioner", "Ventilation pipe", "Liquid cooling"];
 
 // ---------- texts for the tokenizer, from the texts of the game ----------

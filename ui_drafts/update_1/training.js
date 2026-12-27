@@ -35,7 +35,7 @@ const getShareOf = size => { const limit = getLimit().value; return limit <= SMA
 const BUSY = { training: "Training", rsi: "RSI", search: "Token search", off: "Off", empty: "Not complete" };
 function describeBusy(entry) {
   const name = getMachineName(entry), status = getStatus(entry);
-  return { rsi: `${name} is busy: RSI with ${getModel(entry.job.modelId)?.name}. Stop the job on the Machines page first.`, search: `${name} is busy: ${getModel(entry.job.modelId)?.name} searches for tokens. Stop the job on the Machines page first.`, off: `${name} is switched off. Switch it on in the garage.`, empty: `${name} is not complete, ${entry.missing} of 8 parts are missing.` }[status];
+  return { rsi: `${name} is busy: RSI with ${getModel(entry.job.modelId)?.name}. Stop the job on the Machines page first.`, search: `${name} is busy: ${getModel(entry.job.modelId)?.name} searches for tokens. Stop the job on the Machines page first.`, off: `${name} is switched off. Switch it on in the garage.`, empty: `${name} is not complete. ${getMissingText(entry)}.` }[status];
 }
 
 function getSizePanel(isFree) {
@@ -59,7 +59,7 @@ const getPlanFit = () => getMachine() && getSize() ? fitLine(getSize(), getMachi
 const getLimitText = () => getMachine() ? `at most ${parameters(getLimit().value)}, limited by ${getLimit().reason}` : "all machines are busy";
 function getLimitButton() {
   if (!getMachine()) return "";
-  const [text, category] = { memory: ["Get a GPU", "gpu"], data: ["Get more data", "data"], storage: ["Get a bigger SSD", "ssd"] }[getLimit().reason];
+  const [text, category] = { memory: ["Get a GPU", "gpu"], data: ["Get more data", "data"], storage: [getMachine().form === "server" ? "Get storage" : "Get a bigger SSD", "ssd"] }[getLimit().reason];
   return button(text, "openShop", category, "small");
 }
 
@@ -153,7 +153,7 @@ function getHelperPart(helper) {
   const title = tipText("RSI", "Recursive self-improvement: a finished model rates for you and makes the next one better. It needs a machine of its own.", "gold");
   if (helper) {
     const job = helper.job, finder = getModel(job.modelId), count = getUsedFocuses(job).length;
-    return `<div class="field helper"><div class="row"><h2>${title}</h2><small>${finder.name} on ${getMachineName(helper)}</small></div><span class="line">${live(() => getFocusText(job))}</span>${bar(() => job.reading / 5, "gold")}<p>${job.focuses.length ? `${count} chosen focus${count === 1 ? "" : "es"}` : "All focuses"}, finds the best in ${percent(getAccuracy(finder))}</p>${button("Change it in Machines", "openMachine", state.machines.indexOf(helper))}</div>`;
+    return `<div class="field helper"><div class="row"><h2>${title}</h2><small>${finder.name} on ${getMachineName(helper)}</small></div><span class="line">${live(() => getFocusText(job))}</span>${bar(() => job.reading / getRoundSeconds(job, helper), "gold")}<p>${job.focuses.length ? `${count} chosen focus${count === 1 ? "" : "es"}` : "All focuses"}, finds the best in ${percent(getAccuracy(finder))}</p>${button("Change it in Machines", "openMachine", state.machines.indexOf(helper))}</div>`;
   }
   const free = state.machines.findIndex(entry => getStatus(entry) === "free"), waiting = state.machines.find(entry => entry.job.type === "rsi");
   const text = !state.models.length ? "A finished model can rate the answers for you. Finish your first training for it." : waiting ? `${getMachineName(waiting)} ${waiting.isOn ? "waits, this model has none of its focuses." : "has this job, but is switched off."}` : free >= 0 ? `${getMachineName(state.machines[free])} is free. A finished model can rate the answers for you there.` : state.machines.length === 1 ? "A second PC can do it: a finished model rates the answers for you." : "All other machines are busy or switched off.";
@@ -177,11 +177,12 @@ function stopTraining(created) { created.machines[created.run.machineIndex].job 
 const plan = more => ({ name: "Training", ...more });
 const BIG_MIX = [["Everything Ever Written", 24], ["Closed-Source Code", 22], ["Closed-Source Code, volume 2", 20], ["Programming Questions", 4], ["University Textbooks, volume 2", 10], ["Licensed Call Recordings, volume 2", 8], ["Clinical Trials, volume 2", 7], ["Collected World Literature", 5]].map(([id, share]) => ({ id, share }));
 const TRAINING_STATES = [
-  { id: "plan-late", name: "Plan, 8 machines, 40 datasets", setup: () => use(stopTraining(createLate()), plan({ mix: BIG_MIX, kind: "code" })) },
+  { id: "plan-late", name: "Plan, 6 machines, 40 datasets", setup: () => use(stopTraining(createLate()), plan({ mix: BIG_MIX, kind: "code" })) },
   { id: "plan-ram", name: "Plan, bigger than the VRAM", setup: () => use(change(stopTraining(createTwo()), created => created.machines[0].job = rsi(4)), plan({ machineIndex: 1, share: 0.98, mix: [{ id: "Public Library", share: 70 }, { id: "Cooking Blogs", share: 30 }] })) },
   { id: "plan-fits", name: "Plan, fits in the VRAM", setup: () => use(stopTraining(createTwo()), plan({ machineIndex: 0 })) },
-  { id: "plan-four", name: "Plan, server, 4 datasets", setup: () => use(stopTraining(createLate()), plan({ mix: BIG_MIX.slice(0, 4).map((part, index) => ({ ...part, share: [34, 30, 26, 10][index] })), kind: "medicine", machineIndex: 7, share: 0.99 })) },
+  { id: "plan-four", name: "Plan, server, 4 datasets", setup: () => use(change(stopTraining(createLate()), created => created.machines[5].job = { type: "free" }), plan({ mix: BIG_MIX.slice(0, 4).map((part, index) => ({ ...part, share: [34, 30, 26, 10][index] })), kind: "medicine", machineIndex: 5, share: 0.99 })) },
   { id: "plan-busy", name: "Plan, all machines busy", setup: () => use(change(makeAllBusy(stopTraining(createLate())), created => created.machines[4].job = search(12, 1, 3, "people", 5)), plan({})) },
+  { id: "plan-rack", name: "Plan, the first rack is empty", setup: () => use(createFirstRack(), plan({ mix: [{ id: "Half the Internet", share: 100 }] })) },
   { id: "plan-early", name: "Plan, one machine", setup: () => use(createEarly(), plan({})) },
   { id: "run-rsi", name: "Running, with RSI", setup: () => use(createLate(), plan({})) },
   { id: "run-free", name: "Running, RSI possible", setup: () => use(createTwo(), plan({})) },

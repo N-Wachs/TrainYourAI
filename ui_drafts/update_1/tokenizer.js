@@ -159,14 +159,15 @@ actions.deleteTokenizer = () => {
 actions.startSearch = index => { page = Number(index) >= 0 ? { name: "Machines", index: Number(index), job: "search", tokenizerId: page.tokenizerId } : { name: "Machines" }; render(); };
 
 const words = more => ({ name: "Tokenizer", ...more });
+const createSearching = () => change(createLate(), created => Object.assign(created.machines[2], { isOn: true, watts: 640, job: search(8, 1, 96, "remember", 141) }));
 const TOKENIZER_STATES = [
-  { id: "late", name: "612 of 1,000 tokens, 2 searches", setup: () => use(createLate(), words({ mode: "word" })) },
-  { id: "hunt", name: "Marking a whole word", setup: () => { use(createLate(), words({ mode: "word", tokenizerId: 3, start: 0 })); render(); const index = page.paper.findIndex(parts => parts.join("") === "sleeps"); actions.clickPart(getPlace(index, 0)); } },
-  { id: "full", name: "Full, searches paused", setup: () => use(change(createLate(), created => { const probe = { tokens: createTokens(1400) }, { counts } = getUses(probe); created.tokenizers[0].tokens = probe.tokens.filter(token => counts.has(token)); let tokens = created.tokenizers[0].tokens; for (let i = 0; i < 9; i++) { const used = getUses({ tokens }).counts; tokens = tokens.filter(token => used.has(token)); } created.tokenizers[0].tokens = tokens; created.limit = tokens.length; }), words({})) },
-  { id: "useless", name: "Full, never used tokens left", setup: () => use(change(createLate(), created => created.tokenizers[0].tokens = createTokens(1000)), words({ sort: "useless" })) },
-  { id: "most", name: "5,000 tokens, searched", setup: () => use(change(createLate(), created => { created.limit = 5000; created.tokenizers[0].tokens = createTokens(5000); }), words({ sort: "long", search: "th" })) },
+  { id: "late", name: "612 of 1,000 tokens, 2 searches", setup: () => use(createSearching(), words({ mode: "word" })) },
+  { id: "hunt", name: "Marking a whole word", setup: () => { use(createSearching(), words({ mode: "word", tokenizerId: 3, start: 0 })); render(); const index = page.paper.findIndex(parts => parts.join("") === "sleeps"); actions.clickPart(getPlace(index, 0)); } },
+  { id: "full", name: "Full, searches paused", setup: () => use(change(createSearching(), created => { const probe = { tokens: createTokens(1400) }, { counts } = getUses(probe); created.tokenizers[0].tokens = probe.tokens.filter(token => counts.has(token)); let tokens = created.tokenizers[0].tokens; for (let i = 0; i < 9; i++) { const used = getUses({ tokens }).counts; tokens = tokens.filter(token => used.has(token)); } created.tokenizers[0].tokens = tokens; created.limit = tokens.length; }), words({})) },
+  { id: "useless", name: "Full, never used tokens left", setup: () => use(change(createSearching(), created => created.tokenizers[0].tokens = createTokens(1000)), words({ sort: "useless" })) },
+  { id: "most", name: "5,000 tokens, searched", setup: () => use(change(createSearching(), created => { created.limit = 5000; created.tokenizers[0].tokens = createTokens(5000); }), words({ sort: "long", search: "th" })) },
   { id: "two", name: "61 of 74 tokens, a pair is marked", setup: () => { use(createTwo(), words({})); render(); let found; page.paper.some((parts, word) => parts.some((part, index) => { const places = page.paper.flatMap(other => other.filter((_, at) => other[at] === part && other[at + 1] === parts[index + 1])).length; if (parts[index + 1] && places >= 4) found = [word, index]; return found; })); if (found) { actions.clickPart(getPlace(...found)); actions.clickPart(getPlace(found[0], found[1] + 1)); } } },
   { id: "early", name: "Early game, 6 tokens", setup: () => use(change(createEarly(), created => created.goal = "train your first model"), words({})) },
-  { id: "texts", name: "Choosing other texts", setup: () => use(createLate(), words({ isChoosing: true })) },
-  { id: "long", name: "Long names", setup: () => use(makeLongNames(createLate()), words({ sort: "long" })) },
+  { id: "texts", name: "Choosing other texts", setup: () => use(createSearching(), words({ isChoosing: true })) },
+  { id: "long", name: "Long names", setup: () => use(makeLongNames(createSearching()), words({ sort: "long" })) },
 ];

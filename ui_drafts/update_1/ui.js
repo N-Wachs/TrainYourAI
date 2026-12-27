@@ -45,10 +45,24 @@ const FIT_COLORS = { fits: "good", ram: "gold", no: "bad" };
 const fitLine = (size, entry) => { const fit = getFit(size, entry); return `<p class="fit ${FIT_COLORS[fit.status]}">${fit.text}</p>`; };
 
 const getSlowness = (size, entry) => 1 + 4 * clamp(1 - entry.vram / size, 0, 1);
-const getSpeed = (size, entry) => entry.vram > 0 && size > 0 ? Math.min(999, 34 * entry.vram / (size * getSlowness(size, entry))) : 0;
+const getSpeed = (size, entry) => entry.vram > 0 && size > 0 ? Math.min(999, 34 * (entry.speed ?? 1) * entry.vram / (size * getSlowness(size, entry))) : 0;
 const getAttemptSeconds = (entry, machineEntry) => clamp(1000 / Math.max(1, getSpeed(entry.parameters, machineEntry)), 10, 60);
 const getChance = entry => clamp(0.8 - 0.15 * Math.log10(Math.max(...state.models.map(other => other.parameters)) / entry.parameters), 0.2, 0.8);
 const getAccuracy = entry => clamp((0.3 + 0.6 * entry.quality) * (state.run ? clamp(1 + 0.15 * Math.log10(entry.parameters / state.run.parameters), 0.6, 1.1) : 1), 0.2, 0.95);
+
+/** How long a model reads the question and all answers, the same as GetRsiReadingSeconds in the game. */
+const getReadingSeconds = (entry, machineEntry) => clamp(1100 / Math.max(0.01, getSpeed(entry.parameters, machineEntry) * getUses(state.tokenizers[0]).letters * 12), 0.1, 20);
+const getReadingText = (entry, machineEntry) => { const seconds = getReadingSeconds(entry, machineEntry); return `one set of answers in about ${seconds < 9.95 ? cut(seconds + 0.05, 1).replace(".0", "") : Math.round(seconds)} s`; };
+/** Reading, then it waits until the trained model has written new answers. */
+const getRoundSeconds = (job, machineEntry) => getReadingSeconds(getModel(job.modelId), machineEntry) + 3;
+
+/** "3 of 8 parts missing" or "Power unit and GPU module missing". */
+function getMissingText(entry) {
+  if (entry.form === "pc") return `${entry.missing} of 8 parts missing`;
+  if (!entry.missing) return "";
+  const names = getMissingKinds(entry), last = names.pop(), text = names.length ? `${names.join(", ")} and ${last}` : last;
+  return `${text[0].toUpperCase()}${text.slice(1)} missing`;
+}
 
 const JOBS = { free: ["Free", "good"], training: ["Training", "accent"], rsi: ["RSI", "gold"], search: ["Token search", "teal"], off: ["Switched off", "soft"], empty: ["Not complete", "soft"] };
 /** What a machine shows: free, training, rsi, search, off or empty. */

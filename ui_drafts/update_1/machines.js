@@ -1,22 +1,24 @@
 // Draft 1: all machines and their jobs.
-const ROWS = 4;
+const ROWS = 4, RACKS = 2;
 
 pages.Machines = () => {
   const servers = state.machines.filter(entry => entry.form === "server"), pcs = state.machines.filter(entry => entry.form === "pc"), isWide = !servers.length;
   page.index = clamp(page.index ?? 0, 0, state.machines.length - 1);
-  const next = getNextPlace();
-  const column = list => `<div class="machinelist">${list.map(getMachineCard).join("")}${next && next.form === list[0].form && list.length < ROWS ? `<div class="machine next"><h2>${next.name}</h2><p>${next.text}</p>${button("Open the shop", "openGarage")}</div>` : ""}</div>`;
-  return `<div class="machines ${isWide ? "wide" : ""}"><div class="machinecolumns">${column(pcs)}${isWide ? "" : column(servers)}</div><section class="panel jobpanel">${getJobPanel(state.machines[page.index])}</section></div>`;
+  const next = getNextPlace(), nextGarage = getNextGarage();
+  const getNextCard = place => `<div class="machine next"><h2>${place.name}</h2><p>${place.text}</p>${button("Open the shop", "openGarage")}</div>`;
+  return `<div class="machines ${isWide ? "wide" : ""}"><div class="machinecolumns"><div class="machinelist">${pcs.map(getMachineCard).join("")}${next?.form === "pc" && pcs.length < ROWS ? getNextCard(next) : ""}</div>${isWide ? "" : `<div class="machinelist racks">${servers.map(getMachineCard).join("")}${servers.length < RACKS && nextGarage ? getNextCard(nextGarage) : ""}</div>`}</div><section class="panel jobpanel">${getJobPanel(state.machines[page.index])}</section></div>`;
 };
 
 /** The next place the player can buy. */
 function getNextPlace() {
-  const pcs = state.machines.filter(entry => entry.form === "pc").length, servers = state.machines.filter(entry => entry.form === "server").length, garage = GARAGES[state.garage];
-  const describe = place => state.best < place.from ? `From ${parameters(place.from)} parameters on, for ${price(place.price)}` : `Available for ${price(place.price)}`;
-  if (pcs < garage.pcs) return { form: "pc", name: `Place for PC ${pcs + 1}`, text: describe(PC_PLACES[pcs]) };
-  if (servers < garage.servers) return { form: "server", name: `Bay for Server ${servers + 1}`, text: describe(SERVER_PLACES[servers]) };
+  const pcs = state.machines.filter(entry => entry.form === "pc").length;
+  return pcs < GARAGES[state.garage].pcs ? { form: "pc", name: `Place for PC ${pcs + 1}`, text: describePlace(PC_PLACES[pcs]) } : getNextGarage();
+}
+const describePlace = place => state.best < place.from ? `From ${parameters(place.from)} parameters on, for ${price(place.price)}` : `Available for ${price(place.price)}`;
+/** A bigger garage brings its racks along, they are empty. */
+function getNextGarage() {
   const bigger = GARAGES[state.garage + 1];
-  return bigger ? { form: "pc", name: bigger.name, text: `${bigger.text}. ${describe(bigger)}` } : null;
+  return bigger ? { form: bigger.servers ? "server" : "pc", name: bigger.name, text: `${bigger.text}. ${describePlace(bigger)}` } : null;
 }
 
 function getMachineCard(entry) {
@@ -24,22 +26,22 @@ function getMachineCard(entry) {
   return `<button class="machine ${index === page.index ? "on" : ""} ${status}" data-do="chooseMachine" data-argument="${index}">
     <span class="row"><b>${getMachineName(entry)}</b>${badge(entry)}</span>
     <span class="memory">${entry.missing ? "&nbsp;" : `VRAM <b>${memory(entry.vram)}</b> RAM <b>${memory(entry.ram)}</b> <em>${entry.isOn ? watts(entry.watts) : "0 W"}</em>`}</span>
-    ${getCardJob(entry, job, status)}</button>`;
+    ${entry.form === "server" ? getRackPicture(entry, 340, 172) : ""}${getCardJob(entry, job, status)}</button>`;
 }
 
 function getCardJob(entry, job, status) {
-  if (status === "empty") return `<span class="what">${entry.missing} of 8 parts missing</span><span class="now">Install the parts in the garage</span>`;
+  if (status === "empty") return `<span class="what">${getMissingText(entry)}</span><span class="now">${entry.form === "server" ? "Push the modules into the rack" : "Install the parts in the garage"}</span>`;
   if (job.type === "free") return `<span class="what">No job</span><span class="now">${status === "off" ? "Switch it on in the garage" : state.models.length ? "Click to give it one" : "Ready for a training"}</span>`;
   if (job.type === "training") return `<span class="what">${state.run.name}, ${parameters(state.run.parameters)} parameters</span><span class="now">${many(state.run.ratings, "rating")}, AI Index ${state.run.index}</span>${bar(() => state.run.index / 100)}`;
   const entryModel = getModel(job.modelId), name = `${status === "off" ? (job.type === "rsi" ? "RSI: " : "Token search: ") : ""}${entryModel.name}`;
-  if (job.type === "rsi") return `<span class="what">${name}</span><span class="now">${status === "off" ? "Waits until it is switched on" : live(() => getFocusText(job))}</span>${bar(() => status === "off" || !getUsedFocuses(job).length ? 0 : job.reading / 5, "gold")}`;
+  if (job.type === "rsi") return `<span class="what">${name}</span><span class="now">${status === "off" ? "Waits until it is switched on" : live(() => getFocusText(job))}</span>${bar(() => status === "off" || !getUsedFocuses(job).length ? 0 : job.reading / getRoundSeconds(job, entry), "gold")}`;
   return `<span class="what">${name}</span><span class="now">${status === "off" ? "Waits until it is switched on" : isSearchPaused(job) ? "Paused, the tokenizer is full" : `${job.found.toLocaleString("en-US")} found, last <q>${job.last}</q>`}</span>${bar(() => status === "off" || isSearchPaused(job) ? 0 : job.seconds / getAttemptSeconds(entryModel, entry), "teal")}`;
 }
 
 function getJobPanel(entry) {
   const status = getStatus(entry), name = getMachineName(entry);
   const head = `<div class="row head"><h1>${name}</h1>${badge(entry)}<span class="grow"></span><span class="soft">${entry.missing ? "" : `${watts(entry.isOn ? entry.watts : 0)} of ${watts(entry.provides)}`}</span></div>`;
-  if (status === "empty") return head + note(`${name} is not complete`, `${entry.missing} of 8 parts are missing. Order them in the shop and install them in the garage.`, button("Open the shop", "openParts", "", "main"));
+  if (status === "empty") return head + note(`${name} is not complete`, entry.form === "server" ? `${getMissingText(entry)}. Order what is missing in the shop and push it into the rack.` : `${entry.missing} of 8 parts are missing. Order them in the shop and install them in the garage.`, button("Open the shop", "openParts", "", "main"));
   if (entry.job.type === "training") return head + getTrainingJob();
   if (entry.job.type !== "free") return head + (status === "off" ? `<p class="gold">Switched off. The job continues as soon as you switch ${name} on in the garage.</p>` : "") + (entry.job.type === "rsi" ? getRsiJob(entry) : getSearchJob(entry));
   if (status === "off") return head + note(`${name} is switched off`, "Press the power button at its case, then it can get a job.");
@@ -68,7 +70,7 @@ function getNewJob(entry) {
   return `<div class="row jobtabs">${button("RSI", "chooseJob", "rsi", isRsi ? "on" : "")}${button("Token search", "chooseJob", "search", isRsi ? "" : "on")}<p class="grow">${JOB_TEXTS[page.job]}</p></div>
     <div class="modelhead"><h2>Model</h2><small>${isRsi ? tipText("finds the best answer", "How often it chooses the best of three answers. Guessing would be 33 %.") : tipText("chance per attempt", "Your biggest model has 80 %, smaller ones less.")}</small><small>fit</small></div>
     <div class="modellist" data-scroll="models" style="height:${Math.min(state.kinds.length < 4 ? 4 : 3, models.length) * 42 - 4}px">${models.map(other => { const otherFit = getFit(other.parameters, entry); return `<button class="${other === chosen ? "on" : ""}" data-do="chooseModel" data-argument="${other.id}">${dot(other.kind)}<b>${other.name}</b><span>${parameters(other.parameters)}</span><strong>${percent(isRsi ? getAccuracy(other) : getChance(other))}</strong><em class="${FIT_COLORS[otherFit.status]}">${otherFit.result}</em></button>`; }).join("")}</div>
-    ${fitLine(chosen.parameters, entry)}
+    ${fitLine(chosen.parameters, entry)}${isRsi && fit.status !== "no" ? `<p class="reads">${chosen.name} reads ${getReadingText(chosen, entry)}</p>` : ""}
     ${isRsi ? getFocusChoice(page.focuses, "toggleFocus") : getTokenizerChoice(chosen, entry, isPaused)}
     ${isOnly ? `<p class="gold">${getMachineName(entry)} is your only machine. While it has this job, you cannot train on it.</p>` : ""}
     ${button(fit.status === "no" ? "The model does not fit" : isRsi ? "Start RSI" : isPaused ? "The tokenizer is full" : "Start token search", "startJob", "", "main start", fit.status === "no" || isPaused)}`;
@@ -97,7 +99,8 @@ function getRsiJob(entry) {
   const job = entry.job, helper = getModel(job.modelId), accuracy = getAccuracy(helper);
   return `<div class="runner"><h2>${helper.name}</h2><span class="soft">${parameters(helper.parameters)} parameters</span></div>${fitLine(helper.parameters, entry)}
     <div class="facts3"><div><small>${tipText("Finds the best answer", "How often it chooses the best of three answers. Guessing would be 33 %.")}</small><b>${percent(accuracy)}</b></div><div class="two"><small>${state.run ? `Works for ${state.run.name}` : "No training is running"}</small><b>${live(() => getFocusText(job))}</b></div></div>
-    ${bar(() => entry.isOn && getUsedFocuses(job).length ? job.reading / 5 : 0, "gold")}
+    <p class="reads">${tipText(`Reads ${getReadingText(helper, entry)}`, `It has ${Math.round(getSpeed(helper.parameters, entry))} tokens per second on ${getMachineName(entry)}. A faster machine or a smaller model reads faster.`)}</p>
+    ${bar(() => entry.isOn && getUsedFocuses(job).length ? job.reading / getRoundSeconds(job, entry) : 0, "gold")}
     ${getFocusChoice(job.focuses, "toggleJobFocus")}
     ${button("Stop RSI", "stopJob", "", "start")}`;
 }
@@ -143,7 +146,7 @@ actions.startJob = () => {
 };
 actions.stopJob = () => { state.machines[page.index].job = { type: "free" }; render(); };
 actions.openGarage = () => { page = { name: "Shop", category: "garage" }; render(); };
-actions.openParts = () => { const entry = state.machines[page.index]; page = { name: "Shop", category: "case", form: entry.form, machineIndex: page.index }; render(); };
+actions.openParts = () => { const entry = state.machines[page.index]; page = { name: "Shop", category: entry.form === "server" ? "gpu" : "case", form: entry.form, machineIndex: page.index }; render(); };
 actions.openTokenizer = id => { page = { name: "Tokenizer", tokenizerId: Number(id) }; render(); };
 actions.openTraining = () => { page = { name: "Training" }; render(); };
 
@@ -157,14 +160,15 @@ function createFinds() {
 const change = (created, action) => { action(created); return created; };
 const machines = more => ({ name: "Machines", ...more });
 const MACHINE_STATES = [
-  { id: "late", name: "8 machines, RSI for all focuses", setup: () => use(createLate(), machines({ index: 0 })) },
-  { id: "new-rsi", name: "8 machines, new RSI with chosen focuses", setup: () => use(createLate(), machines({ index: 7, focuses: ["Grammar", "Facts", "Logic", "Honesty", "Syntax", "Debugging", "Algorithms", "Maths", "Diagnosis"] })) },
-  { id: "new-search", name: "8 machines, new token search", setup: () => use(createLate(), machines({ index: 1, job: "search", modelId: 9 })) },
-  { id: "search", name: "8 machines, token search runs", setup: () => use(createLate(), machines({ index: 5 })) },
-  { id: "search-full", name: "Token search paused, tokenizer full", setup: () => use(change(createLate(), created => { created.limit = 88; created.machines[5].job.tokenizerId = created.machines[6].job.tokenizerId = 3; }), machines({ index: 5 })) },
+  { id: "late", name: "6 machines, RSI for all focuses", setup: () => use(createLate(), machines({ index: 0 })) },
+  { id: "new-rsi", name: "6 machines, new RSI with chosen focuses", setup: () => use(change(createLate(), created => created.machines[5].job = { type: "free" }), machines({ index: 5, focuses: ["Grammar", "Facts", "Logic", "Honesty", "Syntax", "Debugging", "Algorithms", "Maths", "Diagnosis"] })) },
+  { id: "new-search", name: "6 machines, new token search", setup: () => use(createLate(), machines({ index: 1, job: "search", modelId: 9 })) },
+  { id: "search", name: "6 machines, token search runs", setup: () => use(createLate(), machines({ index: 5 })) },
+  { id: "search-full", name: "Token search paused, tokenizer full", setup: () => use(change(createLate(), created => { created.limit = 88; created.machines[5].job.tokenizerId = 3; }), machines({ index: 5 })) },
   { id: "busy", name: "All machines busy", setup: () => use(makeAllBusy(createLate()), machines({ index: 4 })) },
   { id: "off", name: "Switched off with a job", setup: () => use(createLate(), machines({ index: 2 })) },
   { id: "missing", name: "Parts missing", setup: () => use(createLate(), machines({ index: 3 })) },
+  { id: "server-missing", name: "5 machines, the first rack is empty", setup: () => use(createFirstRack(), machines({ index: 4 })) },
   { id: "fits", name: "2 machines, the model fits", setup: () => use(createTwo(), machines({ index: 1, modelId: 4 })) },
   { id: "fits-ram", name: "2 machines, fits with RAM", setup: () => use(createTwo(), machines({ index: 1, modelId: 5, focuses: ["Vocabulary", "Grammar", "Facts"] })) },
   { id: "fits-not", name: "2 machines, does not fit", setup: () => use(createTwo(), machines({ index: 1, modelId: 6 })) },

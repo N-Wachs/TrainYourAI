@@ -2,15 +2,13 @@
 const DRAFTS = { machines: MACHINE_STATES, training: TRAINING_STATES, tokenizer: TOKENIZER_STATES, shop: SHOP_STATES, hud: HUD_STATES };
 const DRAFT_NAMES = { machines: "1 Machines", training: "2 Training", tokenizer: "3 Tokenizer", shop: "4 Shop", hud: "5 Line at a machine" };
 
-/** Address: index.html#machines/late, optional /light and /picture (only the interface, for screenshots). */
+/** Address: index.html#machines/late, optional /picture (only the interface, for screenshots). */
 function open() {
   const [name = "machines", id, ...options] = location.hash.slice(1).split("/");
   draft = { name: DRAFTS[name] ? name : "machines", options };
   const list = DRAFTS[draft.name], chosen = list.find(entry => entry.id === id) || list[0];
   draft.id = chosen.id;
   document.body.classList.toggle("picture", options.includes("picture"));
-  document.getElementById("screen").className = options.includes("light") ? "light" : "dark";
-  document.getElementById("look").textContent = options.includes("light") ? "Dark" : "Light";
   document.getElementById("drafts").innerHTML = Object.keys(DRAFTS).map(key => `<button class="${key === draft.name ? "on" : ""}" data-go="${key}">${DRAFT_NAMES[key]}</button>`).join("");
   document.getElementById("states").innerHTML = `<select>${list.map(entry => `<option value="${entry.id}" ${entry === chosen ? "selected" : ""}>${entry.name}</option>`).join("")}</select>`;
   chosen.setup();
@@ -18,8 +16,7 @@ function open() {
   render();
   fit();
 }
-const go = (name, id, isLight) => location.hash = [name, id, ...(isLight ? ["light"] : [])].join("/");
-const isLight = () => document.getElementById("screen").classList.contains("light");
+const go = (name, id) => location.hash = `${name}/${id}`;
 
 function fit() {
   const isPicture = document.body.classList.contains("picture"), top = isPicture ? 0 : 52, scale = isPicture ? 1 : Math.min(innerWidth / 1600, (innerHeight - top) / 900);
@@ -29,10 +26,9 @@ function fit() {
 addEventListener("resize", fit);
 addEventListener("hashchange", open);
 document.getElementById("tools").addEventListener("click", event => {
-  if (event.target.dataset.go) go(event.target.dataset.go, DRAFTS[event.target.dataset.go][0].id, isLight());
-  if (event.target.id === "look") go(draft.name, draft.id, !isLight());
+  if (event.target.dataset.go) go(event.target.dataset.go, DRAFTS[event.target.dataset.go][0].id);
 });
-document.getElementById("states").addEventListener("change", event => go(draft.name, event.target.value, isLight()));
+document.getElementById("states").addEventListener("change", event => go(draft.name, event.target.value));
 
 // Like in the game, a button reacts as soon as the mouse button goes down.
 const screenElement = document.getElementById("screen");
@@ -82,7 +78,7 @@ function step(seconds) {
     const job = entry.job;
     if (job.type === "rsi" && getUsedFocuses(job).length) {
       job.reading += seconds;
-      if (job.reading > 5) {
+      if (job.reading > getRoundSeconds(job, entry)) {
         const focuses = getUsedFocuses(job);
         job.reading = 0;
         job.focus = focuses[(focuses.indexOf(job.focus) + 1) % focuses.length];
