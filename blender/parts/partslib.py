@@ -183,14 +183,15 @@ class Geo:
             uv = [(uv[0], uv[1]), (uv[2], uv[1]), (uv[2], uv[3]), (uv[0], uv[3])]
         self.add(p, [np.cross(right, up)] * 4, [[0, 1, 2, 3]], mat, uv)
 
-    def decal(self, name, centre, right, up, height=None, width=None, lift=0.00015):
-        """Sticker or logo from the sticker sheet, lies slightly above the surface."""
-        u0, v0, u1, v1, ratio = DECALS[name]
+    def decal(self, name, centre, right, up, height=None, width=None, lift=0.00015, lit=False):
+        """Sticker or logo from the sticker sheet, lies slightly above the surface. lit: a display that glows (only second sheet)."""
+        u0, v0, u1, v1, ratio = DECALS[name][:5]
+        sheet = "GlowSheet" if lit else "DecalSheet2" if len(DECALS[name]) > 5 else "DecalSheet"
         if height is None:
             height = width / ratio
         width = height * ratio
         normal = np.cross(unit(right), unit(up))
-        self.quad(np.asarray(centre, float) + normal * lift, right, up, width, height, "DecalSheet", (u0, v0, u1, v1))
+        self.quad(np.asarray(centre, float) + normal * lift, right, up, width, height, sheet, (u0, v0, u1, v1))
 
     def lathe(self, matrix, profile, mat, segments=24, sharp=35, caps=True, arc=None):
         """Turns a profile [(radius, z), ...] around local z. Bends sharper than 'sharp' degrees stay hard."""
@@ -582,9 +583,9 @@ class Part:
         self.nodes.append((name, geo, np.eye(4) if matrix is None else np.asarray(matrix, float), parent))
         return name
 
-    def empty(self, name, at, right=X, up=Y, parent=None):
-        """Empty node, the plane (normal = local +Z) is right x up."""
-        self.nodes.append((name, None, frame(at, right, up), parent))
+    def empty(self, name, at, right=X, up=Y, parent=None, scale=1.0):
+        """Empty node, the plane (normal = local +Z) is right x up. scale: size of the text that the game writes there."""
+        self.nodes.append((name, None, frame(at, right, up) @ np.diag([scale, scale, scale, 1.0]), parent))
 
     def export(self, folder, shadow=True, rays=40, distance=0.05, strength=0.8):
         bpy.ops.object.select_all(action="SELECT")
@@ -598,7 +599,7 @@ class Part:
                 continue
             p = np.concatenate(geo.p) @ matrix[:3, :3].T + matrix[:3, 3]
             solid_p.append(p)
-            solid_f += [[i + base for i in f] for f, m in zip(geo.faces, geo.mats) if m not in ("DecalSheet", "Glass")]
+            solid_f += [[i + base for i in f] for f, m in zip(geo.faces, geo.mats) if m not in ("DecalSheet", "DecalSheet2", "GlowSheet", "Glass", "GlassClear")]
             base += len(p)
         tree = BVHTree.FromPolygons(np.concatenate(solid_p).tolist(), solid_f) if shadow and solid_p else None
         objects, total = {}, 0

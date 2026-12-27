@@ -599,12 +599,386 @@ def decals():
 
     # Colour below transparent pixels stays the one of the surroundings, no dark borders
     save("decals", atlas)
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "decals.json"), "w") as file:
-        json.dump(regions, file, indent=1)
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "decals.json")
+    second = {}
+    if os.path.exists(path):           # keeps the entries of the second sheet
+        with open(path) as file:
+            second = {name: value for name, value in json.load(file).items() if len(value) > 5}
+    with open(path, "w") as file:
+        json.dump(regions | second, file, indent=1)
+    print("used height", cursor["y"] + cursor["row"])
+
+
+# ---------------------------------------------------------------- update 1: more colours of the circuit board
+
+def pcb_colours():
+    """Blue and red boards of the first graphics cards, made from the green one (its pads and prints keep their colour)."""
+    source = np.asarray(Image.open(os.path.join(OUT, "pcb_green_albedo.png")).convert("RGB")) / 255.0
+    r, g, b = source[..., 0], source[..., 1], source[..., 2]
+    green = np.clip((g - np.maximum(r, b)) / np.maximum(g, 1e-3) * 2.2, 0, 1)[..., None]
+    for name, mix in (("pcb_blue_albedo", (0.30, 0.72, 1.75)), ("pcb_red_albedo", (1.75, 0.22, 0.24))):
+        save(name, lerp(source, np.dstack([g * mix[0], g * mix[1], g * mix[2]]), green))
+
+
+# ---------------------------------------------------------------- update 1: second sheet with logos, labels and displays
+
+def decals2():
+    """The first sheet is full. Entries of this one have the number of the sheet at the end. Also used for lit displays (GlowSheet)."""
+    size = 2048
+    atlas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    regions = {}
+    cursor = {"x": 4, "y": 4, "row": 0}
+
+    images = {}
+
+    def place(name, image):
+        images[name] = image
+
+    def paste(name, image):
+        w, h = image.size
+        if cursor["x"] + w + 4 > size:
+            cursor["x"], cursor["y"], cursor["row"] = 4, cursor["y"] + cursor["row"] + 6, 0
+        x, y = cursor["x"], cursor["y"]
+        if y + h > size:
+            raise RuntimeError("Sticker sheet is full at " + name)
+        atlas.paste(image, (x, y))
+        cursor["x"] += w + 6
+        cursor["row"] = max(cursor["row"], h)
+        regions[name] = [x / size, 1 - (y + h) / size, (x + w) / size, 1 - y / size, w / h, 2]
+
+    def font(name, px):
+        return ImageFont.truetype(FONTS + name, px)
+
+    def logo(name, value, face, fill, height=70, spacing=0, shear=0.0):
+        f = font(face, height)
+        widths = [f.getlength(c) + spacing for c in value]
+        img = Image.new("RGBA", (int(sum(widths)) + 40, int(height * 1.35)), fill + (0,))
+        d = ImageDraw.Draw(img)
+        x = 14
+        for c, w in zip(value, widths):
+            d.text((x, 0), c, font=f, fill=fill + (255,))
+            x += w
+        if shear:
+            img = img.transform(img.size, Image.AFFINE, (1, shear, -shear * height * 0.5, 0, 1, 0), Image.BICUBIC)
+        box = img.getbbox()
+        place(name, img.crop((box[0] - 2, box[1] - 2, box[2] + 2, box[3] + 2)))
+
+    def mark(name, fill, draw, s=150):
+        """Drawn 4 times larger for smooth edges."""
+        img = Image.new("RGBA", (s * 4, s * 4), fill + (0,))
+        draw(ImageDraw.Draw(img), s * 4, fill + (255,))
+        small = img.resize((s, s), Image.LANCZOS)
+        flat = Image.new("RGBA", (s, s), fill + (255,))
+        flat.putalpha(small.getchannel("A"))
+        place(name, flat)
+
+    white, dark, violet, amber = (232, 234, 236), (38, 40, 44), (176, 140, 255), (240, 160, 70)
+    regular, bold = "bahnschrift.ttf", "arialbd.ttf"
+
+    # Logos: new brands, and dark ones for light surfaces
+    logo("obsidra", "OBSIDRA", regular, white, 78, 26)
+    logo("tessarix", "TESSARIX", "consolab.ttf", (44, 40, 52), 84, 8)
+    logo("tessarix_light", "TESSARIX", "consolab.ttf", (214, 200, 240), 60, 8)
+    logo("engramm", "engramm", "segoeuib.ttf", white, 84, 6)
+    logo("boreon_dark", "boreon", "segoeuisl.ttf", dark, 84, 8)
+    logo("ohmage_dark", "OHMAGE", bold, dark, 72, 10)
+    logo("attik_dark", "attik", "segoeuib.ttf", dark, 80, 2)
+    logo("memento_dark", "MEMENTO", bold, dark, 62, 8)
+    logo("corvex_light", "CORVEX", bold, white, 64, 8)
+    logo("quillon_light", "Quillon", "georgia.ttf", white, 70, 6)
+    logo("brrr_dark", "BRRR", "impact.ttf", dark, 70, 12, 0.15)
+    logo("zephyrine_dark", "zephyrine", "segoeuil.ttf", dark, 66, 6)
+
+    # Marks of the brands
+    def bolt(d, s, c):
+        d.polygon([(s * a, s * b) for a, b in ((.58, .02), (.14, .58), (.44, .58), (.30, .98), (.86, .38), (.54, .38))], fill=c)
+
+    def flame(d, s, c):
+        d.polygon([(s * a, s * b) for a, b in ((.5, .02), (.94, .6), (.72, .98), (.62, .62), (.38, .98), (.06, .7))], fill=c)
+
+    def ripple(d, s, c):
+        for i in range(3):
+            q = .06 + i * .14
+            d.arc([s * q, s * q, s * (1 - q), s * (1 - q)], 200, 20, fill=c, width=int(s * .07))
+            d.arc([s * q, s * q, s * (1 - q), s * (1 - q)], 60, 130, fill=c, width=int(s * .07))
+
+    def shard(d, s, c):
+        """Three leaning crystals that grow out of one base."""
+        for points in (((.04, .94), (.10, .52), (.24, .38), (.34, .94)), ((.38, .94), (.40, .22), (.66, .04), (.60, .94)), ((.65, .94), (.74, .44), (.96, .62), (.86, .94))):
+            d.polygon([(s * a, s * b) for a, b in points], fill=c)
+
+    def neuron(d, s, c):
+        ends = [(.5, .06), (.92, .32), (.84, .84), (.30, .94), (.06, .52), (.18, .16)]
+        for a, b in ends:
+            d.line([(s * .5, s * .5), (s * a, s * b)], fill=c, width=int(s * .045))
+            d.ellipse([s * (a - .06), s * (b - .06), s * (a + .06), s * (b + .06)], fill=c)
+        d.ellipse([s * .36, s * .36, s * .64, s * .64], fill=c)
+
+    def tesserae(d, s, c):
+        for i in range(3):
+            for j in range(3):
+                if (i, j) != (1, 1):
+                    a, b = .06 + i * .31, .06 + j * .31
+                    d.polygon([(s * a, s * b), (s * (a + .26), s * b), (s * (a + .26), s * (b + .26)), (s * a, s * (b + .26))], fill=c)
+        d.polygon([(s * .5, s * .36), (s * .64, s * .5), (s * .5, s * .64), (s * .36, s * .5)], fill=c)
+
+    for name, draw in (("voltara", bolt), ("pyrrhon", flame), ("boreon", ripple), ("obsidra", shard), ("engramm", neuron), ("tessarix", tesserae)):
+        mark("mark_" + name, white, draw)
+    mark("mark_tessarix_dark", (44, 40, 52), tesserae)
+    mark("mark_boreon_dark", dark, ripple)
+
+    # Hub stickers
+    for name, draw, back, front in (("hub_obsidra", shard, (16, 14, 20), violet), ("hub_plain", None, (30, 31, 34), (150, 154, 160)), ("hub_light", None, (206, 208, 208), (60, 64, 70))):
+        big = 1040
+        img = Image.new("RGBA", (big, big), back + (0,))
+        d = ImageDraw.Draw(img)
+        d.ellipse([4, 4, big - 5, big - 5], fill=back + (255,))
+        d.ellipse([48, 48, big - 49, big - 49], outline=front + (255,), width=20)
+        if draw:
+            inner = Image.new("RGBA", (560, 560), front + (0,))
+            draw(ImageDraw.Draw(inner), 560, front + (255,))
+            img.paste(inner, (240, 240), inner)
+        else:
+            d.text((big / 2, big * 0.40), "DC 12V", font=font(bold, 170), fill=front + (255,), anchor="mm")
+            d.text((big / 2, big * 0.58), "0.12 A", font=font(bold, 120), fill=front + (255,), anchor="mm")
+            d.text((big / 2, big * 0.74), "SLEEVE BEARING", font=font(bold, 66), fill=front + (255,), anchor="mm")
+        place(name, img.resize((200, 200), Image.LANCZOS))
+
+    # Laser marks and codes on CPUs
+    def code(d, x, y, s, fill, cells=14):
+        step = s / cells
+        for i in range(cells):
+            for j in range(cells):
+                if i == 0 or j == cells - 1 or (j == 0 and i % 2 == 0) or (i == cells - 1 and j % 2) or random.random() < 0.45:
+                    d.rectangle([x + i * step, y + j * step, x + (i + 1) * step - 1, y + (j + 1) * step - 1], fill=fill)
+
+    ink = (70, 72, 78)
+    for name, lines, fill in (("laser_corvex", ("CX-2C  1.42V", "BATCH 0714-K", "ASSEMBLED IN A SHED"), ink), ("laser_quillon", ("QN 8C  1.05V", "LOT 22-1180", "WRITE GENTLY"), ink),
+                              ("laser_tessarix", ("TX 16C  1.51V", "TILE 4/9 OK", "CAUTION: WARM"), ink), ("laser_light", ("ES 0042-B7", "UNLOCKED", "NOT A COASTER"), (170, 172, 178))):
+        img = Image.new("RGBA", (330, 112), fill + (0,))
+        d = ImageDraw.Draw(img)
+        for r, line in enumerate(lines):
+            d.text((4, 2 + r * 35), line, font=font("consolab.ttf", 27), fill=fill + (255,))
+        place(name, img)
+    for name, fill in (("matrix_dark", ink), ("matrix_light", (190, 192, 198))):
+        img = Image.new("RGBA", (112, 112), fill + (0,))
+        code(ImageDraw.Draw(img), 0, 0, 112, fill + (255,))
+        place(name, img)
+
+    # Labels
+    def barcode(d, x, y, w, h, fill=(20, 20, 20, 255)):
+        end = x + w
+        while x < end:
+            bar = random.choice([2, 2, 3, 5])
+            d.rectangle([x, y, min(x + bar - 1, end), y + h], fill=fill)
+            x += bar + random.choice([2, 3, 4])
+
+    def sheet(w, h, fill, radius=8):
+        img = Image.new("RGBA", (w, h), fill[:3] + (0,))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([0, 0, w - 1, h - 1], radius, fill=fill)
+        return img, d
+
+    black, paper, grey = (22, 22, 24, 255), (232, 232, 226, 255), (150, 152, 156, 255)
+    img, d = sheet(560, 124, (112, 48, 84, 255), 5)
+    d.text((14, 8), "HIPPOCAMP", font=font(regular, 46), fill=(246, 232, 240, 255))
+    d.text((14, 66), "DDR  UDIMM  1.35V  CL16", font=font(bold, 24), fill=(246, 232, 240, 255))
+    d.text((14, 94), "remembers most things", font=font("arial.ttf", 20), fill=(246, 232, 240, 255))
+    d.rectangle([392, 12, 546, 112], fill=paper)
+    barcode(d, 400, 20, 138, 56)
+    d.text((402, 82), "HC-1x-0077", font=font("consolab.ttf", 22), fill=black)
+    place("ram_hippocamp", img)
+
+    img, d = sheet(560, 124, (28, 24, 20, 255), 5)
+    d.rectangle([0, 0, 12, 124], fill=amber + (255,))
+    d.text((28, 4), "engramm", font=font("segoeuib.ttf", 50), fill=amber + (255,))
+    d.text((28, 70), "16 CHIPS PER SIDE  1.30V", font=font(bold, 24), fill=(232, 226, 216, 255))
+    d.text((28, 97), "more room for thoughts", font=font("arial.ttf", 20), fill=(232, 226, 216, 255))
+    d.rectangle([402, 12, 546, 112], fill=paper)
+    barcode(d, 410, 20, 128, 56)
+    d.text((411, 82), "EG-2x-331", font=font("consolab.ttf", 22), fill=black)
+    place("ram_engramm", img)
+
+    img, d = sheet(420, 560, (24, 24, 26, 255), 10)
+    d.rectangle([0, 0, 420, 150], fill=(206, 150, 44, 255))
+    d.text((24, 26), "HOARDR", font=font("impact.ttf", 100), fill=(24, 24, 26, 255))
+    d.text((26, 172), "SOLID STATE STORAGE", font=font(bold, 32), fill=(206, 150, 44, 255))
+    d.text((26, 214), "2.5 inch   never deletes", font=font("arial.ttf", 28), fill=(206, 208, 210, 255))
+    d.rectangle([26, 440, 394, 536], fill=paper)
+    barcode(d, 38, 448, 344, 52)
+    d.text((42, 504), "S/N HD-0099-55120", font=font("consolab.ttf", 26), fill=black)
+    place("ssd_hoardr", img)
+
+    img, d = sheet(180, 600, paper, 6)
+    turned = Image.new("RGBA", (600, 180), paper[:3] + (0,))
+    t = ImageDraw.Draw(turned)
+    t.rectangle([0, 150, 600, 180], fill=(214, 150, 60, 255))
+    t.text((18, 0), "attik", font=font("segoeuib.ttf", 84), fill=black)
+    t.text((20, 104), "NVM STICK  22 x 80", font=font(bold, 26), fill=black)
+    barcode(t, 380, 20, 200, 70)
+    t.text((382, 98), "AT-M2-60113", font=font("consolab.ttf", 28), fill=black)
+    img.alpha_composite(turned.rotate(90, expand=True))
+    place("ssd_attik_m2", img)
+
+    img, d = sheet(700, 330, (216, 214, 204, 255), 8)
+    d.rectangle([0, 0, 700, 92], fill=(52, 54, 58, 255))
+    d.text((20, 8), "OHMAGE", font=font(bold, 72), fill=(232, 232, 226, 255))
+    d.text((420, 14), "BRONZE-ISH", font=font(bold, 38), fill=(206, 146, 90, 255))
+    d.text((420, 56), "active cooling", font=font("arial.ttf", 26), fill=(206, 208, 210, 255))
+    for c, value in enumerate(("+3.3V 20A", "+5V 22A", "+12V 74A")):
+        d.rectangle([20 + c * 222, 234, 232 + c * 222, 276], outline=black, width=2)
+        d.text((34 + c * 222, 240), value, font=font(bold, 27), fill=black)
+    d.text((20, 288), "Do not open. We mean it this time.", font=font("arial.ttf", 25), fill=black)
+    place("psu_ohmage_2", img)
+
+    img, d = sheet(520, 250, (40, 62, 92, 255), 6)
+    d.text((20, 12), "STEADFAST", font=font(regular, 74), fill=white + (255,))
+    d.text((22, 96), "AC 230V 5A    DC 12V 12A", font=font(bold, 28), fill=white + (255,))
+    d.text((22, 134), "it just keeps going", font=font("arial.ttf", 28), fill=white + (255,))
+    d.rectangle([330, 176, 504, 236], fill=paper)
+    barcode(d, 338, 182, 158, 48)
+    place("psu_steadfast_1", img)
+
+    # Small technical prints
+    for name, value, fill in (("print_waterblock", "FULL COVER  Ni/Cu  G 1/4", white), ("print_vapor", "VAPOR CHAMBER  2.9 SLOT  NO WARRANTY", white),
+                              ("print_vapor_dark", "ALU UNIBODY  DOUBLE AXIAL  2.0 SLOT", dark), ("print_ember", "WARNING: EMBERS INSIDE", (240, 120, 60)), ("print_facets", "CUT, NOT PRESSED", violet)):
+        logo(name, value, regular, fill, 30, 4)
+
+    # ---- lit displays: bright lines on black
+    def screen(name, w, h, draw, radius=22):
+        big = Image.new("RGBA", (w * 2, h * 2), (6, 8, 12, 255))
+        draw(ImageDraw.Draw(big), w * 2, h * 2)
+        flat = big.resize((w, h), Image.LANCZOS)
+        shape = Image.new("L", (w * 2, h * 2), 0)
+        ImageDraw.Draw(shape).rounded_rectangle([0, 0, w * 2 - 1, h * 2 - 1], radius * 2, fill=255)
+        flat.putalpha(shape.resize((w, h), Image.LANCZOS))
+        place(name, flat)
+
+    def wave(d, x0, x1, middle, high, fill, width=6, seed=1, bumps=3):
+        rnd = random.Random(seed)
+        parts = [(rnd.uniform(.5, 1), rnd.uniform(1, 6), rnd.uniform(0, 6)) for _ in range(bumps)]
+        points = [(x0 + (x1 - x0) * i / 90, middle - high * sum(a * math.sin(f * i / 90 * math.tau + p) for a, f, p in parts) / bumps) for i in range(91)]
+        d.line(points, fill=fill, width=width, joint="curve")
+
+    def cooler_screen(d, w, h):
+        c = (63, 224, 208, 255)
+        d.arc([w * .06, h * .06, w * .94, h * .94], 135, 405, fill=(24, 60, 64, 255), width=22)
+        d.arc([w * .06, h * .06, w * .94, h * .94], 135, 310, fill=c, width=22)
+        for i in range(28):
+            a = math.radians(135 + i * 10)
+            d.line([(w / 2 + w * .38 * math.cos(a), h / 2 + h * .38 * math.sin(a)), (w / 2 + w * .345 * math.cos(a), h / 2 + h * .345 * math.sin(a))], fill=c if i < 18 else (40, 80, 84, 255), width=5)
+        # Snowflake above the place of the name
+        for k in range(6):
+            a = math.radians(k * 60 + 30)
+            x, y, r = w / 2, h * .30, w * .085
+            d.line([(x, y), (x + r * math.cos(a), y + r * math.sin(a))], fill=white + (255,), width=7)
+            for side in (-.5, .5):
+                q = .6
+                d.line([(x + r * q * math.cos(a), y + r * q * math.sin(a)), (x + r * q * math.cos(a) + r * .35 * math.cos(a + side * 2), y + r * q * math.sin(a) + r * .35 * math.sin(a + side * 2))], fill=white + (255,), width=5)
+        wave(d, w * .24, w * .76, h * .72, h * .06, c, 7, 4)
+        d.text((w / 2, h * .87), "PUMP OK", font=font(regular, 34), fill=(150, 220, 220, 255), anchor="mm")
+
+    screen("screen_cooler", 330, 330, cooler_screen, 40)
+
+    def tower_screen(d, w, h):
+        for i in range(24):
+            level = .25 + .6 * abs(math.sin(i * .55)) * (1 - i / 60)
+            c = (120 + i * 5, 190, 255, 255)
+            d.rectangle([w * .04 + i * w * .0385, h * (.92 - level * .75), w * .04 + i * w * .0385 + w * .024, h * .92], fill=c)
+
+    screen("screen_brrr", 260, 90, tower_screen, 10)
+
+    def psu_screen(front, seed):
+        def draw(d, w, h):
+            d.text((w * .05, h * .08), "LOAD", font=font(regular, 46), fill=(170, 176, 186, 255))
+            d.text((w * .95, h * .08), "STABLE", font=font(regular, 46), fill=front, anchor="ra")
+            for i in range(20):
+                on = i < 13
+                d.rectangle([w * .05 + i * w * .0455, h * .36, w * .05 + i * w * .0455 + w * .034, h * .54], fill=front if on else (32, 38, 48, 255))
+            wave(d, w * .05, w * .95, h * .77, h * .13, front, 7, seed)
+        return draw
+
+    screen("screen_ohmage", 330, 170, psu_screen((255, 178, 70, 255), 3), 10)
+    screen("screen_steadfast", 330, 170, psu_screen((80, 160, 255, 255), 8), 10)
+
+    def card_screen(front, second, seed):
+        def draw(d, w, h):
+            for k in range(1, 8):
+                d.line([(w * k / 8, 0), (w * k / 8, h)], fill=(18, 24, 32, 255), width=2)
+            wave(d, w * .03, w * .97, h * .5, h * .34, second, 7, seed, 4)
+            wave(d, w * .03, w * .97, h * .55, h * .30, front, 10, seed + 5, 3)
+        return draw
+
+    screen("screen_voltara", 420, 110, card_screen((90, 165, 255, 255), (40, 80, 150, 255), 11), 8)
+    screen("screen_obsidra", 420, 110, card_screen((178, 120, 255, 255), (84, 50, 140, 255), 21), 8)
+
+    # Lit lines with a transparent background
+    def lines(name, w, h, colour_, draw):
+        img = Image.new("RGBA", (w * 2, h * 2), colour_ + (0,))
+        draw(ImageDraw.Draw(img), w * 2, h * 2, colour_ + (255,))
+        small = img.resize((w, h), Image.LANCZOS)
+        flat = Image.new("RGBA", (w, h), colour_ + (255,))
+        flat.putalpha(small.getchannel("A"))
+        place(name, flat)
+
+    def cracks(d, w, h, c):
+        rnd = random.Random(5)
+
+        def crack(x, y, a, length, width):
+            while length > 0:
+                step = rnd.uniform(.02, .06) * w
+                x1, y1 = x + step * math.cos(a), y + step * math.sin(a)
+                d.line([(x, y), (x1, y1)], fill=c, width=max(3, int(width)))
+                if rnd.random() < .33 and width > 5:
+                    crack(x1, y1, a + rnd.choice((-1, 1)) * rnd.uniform(.5, 1.1), length * .5, width * .55)
+                x, y, a = x1, y1, a + rnd.uniform(-.45, .45) - (y1 / h - .5) * .35
+                length -= step
+                width *= .985
+
+        crack(0, h * .55, -.1, w * 1.05, 13)
+
+    lines("cracks", 760, 180, (178, 120, 255), cracks)
+
+    def dendrites(d, w, h, c):
+        rnd = random.Random(12)
+        nodes = [(w * (.04 + .92 * i / 9), h * rnd.uniform(.28, .72)) for i in range(10)]
+        for (x0, y0), (x1, y1) in zip(nodes, nodes[1:]):
+            d.line([(x0, y0), (x1, y1)], fill=c, width=7)
+        for x, y in nodes:
+            for _ in range(2):
+                a = rnd.uniform(0, math.tau)
+                x1, y1 = x + w * .035 * math.cos(a), min(h * .94, max(h * .06, y + h * .45 * math.sin(a)))
+                d.line([(x, y), (x1, y1)], fill=c, width=4)
+                d.ellipse([x1 - 7, y1 - 7, x1 + 7, y1 + 7], fill=c)
+            d.ellipse([x - 15, y - 15, x + 15, y + 15], fill=c)
+
+    lines("dendrites", 760, 110, (255, 160, 62), dendrites)
+
+    def channels(d, w, h, c):
+        rows = 9
+        for i in range(rows):
+            y = h * (.08 + .84 * i / (rows - 1))
+            d.line([(w * .06, y), (w * .94, y)], fill=c, width=int(h * .045))
+            if i < rows - 1:
+                x = w * .94 if i % 2 == 0 else w * .06
+                d.line([(x, y), (x, y + h * .84 / (rows - 1))], fill=c, width=int(h * .045))
+
+    lines("channels", 330, 330, (63, 224, 208), channels)
+    glow = Image.new("RGBA", (40, 40), (255, 255, 255, 255))
+    place("solid2", glow)
+
+    for name, image in sorted(images.items(), key=lambda item: -item[1].size[1]):     # highest first, saves room
+        paste(name, image)
+    save("decals2", atlas)
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "decals.json")
+    with open(path) as file:
+        first = {name: value for name, value in json.load(file).items() if len(value) == 5}
+    with open(path, "w") as file:
+        json.dump(first | regions, file, indent=1)
     print("used height", cursor["y"] + cursor["row"])
 
 
 if __name__ == "__main__":
-    wanted = sys.argv[2:] or ["surfaces", "patterns", "circuit_board", "decals"]
+    wanted = sys.argv[2:] or ["surfaces", "patterns", "circuit_board", "pcb_colours", "decals", "decals2"]
     for name in wanted:
         globals()[name]()

@@ -4,7 +4,7 @@ cable_board, cable_gpu: for all modern cases, child of Slot_Board. cable_board_o
 cable_psu: from the power supply to the opening in the wall, child of Slot_Psu, modern cases only.
 Nodes of the graphics card cables: Cable_<slot>_<fans>. Nodes of the front panel wires: Header_Small (board with 1 or 2 slots), Header_Large.
 """
-import small
+import psus
 from common import *
 
 ATX = ["WireOrange", "WireOrange", "WireOrange", "WireBlue", "WireBlack", "WireBlack", "WireRed", "WireBlue", "WireBlack", "WireBlack", "WireRed", "WireBlack",
@@ -121,10 +121,10 @@ def gpu_modern():
 
 def psu_modern():
     geo = Geo()
-    for key, (x, y, columns, rows) in small.PSU_SOCKETS.items():
+    for key, (x, y, columns, rows) in psus.PSU_SOCKETS.items():
         if key == "gpu4":
             continue
-        z = small.PSU_DEPTH + 0.0058
+        z = psus.PSU_DEPTH + 0.0058
         offsets = power_plug(geo, frame((x, y, z), X, Y), columns, rows, 0.0125)
         out = z + 0.0040
         goal_y = 0.0630 if y > 0.05 else 0.0420
@@ -146,8 +146,8 @@ def old():
         return np.array([x, y, z]) - base
 
     def plug(geo, key):
-        x, y, columns, rows = small.PSU_SOCKETS[key]
-        point = psu + [x, y, small.PSU_DEPTH + 0.0058] - base
+        x, y, columns, rows = psus.PSU_SOCKETS[key]
+        point = psu + [x, y, psus.PSU_DEPTH + 0.0058] - base
         offsets = power_plug(geo, frame(point, X, Y), columns, rows, 0.0125)
         return point + [0, 0, 0.0040], offsets
 
@@ -165,7 +165,7 @@ def old():
     twist_bundle(geo, path, offsets, Z, X, EPS, 6, 4)
     ssd = np.array(L.SSD_POSITION["old"]) - base
     point = port_plug(geo, 0.0110, L.SATA_Y + 0.0080)
-    x, y, columns, rows = small.PSU_SOCKETS["drive"]
+    x, y, columns, rows = psus.PSU_SOCKETS["drive"]
     first, _ = plug(geo, "drive")
     drive_cables(geo, ssd, [w(-0.0560, 0.1560, 0.1130), w(-0.0300, 0.1420, 0.1020), w(0.0200, 0.1300, 0.0820), w(0.0560, 0.1200, 0.0620), point + [0, 0, 0.004], point],
                  [w(-0.0620, 0.1640, 0.0830), w(-0.0690, 0.1850, 0.0520), w(-0.0640, 0.2500, 0.0280), w(-0.0350, 0.3250, 0.0150), w(0.0200, 0.3560, -0.0050), first + [0, 0, 0.010], first], "WireRed")
@@ -231,7 +231,7 @@ OUT = None
 
 def run(folder, wanted):
     global OUT
-    OUT = small.OUT = folder
+    OUT = folder
     if wanted("cable_board"):
         board_modern()
     if wanted("cable_gpu"):

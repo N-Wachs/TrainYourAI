@@ -29,14 +29,17 @@ public static class PartModels
             (PartKinds.Board, 0) => "motherlode",
             (PartKinds.Board, _) => "baseline",
             (PartKinds.Cpu, 0) => "corvex",
-            (PartKinds.Cpu, _) => "quillon",
+            (PartKinds.Cpu, 1) => "quillon",
+            (PartKinds.Cpu, _) => "tessarix",
             (PartKinds.Cooler, 0) => "brrr",
             (PartKinds.Cooler, _) => "zephyrine",
             (PartKinds.Ram, 0) => "memento",
-            (PartKinds.Ram, _) => "hippocamp",
+            (PartKinds.Ram, 1) => "hippocamp",
+            (PartKinds.Ram, _) => "engramm",
             (PartKinds.Gpu, 0) => "voltara",
             (PartKinds.Gpu, 1) => "pyrrhon",
-            (PartKinds.Gpu, _) => "boreon",
+            (PartKinds.Gpu, 2) => "boreon",
+            (PartKinds.Gpu, _) => "obsidra",
             (PartKinds.Ssd, 0) => "attik",
             (PartKinds.Ssd, _) => "hoardr",
             (_, 0) => "ohmage",
@@ -52,13 +55,18 @@ public static class PartModels
         {
             PartKinds.Case => $"case_{brand}_{Math.Min(part.Tier, 2) + 1}",
             PartKinds.Board => $"board_{brand}_{Math.Min(part.Tier, 3) + 1}",
-            PartKinds.Gpu => $"gpu_{brand}_{GetGpuSize(part.Tier)}",
-            _ => $"{part.Kind}_{brand}",
+            _ => $"{part.Kind}_{brand}_{GetGeneration(part.Kind, part.Tier)}",
         };
     }
 
-    /// <summary>1 to 3 fans: small cards at the start, long ones for the high tiers.</summary>
-    public static int GetGpuSize(int tier) => tier < 2 ? 1 : tier < 6 ? 2 : 3;
+    /// <summary>Which look a part has: 1 is old and simple, 3 is high-end, GPUs have 4 as their flagship. The table is in blender/NAMES.md.</summary>
+    public static int GetGeneration(string kind, int tier) => kind switch
+    {
+        PartKinds.Gpu => tier < 2 ? 1 : tier < 6 ? 2 : tier < 11 ? 3 : 4,
+        PartKinds.Cpu => tier < 2 ? 1 : tier < 4 ? 2 : 3,
+        PartKinds.Cooler or PartKinds.Psu => tier < 1 ? 1 : tier < 3 ? 2 : 3,
+        _ => tier < 4 ? 1 : tier < 9 ? 2 : 3,
+    };
 
     private static Node3D? LoadModel(string folder, string name)
     {
