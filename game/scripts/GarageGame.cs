@@ -223,7 +223,7 @@ public partial class GarageGame : Node3D
         _mood = new GarageMood(Game);
         AddPausable(_mood);
         _mood.PlaceInRoom(_room);
-        _mood.Board.MilestoneReached += _ => GarageSounds.Play("milestone");
+        _mood.Board.MilestoneReached += _ => GarageSounds.Play("notification");
     }
 
     private void BuildRoom()
@@ -418,7 +418,7 @@ public partial class GarageGame : Node3D
         switch (gameEvent.Type)
         {
             case GameEventType.DownloadFinished:
-                GarageSounds.Play("download_done");
+                GarageSounds.Play("notification");
                 Tell("Download finished", gameEvent.Text, HudParts.Good);
                 break;
             case GameEventType.UpgradeInstalled:
@@ -429,18 +429,18 @@ public partial class GarageGame : Node3D
                 TripFuse();
                 break;
             case GameEventType.TrainingFinished:
-                GarageSounds.Play("training_done");
+                GarageSounds.Play("notification");
                 Tell("Training finished", gameEvent.Text, HudParts.Good);
                 break;
             case GameEventType.Released:
                 _savesSoon = true;
                 break;
             case GameEventType.TrendStarted:
-                GarageSounds.Play("trend");
+                GarageSounds.Play("notification");
                 Tell("Trend", $"{gameEvent.Text} models earn twice as much for a while", HudParts.Warning);
                 break;
             case GameEventType.NewStage:
-                GarageSounds.Play("new_stage");
+                GarageSounds.Play("notification");
                 _mood.Celebrate();
                 Tell("Your AI reached a new stage", gameEvent.Text, UiStyle.Accent);
                 _savesSoon = true;
@@ -545,7 +545,6 @@ public partial class GarageGame : Node3D
         Player.HasControl = false;
         _hud.ShowWalking(false);
         _hud.ShowToasts(false);
-        GarageSounds.Play("chair");
         MonitorView.Enter(station, Player.Camera);
     }
 

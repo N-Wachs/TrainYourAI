@@ -1,7 +1,8 @@
 """
-Synthesises all sounds of TrainYourAI with numpy, no samples and no downloads.
+Synthesises the sounds of TrainYourAI that are not recordings, with numpy, no samples and no downloads.
+The recordings come from cut_recordings.py.
 
-    python tools/sound/make_sounds.py              all sounds
+    python tools/sound/make_sounds.py              all sounds of this script that the game uses
     python tools/sound/make_sounds.py knock screw  only these
 
 Writes to game/sounds. Every sound has its own random seed, so the result is always the same.
@@ -21,6 +22,14 @@ PEAK_LIMIT = 10 ** (-1.5 / 20)
 TAU = 2 * np.pi
 
 SOUNDS = {}
+
+# Replaced by recordings (cut_recordings.py) or no longer in the game. Only made when their name is given.
+REPLACED = {
+    "power_on", "power_off", "pc_fan_loop", "pc_fan_loop_big", "lamp_hum_loop", "garage_ambience_loop", "fuse_trip", "fuse_switch",
+    "footstep_1", "footstep_2", "footstep_3", "footstep_4", "footstep_5", "hatch_open", "hatch_close", "package_slide",
+    "screw", "cable_click", "part_snap", "part_out", "click", "denied", "buy", "music_1", "music_2", "music_3",
+    "chair", "rate", "release", "download_done", "test_done", "training_done", "trend", "milestone", "new_stage",
+}
 
 
 def sound(loudness, loop=False, music=False, name=None):
@@ -386,6 +395,12 @@ for number in range(1, 6):
     sound(-27, name=f"footstep_{number}")(footstep)
 
 
+@sound(-27)
+def package_land(random):
+    """The box meets the floor. The game plays it lower."""
+    return footstep(np.random.default_rng(zlib.crc32(b"footstep_2")))
+
+
 def sheet_metal(random, duration, low=85, count=45, ring=0.3, spread=2600):
     """Thin plate: many inharmonic partials, the high ones fade first."""
     frequencies = low + (spread - low) * np.sort(random.random(count)) ** 1.6
@@ -468,24 +483,49 @@ def package_slide(random):
     return room(random, mix(1.3, *layers), 0.45, 0.25, 0.7)
 
 
+def tear(random, duration, start_rate, end_rate):
+    """Tape lets go in tiny jerks, the box below resonates. It gets faster and brighter."""
+    count = len(seconds(duration))
+    grains = np.zeros(count)
+    position = 0.0
+    while True:
+        share = position / duration
+        position += random.gamma(3, 1 / (3 * (start_rate + (end_rate - start_rate) * share)))
+        index = int(position * RATE)
+        if index >= count:
+            break
+        grains[index] += random.lognormal(-0.6, 0.6) * random.choice([-1, 1])
+    crisp = filtered(grains, 1400, 8000, 1)
+    body = sum(filtered(grains, frequency * 0.85, frequency * 1.15, 2) * level for frequency, level in ((240, 2.2), (430, 1.8), (780, 1.3)))
+    hiss = noise(random, duration, 2200, 9000, 1) * 0.025
+    pull = 1 + 0.45 * wander(random, duration, 14)
+    envelope = shape(duration, [(0, 0), (0.02, 0.6), (duration * 0.85, 1), (duration - 0.015, 0.8), (duration, 0)])
+    result = (crisp + body + hiss) * pull * envelope
+    return np.tanh(result / np.sqrt(np.mean(result ** 2)) * 0.6) * 0.5
+
+
+def flap(random, duration=0.4, size=1.0):
+    """Stiff board bends open: creaks of the fold, air, then it hits the side of the box."""
+    creak = np.zeros(len(seconds(duration)))
+    for start in np.sort(random.beta(1.6, 2.2, 34)) * duration * 0.8:
+        frequency = random.uniform(380, 1500) / size
+        creak += mix(duration, (start, random.exponential(0.35), modes(0.04, [frequency, frequency * 1.7], [1, 0.5], [0.004, 0.002])))
+    rub = noise(random, duration, 300, 2600, 1) * shape(duration, [(0, 0), (duration * 0.35, 1), (duration * 0.8, 0.2), (duration, 0)]) * 0.07
+    return mix(duration + 0.25, (0, 0.6, creak), (0, 1, rub), (duration * 0.8, 0.75, cardboard(random, 0.25, size)))
+
+
 @sound(-21)
 def package_open(random):
-    """Tape is torn off in two pulls, then the flaps."""
-    def tear(duration, speed):
-        grains = np.zeros(len(seconds(duration)))
-        position = 0.0
-        while position < duration - 0.03:
-            position += random.exponential(1 / speed)
-            index = int(position * RATE)
-            if index < len(grains):
-                grains[index] += random.uniform(0.3, 1) * random.choice([-1, 1])
-        snaps = filtered(grains, 900, 7500, 1) * 8
-        hiss = noise(random, duration, 1500, 8500, 1) * 0.35 * (1 + 0.5 * wander(random, duration, 50))
-        return (snaps + hiss) * shape(duration, [(0, 0), (0.03, 0.7), (duration * 0.8, 1), (duration * 0.93, 0.6), (duration, 0)])
-    layers = [(0.02, 0.26, tear(0.28, 420)), (0.36, 0.30, tear(0.42, 560)),
-              (0.95, 0.9, cardboard(random, 0.25, 1.1)), (0.93, 0.13, rustle(random, 0.35, 160)),
-              (1.22, 0.75, cardboard(random, 0.25, 0.95)), (1.18, 0.12, rustle(random, 0.4, 150)), (1.5, 0.35, cardboard(random, 0.2, 1.3))]
-    return room(random, mix(1.85, *layers), 0.42, 0.22, 0.8)
+    """A knife cuts the tape, the flaps are much quieter."""
+    # The user chose exactly this variant.
+    random = np.random.default_rng(2)
+
+    def cut(duration):
+        result = noise(random, duration, 1300, 6500, 1) * 0.12 + tear(random, duration, 260, 520) * 0.2
+        return result * shape(duration, [(0, 0), (0.05, 0.6), (duration * 0.8, 1), (duration, 0)])
+    layers = [(0, 0.35, cardboard(random, 0.12, 0.7)), (0.05, 0.8, cut(0.4)),
+              (0.62, 0.104, flap(random, 0.32, 1.0)), (0.86, 0.0975, flap(random, 0.34, 1.2))]
+    return room(random, mix(1.6, *layers), 0.4, 0.2, 0.7)
 
 
 def plastic(random, frequency, decay=0.01):
@@ -893,7 +933,7 @@ def write_wav(path, samples, rate, loop, random):
 
 
 def main():
-    wanted = sys.argv[1:] or list(SOUNDS)
+    wanted = sys.argv[1:] or [name for name in SOUNDS if name not in REPLACED]
     FOLDER.mkdir(parents=True, exist_ok=True)
     for name in wanted:
         function, target, loop, is_music = SOUNDS[name]

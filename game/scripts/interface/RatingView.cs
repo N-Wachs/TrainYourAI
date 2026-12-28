@@ -499,7 +499,6 @@ public partial class RatingView : Control
         }
 
         _leaving = LeaveSeconds;
-        _host.PlaySound("rate");
         foreach (AnswerCard card in _cards)
         {
             card.IsLocked = true;

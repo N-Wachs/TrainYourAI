@@ -226,7 +226,7 @@ public partial class PackageBox : StaticBody3D, IUsable
         if (overEdge >= 1 && !_wasLanded)
         {
             _wasLanded = true;
-            GarageSounds.Play("footstep_2", this, 0.7f);
+            GarageSounds.Play("package_land", this, 0.7f);
         }
 
         if (time > ArriveSeconds)
@@ -286,7 +286,7 @@ public partial class PackageBox : StaticBody3D, IUsable
         _closed.Position = _opened.Position = _dropTime >= 1 ? Vector3.Zero : offset;
         if (_dropTime >= 1)
         {
-            GarageSounds.Play("footstep_2", this, 0.7f);
+            GarageSounds.Play("package_land", this, 0.7f);
         }
     }
 

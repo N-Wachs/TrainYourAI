@@ -184,7 +184,7 @@ public partial class PcInterface : Control
             LastTests = run.Tests;
             if (run.TestHistory.Count > _testCount)
             {
-                PlaySound("test_done");
+                PlaySound("notification");
             }
         }
 

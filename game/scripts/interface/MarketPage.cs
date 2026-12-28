@@ -124,7 +124,7 @@ public partial class MarketPage : InterfacePage
         {
             if (Game.ReleaseModel(model))
             {
-                Host.PlaySound("release");
+                Host.PlaySound("buy");
             }
         }, ButtonLook.Main, 21, "");
         section.Track(() =>
