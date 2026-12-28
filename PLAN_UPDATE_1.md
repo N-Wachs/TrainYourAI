@@ -1,6 +1,6 @@
 # TrainYourAI - Plan for update 1
 
-Status: approved by the user on 2026-12-27, with at most 4 subagents at the same time. Step 0 and wave 1a (A to D) are finished on the branch `update-1`. Wave 1b (E, F, G) is finished and merged. The user approved the look of garages, servers and PC parts on 2026-12-28 and released wave 2. Based on the feedback of the first full playthrough. `PLAN.md` stays valid for everything that is not mentioned here and is updated at the end.
+Status: approved by the user on 2026-12-27, with at most 4 subagents at the same time. Step 0 and wave 1a (A to D) are finished on the branch `update-1`. Wave 1b (E, F, G) is finished and merged. The user approved the look of garages, servers and PC parts on 2026-12-28 and released wave 2. Wave 2 (H, I, J, K) and the finish are done on 2026-12-28. The final numbers are in `PLAN.md` and the data files, the ones below are the starting values. Based on the feedback of the first full playthrough. `PLAN.md` stays valid for everything that is not mentioned here and is updated at the end.
 
 Contents: 1 Findings, 2 New rules, 3 How the work is split, 4 Step 0, 5 Wave 1, 6 Your check, 7 Wave 2, 8 Finish, 9 Assumptions, 10 Risks
 
