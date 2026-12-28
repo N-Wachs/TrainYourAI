@@ -69,8 +69,8 @@ public partial class Player : CharacterBody3D
         {
             Position = new Vector3(0.16f, -0.18f, 0),
             LightColor = new Color("e6eeff"),
-            LightEnergy = 1.1f,
-            SpotRange = 7,
+            LightEnergy = 1.8f,
+            SpotRange = 10,
             SpotAngle = 32,
             SpotAngleAttenuation = 1.6f,
             Visible = false,
@@ -78,6 +78,17 @@ public partial class Player : CharacterBody3D
         Camera.AddChild(_light);
         PlaceCamera(0);
         Camera.MakeCurrent();
+    }
+
+    /// <summary>Stands somewhere else at once.</summary>
+    public void PlaceAt(Vector3 position, Vector3 lookAt)
+    {
+        GlobalPosition = position;
+        Velocity = Vector3.Zero;
+        Target = null;
+        ResetPhysicsInterpolation();
+        LookAtPoint(lookAt);
+        PlaceCamera(0);
     }
 
     /// <summary>Sets the view direction in degrees, 0 looks at the back wall.</summary>

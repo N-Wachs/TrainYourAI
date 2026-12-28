@@ -11,22 +11,24 @@ public partial class PartView : Node3D
     private readonly List<Node3D> _fans = [];
     private readonly List<(BaseMaterial3D Material, float Energy)> _glows = [];
     private readonly List<GeometryInstance3D> _shapes = [];
-    private readonly bool _isFirstPc;
     private readonly string _name;
+    private readonly ServerLights? _serverLights;
     private CollisionShape3D? _collision;
     private float _fanSpeed;
-    private Label3D? _label;
+    private float _light = -1;
+    private JobDisplay? _display;
 
     public PartView(string key, PartId part, string name, bool isFirstPc)
     {
         Key = key;
         Part = part;
         _name = name;
-        _isFirstPc = isFirstPc;
         PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
-        Model = PartModels.CreatePart(part, isFirstPc);
+        bool isModule = part.Form == PartForms.Server;
+        Model = isModule ? ServerMaterials.Load(ServerMaterials.GetModuleName(part.Kind, part.Brand, part.Tier)) : PartModels.CreatePart(part, isFirstPc);
         AddChild(Model);
         Collect(Model);
+        _serverLights = isModule ? new ServerLights(Model) : null;
         Box = MeasureBox(Model);
         AddName();
     }
@@ -35,7 +37,7 @@ public partial class PartView : Node3D
     {
     }
 
-    /// <summary>The kind of the part, for GPUs with the number of the slot: "gpu0".</summary>
+    /// <summary>The kind of the part, for GPUs with the number of the slot: "gpu0". Modules of a server have the bay: "bay0".</summary>
     public string Key { get; }
 
     public PartId Part { get; }
@@ -45,15 +47,15 @@ public partial class PartView : Node3D
     /// <summary>Around all visible shapes, in the coordinates of this node.</summary>
     public Aabb Box { get; }
 
-    public void ShowText(string text)
-    {
-        if (_label != null && _label.Text != text)
-        {
-            _label.Text = text;
-        }
-    }
+    /// <summary>On the display of a case.</summary>
+    public void ShowText(string text) => _display?.ShowText(text);
 
     public static string GetKey(string kind, int gpuSlot = 0) => kind == PartKinds.Gpu ? kind + gpuSlot : kind;
+
+    public static string GetBayKey(int bay) => $"bay{bay}";
+
+    /// <summary>The GPU slot or the bay of a key, -1 if there is only one place for the kind.</summary>
+    public static int GetSlot(string key) => char.IsDigit(key[^1]) ? key[^1] - '0' : -1;
 
     public Node3D? FindNode(string name) => Model.FindChild(name, true, false) as Node3D;
 
@@ -87,19 +89,28 @@ public partial class PartView : Node3D
 
     /// <param name="speed">0 is off, 1 normal, more when it is hot.</param>
     /// <param name="light">Brightness of the lights, 0 to about 1.5.</param>
-    public void Step(float delta, float speed, float light)
+    /// <param name="flicker">0 to 1, how much the lights for activity of a server module flicker.</param>
+    /// <param name="time">Seconds that run on, for the flicker.</param>
+    public void Step(float delta, float speed, float light, float flicker = 0, double time = 0)
     {
         _fanSpeed = Mathf.MoveToward(_fanSpeed, speed, delta * (speed > _fanSpeed ? 0.8f : 0.35f));
         if (_fanSpeed > 0.001f)
         {
             foreach (Node3D fan in _fans)
             {
-                // The blades of the second fan of a GPU are mirrored, it turns the other way.
-                float direction = Part.Kind == PartKinds.Gpu && fan.Name == "Fan_2" ? 1 : -1;
+                // The blades of the second fan of a graphics card are mirrored, it turns the other way.
+                float direction = Part is { Kind: PartKinds.Gpu, Form: PartForms.Pc } && fan.Name == "Fan_2" ? 1 : -1;
                 fan.RotateObjectLocal(Vector3.Up, direction * _fanSpeed * FanSpeed * delta);
             }
         }
 
+        _serverLights?.Set(light, flicker, time);
+        if (Mathf.Abs(light - _light) < 0.004f)
+        {
+            return;
+        }
+
+        _light = light;
         foreach ((BaseMaterial3D material, float energy) in _glows)
         {
             material.EmissionEnergyMultiplier = energy * light;
@@ -132,12 +143,20 @@ public partial class PartView : Node3D
         if (node is Node3D fan && fan.Name.ToString().StartsWith("Fan", StringComparison.Ordinal))
         {
             _fans.Add(fan);
+            if (fan is GeometryInstance3D wheel)
+            {
+                // A moving shadow would make every lamp draw all its shadows again in every frame.
+                wheel.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            }
         }
 
         if (node is MeshInstance3D { Mesh: not null } shape)
         {
             _shapes.Add(shape);
-            CollectGlows(shape);
+            if (Part.Form == PartForms.Pc)
+            {
+                CollectGlows(shape);
+            }
         }
 
         foreach (Node child in node.GetChildren())
@@ -172,21 +191,25 @@ public partial class PartView : Node3D
             return;
         }
 
-        // A case has a dark display there, it shows what the PC is doing.
-        bool isDisplay = Part.Kind == PartKinds.Case;
-        bool isLightPart = Part is { Kind: PartKinds.Psu, Brand: 0 } or { Kind: PartKinds.Gpu, Brand: 2 } or { Kind: PartKinds.Ssd, Brand: 0 };
-        _label = new Label3D
+        if (Part.Kind == PartKinds.Case)
         {
-            Text = isDisplay ? "" : _name,
+            _display = new JobDisplay(new Vector2(0.069f, 0.018f), 0.0095f) { Position = new Vector3(0, 0, 0.0004f) };
+            place.AddChild(_display);
+            return;
+        }
+
+        bool isLightPart = Part is { Kind: PartKinds.Psu, Brand: 0 } or { Kind: PartKinds.Gpu, Brand: 2 } or { Kind: PartKinds.Ssd, Brand: 0 };
+        place.AddChild(new Label3D
+        {
+            Text = _name,
             Font = UiStyle.CreateFont(700),
             FontSize = 48,
             OutlineSize = 0,
             PixelSize = 0.0095f / 48,
-            Modulate = new Color(isDisplay ? "8fd6ff" : isLightPart ? "24272c" : "e9ecf1"),
-            Shaded = !isDisplay,
+            Modulate = new Color(isLightPart && Part.Form == PartForms.Pc ? "24272c" : "e9ecf1"),
+            Shaded = true,
             DoubleSided = false,
             Position = new Vector3(0, 0, 0.0004f),
-        };
-        place.AddChild(_label);
+        });
     }
 }

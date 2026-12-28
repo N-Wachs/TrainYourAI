@@ -4,15 +4,14 @@ using TrainYourAI.Simulation.Hardware;
 namespace TrainYourAI.Game.Garage;
 
 /// <summary>
-/// Working on an open PC: the camera moves in front of it, spare parts lie below as cards.
+/// Working on an open PC or a rack: the camera moves in front of it, spare parts lie below as cards.
 /// Choose a part, click the glowing place. Click an installed part to take it out.
 /// </summary>
 public partial class InstallView : CanvasLayer
 {
-    /// <summary>From this number of PCs on there is an electric screwdriver.</summary>
+    /// <summary>From this number of machines on there is an electric screwdriver.</summary>
     public const int PcsForScrewdriver = 4;
 
-    private const float Fov = 40;
     private const double ScrewdriverSeconds = 0.3;
     private const float DragStart = 16;
 
@@ -26,7 +25,7 @@ public partial class InstallView : CanvasLayer
     private Camera3D _camera = null!;
     private OmniLight3D _light = null!;
     private InstallPanel _panel = null!;
-    private PcView? _view;
+    private MachineView? _view;
     private Camera3D? _playerCamera;
     private PartView? _hovered;
     private PartView? _dragged;
@@ -51,8 +50,8 @@ public partial class InstallView : CanvasLayer
     {
     }
 
-    /// <summary>The player has the control again. True if the PC should be switched on now.</summary>
-    public event Action<PcView, bool>? Left;
+    /// <summary>The player has the control again. True if the machine should be switched on now.</summary>
+    public event Action<MachineView, bool>? Left;
 
     /// <summary>A part was installed or taken out.</summary>
     public event Action? Changed;
@@ -76,7 +75,6 @@ public partial class InstallView : CanvasLayer
             Position = new Vector3(-0.22f, 0.26f, 0.05f),
             LightColor = new Color("fff3e2"),
             LightEnergy = 0,
-            OmniRange = 2.2f,
             OmniAttenuation = 0.8f,
             LightSize = 0.02f,
             ShadowEnabled = true,
@@ -90,7 +88,7 @@ public partial class InstallView : CanvasLayer
         _panel.CardReleased += ReleaseCard;
     }
 
-    public void Enter(PcView view, Camera3D playerCamera)
+    public void Enter(MachineView view, Camera3D playerCamera)
     {
         if (IsActive)
         {
@@ -106,6 +104,10 @@ public partial class InstallView : CanvasLayer
         _sway = Vector2.Zero;
         _messageSeconds = 0;
         view.SetOpen(true);
+        // It has to reach the lowest part from the place of the camera.
+        _light.OmniRange = GetWorkingDistance(GetAspect()) + 1.2f;
+        // A rack is seen straight from the front, so the shadows would only cost time.
+        _light.ShadowEnabled = !view.Pc.IsServer;
         _light.Visible = true;
         PlaceCamera();
         _camera.MakeCurrent();
@@ -131,6 +133,18 @@ public partial class InstallView : CanvasLayer
         MouseCapture.Set(true);
     }
 
+    /// <summary>Without the way back, for example because everything moves into another garage.</summary>
+    public void LeaveAtOnce()
+    {
+        if (!IsActive)
+        {
+            return;
+        }
+
+        Leave();
+        Finish();
+    }
+
     /// <summary>The state changed from outside, for example by a delivery.</summary>
     public void Refresh()
     {
@@ -144,7 +158,7 @@ public partial class InstallView : CanvasLayer
             _chosen = null;
         }
 
-        _panel.ShowPc(_view!, _game);
+        _panel.ShowMachine(_view!, _game);
         _panel.ShowCards(_view!, _game, _chosen);
         ShowTargets();
         ShowKeys();
@@ -204,20 +218,14 @@ public partial class InstallView : CanvasLayer
         _time += delta;
         if (!IsReady)
         {
-            _progress = Mathf.Clamp(_progress + (_isLeaving ? -delta : delta) / PcView.OpenSeconds, 0, 1);
+            _progress = Mathf.Clamp(_progress + (_isLeaving ? -delta : delta) / MachineView.OpenSeconds, 0, 1);
         }
 
         PlaceCamera();
-        // Dark cases swallow the light.
-        bool isDark = _view.GetPart(PartKinds.Case) is { Part.Brand: 0 } pcCase && !(_view.Index == 0 && pcCase.Part.Tier == 0);
-        _light.LightEnergy = (isDark ? 1.0f : 0.42f) * (float)_progress;
+        _light.LightEnergy = _view.WorkingLight * (float)_progress;
         if (_isLeaving && _progress <= 0)
         {
-            PcView view = _view;
-            _playerCamera!.MakeCurrent();
-            _light.Visible = false;
-            _view = null;
-            Left?.Invoke(view, _switchesOnAfterwards);
+            Finish();
             return;
         }
 
@@ -234,6 +242,15 @@ public partial class InstallView : CanvasLayer
         {
             StepWork(delta);
         }
+    }
+
+    private void Finish()
+    {
+        MachineView view = _view!;
+        _playerCamera!.MakeCurrent();
+        _light.Visible = false;
+        _view = null;
+        Left?.Invoke(view, _switchesOnAfterwards);
     }
 
     private void StepWork(double delta)
@@ -356,7 +373,7 @@ public partial class InstallView : CanvasLayer
     private void PlaceDragged()
     {
         Vector3 normal = _view!.WorkingBasis.Z;
-        var plane = new Plane(normal, _view.GlobalPosition + normal * (_view.CaseSize.X / 2 + 0.04f));
+        var plane = new Plane(normal, _view.GlobalPosition + normal * _view.DragDistance);
         if (plane.IntersectsRay(_camera.ProjectRayOrigin(_mouse), _camera.ProjectRayNormal(_mouse)) is { } point)
         {
             Transform3D transform = _view.Turner.GlobalTransform;
@@ -418,7 +435,7 @@ public partial class InstallView : CanvasLayer
         var found = new List<PartView>();
         var excluded = new Godot.Collections.Array<Rid>();
         Vector3 start = _camera.ProjectRayOrigin(position);
-        Vector3 end = start + _camera.ProjectRayNormal(position) * 3;
+        Vector3 end = start + _camera.ProjectRayNormal(position) * 8;
         PhysicsDirectSpaceState3D space = _camera.GetWorld3D().DirectSpaceState;
         while (found.Count < 12)
         {
@@ -443,35 +460,36 @@ public partial class InstallView : CanvasLayer
 
     private void InstallAt(string key)
     {
-        PartId part = _chosen!;
-        int slot = part.Kind == PartKinds.Gpu ? key[^1] - '0' : -1;
-        InstallPart(part, slot);
+        InstallPart(_chosen!, PartView.GetSlot(key));
     }
 
-    private void InstallPart(PartId part, int gpuSlot)
+    /// <param name="slot">GPU slot or bay, -1 if there is only one place.</param>
+    private void InstallPart(PartId part, int slot)
     {
         ClearTargets();
         Pc pc = _view!.Pc;
-        if (!_game.Install(pc, part, gpuSlot))
+        if (!_game.Install(pc, part, slot))
         {
             ShowProblem(_game.GetInstallProblem(pc, part) ?? "This does not fit");
             return;
         }
 
-        bool hasMore = part.Kind == PartKinds.Gpu && _game.State.Inventory.Contains(part)
-            && pc.Gpus.Take(_game.CountGpuSlots(pc)).Any(gpu => gpu == null);
+        // Several of the same kind go one after the other into the free places.
+        bool hasMore = _game.State.Inventory.Contains(part) && (pc.IsServer
+            ? PartKinds.Modules.Contains(part.Kind) && pc.Bays.Contains(null)
+            : part.Kind == PartKinds.Gpu && pc.Gpus.Take(_game.CountGpuSlots(pc)).Any(gpu => gpu == null));
         _chosen = hasMore ? part : null;
         ShowChange();
         if (pc.IsComplete && _game.GetPowerProblem(pc) == null)
         {
-            ShowMessage("The PC is complete. Close it and switch it on with F", 6);
+            ShowMessage(pc.IsServer ? "The server is ready. Switch it on with F" : "The PC is complete. Close it and switch it on with F", 6);
         }
     }
 
     private void TakeOut(PartView part)
     {
         string kind = part.Part.Kind;
-        int slot = kind == PartKinds.Gpu ? part.Key[^1] - '0' : 0;
+        int slot = Math.Max(0, PartView.GetSlot(part.Key));
         if (kind == PartKinds.Case && _view!.Pc.AllParts.Count() > 1)
         {
             return;
@@ -503,16 +521,20 @@ public partial class InstallView : CanvasLayer
     private void InstallNext()
     {
         Pc pc = _view!.Pc;
-        foreach (string kind in PartKinds.All)
+        foreach (string kind in pc.IsServer ? PartKinds.OfServers : PartKinds.All)
         {
-            foreach (PartId part in _game.State.Inventory.Where(part => part.Kind == kind).OrderByDescending(part => part.Tier))
+            foreach (PartId part in _game.State.Inventory.Where(part => part.Kind == kind && part.Form == pc.Form).OrderByDescending(part => part.Tier))
             {
                 if (_game.GetInstallProblem(pc, part) != null || FindUseful(pc, part) is not { } slot)
                 {
                     continue;
                 }
 
-                GarageSounds.Play("screw", _view, 1.5f);
+                if (!pc.IsServer)
+                {
+                    GarageSounds.Play("screw", _view, 1.5f);
+                }
+
                 InstallPart(part, slot);
                 return;
             }
@@ -524,9 +546,17 @@ public partial class InstallView : CanvasLayer
         }
     }
 
-    /// <summary>The slot in which a part would be better than now, null if it is not.</summary>
+    /// <summary>The slot or bay in which a part would be better than now, null if there is none.</summary>
     private int? FindUseful(Pc pc, PartId part)
     {
+        if (pc.IsServer && PartKinds.Modules.Contains(part.Kind))
+        {
+            int emptyBay = pc.Bays.IndexOf(null);
+            int weakestBay = Enumerable.Range(0, pc.Bays.Count).Where(bay => pc.Bays[bay]?.Kind == part.Kind && pc.Bays[bay]!.Tier < part.Tier)
+                .OrderBy(bay => pc.Bays[bay]!.Tier).DefaultIfEmpty(-1).First();
+            return emptyBay >= 0 ? emptyBay : weakestBay >= 0 ? weakestBay : null;
+        }
+
         if (part.Kind != PartKinds.Gpu)
         {
             return !pc.Parts.TryGetValue(part.Kind, out PartId? old) || old.Tier < part.Tier ? -1 : null;
@@ -551,16 +581,14 @@ public partial class InstallView : CanvasLayer
             return;
         }
 
-        int count = part.Kind == PartKinds.Gpu ? _game.CountGpuSlots(_view.Pc) : 1;
-        for (int slot = 0; slot < count; slot++)
+        foreach (string key in _view.GetKeysFor(part))
         {
-            string key = PartView.GetKey(part.Kind, slot);
             if (_view.GetPart(key) is { } installed)
             {
                 installed.SetOverlay(_replaceMaterial);
                 _targets[key] = installed;
             }
-            else if (_view.FindSlot(part.Kind, slot) is { } place)
+            else if (_view.FindPlace(key) is { } place)
             {
                 var ghost = new PartView(key, part, "", false);
                 ghost.SetOnlyMaterial(_ghostMaterial);
@@ -598,7 +626,7 @@ public partial class InstallView : CanvasLayer
         var keys = new List<(string, string)> { ("Right click", "Back") };
         if (_view!.HasCase)
         {
-            keys.Add(("F", "Close and switch on"));
+            keys.Add(("F", _view.Pc.IsServer ? "Switch on" : "Close and switch on"));
         }
 
         if (HasScrewdriver)
@@ -619,11 +647,13 @@ public partial class InstallView : CanvasLayer
         Pc pc = _view!.Pc;
         string? text = _chosen != null ? "Click the glowing place or drag the part there"
             : !_view.HasCase ? "Every PC starts with a case, choose one below"
-            : _game.State.Inventory.Count > 0 ? "Choose a part below, or click an installed one to take it out"
-            : pc.IsComplete ? "Click a part to take it out"
-            : "Missing: " + string.Join(", ", pc.MissingKinds.Select(kind => _game.Data.GetKind(kind).Name));
+            : _game.State.Inventory.Any(part => part.Form == pc.Form) ? $"Choose a {GetPartWord(pc)} below, or click an installed one to take it out"
+            : pc.IsComplete ? $"Click a {GetPartWord(pc)} to take it out"
+            : "Missing: " + string.Join(", ", pc.MissingKinds.Select(kind => _game.Data.GetKind(kind, pc.Form).Name));
         _panel.ShowMessage(text);
     }
+
+    private static string GetPartWord(Pc pc) => pc.IsServer ? "module" : "part";
 
     private void ShowProblem(string text)
     {
@@ -643,27 +673,41 @@ public partial class InstallView : CanvasLayer
         Vector2 mouse = IsReady ? (_mouse / windowSize * 2 - Vector2.One).Clamp(-Vector2.One, Vector2.One) : Vector2.Zero;
         _sway = _sway.Lerp(mouse, 0.06f);
 
-        Transform3D end = GetWorkingPosition(windowSize.X / windowSize.Y);
+        Transform3D end = GetWorkingPosition(GetAspect());
         float eased = Mathf.SmoothStep(0f, 1f, (float)_progress);
-        _camera.Fov = Mathf.Lerp(_playerCamera!.Fov, Fov, eased);
+        _camera.Fov = Mathf.Lerp(_playerCamera!.Fov, _view!.WorkingFov, eased);
         _camera.GlobalTransform = _playerCamera.GlobalTransform.InterpolateWith(end, eased);
+    }
+
+    private float GetAspect()
+    {
+        Vector2 windowSize = GetViewport().GetVisibleRect().Size;
+        return windowSize.X / windowSize.Y;
     }
 
     /// <summary>In front of the open side, a little from above. The cards need the lower part of the picture.</summary>
     private Transform3D GetWorkingPosition(float aspect)
     {
-        const float shareOfHeight = 0.59f;
-        const float shareOfWidth = 0.58f;
-        const float cardsShare = 0.125f;
-        Vector3 size = _view!.CaseSize;
-        float halfView = Mathf.Tan(Mathf.DegToRad(Fov) / 2);
-        float viewHeight = Mathf.Max(size.Y / shareOfHeight, size.Z / shareOfWidth / aspect);
-        float distance = viewHeight / 2 / halfView + size.X / 2;
+        float viewHeight = GetViewHeight(aspect);
+        float distance = GetWorkingDistance(aspect);
+        // The same way of the camera to the side, whether it stands near or far away.
+        float turn = Mathf.Min(1, 1.1f / distance);
 
-        Vector3 middle = _view.GlobalPosition + Vector3.Up * size.Y / 2;
-        Basis basis = _view.WorkingBasis * Basis.FromEuler(new Vector3(-0.10f - _sway.Y * 0.05f, 0.05f + _sway.X * 0.14f, 0));
-        Vector3 position = middle + basis.Z * distance - basis.Y * viewHeight * cardsShare;
+        Vector3 middle = _view!.GlobalPosition + Vector3.Up * _view.WorkingSize.Y / 2;
+        Basis basis = _view.WorkingBasis * Basis.FromEuler(new Vector3(-0.10f * turn - _sway.Y * 0.05f * turn, (0.05f + _sway.X * 0.14f) * turn, 0));
+        Vector3 position = middle + basis.Z * distance - basis.Y * viewHeight * _view.WorkingShare.Raised;
         return new Transform3D(basis, position);
+    }
+
+    private float GetWorkingDistance(float aspect) =>
+        GetViewHeight(aspect) / 2 / Mathf.Tan(Mathf.DegToRad(_view!.WorkingFov) / 2) + _view.WorkingSize.Z / 2;
+
+    /// <summary>How many metres fit into the picture at the open side.</summary>
+    private float GetViewHeight(float aspect)
+    {
+        const float shareOfWidth = 0.58f;
+        Vector3 size = _view!.WorkingSize;
+        return Mathf.Max(size.Y / _view.WorkingShare.Height, size.X / shareOfWidth / aspect);
     }
 
     /// <summary>Only the front of the shape, otherwise all layers behind each other would add up to white.</summary>

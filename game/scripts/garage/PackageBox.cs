@@ -48,8 +48,8 @@ public partial class PackageBox : StaticBody3D, IUsable
     {
     }
 
-    /// <summary>The parts go to the inventory. With the PC at which it happens, or null.</summary>
-    public event Action<PcView?>? Unpacked;
+    /// <summary>The parts go to the inventory. With the machine at which it happens, or null.</summary>
+    public event Action<MachineView?>? Unpacked;
 
     /// <summary>0 closed, 1 open: the flap in the garage door.</summary>
     public event Action<float>? HatchMoved;
@@ -64,7 +64,7 @@ public partial class PackageBox : StaticBody3D, IUsable
     public string? UseHint => _state switch
     {
         BoxState.Lying => "Pick up the package",
-        BoxState.Carried when FindPc() is { } view => view.Pc.IsOn ? $"Unpack and open {view.Title}, switches it off" : $"Unpack and open {view.Title}",
+        BoxState.Carried when MachineView.Find(AimedAt) is { } view => view.Pc.IsOn ? $"Unpack and open {view.Title}, switches it off" : $"Unpack and open {view.Title}",
         BoxState.Carried => "Unpack here",
         _ => null,
     };
@@ -87,14 +87,23 @@ public partial class PackageBox : StaticBody3D, IUsable
         _opened = PartModels.CreateExtra("package_open") ?? CreateStandIn();
         AddChild(_closed);
         AddChild(_opened);
-        SetState(BoxState.Hidden);
+        PlaceInRoom();
+    }
 
-        // After loading it already lies there.
-        if (_game.State.Package.Count > 0)
+    /// <summary>After loading or moving the package already lies at the hatch, wherever it was before.</summary>
+    public void PlaceInRoom()
+    {
+        if (IsCarried)
         {
-            Transform = GetLyingTransform();
-            SetState(BoxState.Lying);
+            _player.Carried = null;
+            AimedAt = null;
         }
+
+        HatchMoved?.Invoke(0);
+        _dropTime = 1;
+        _closed.Position = _opened.Position = Vector3.Zero;
+        Transform = GetLyingTransform();
+        SetState(_game.State.Package.Count > 0 ? BoxState.Lying : BoxState.Hidden);
     }
 
     /// <summary>A new delivery. If a package is still there, the parts are simply in the same one.</summary>
@@ -118,7 +127,7 @@ public partial class PackageBox : StaticBody3D, IUsable
         }
         else if (_state == BoxState.Carried)
         {
-            PcView? view = FindPc();
+            MachineView? view = MachineView.Find(AimedAt);
             PutDown();
             Open(view);
         }
@@ -162,13 +171,6 @@ public partial class PackageBox : StaticBody3D, IUsable
             }
         }
     }
-
-    private PcView? FindPc() => AimedAt switch
-    {
-        PcBody body => body.View,
-        PowerButton button => button.View,
-        _ => null,
-    };
 
     private void SetState(BoxState state)
     {
@@ -288,7 +290,7 @@ public partial class PackageBox : StaticBody3D, IUsable
         }
     }
 
-    private void Open(PcView? view)
+    private void Open(MachineView? view)
     {
         SetState(BoxState.Opening);
         GarageSounds.Play("package_open", this);

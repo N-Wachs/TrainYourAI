@@ -4,16 +4,12 @@ namespace TrainYourAI.Game;
 
 /// <summary>
 /// Loads the rack, its modules and cables and gives them their materials by name. Everything that PC parts use as well
-/// comes from PartMaterials, only the colours of the server brands, glass and the lights are made here.
+/// comes from PartMaterials, only the colours of the server brands, glass and the lights are made here. ServerLights switches them.
 /// </summary>
 public static class ServerMaterials
 {
-    public const int BayCount = 5;
-
     private const string ModelFolder = "res://models/server/";
     private const string TextureFolder = "res://textures/server/";
-    private const string LightMark = "server_lights";
-    private const string BusyName = "GlowBusy";
 
     private static readonly Dictionary<string, PackedScene> Scenes = [];
     private static readonly Dictionary<string, Material> Materials = [];
@@ -51,29 +47,6 @@ public static class ServerMaterials
         foreach (Node child in root.GetChildren())
         {
             Apply(child);
-        }
-    }
-
-    /// <summary>
-    /// Brightness of all lights of this model: 0 is off, 1 normal. The first call gives the model its own copies of the
-    /// glowing materials, so other modules keep their light. busy: 0 to 1, how much the lights for activity flicker.
-    /// </summary>
-    /// <param name="time">Seconds that run on, only needed if the module is busy.</param>
-    public static void SetLights(Node3D model, float brightness, float busy = 0, double time = 0)
-    {
-        foreach (BaseMaterial3D light in GetLights(model))
-        {
-            string name = light.ResourceName;
-            float energy = brightness;
-            if (busy > 0 && name.StartsWith(BusyName, StringComparison.Ordinal) && IsBlinkedOut(name[^1] - '0', busy, time))
-            {
-                energy *= 0.06f;
-            }
-
-            // The colour goes down as well, otherwise a lamp that is off would still look coloured.
-            Material source = Get(name);
-            light.EmissionEnergyMultiplier = ((BaseMaterial3D)source).EmissionEnergyMultiplier * energy;
-            light.AlbedoColor = ((BaseMaterial3D)source).AlbedoColor * Mathf.Lerp(0.18f, 1, Mathf.Min(1, energy));
         }
     }
 
@@ -153,55 +126,4 @@ public static class ServerMaterials
     }
 
     private static string GetName(Mesh mesh, int surface) => mesh.SurfaceGetMaterial(surface)?.ResourceName ?? "";
-
-    /// <summary>The own glowing materials of a model, made at the first call.</summary>
-    private static IEnumerable<BaseMaterial3D> GetLights(Node3D model)
-    {
-        if (!model.HasMeta(LightMark))
-        {
-            var copies = new Godot.Collections.Dictionary<string, BaseMaterial3D>();
-            GiveOwnLights(model, copies);
-            model.SetMeta(LightMark, copies);
-        }
-
-        return model.GetMeta(LightMark).AsGodotDictionary<string, BaseMaterial3D>().Values;
-    }
-
-    private static void GiveOwnLights(Node node, Godot.Collections.Dictionary<string, BaseMaterial3D> copies)
-    {
-        if (node is MeshInstance3D { Mesh: { } mesh } instance)
-        {
-            for (int surface = 0; surface < mesh.GetSurfaceCount(); surface++)
-            {
-                string name = GetName(mesh, surface);
-                if (!name.StartsWith("Glow", StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                if (!copies.TryGetValue(name, out BaseMaterial3D? copy))
-                {
-                    copy = (BaseMaterial3D)Get(name).Duplicate();
-                    copies[name] = copy;
-                }
-
-                instance.SetSurfaceOverrideMaterial(surface, copy);
-            }
-        }
-
-        foreach (Node child in node.GetChildren())
-        {
-            GiveOwnLights(child, copies);
-        }
-    }
-
-    /// <summary>Irregular flicker without a memory: every group of lights has its own steps.</summary>
-    private static bool IsBlinkedOut(int group, float busy, double time)
-    {
-        long step = (long)(time * (7 + 3 * group));
-        uint mixed = (uint)(step * 2654435761 + group * 40503) ^ 0x5bd1e995;
-        mixed ^= mixed >> 13;
-        mixed *= 1274126177;
-        return (mixed >> 8) % 100 < busy * 65;
-    }
 }

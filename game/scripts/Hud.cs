@@ -1,16 +1,25 @@
 using Godot;
 using TrainYourAI.Game.Garage;
+using TrainYourAI.Simulation.Texts;
 
 namespace TrainYourAI.Game;
 
-/// <summary>Everything on the display while walking: crosshair, hints, goal, messages, phone. Also the pause menu.</summary>
+/// <summary>Everything on the display while walking: crosshair, line of a machine, hints, goal, messages, phone. Also the pause menu.</summary>
 public partial class Hud : CanvasLayer
 {
-    private const float HintDistanceFromBottom = 90;
+    private const float HintDistanceFromBottom = 62;
+    private const int LineSize = 19;
+    private const double HintSeconds = 0.1;
+    private const float FadeSpeed = 1.6f;
+
+    /// <summary>After loading a room the first pictures take long, they must not swallow the way out of the dark.</summary>
+    private const double LongestFadeStep = 1 / 30.0;
 
     private readonly Simulation.Game _game;
     private readonly GameSettings _settings;
     private Control _walking = null!;
+    private Control _line = null!;
+    private RichTextLabel _lineText = null!;
     private Control _hint = null!;
     private HBoxContainer _hintRow = null!;
     private Control _goal = null!;
@@ -19,7 +28,12 @@ public partial class Hud : CanvasLayer
     private Toasts _toasts = null!;
     private ColorRect _fade = null!;
     private string _hintKey = "";
+    private string _lineKey = "";
+    private IUsable? _target;
+    private double _hintPause;
     private double _goalPause;
+    private double _darkSeconds;
+    private Action? _whenDark;
 
     public Hud(Simulation.Game game, GameSettings settings)
     {
@@ -62,12 +76,7 @@ public partial class Hud : CanvasLayer
 
     public override void _Process(double delta)
     {
-        // The garage appears out of the dark.
-        if (_fade.Visible)
-        {
-            _fade.Color = new Color(0, 0, 0, Mathf.MoveToward(_fade.Color.A, 0, (float)delta * 1.6f));
-            _fade.Visible = _fade.Color.A > 0;
-        }
+        StepFade(Math.Min(delta, LongestFadeStep));
 
         if ((_goalPause -= delta) <= 0)
         {
@@ -76,6 +85,16 @@ public partial class Hud : CanvasLayer
             _goal.Visible = _settings.ShowsGoal && !_phone.IsShown;
         }
     }
+
+    /// <summary>The picture gets dark, then something happens that nobody should see, then the garage appears again.</summary>
+    public void FadeOut(Action whenDark)
+    {
+        _whenDark = whenDark;
+        _fade.Visible = true;
+    }
+
+    /// <param name="seconds">So long it stays dark.</param>
+    public void StayDark(double seconds) => _darkSeconds = seconds;
 
     public void ShowWalking(bool isVisible)
     {
@@ -109,9 +128,17 @@ public partial class Hud : CanvasLayer
 
     public void ShowToast(string title, string? text = null, Color? color = null) => _toasts.Show(title, text, color);
 
-    /// <summary>What E and F would do with the object under the crosshair.</summary>
-    public void ShowHint(IUsable? target)
+    /// <summary>What a machine under the crosshair does, and what E and F would do with the object.</summary>
+    public void ShowHint(IUsable? target, double delta)
     {
+        if (target == _target && (_hintPause -= delta) > 0)
+        {
+            return;
+        }
+
+        _target = target;
+        _hintPause = HintSeconds;
+        ShowLine(MachineView.Find(target));
         string? useHint = target?.UseHint;
         string? secondHint = target?.SecondHint;
         string? info = useHint == null ? target?.Info : null;
@@ -131,6 +158,95 @@ public partial class Hud : CanvasLayer
         AddHint("E", useHint);
         AddHint("F", secondHint);
         _hint.Visible = _hintRow.GetChildCount() > 0;
+    }
+
+    /// <summary>"PC 2 - VRAM 6 GB, RAM 4 GB - RSI: General 4" with coloured states. All words come from MachineTexts.</summary>
+    private void ShowLine(MachineView? machine)
+    {
+        string line = machine == null ? "" : MachineTexts.GetLine(_game, machine.Pc);
+        _line.Visible = machine != null;
+        if (line == _lineKey || machine == null)
+        {
+            return;
+        }
+
+        _lineKey = line;
+        string name = _game.GetMachineName(machine.Pc);
+        string state = MachineTexts.GetState(_game, machine.Pc);
+        string[] middle = line[name.Length..^state.Length].Split(" - ");
+        _lineText.Clear();
+        _lineText.PushFont(UiStyle.CreateFont(600), LineSize);
+        _lineText.AddText(name);
+        _lineText.Pop();
+        for (int index = 0; index < middle.Length; index++)
+        {
+            if (index > 0)
+            {
+                AddColored(" - ", UiStyle.SoftText);
+            }
+
+            _lineText.AddText(middle[index]);
+        }
+
+        AddState(state, machine.Pc.IsComplete);
+    }
+
+    /// <summary>The first or the last words of the state get a colour if they say that the machine does not work.</summary>
+    private void AddState(string state, bool isComplete)
+    {
+        const string paused = "paused, the tokenizer is full";
+        int comma = state.IndexOf(',');
+        if (!isComplete)
+        {
+            _lineText.AddText(state);
+        }
+        else if (state == "Free")
+        {
+            AddColored(state, HudParts.Good);
+        }
+        else if (state.EndsWith(paused, StringComparison.Ordinal))
+        {
+            _lineText.AddText(state[..^paused.Length]);
+            AddColored(paused, HudParts.Warning);
+        }
+        else if (state.StartsWith("Switched off", StringComparison.Ordinal) || state.StartsWith("No power", StringComparison.Ordinal))
+        {
+            AddColored(comma < 0 ? state : state[..comma], HudParts.Bad);
+            _lineText.AddText(comma < 0 ? "" : state[comma..]);
+        }
+        else
+        {
+            _lineText.AddText(state);
+        }
+    }
+
+    private void AddColored(string text, Color color)
+    {
+        _lineText.PushColor(color);
+        _lineText.AddText(text);
+        _lineText.Pop();
+    }
+
+    private void StepFade(double delta)
+    {
+        if (!_fade.Visible)
+        {
+            return;
+        }
+
+        if (_whenDark == null && (_darkSeconds -= delta) > 0)
+        {
+            return;
+        }
+
+        float target = _whenDark != null ? 1 : 0;
+        _fade.Color = new Color(0, 0, 0, Mathf.MoveToward(_fade.Color.A, target, (float)delta * FadeSpeed * (target + 1)));
+        _fade.Visible = _fade.Color.A > 0 || _whenDark != null;
+        if (_fade.Color.A >= 1 && _whenDark is { } action)
+        {
+            _whenDark = null;
+            action();
+        }
     }
 
     private void AddHint(string key, string? text)
@@ -154,11 +270,31 @@ public partial class Hud : CanvasLayer
         dot.ShadowSize = 2;
         center.AddChild(HudParts.CreatePanel(dot, new Vector2(6, 6)));
 
-        CenterContainer bottom = HudParts.CreateCenter();
-        bottom.AnchorTop = 1;
-        bottom.OffsetTop = -2 * HintDistanceFromBottom;
+        VBoxContainer bottom = HudParts.WithSeparation(new VBoxContainer(), 8);
+        bottom.SetAnchorsPreset(Control.LayoutPreset.BottomWide);
+        bottom.GrowVertical = Control.GrowDirection.Begin;
+        bottom.OffsetBottom = -HintDistanceFromBottom;
+        bottom.OffsetTop = -HintDistanceFromBottom;
         _walking.AddChild(bottom);
-        _hint = HudParts.CreatePanel(UiStyle.CreateBox(new Color(UiStyle.Background, 0.88f), 16, 14, 10), Vector2.Zero);
+        _line = HudParts.CreateGlass(12, 18, 7);
+        _line.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+        _line.Visible = false;
+        bottom.AddChild(_line);
+        _lineText = new RichTextLabel
+        {
+            FitContent = true,
+            ScrollActive = false,
+            AutowrapMode = TextServer.AutowrapMode.Off,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        _lineText.AddThemeFontOverride("normal_font", UiStyle.CreateFont(400));
+        _lineText.AddThemeFontSizeOverride("normal_font_size", LineSize);
+        _lineText.AddThemeColorOverride("default_color", UiStyle.Text);
+        _line.AddChild(_lineText);
+
+        _hint = HudParts.CreateGlass(16, 14, 10);
+        _hint.CustomMinimumSize = new Vector2(0, 54);
+        _hint.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         _hint.Visible = false;
         bottom.AddChild(_hint);
         _hintRow = HudParts.WithSeparation(new HBoxContainer(), 26);

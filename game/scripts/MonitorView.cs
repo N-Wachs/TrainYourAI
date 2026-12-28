@@ -76,6 +76,16 @@ public partial class MonitorView : CanvasLayer
         _isLeaving = true;
     }
 
+    /// <summary>Without the way back, for example because everything moves into another garage.</summary>
+    public void LeaveAtOnce()
+    {
+        if (IsActive)
+        {
+            Leave();
+            Finish();
+        }
+    }
+
     /// <summary>Where a point of the interface is on the window, in the coordinates of the root viewport.</summary>
     public Vector2 GetWindowPosition(Vector2 interfacePosition)
     {
@@ -119,9 +129,7 @@ public partial class MonitorView : CanvasLayer
 
         if (_isLeaving && _progress <= 0)
         {
-            _playerCamera!.MakeCurrent();
-            _station = null;
-            Left?.Invoke();
+            Finish();
         }
         else if (!_isLeaving && !IsSeated && _progress >= 1)
         {
@@ -129,6 +137,18 @@ public partial class MonitorView : CanvasLayer
             _station.SetInUse(true);
             MouseCapture.Set(false);
         }
+    }
+
+    private void Finish()
+    {
+        _playerCamera!.MakeCurrent();
+        _station = null;
+        foreach (ColorRect bar in _bars)
+        {
+            bar.Visible = false;
+        }
+
+        Left?.Invoke();
     }
 
     private void PushMouse(InputEventMouse mouseEvent)

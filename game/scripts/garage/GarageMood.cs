@@ -3,7 +3,7 @@ using Godot;
 namespace TrainYourAI.Game.Garage;
 
 /// <summary>Everything in the room that follows the state: lamp, temperature, cooling, the LED board, humming and the light of big moments.</summary>
-public partial class GarageMood(Simulation.Game game, GarageRoom room) : Node3D
+public partial class GarageMood(Simulation.Game game) : Node3D
 {
     /// <summary>The hit in the sound of a new stage.</summary>
     private const double MomentDelay = 1.15;
@@ -14,16 +14,19 @@ public partial class GarageMood(Simulation.Game game, GarageRoom room) : Node3D
     private const float HighestTemperature = 60;
 
     private readonly Random _random = new();
+    private GarageRoom _room = null!;
     private OmniLight3D _momentLight = null!;
     private AudioStreamPlayer3D? _hum;
+    private AudioStreamPlayer3D? _ambience;
     private double _momentLeft;
     private double _flickerPause = 1;
     private double _flickerLeft;
     private double _slowPause;
+    private bool _isNearLimit;
     private bool _wasLit = true;
     private int _coolingLevel = -1;
 
-    public GarageMood() : this(null!, null!)
+    public GarageMood() : this(null!)
     {
     }
 
@@ -34,21 +37,43 @@ public partial class GarageMood(Simulation.Game game, GarageRoom room) : Node3D
     public override void _Ready()
     {
         AddChild(Board);
-        _momentLight = new OmniLight3D { Position = new Vector3(0, 1.9f, -1.6f), OmniRange = 6, LightEnergy = 0, Visible = false };
+        _momentLight = new OmniLight3D { LightEnergy = 0, Visible = false };
         AddChild(_momentLight);
         _hum = Sound.Instance?.CreateLoop("lamp_hum_loop", -14);
         if (_hum != null)
         {
-            _hum.Position = new Vector3(0, 2.45f, 0.3f);
             AddChild(_hum);
         }
 
-        if (Sound.Instance?.CreateLoop("garage_ambience_loop", -8) is { } ambience)
+        _ambience = Sound.Instance?.CreateLoop("garage_ambience_loop", -8);
+        if (_ambience != null)
         {
-            ambience.Position = new Vector3(0, 1.4f, 0);
-            ambience.UnitSize = 12;
-            AddChild(ambience);
+            _ambience.Position = new Vector3(0, 1.4f, 0);
+            AddChild(_ambience);
         }
+    }
+
+    /// <summary>Goes to another room, call it after the room is in the tree.</summary>
+    public void PlaceInRoom(GarageRoom room)
+    {
+        _room = room;
+        _coolingLevel = -1;
+        _slowPause = 0;
+        _wasLit = room.HasPower;
+        Vector3 size = room.Plan.Size;
+        _momentLight.Position = GaragePlaces.Monitor.Origin + new Vector3(0, 1.15f, 1.6f);
+        _momentLight.OmniRange = size.Z - 1;
+        if (_hum != null)
+        {
+            _hum.Position = room.Plan.Lamps[0].Position;
+        }
+
+        if (_ambience != null)
+        {
+            _ambience.UnitSize = 1.7f * size.Z;
+        }
+
+        Board.PlaceInRoom();
     }
 
     /// <summary>A new stage of the AI: coloured light through the whole garage.</summary>
@@ -65,7 +90,7 @@ public partial class GarageMood(Simulation.Game game, GarageRoom room) : Node3D
         if (isLit != _wasLit)
         {
             _wasLit = isLit;
-            room.SetPower(isLit);
+            _room.SetPower(isLit);
         }
 
         if (_hum != null)
@@ -76,11 +101,12 @@ public partial class GarageMood(Simulation.Game game, GarageRoom room) : Node3D
         if ((_slowPause -= delta) <= 0)
         {
             _slowPause = 0.2;
-            room.SetTemperature((float)game.Temperature / HighestTemperature);
+            _isNearLimit = game.UsedWatts >= game.FuseWatts * WarningShare;
+            _room.SetTemperature((float)game.Temperature / HighestTemperature);
             if (_coolingLevel != game.State.CoolingLevel)
             {
                 _coolingLevel = game.State.CoolingLevel;
-                room.SetCoolingLevel(_coolingLevel);
+                _room.SetCoolingLevel(_coolingLevel);
             }
         }
 
@@ -91,7 +117,7 @@ public partial class GarageMood(Simulation.Game game, GarageRoom room) : Node3D
     /// <summary>Close to the limit of the fuse the lamp goes out for a blink now and then.</summary>
     private bool IsFlickering(double delta)
     {
-        if (game.UsedWatts < game.FuseWatts * WarningShare)
+        if (!_isNearLimit)
         {
             _flickerPause = 1;
             _flickerLeft = 0;
