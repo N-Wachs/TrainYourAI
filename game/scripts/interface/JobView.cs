@@ -119,6 +119,7 @@ public partial class JobView : Control
 
         TipLabel reading = Ui.AddTipText(section, "", "", 0, y, 17);
         UiBar bar = Ui.AddBar(section, 0, y + 31, _width, 10, UiStyle.Gold);
+        bar.IsTimer = true;
         y += 52;
 
         var focuses = new FocusChoice(_host, _width, () => _pc.Job.FocusIds, chosen => Game.StartRsi(model, _pc, chosen), !Game.IsRunning(_pc)) { Position = new Vector2(0, y) };
@@ -155,6 +156,7 @@ public partial class JobView : Control
             Label attempt = Ui.AddText(field, "", 18, 15, 300, 19, null, 600);
             Label left = Ui.AddText(field, "", _width - 18 - 200, 15, 200, 19, UiStyle.SoftText, 400, HorizontalAlignment.Right);
             UiBar bar = Ui.AddBar(field, 18, 51, _width - 36, 10, UiStyle.Teal);
+            bar.IsTimer = true;
             section.Track(() =>
             {
                 double seconds = Game.GetTokenSearchSeconds(model, _pc);
@@ -170,7 +172,7 @@ public partial class JobView : Control
         Label found = MachineLook.AddFact(section, 2 * (FactWidth + Space), y, FactWidth, "Found so far");
         section.Track(() =>
         {
-            Ui.Show(takes, $"{Game.GetTokenSearchSeconds(model, _pc):0} s");
+            Ui.Show(takes, MachineTexts.GetAttempt(Game, model, _pc));
             Ui.Show(chance, Ui.Percent(Game.GetTokenSearchChance(model)));
             Ui.Show(found, FormattableString.Invariant($"{job.Found:N0}"));
         });

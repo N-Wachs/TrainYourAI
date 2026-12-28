@@ -11,9 +11,14 @@
   "startMemory": 20000,
   "exponent": 0.28,
   "maxLimit": 5000,
-  "searchTokens": 1000,
-  "shortestSearch": 10,
-  "longestSearch": 60,
+  "searchTimes": [
+   { "speed": 100, "seconds": 10 },
+   { "speed": 40, "seconds": 20 },
+   { "speed": 20, "seconds": 30 },
+   { "speed": 10, "seconds": 80 },
+   { "speed": 5, "seconds": 200 },
+   { "speed": 2, "seconds": 600 }
+  ],
   "bestChance": 0.8,
   "worstChance": 0.2,
   "chancePerTenfold": 0.15,

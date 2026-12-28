@@ -219,6 +219,7 @@ public partial class TestView : Control
         Ui.AddText(panel, $"{model.Name} on {Game.GetMachineName(pc)}", 70, 13, Inside - 70 - RsiSide, 16, UiStyle.SoftText, 400, HorizontalAlignment.Right);
         Label progress = Ui.AddText(panel, "", RsiSide, 40, RsiInside, 17);
         UiBar bar = Ui.AddBar(panel, RsiSide, 72, RsiInside, 7, UiStyle.Gold);
+        bar.IsTimer = true;
         Label accuracy = Ui.AddText(panel, "", RsiSide, 89, RsiInside, 16, UiStyle.SoftText);
         Ui.AddButton(panel, "Change it in Machines", RsiSide, 128, RsiInside, 42, () => _host.OpenMachine(pc), ButtonLook.Normal, 18);
         section.Track(() =>

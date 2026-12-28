@@ -143,6 +143,28 @@ public class MachineTests
     }
 
     [Fact]
+    public void RsiReadsOnlyWhenAllAnswersAreWritten()
+    {
+        AiModel model = TestGames.Train(_game, 5000);
+        Pc second = TestGames.AddMachine(_game, 0);
+        TestGames.Start(_game, 9000);
+        TrainingRun run = _game.State.Run!;
+        Assert.True(_game.StartRsi(model, First.Job.Type == MachineJobType.Free ? First : second, []));
+        int writing = 0;
+        for (int step = 0; step < 2000; step++)
+        {
+            _game.Step(0.05);
+            if (run.Task is not { IsWritten: true })
+            {
+                writing++;
+                Assert.Equal(0, run.HelperReading);
+            }
+        }
+
+        Assert.True(writing > 100 && run.RatingCount > 2);
+    }
+
+    [Fact]
     public void RsiWithoutSuitableFocusesDoesNothing()
     {
         AiModel model = TestGames.Train(_game, 5000);
@@ -426,7 +448,7 @@ public class MachineTests
         Assert.True(_game.GetRsiReadingSeconds(model, strong) < slow / 3);
         // A model that fills the VRAM of its machine needs about as long as before.
         model.Parameters = 10_000;
-        Assert.InRange(_game.GetRsiReadingSeconds(model, First), 2, 5);
+        Assert.InRange(_game.GetRsiReadingSeconds(model, First), 4, 10);
 
         int CountRatings(Pc pc)
         {

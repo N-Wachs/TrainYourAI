@@ -132,7 +132,9 @@ public class MachineTextTests
 
         _game.StartRsi(model, pc, ["syllables"]);
         TestGames.Wait(_game, 0.3);
-        Assert.Equal("Practises Syllables", MachineTexts.GetRsiProgress(_game, pc));
+        Assert.Equal("Syllables: waits for answers", MachineTexts.GetRsiProgress(_game, pc));
+        _game.CurrentTask!.WrittenTokens = 1e6;
+        Assert.Equal("Syllables: reads answers", MachineTexts.GetRsiProgress(_game, pc));
         Assert.Equal("RSI on PC 2", MachineTexts.GetWorkplaces(_game, model));
 
         _game.SwitchPc(_game.State.Pcs[0], false);

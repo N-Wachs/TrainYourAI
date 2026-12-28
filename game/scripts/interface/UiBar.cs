@@ -17,6 +17,9 @@ public partial class UiBar : Control
 
     public Color TrackColor { get; set; }
 
+    /// <summary>For something that starts again and again: it goes back at once, so it never looks as if it still ran.</summary>
+    public bool IsTimer { get; set; }
+
     /// <summary>0 to 1.</summary>
     public double Value
     {
@@ -26,6 +29,12 @@ public partial class UiBar : Control
             float next = Mathf.Clamp((float)value, 0, 1);
             if (next != _value)
             {
+                if (IsTimer && next < _value)
+                {
+                    _shown = next;
+                    QueueRedraw();
+                }
+
                 _value = next;
                 SetProcess(true);
             }

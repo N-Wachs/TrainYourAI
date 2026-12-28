@@ -132,6 +132,7 @@ public partial class MachineCard : UiButton
         if (hasBar)
         {
             _bar = Ui.AddBar(this, Side, Size.Y - 28, width, 10, MachineLook.GetJobColor(_pc.Job.Type));
+            _bar.IsTimer = _pc.Job.Type != MachineJobType.Training;
         }
     }
 

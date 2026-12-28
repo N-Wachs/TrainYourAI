@@ -85,7 +85,7 @@ Stages 1 to 4 are generated (stage 3 and 4 with a small word model that learned 
 - **Limit:** `10 * (memory of all machines / 20 MB) ^ 0.28`: 10 tokens at the start, about 100 with 100 GB, 1,000 with 300 TB, at most 5,000. Every token can be deleted and replaced, a new text is available at any time.
 - **Whole words:** from a limit of 100 tokens on, a whole word can be marked in one go.
 - **Value:** letters per token, really measured with the texts of a dataset. This is how much faster a model answers, from 1.0 to almost 4.
-- **Token search:** a finished model on a free machine tries every 10 to 60 seconds (`1,000 / tokens per second`). The chance is 80 % for the biggest model and 15 points less for every tenfold smaller one, at least 20 %. Bigger models find better tokens. In a full tokenizer it replaces tokens that are never used, otherwise it pauses.
+- **Token search:** a finished model on a free machine tries again and again. One attempt takes 10 s with 100 tok/s, 20 s with 40, 30 s with 20, 80 s with 10, 200 s with 5 and at most 600 s (`searchTimes` in `balance.json`). The chance is 80 % for the biggest model and 15 points less for every tenfold smaller one, at least 20 %. Bigger models find better tokens. In a full tokenizer it replaces tokens that are never used, otherwise it pauses.
 - **Fitting:** it is measured with the mix of the model, so a tokenizer for code helps little with cooking recipes.
 - Up to 12 tokenizers, each with a subtitle: datasets and speed.
 - A model takes a copy. Later changes only help new models.
@@ -144,7 +144,7 @@ The names of the later tests are real (GSM8K, Global-MMLU, AA-Omniscience, Autom
 A finished model rates on a free machine and has to fit into it. It picks the right answer in 20 to 95 % of the cases, depending on its quality and its size compared with the new model, usually less often than a careful player.
 
 - The player chooses what it practises: any number of focuses, or all. It always takes the weakest of them.
-- How long it reads depends on its speed on this machine, 0.1 to 20 seconds.
+- It starts to read when the trained model has written all answers. How long it reads depends on its speed on this machine, 0.2 to 40 seconds.
 - The player can still rate, whoever is first counts.
 - The job stays on the machine and continues with the next training.
 

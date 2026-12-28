@@ -136,10 +136,25 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(0.2, _game.GetTokenSearchChance(weakest), 6);
 
         Pc pc = _game.State.Pcs[0];
-        double speed = _game.GetTokensPerSecond(biggest.Parameters, [pc]);
-        Assert.Equal(Math.Clamp(1000 / speed, 10, 60), _game.GetTokenSearchSeconds(biggest, pc), 6);
+        double speed = _game.GetTokensPerSecond(biggest.Parameters, pc);
+        Assert.Equal(_game.GetTokenSearchSeconds(speed), _game.GetTokenSearchSeconds(biggest, pc), 6);
         Assert.Equal(10, _game.GetTokenSearchSeconds(weakest, pc));
-        Assert.Equal(60, _game.GetTokenSearchSeconds(AddModel(1e12), pc));
+        Assert.Equal(600, _game.GetTokenSearchSeconds(AddModel(1e12), pc));
+    }
+
+    [Theory]
+    [InlineData(999, 10)]
+    [InlineData(100, 10)]
+    [InlineData(40, 20)]
+    [InlineData(20, 30)]
+    [InlineData(10, 80)]
+    [InlineData(5, 200)]
+    [InlineData(1, 600)]
+    [InlineData(0, 600)]
+    public void SlowModelsNeedLongerForOneAttempt(double tokensPerSecond, double seconds)
+    {
+        Assert.Equal(seconds, _game.GetTokenSearchSeconds(tokensPerSecond), 6);
+        Assert.True(_game.GetTokenSearchSeconds(tokensPerSecond * 1.1) <= seconds);
     }
 
     [Fact]

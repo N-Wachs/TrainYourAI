@@ -198,7 +198,7 @@ public partial class NewJobView : Control
             bool fits = Game.GetFit(model.Parameters, _pc).Fits;
             double seconds = Game.GetTokenSearchSeconds(model, _pc);
             double found = Game.GetTokenSearchChance(model);
-            Ui.Show(takes, fits ? $"{seconds:0} s" : "-");
+            Ui.Show(takes, fits ? MachineTexts.GetAttempt(Game, model, _pc) : "-");
             Ui.Show(chance, Ui.Percent(found));
             Ui.Show(rate, fits ? $"{Ui.Number(60 / seconds * found, "0.#")} per minute" : "-");
             (string text, Color color) = GetTokenizerHint(ChosenTokenizer);

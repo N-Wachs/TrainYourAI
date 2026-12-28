@@ -564,6 +564,10 @@ public partial class SelfTest : Node
             await TakePicture("page_" + page);
         }
 
+        _game.Interface.OpenMachine(pcs[1]);
+        await Wait(1);
+        await TakePicture("page_Machines_search");
+
         await PressKey(Key.Escape);
         await Wait(0.9);
         Rules.StopJob(pcs[2]);

@@ -7,8 +7,8 @@ namespace TrainYourAI.Simulation;
 /// <summary>RSI: a finished model rates the answers instead of the player. Starting and stopping is in Game.Machines.cs.</summary>
 public sealed partial class Game
 {
-    private const double ShortestReading = 0.1;
-    private const double LongestReading = 20;
+    private const double ShortestReading = 0.2;
+    private const double LongestReading = 40;
 
     /// <summary>True while a model rates. The player can still rate, whoever is first counts.</summary>
     public bool IsRsiRating => State.Run is { } run && RsiMachine is { } pc && GetJobModel(pc) is { } model
@@ -35,7 +35,7 @@ public sealed partial class Game
     /// <param name="letters">Prompt and answers together, a usual task has about 1,100.</param>
     public double GetRsiReadingSeconds(AiModel model, Pc pc, double letters = 1100)
     {
-        const double readingFactor = 12;
+        const double readingFactor = 6;
         double lettersPerSecond = GetTokensPerSecond(model.Parameters, pc) * Math.Max(1, model.LettersPerToken) * readingFactor;
         return lettersPerSecond <= 0 ? LongestReading : Math.Clamp(letters / lettersPerSecond, ShortestReading, LongestReading);
     }
@@ -53,6 +53,7 @@ public sealed partial class Game
             // The player has left something open that this model shall not practise.
             run.FocusId = null;
             run.Task = null;
+            run.HelperReading = 0;
             run.Suggestions = [];
         }
 

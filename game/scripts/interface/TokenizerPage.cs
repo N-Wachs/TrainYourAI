@@ -2,6 +2,7 @@ using Godot;
 using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
+using TrainYourAI.Simulation.Texts;
 using TrainYourAI.Simulation.Training;
 using Rules = TrainYourAI.Simulation.Game;
 
@@ -333,13 +334,14 @@ public partial class TokenizerPage : InterfacePage
             Label state = Ui.AddText(row, "", width - 110, 1, 110, 16, UiStyle.SoftText, 400, HorizontalAlignment.Right);
             Ui.AddText(row, model.Name, 0, 0, width - 116, 17, null, 600);
             UiBar bar = Ui.AddBar(row, 0, 28, width, 7, UiStyle.Teal);
+            bar.IsTimer = true;
             section.Track(() =>
             {
                 bool isPaused = Game.IsRunning(pc) && Game.GetJobProblem(pc) != null;
                 Ui.Show(state, !Game.IsRunning(pc) ? "switched off" : isPaused ? "paused" : Game.GetMachineName(pc));
                 double seconds = Game.GetTokenSearchSeconds(model, pc);
                 bar.Value = isPaused || !Game.IsRunning(pc) ? 0 : pc.Job.Seconds / seconds;
-                Ui.SetTip(row, $"{Game.GetMachineName(pc)}: {(Game.GetJobProblem(pc) is { } problem ? $"{problem}. " : "")}Every {seconds:0} s one attempt, {Ui.Percent(Game.GetTokenSearchChance(model))} find a token. Found so far: {pc.Job.Found}");
+                Ui.SetTip(row, $"{Game.GetMachineName(pc)}: {(Game.GetJobProblem(pc) is { } problem ? $"{problem}. " : "")}One attempt takes {MachineTexts.GetAttempt(Game, model, pc)}, {Ui.Percent(Game.GetTokenSearchChance(model))} find a token. Found so far: {pc.Job.Found}");
             });
             y += SearchRowHeight;
         }

@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
 using TrainYourAI.Simulation.Training;
@@ -19,11 +20,24 @@ public sealed partial class Game
     private readonly ConditionalWeakTable<Tokenizer, TokenKnowledge> _knowledge = [];
 
     /// <summary>Seconds a model needs for one attempt on this machine.</summary>
-    public double GetTokenSearchSeconds(AiModel model, Pc pc)
+    public double GetTokenSearchSeconds(AiModel model, Pc pc) => GetTokenSearchSeconds(GetTokensPerSecond(model.Parameters, pc));
+
+    /// <summary>
+    /// Seconds for one attempt with so many tokens per second. The points of the curve are in the data, sorted from fast to slow,
+    /// the values between them lie on a straight line in a logarithmic scale. Outside of the points nothing changes any more.
+    /// </summary>
+    public double GetTokenSearchSeconds(double tokensPerSecond)
     {
-        double speed = GetTokensPerSecond(model.Parameters, [pc]);
-        double longest = Balance.Tokens.LongestSearch;
-        return speed <= 0 ? longest : Math.Clamp(Balance.Tokens.SearchTokens / speed, Balance.Tokens.ShortestSearch, longest);
+        List<SearchTime> times = Balance.Tokens.SearchTimes;
+        int next = times.FindIndex(time => time.Speed <= tokensPerSecond);
+        if (next <= 0)
+        {
+            return next == 0 ? times[0].Seconds : times[^1].Seconds;
+        }
+
+        (SearchTime fast, SearchTime slow) = (times[next - 1], times[next]);
+        double share = Math.Log(fast.Speed / tokensPerSecond) / Math.Log(fast.Speed / slow.Speed);
+        return fast.Seconds * Math.Pow(slow.Seconds / fast.Seconds, share);
     }
 
     /// <summary>Chance of an attempt, 0 to 1, compared with the biggest finished model.</summary>

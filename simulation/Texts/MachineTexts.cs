@@ -86,7 +86,7 @@ public static class MachineTexts
     /// <summary>For a job on a machine that does not run at the moment.</summary>
     public static string GetWaiting(Game game) => game.State.IsFuseTripped ? "Waits until the power is back" : "Waits until it is switched on";
 
-    /// <summary>What RSI does right now: "Practises Grammar", or what it waits for.</summary>
+    /// <summary>What RSI does right now: "Grammar: waits for answers", "Grammar: reads answers", or why it does not work.</summary>
     public static string GetRsiProgress(Game game, Pc pc)
     {
         if (!game.IsRunning(pc))
@@ -111,7 +111,14 @@ public static class MachineTexts
         }
 
         Focus focus = focuses.FirstOrDefault(focus => focus.Id == run.FocusId) ?? focuses.MinBy(focus => run.Skills.GetValueOrDefault(focus.Id))!;
-        return run.IsTesting ? "Waits for the tests" : $"Practises {focus.Name}";
+        return run.IsTesting ? "Waits for the tests" : $"{focus.Name}: {(run.Task is { IsWritten: true } ? "reads" : "waits for")} answers";
+    }
+
+    /// <summary>"20 s at 40 tok/s": how long one attempt of a token search takes, and why.</summary>
+    public static string GetAttempt(Game game, AiModel model, Pc pc)
+    {
+        double speed = game.GetTokensPerSecond(model.Parameters, pc);
+        return FormattableString.Invariant($"{game.GetTokenSearchSeconds(speed):0} s at {speed.ToString(speed < 10 ? "0.#" : "0", CultureInfo.InvariantCulture)} tok/s");
     }
 
     /// <summary>"one set of answers in about 1.6 s"</summary>

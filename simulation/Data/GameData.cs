@@ -45,13 +45,16 @@ public sealed record GarageSize(string Name, double UnlockedFrom, double Price, 
 
 /// <summary>How many tokens fit into a tokenizer and how a model searches for them.</summary>
 /// <param name="StartLimit">Limit with StartMemory, grows with (memory / StartMemory) ^ Exponent up to MaxLimit.</param>
-/// <param name="SearchTokens">So many tokens a model writes per attempt, which takes ShortestSearch to LongestSearch seconds.</param>
+/// <param name="SearchTimes">How long one attempt takes, sorted from fast to slow models.</param>
 /// <param name="ChancePerTenfold">So much worse is a model that has a tenth of the parameters of the biggest one.</param>
 /// <param name="BestChoices">The biggest model takes one of so many best tokens, the weakest one of WorstChoices.</param>
 public sealed record TokenBalance(
     double StartLimit, double StartMemory, double Exponent, int MaxLimit,
-    double SearchTokens, double ShortestSearch, double LongestSearch,
+    List<SearchTime> SearchTimes,
     double BestChance, double WorstChance, double ChancePerTenfold, int BestChoices, int WorstChoices);
+
+/// <summary>A point of the curve for the token search: a model with this many tokens per second needs so long for one attempt.</summary>
+public sealed record SearchTime(double Speed, double Seconds);
 
 /// <summary>All numbers of the game, from balance.json, hardware.json and datasets.json in game/data.</summary>
 public sealed record Balance(

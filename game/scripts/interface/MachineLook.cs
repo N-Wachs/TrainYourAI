@@ -70,18 +70,15 @@ public static class MachineLook
     /// <summary>Tokens that are never used any more, a full tokenizer replaces them first.</summary>
     public static int CountUseless(Rules game, Tokenizer tokenizer) => game.GetTokenShares(tokenizer).Count(token => token.Value <= 0);
 
-    /// <summary>Where RSI is in one rating: first the trained model writes, then the other one reads. 0 to 1.</summary>
+    /// <summary>How much of the answers RSI has read, 0 to 1. It can only start when the trained model has written all of them.</summary>
     public static double GetRsiShare(Rules game, Pc pc)
     {
-        if (!game.IsRsiRating || game.State.Run is not { IsTesting: false, Task: { AnswerTokens.Count: > 0 } task } run || game.GetJobModel(pc) is not { } model
-            || game.TrainingMachine is not { } trains || game.GetTokensPerSecond(run.Parameters, trains) is not (> 0 and var speed))
+        if (!game.IsRsiRating || game.State.Run is not { IsTesting: false, Task: { IsWritten: true } task } run || game.GetJobModel(pc) is not { } model)
         {
             return 0;
         }
 
-        double writing = task.AnswerTokens.Max(tokens => tokens.Count) / speed;
-        double reading = game.GetRsiReadingSeconds(model, pc, task);
-        return (Math.Min(writing, task.WrittenTokens / speed) + Math.Min(reading, run.HelperReading)) / (writing + reading);
+        return Math.Min(1, run.HelperReading / game.GetRsiReadingSeconds(model, pc, task));
     }
 
     public static double GetSearchShare(Rules game, Pc pc) =>
