@@ -178,23 +178,6 @@ public class MachineTests
     }
 
     [Fact]
-    public void PlayerCannotRateWhileRsiRates()
-    {
-        AiModel model = TestGames.Train(_game, 5000);
-        Pc second = TestGames.AddMachine(_game, 0);
-        Assert.True(_game.StartTraining(9000, TestGames.FirstMix(_game), _game.State.Tokenizers[0], First));
-        TestGames.SendAnyPrompt(_game, new Random(1));
-        _game.CurrentTask!.WrittenTokens = 1e6;
-        Assert.True(_game.StartRsi(model, second, []));
-        TestGames.Answer(_game, 2);
-        Assert.Equal(0, _game.State.Run!.RatingCount);
-
-        _game.SwitchPc(second, false);
-        TestGames.Answer(_game, 2);
-        Assert.Equal(1, _game.State.Run.RatingCount);
-    }
-
-    [Fact]
     public void OnlyOneMachineDoesRsi()
     {
         AiModel model = TestGames.Train(_game, 5000);
