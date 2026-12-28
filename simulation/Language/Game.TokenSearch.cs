@@ -14,6 +14,7 @@ public sealed partial class Game
     /// <summary>
     /// After a change of the tokens the next attempt ends this much later at the earliest. The texts are analysed on another
     /// thread, which takes a few milliseconds. So the game never waits for it, and a test gets the same result every time.
+    /// Fast models lose nothing: their attempts of this time are made up for together with the same analysis.
     /// </summary>
     private const double AnalysisSeconds = 0.5;
 
@@ -24,7 +25,8 @@ public sealed partial class Game
 
     /// <summary>
     /// Seconds for one attempt with so many tokens per second. The points of the curve are in the data, sorted from fast to slow,
-    /// the values between them lie on a straight line in a logarithmic scale. Outside of the points nothing changes any more.
+    /// the values between them lie on a straight line in a logarithmic scale. Faster models have no limit: twice the speed is half
+    /// the time. Slower ones than the last point need no longer than that.
     /// </summary>
     public double GetTokenSearchSeconds(double tokensPerSecond)
     {
@@ -32,7 +34,7 @@ public sealed partial class Game
         int next = times.FindIndex(time => time.Speed <= tokensPerSecond);
         if (next <= 0)
         {
-            return next == 0 ? times[0].Seconds : times[^1].Seconds;
+            return next == 0 ? times[0].Seconds * times[0].Speed / tokensPerSecond : times[^1].Seconds;
         }
 
         (SearchTime fast, SearchTime slow) = (times[next - 1], times[next]);
@@ -78,25 +80,37 @@ public sealed partial class Game
 
         double needed = GetTokenSearchSeconds(model, pc);
         job.Seconds += seconds;
+        if (job.Seconds < needed || !knowledge.IsReady)
+        {
+            return;
+        }
+
+        double chance = GetTokenSearchChance(model);
+        int foundBefore = job.Found;
+        TokenAnalysis analysis = knowledge.Analysis.Result;
         while (job.Seconds >= needed)
         {
-            if (!knowledge.IsReady)
+            if (!CanFindToken(tokenizer, analysis))
             {
+                // Everything from this analysis is used up. The time is not saved up for later.
                 job.Seconds = needed;
-                return;
-            }
-
-            if (!CanFindToken(tokenizer, knowledge.Analysis.Result))
-            {
-                return;
+                break;
             }
 
             job.Seconds -= needed;
             job.Attempts++;
-            if (_random.NextDouble() < GetTokenSearchChance(model))
+            if (_random.NextDouble() < chance)
             {
-                AddFoundToken(job, model, tokenizer, knowledge.Analysis.Result);
-                knowledge = UpdateKnowledge(tokenizer);
+                analysis = AddFoundToken(job, model, tokenizer, analysis);
+            }
+        }
+
+        if (job.Found > foundBefore)
+        {
+            UpdateKnowledge(tokenizer);
+            if (TokenPage?.Tokenizer == tokenizer)
+            {
+                TokenPage.ShowFoundToken();
             }
         }
     }
@@ -109,11 +123,13 @@ public sealed partial class Game
         return (int)Math.Round(Balance.Tokens.WorstChoices * Math.Pow((double)Balance.Tokens.BestChoices / Balance.Tokens.WorstChoices, skill));
     }
 
-    private void AddFoundToken(MachineJob job, AiModel model, Tokenizer tokenizer, TokenAnalysis analysis)
+    /// <summary>Returns what is left of the analysis for the next attempts.</summary>
+    private TokenAnalysis AddFoundToken(MachineJob job, AiModel model, Tokenizer tokenizer, TokenAnalysis analysis)
     {
         TokenCandidate[] choices = [.. GetFreeCandidates(tokenizer, analysis).Take(GetTokenChoices(model))];
         string token = choices[_random.Next(choices.Length)].Token;
-        foreach (string useless in analysis.Useless.Take(1 - GetTokenRoom(tokenizer)))
+        string[] replaced = [.. analysis.Useless.Take(1 - GetTokenRoom(tokenizer))];
+        foreach (string useless in replaced)
         {
             tokenizer.Tokens.Remove(useless);
         }
@@ -121,12 +137,12 @@ public sealed partial class Game
         tokenizer.Tokens.Add(token);
         job.Found++;
         job.LastToken = token;
-        if (TokenPage?.Tokenizer == tokenizer)
-        {
-            TokenPage.ShowFoundToken();
-        }
-
         Report(GameEventType.TokenFound, token);
+        return analysis with
+        {
+            Candidates = [.. analysis.Candidates.Where(candidate => candidate.Token != token)],
+            Useless = [.. analysis.Useless.Skip(replaced.Length)],
+        };
     }
 
     private bool CanFindToken(Tokenizer tokenizer, TokenAnalysis analysis) =>

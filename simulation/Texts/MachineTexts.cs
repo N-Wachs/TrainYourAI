@@ -118,7 +118,9 @@ public static class MachineTexts
     public static string GetAttempt(Game game, AiModel model, Pc pc)
     {
         double speed = game.GetTokensPerSecond(model.Parameters, pc);
-        return FormattableString.Invariant($"{game.GetTokenSearchSeconds(speed):0} s at {speed.ToString(speed < 10 ? "0.#" : "0", CultureInfo.InvariantCulture)} tok/s");
+        double seconds = game.GetTokenSearchSeconds(speed);
+        string time = seconds.ToString(seconds < 0.95 ? "0.##" : seconds < 9.95 ? "0.#" : "0", CultureInfo.InvariantCulture);
+        return FormattableString.Invariant($"{time} s at {speed.ToString(speed < 10 ? "0.#" : "0", CultureInfo.InvariantCulture)} tok/s");
     }
 
     /// <summary>"one set of answers in about 1.6 s"</summary>

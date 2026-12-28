@@ -138,15 +138,16 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
         Pc pc = _game.State.Pcs[0];
         double speed = _game.GetTokensPerSecond(biggest.Parameters, pc);
         Assert.Equal(_game.GetTokenSearchSeconds(speed), _game.GetTokenSearchSeconds(biggest, pc), 6);
-        Assert.Equal(10, _game.GetTokenSearchSeconds(weakest, pc));
+        Assert.True(_game.GetTokenSearchSeconds(weakest, pc) < 2);
         Assert.Equal(600, _game.GetTokenSearchSeconds(AddModel(1e12), pc));
     }
 
     [Theory]
-    [InlineData(999, 10)]
-    [InlineData(100, 10)]
-    [InlineData(40, 20)]
-    [InlineData(20, 30)]
+    [InlineData(1000, 0.2)]
+    [InlineData(200, 1)]
+    [InlineData(100, 2)]
+    [InlineData(50, 5)]
+    [InlineData(25, 10)]
     [InlineData(10, 80)]
     [InlineData(5, 200)]
     [InlineData(1, 600)]
@@ -161,8 +162,14 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
     public void AttemptsTakeTheirTimeAndSucceedWithTheChance()
     {
         MakeRoom(1e12);
-        AiModel model = AddModel(5000);
-        AddModel(50_000);
+        double parameters = 5000;
+        while (_game.GetTokensPerSecond(parameters, _game.State.Pcs[0]) > 50)
+        {
+            parameters *= 1.1;
+        }
+
+        AiModel model = AddModel(parameters);
+        AddModel(parameters * 10);
         MachineJob job = StartJob(model);
         double needed = _game.GetTokenSearchSeconds(model, _game.State.Pcs[0]);
         Search(job, needed * 0.95);
@@ -182,6 +189,22 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
 
         Assert.InRange(job.Attempts, attempts - 2, attempts + 2);
         Assert.InRange((double)job.Found / job.Attempts, 0.61, 0.69);
+    }
+
+    /// <summary>The time for the analysis of the texts must not slow down fast models.</summary>
+    [Fact]
+    public void FastModelsMakeAllTheirAttempts()
+    {
+        MakeRoom(1e12);
+        AiModel model = AddModel(5000);
+        double needed = _game.GetTokenSearchSeconds(model, _game.State.Pcs[0]);
+        Assert.InRange(needed, 0.01, 0.21);
+        MachineJob job = StartJob(model);
+        Search(job, 20, 1 / 60.0);
+        Assert.InRange(job.Attempts, 19 / needed, 20 / needed + 1);
+        Assert.InRange((double)job.Found / job.Attempts, 0.6, 1);
+        Assert.Equal(job.Found, Tokenizer.Tokens.Count);
+        Assert.Equal(job.Found, Tokenizer.Tokens.Distinct().Count());
     }
 
     [Fact]
@@ -276,7 +299,7 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
     {
         MachineJob job = StartJob(AddModel(5000));
         _game.State.Pcs[0].Job = job;
-        Search(job, 60);
+        Search(job, 60, 0.1, () => job.Found >= 3);
         job.Seconds = 3;
         Game loaded = Game.Load(TestGames.Data, _game.Save());
         MachineJob again = loaded.State.Pcs[0].Job;
@@ -432,8 +455,8 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
         int open = page.OpenPlaces;
         Assert.True(open > 0 && page.Pair != null);
         MachineJob job = StartJob(AddModel(5000));
-        Search(job, 5000, 1, () => job.Found == 5);
-        Assert.Equal(5, job.Found);
+        Search(job, 5000, 1, () => job.Found >= 5);
+        Assert.True(job.Found >= 5);
         Assert.Equal((hits, open, first), (page.Hits, page.OpenPlaces, page.Words[place.Word][0]));
         Assert.DoesNotContain(page.Target!, Tokenizer.Tokens);
 
@@ -443,7 +466,7 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
             _game.ClickToken(page.FindPlaces()[0]);
         }
 
-        Assert.Equal(6, Tokenizer.Tokens.Count);
+        Assert.Equal(job.Found + 1, Tokenizer.Tokens.Count);
         Assert.All(page.Words, tokens => Assert.Equal(TokenizerRules.Split(string.Concat(tokens), Tokenizer.Tokens), tokens));
     }
 

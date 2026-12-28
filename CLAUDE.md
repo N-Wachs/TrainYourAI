@@ -42,6 +42,18 @@ Incremental game in first person: train an AI in a garage, earn money, upgrade P
 - Tests: `dotnet test simulation.tests`. Faster in parts at the same time after one build: `--no-build --filter "FullyQualifiedName~PacingTests"` and `!~`.
 - Self test in the game (about 3 minutes, can save pictures): `--path game -- selftest [folder]`. It ignores real keys and mouse. Also try other window formats with `--resolution 1680x720`.
 
+## Publishing an update
+
+1. Add a new entry at the top of `game/data/update_log.json` (version, date, title, features). Short texts for players, no technical details. Never change the version of a published entry.
+2. Run the tests and the self test. After changes in `game/scripts/updates/` also test a real update: export a copy with a lower version that asks a local server instead of GitHub, in its own folder and with its own `APPDATA`. Include a locked game file, the old version has to come back.
+3. Push to `main` only when the user says so. The workflow takes about 15 minutes and creates the draft `v<version>`. Pushing again before publishing replaces the ZIP of the same draft.
+4. Publish only when the user says so. All players are offered the version at their next start, and the tag can never be changed or deleted afterwards. A mistake is fixed with a new, higher version.
+
+- A push without a new entry only creates a "Test build" draft. Never publish it.
+- A broken updater cannot repair itself, players would have to download the next version by hand. So keep the name of the ZIP, the form of the tag, `TrainYourAI.exe` and the feature lines in the release text (`- **Name**: text`), published versions rely on them.
+- The new version installs itself, so `install-update <process> <folder>` has to keep working for the calls of all older versions.
+- The repository is public: no passwords, keys, private data or files with an unclear licence. New sounds, pictures or libraries go into `CREDITS.md` or `THIRD_PARTY_NOTICES.md`.
+
 ## Pitfalls
 
 - A normal start uses the save game of the user in AppData. For checks use the self test, or set `APPDATA` to another folder.

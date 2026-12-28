@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.1.1",
+    "date": "2026-12-29",
+    "title": "Faster token search",
+    "features": [
+      { "name": "Faster token search", "text": "Models find new tokens much faster. The faster a model answers, the more often it tries." }
+    ]
+  },
+  {
     "version": "1.1.0",
     "date": "2026-12-28",
     "title": "Automatic updates",
