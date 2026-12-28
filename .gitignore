@@ -15,3 +15,7 @@ __pycache__/
 
 # Worktrees of subagents
 .claude/worktrees/
+
+# Exported game
+/build/
+/build.zip
