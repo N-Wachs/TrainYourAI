@@ -104,12 +104,16 @@ public partial class ChatPage : InterfacePage
             ask.Disabled = tokens <= 0 || _typing != null;
             Ui.Show(ask, Selected == null ? "Train a model first" : _typing != null ? "Answering" : "Ask AI");
             Ui.Show(info, Selected == null ? "Your finished models answer here."
-                : tokens <= 0 ? "This model does not fit into the running PCs."
-                : $"{Ui.Rate(tokens)} tok/s with {Ui.Number(Selected.LettersPerToken)} letters each = {Ui.Rate(tokens * Selected.LettersPerToken)} letters per second");
+                : tokens <= 0 ? GetProblem(Selected)
+                : $"{Ui.Rate(tokens)} tok/s on {Game.GetMachineName(Game.FindBestMachine(Selected.Parameters, Game.RunningPcs)!)} with {Ui.Number(Selected.LettersPerToken)} letters each = {Ui.Rate(tokens * Selected.LettersPerToken)} letters per second");
         });
     }
 
     private double GetSpeed(AiModel model) => Game.GetTokensPerSecond(model.Parameters, Game.RunningPcs);
+
+    /// <summary>Why no machine can answer, with the one that comes closest.</summary>
+    private string GetProblem(AiModel model) => Game.State.IsFuseTripped ? "No power. Flip the switch at the fuse box beside the garage door."
+        : Game.RunningPcs.MaxBy(pc => Game.GetMemoryLimit(pc)) is { } biggest ? MachineTexts.GetFit(Game, model.Parameters, biggest) : "No machine is running. Switch one on in the garage.";
 
     private void AskModel()
     {
@@ -129,7 +133,7 @@ public partial class ChatPage : InterfacePage
 
         AddBubble(question, "", UiStyle.Accent, UiStyle.AccentText, true);
         double tokens = GetSpeed(model);
-        _note = $"{model.Name}, {NumberTexts.Parameters(model.Parameters)} parameters, {Ui.Rate(tokens)} tok/s";
+        _note = $"{model.Name}, {MachineTexts.Parameters(model.Parameters)} parameters, {Ui.Rate(tokens)} tok/s";
         _speed = Math.Max(0.5, tokens);
         _written = 0;
         (_typingBubble, _typing, _typingNote) = AddBubble(answer, _note, UiStyle.Raised, UiStyle.Text, false);

@@ -1,4 +1,5 @@
 using Godot;
+using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Texts;
 using TrainYourAI.Simulation.Training;
 
@@ -9,6 +10,7 @@ public partial class ModelsPage : InterfacePage
 {
     private const float RowHeight = 84;
     private const float ListWidth = PageWidth - 16;
+    private const float ParametersX = 372;
 
     private readonly Section _storage;
     private readonly Section _list;
@@ -19,7 +21,7 @@ public partial class ModelsPage : InterfacePage
         Ui.AddPanel(this, 0, 0, PageWidth, 126);
         _storage = new Section(GetModelsKey, BuildStorage);
         AddChild(_storage);
-        _list = new Section(() => $"{GetModelsKey()} {_modelToDelete} {string.Join(',', Game.State.Releases.Values.Select(release => release.ModelId))}", BuildList);
+        _list = new Section(() => $"{GetModelsKey()} {_modelToDelete} {string.Join(',', Game.State.Releases.Values.Select(release => release.ModelId))} {string.Join(',', Game.State.Pcs.Select(pc => $"{pc.Job.Type} {pc.Job.ModelId}"))}", BuildList);
         Ui.AddScroll(this, 0, 126 + Gap, PageWidth, PageHeight - 126 - Gap, _list);
     }
 
@@ -35,10 +37,10 @@ public partial class ModelsPage : InterfacePage
 
     private void BuildStorage(Section section)
     {
-        Ui.AddTipText(section, "Storage", "All SSDs together. A model needs 1 KB for each parameter, so 1M parameters need 1 GB.", 24, 16, 17);
-        Ui.AddDisplay(section, NumberTexts.Memory(Game.StorageUsed), 24, 38, 220, 30);
-        float width = UiStyle.DisplayFont.GetStringSize(NumberTexts.Memory(Game.StorageUsed), HorizontalAlignment.Left, -1, 30).X;
-        Ui.AddText(section, $"of {NumberTexts.Memory(Game.StorageTotal)} used, {NumberTexts.Memory(Game.StorageFree)} free", 24 + width + 12, 46, 420, 19, UiStyle.SoftText);
+        Ui.AddTipText(section, "Storage", "All SSDs of all machines together. A model needs 1 KB for each parameter, so 1M parameters need 1 GB.", 24, 16, 17);
+        Ui.AddDisplay(section, MachineTexts.Memory(Game.StorageUsed), 24, 38, 220, 30);
+        float width = UiStyle.DisplayFont.GetStringSize(MachineTexts.Memory(Game.StorageUsed), HorizontalAlignment.Left, -1, 30).X;
+        Ui.AddText(section, $"of {MachineTexts.Memory(Game.StorageTotal)} used, {MachineTexts.Memory(Game.StorageFree)} free", 24 + width + 12, 46, 420, 19, UiStyle.SoftText);
         Ui.AddButton(section, "Get an SSD", PageWidth - 24 - 150, 28, 150, 44, () => Host.OpenShop("ssd"));
 
         var parts = Game.State.Models.OrderByDescending(model => model.Parameters)
@@ -84,20 +86,26 @@ public partial class ModelsPage : InterfacePage
     private void BuildRow(Section section, Panel row, AiModel model)
     {
         bool isOnSale = Game.State.Releases.Values.Any(release => release.ModelId == model.Id);
-        Ui.AddText(row, model.Name, 24, 13, 210, 21, null, 600);
-        Ui.AddText(row, isOnSale ? "On the market" : model.WasReleased ? "No longer on sale" : "Not released yet", 24, 44, 210, 16, isOnSale ? UiStyle.Good : UiStyle.SoftText);
-        AddValue(row, 240, 150, "Parameters", NumberTexts.Parameters(model.Parameters));
-        AddValue(row, 396, 90, "AI Index", Ui.Number(Game.GetIndex(model)), UiStyle.Accent);
-        Label speed = AddValue(row, 500, 130, "Answers with", "");
-        section.Track(() =>
+        Ui.AddText(row, model.Name, 24, 13, ParametersX - 34, 21, null, 600);
+        string market = isOnSale ? "On the market" : model.WasReleased ? "No longer on sale" : "Not released yet";
+        float marketWidth = Ui.Measure(market, 16) + 2;
+        Ui.AddText(row, market, 24, 44, marketWidth, 16, isOnSale ? UiStyle.Good : UiStyle.SoftText);
+        if (MachineTexts.GetWorkplaces(Game, model) is { Length: > 0 } places)
         {
-            double tokens = Game.GetTokensPerSecond(model.Parameters, Game.RunningPcs);
-            Ui.Show(speed, tokens > 0 ? $"{Ui.Rate(tokens)} tok/s" : "does not fit");
-        });
-        Label tokenizer = AddValue(row, 646, 180, model.TokenizerName, $"{Ui.Number(model.LettersPerToken, "0.00")} letters per token");
+            MachineJobType job = Game.State.Pcs.Find(pc => pc.Job.ModelId == model.Id)!.Job.Type;
+            float left = 24 + marketWidth + 14;
+            Label works = Ui.AddText(row, places, left, 44, ParametersX - left - 10, 16, MachineLook.GetJobColor(job));
+            works.MouseFilter = MouseFilterEnum.Pass;
+            Ui.SetTip(works, places);
+        }
+
+        AddValue(row, ParametersX, 84, "Parameters", MachineTexts.Parameters(model.Parameters));
+        AddValue(row, 464, 72, "AI Index", Ui.Number(Game.GetIndex(model)), UiStyle.Accent);
+        AddSpeed(section, row, model);
+        Label tokenizer = AddValue(row, 672, 172, model.TokenizerName, $"{Ui.Number(model.LettersPerToken, "0.00")} letters per token");
         tokenizer.AddThemeFontSizeOverride("font_size", 17);
         string mix = string.Join(", ", model.Mix.OrderByDescending(entry => entry.Value).Select(entry => $"{Game.Data.GetDataset(entry.Key).Name} {Ui.Percent(entry.Value)}"));
-        Label texts = AddValue(row, 846, 244, "Learned from", mix);
+        Label texts = AddValue(row, 854, 240, "Learned from", mix);
         texts.AddThemeFontSizeOverride("font_size", 17);
         texts.MouseFilter = MouseFilterEnum.Pass;
         Ui.SetTip(texts, mix);
@@ -111,11 +119,28 @@ public partial class ModelsPage : InterfacePage
         }
     }
 
+    /// <summary>On the best of the running machines, a model always runs on a single one.</summary>
+    private void AddSpeed(Section section, Panel row, AiModel model)
+    {
+        Label name = Ui.AddText(row, "", 546, 14, 118, 15, UiStyle.SoftText);
+        Label speed = Ui.AddText(row, "", 546, 38, 118, 20, null, 600);
+        speed.MouseFilter = MouseFilterEnum.Pass;
+        section.Track(() =>
+        {
+            Pc? best = Game.FindBestMachine(model.Parameters, Game.RunningPcs);
+            Pc? shown = best ?? Game.RunningPcs.MaxBy(pc => Game.GetMemoryLimit(pc));
+            Ui.Show(name, best == null ? "Answers with" : $"On {Game.GetMachineName(best)}");
+            Ui.Show(speed, best != null ? $"{Ui.Rate(Game.GetTokensPerSecond(model.Parameters, best))} tok/s" : shown != null ? "Does not fit" : "no machine", best == null ? UiStyle.SoftText : UiStyle.Text);
+            Ui.SetTip(speed, shown == null ? "" : MachineTexts.GetFit(Game, model.Parameters, shown));
+        });
+    }
+
     private void BuildQuestion(Panel row, AiModel model)
     {
         string kind = Game.State.Releases.FirstOrDefault(release => release.Value.ModelId == model.Id).Key;
         string loss = kind != null ? $" It is on the market, you lose {NumberTexts.Money(Game.GetIncome(kind))} per second." : " This cannot be undone.";
-        Ui.AddText(row, $"Delete {model.Name} for good?{loss}", 24, 28, 900, 20, kind != null ? UiStyle.Bad : UiStyle.Text, 600);
+        string job = Game.State.Pcs.Exists(pc => pc.Job.ModelId == model.Id) ? " Its job ends." : "";
+        Ui.AddText(row, $"Delete {model.Name} for good?{loss}{job}", 24, 28, 1130, 20, kind != null ? UiStyle.Bad : UiStyle.Text, 600);
         float right = ListWidth - 20;
         right -= AddRowButton(row, "Delete it", right, () =>
         {

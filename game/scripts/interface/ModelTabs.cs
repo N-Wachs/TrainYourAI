@@ -35,5 +35,5 @@ public static class ModelTabs
         }
     }
 
-    private static string GetName(AiModel model) => $"{model.Name}, {NumberTexts.Parameters(model.Parameters)}";
+    private static string GetName(AiModel model) => $"{model.Name}, {MachineTexts.Parameters(model.Parameters)}";
 }
