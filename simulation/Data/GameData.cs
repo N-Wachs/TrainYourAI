@@ -45,7 +45,7 @@ public sealed record GarageSize(string Name, double UnlockedFrom, double Price, 
 
 /// <summary>How many tokens fit into a tokenizer and how a model searches for them.</summary>
 /// <param name="StartLimit">Limit with StartMemory, grows with (memory / StartMemory) ^ Exponent up to MaxLimit.</param>
-/// <param name="SearchTimes">How long one attempt takes, sorted from fast to slow models.</param>
+/// <param name="SearchTimes">How long one attempt takes, sorted from fast to slow models. Even faster models need proportionally less.</param>
 /// <param name="ChancePerTenfold">So much worse is a model that has a tenth of the parameters of the biggest one.</param>
 /// <param name="BestChoices">The biggest model takes one of so many best tokens, the weakest one of WorstChoices.</param>
 public sealed record TokenBalance(

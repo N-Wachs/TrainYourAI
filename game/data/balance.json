@@ -12,9 +12,9 @@
   "exponent": 0.28,
   "maxLimit": 5000,
   "searchTimes": [
-   { "speed": 100, "seconds": 10 },
-   { "speed": 40, "seconds": 20 },
-   { "speed": 20, "seconds": 30 },
+   { "speed": 100, "seconds": 2 },
+   { "speed": 50, "seconds": 5 },
+   { "speed": 25, "seconds": 10 },
    { "speed": 10, "seconds": 80 },
    { "speed": 5, "seconds": 200 },
    { "speed": 2, "seconds": 600 }
