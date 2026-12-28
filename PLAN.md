@@ -1,6 +1,6 @@
 # TrainYourAI - Game Plan
 
-"TrainYourAI" is the working title. Status: the user approved building the whole game. The rules in `simulation/` are finished, models, interface and garage are being built. `ui_drafts/` shows the approved look, but its rules are older than this plan.
+"TrainYourAI" is the working title. Status: the game is complete, update 1 (December 2026) is built in. How and why it was changed is in `PLAN_UPDATE_1.md`. `ui_drafts/` shows the approved look, its rules can be older than this plan.
 
 Contents: 1 Concept, 2 Core loop, 3 The AI, 4 Training and parameters, 5 Money, 6 Hardware, 7 Power and heat, 8 Garage and controls, 9 PC interface, 10 Balancing, 11 Art and sound, 12 Technology, 13 Phases, 14 Risks, 15 Not planned
 
@@ -23,9 +23,11 @@ An arcade-like incremental game in first person. You sit in a closed garage with
 | Training | The player rates the answers of the model. Without ratings it learns nothing. No time limit, the size sets the ceiling |
 | Kind of a model | The mix of datasets decides it. There is no base model that is specialized later |
 | Finished models | Never change again. They belong together with a copy of their tokenizer |
+| Machines | A machine is a PC or a server. A model has to fit into one machine, memory is never added up. Every machine has one job: training, RSI or token search |
 | Memory | VRAM, or VRAM and RAM. The part in the RAM runs 5 times slower. The market does not care |
 | Storage | Every model needs storage on the SSDs, as much as it has parameters. At first three models fit |
-| RSI | From the second PC on, a finished model can rate instead of the player |
+| RSI | On a free machine a finished model rates for the player, who can still rate as well |
+| Token search | On a free machine a finished model searches for tokens |
 | Feedback | No hint whether a rating was right. Only the tests show it |
 | Losing | Not possible, mistakes only cost time and money |
 | Using a PC | The camera moves to the monitor until only the screen and its edge are visible, always in 3D |
@@ -80,8 +82,10 @@ Stages 1 to 4 are generated (stage 3 and 4 with a small word model that learned 
 3. Find the other places. At 80 % the rest snaps together and `th` becomes a token. Quick hits build a combo, every fourth one finds a further place for free. The CPU searches along.
 4. `th` + `e` can become `the` afterwards. The longest known token always wins, so `th` can be deleted without losing `the`.
 
-- **Limit:** `10 + 10 * log10((VRAM + RAM) / 20K)`: 10 tokens at the start, about 80 at 300B. So only the best tokens are worth a place. Every token can be deleted and replaced, a new text is available at any time.
-- **Value:** letters per token, really measured with the texts of a dataset. This is how much faster a model answers, from 1.0 to about 2.
+- **Limit:** `10 * (memory of all machines / 20 MB) ^ 0.28`: 10 tokens at the start, about 100 with 100 GB, 1,000 with 300 TB, at most 5,000. Every token can be deleted and replaced, a new text is available at any time.
+- **Whole words:** from a limit of 100 tokens on, a whole word can be marked in one go.
+- **Value:** letters per token, really measured with the texts of a dataset. This is how much faster a model answers, from 1.0 to almost 4.
+- **Token search:** a finished model on a free machine tries again and again. One attempt takes 10 s with 100 tok/s, 20 s with 40, 30 s with 20, 80 s with 10, 200 s with 5 and at most 600 s (`searchTimes` in `balance.json`). The chance is 80 % for the biggest model and 15 points less for every tenfold smaller one, at least 20 %. Bigger models find better tokens. In a full tokenizer it replaces tokens that are never used, otherwise it pauses.
 - **Fitting:** it is measured with the mix of the model, so a tokenizer for code helps little with cooking recipes.
 - Up to 12 tokenizers, each with a subtitle: datasets and speed.
 - A model takes a copy. Later changes only help new models.
@@ -92,7 +96,8 @@ Stages 1 to 4 are generated (stage 3 and 4 with a small word model that learned 
 
 ### Planning
 
-- **Size:** 1,000 parameters up to the limit of memory, data and free storage. A mark shows where the VRAM ends.
+- **Machine:** one running machine without a job. One training at a time.
+- **Size:** 1,000 parameters up to the limit of the memory of this machine, data and free storage. A mark shows where the VRAM ends.
 - **Datasets:** ordinary ones like books, forums or open-source code, later paid ones like closed-source code. They are mixed in percent.
 - **Data limit:** a dataset that supports 5B parameters is enough for 10B if it makes up half of the mix.
 - **Kind:** when 40 % or more come from one field, the model becomes a specialist of this field, otherwise General. The value factor is full from 60 % on. With less than 20 % general texts it never learns to speak properly (quality down to 70 %).
@@ -101,19 +106,24 @@ Stages 1 to 4 are generated (stage 3 and 4 with a small word model that learned 
 | Kind | Texts available from | Value |
 |---|---|---|
 | General | Start | x 1 |
-| Multilingual | 30M parameters | x 1.2 |
-| Homework | 100M | x 1.2 |
-| Assistant | 400M | x 1.4 |
-| Coding | 1B | x 1.5 |
-| Researcher | 10B | x 1.7 |
+| Storyteller | 500K parameters | x 1.15 |
+| Multilingual | 8M | x 1.2 |
+| Homework | 80M | x 1.3 |
+| Assistant | 700M | x 1.5 |
+| Coding | 5B | x 1.7 |
+| Researcher | 40B | x 2 |
+| Medicine | 250B | x 2.3 |
+
+Every kind gets new datasets without end, the kinds take turns. Below 30M parameters a specialist practises the normal focuses of its size.
 
 ### Rating
 
-1. **Choose a focus** for 5 ratings, for example Spelling, Grammar, Facts or Debugging. 25 of them exist, which ones are offered depends on the size and the kind.
+1. **Choose a focus** for 5 ratings, for example Spelling, Grammar, Facts or Debugging. 31 of them exist, which ones are offered depends on the size and the kind.
 2. **Send one of three suggested prompts.**
 3. The model writes its answers token by token, with the real tokens of its own tokenizer. Answers have several sentences (about 220 to 380 letters, small models 24 to 32 words of noise or syllables). Slow models and bad tokenizers slow the training down.
 4. **Rate:** pick the best of three, sort three answers, decide good or bad (counts 70 %), or click the misspelled word.
 
+- **No visible solution:** wrong answers consist of tokens of the tokenizer as well and have about the same length. Choosing by long or few tokens is right in at most 45 % of the cases (permanent test).
 - **About 15 good ratings bring a model close to its ceiling** (0.88 with changing focus). With medium and bad ones a model takes roughly 5 to 9 minutes.
 - A good rating closes 17 % of the gap to the ceiling, less if the same focus is already well trained. A medium one brings 35 % of this. A bad one lowers the quality by 6 % and can be made up for.
 - Quality: 80 % general ability, 20 % the skills that matter for the kind.
@@ -131,7 +141,12 @@ The names of the later tests are real (GSM8K, Global-MMLU, AA-Omniscience, Autom
 
 ### RSI
 
-With a second PC a finished model can rate instead of the player. It occupies one PC and has to fit into it. It picks the right answer in 20 to 95 % of the cases, depending on its quality and its size compared with the new model.
+A finished model rates on a free machine and has to fit into it. It picks the right answer in 20 to 95 % of the cases, depending on its quality and its size compared with the new model, usually less often than a careful player.
+
+- The player chooses what it practises: any number of focuses, or all. It always takes the weakest of them.
+- It starts to read when the trained model has written all answers. How long it reads depends on its speed on this machine, 0.2 to 40 seconds.
+- The player can still rate, whoever is first counts.
+- The job stays on the machine and continues with the next training.
 
 ### Finishing
 
@@ -165,7 +180,7 @@ Start value per second: `5.2 * 0.35 * sqrt((parameters + 15,000) / 1000) * kind 
 
 ## 6. Hardware
 
-### Parts
+### Parts of a PC
 
 A PC only runs with all 8 parts. Every part has one clear purpose.
 
@@ -173,17 +188,18 @@ A PC only runs with all 8 parts. Every part has one clear purpose.
 |---|---|---|---|
 | Case | Room for GPUs (2 or 4), less heat | 3 | Boxwood, Monolit |
 | Motherboard | Number of GPU slots (1 to 4) | 4 | Motherlode, Baseline |
-| CPU | Finds matches in the tokenizer (x 1 to x 6), up to +50 % answer speed | 6 | Corvex, Quillon |
+| CPU | Finds matches in the tokenizer (x 1 to x 6), up to +50 % answer speed | 6 | Corvex, Quillon, Tessarix |
 | CPU cooler | Less heat from this PC | 4 | Brrr, Zephyrine |
-| RAM | Room for bigger models, 5 times slower than VRAM. Holds as much as the GPU of the same tier and costs 40 % of it | 12, then endless | Memento, Hippocamp |
-| GPU | VRAM: size of the model at full speed | 12, then endless | Voltara, Pyrrhon, Boreon |
+| RAM | Room for bigger models, 5 times slower than VRAM. Holds as much as the GPU of the same tier and costs 40 % of it | 12, then endless | Memento, Hippocamp, Engramm |
+| GPU | VRAM: size of the model at full speed | 12, then endless | Voltara, Pyrrhon, Boreon, Obsidra |
 | SSD | Storage for finished models, holds 6 times the VRAM of the same tier | 12, then endless | Attik, Hoardr |
-| Power supply | Watts for all parts of this PC | 4 | Ohmage, Steadfast |
+| Power supply | Watts for all parts of this PC | 4, then endless | Ohmage, Steadfast |
 
 - Every brand sells every tier. **GPU and CPU brands differ in values:** Pyrrhon answers 10 % faster but needs 25 % more power, Boreon needs 20 % less power and costs 8 % more, Voltara is in the middle. Corvex is cheap and thirsty, Quillon economical.
-- The other brands differ in look and price only, so every PC can look different.
+- All other brands differ as well, for example cheaper, more memory or less heat. No brand is always the best (permanent test).
+- The look changes with the tier: three generations for every kind of part, four for GPUs.
 - There are no sockets or other traps. The shop only checks what is easy to understand: free slot, room in the case, watts, SSD size. If something does not fit, the button leads to the part that solves it.
-- All prices and values are in `game/data/balance.json`.
+- All prices and values are in `game/data/hardware.json`.
 
 ### Memory and parameters
 
@@ -199,14 +215,14 @@ Values of Voltara. A new tier appears in the shop when a model has reached 75 % 
 | 2 | 37.5 MB | 75 | $145 | $0.11 |
 | 3 | 141 MB | 95 | $345 | $0.21 |
 | 4 | 527 MB | 120 | $830 | $0.40 |
-| 5 | 1.98 GB | 150 | $2,000 | $0.78 |
-| 6 | 7.42 GB | 180 | $4,800 | $1.51 |
-| 7 | 27.8 GB | 220 | $11,500 | $2.92 |
-| 8 | 104 GB | 260 | $27,500 | $5.65 |
-| 9 | 391 GB | 300 | $66,000 | $10.94 |
-| 10 | 1.47 TB | 350 | $158,000 | $21.19 |
-| 11 | 5.50 TB | 400 | $380,000 | $41.04 |
-| 12 | 20.6 TB | 450 | $913,000 | $79.47 |
+| 5 | 1.98 GB | 150 | $2,900 | $0.78 |
+| 6 | 7.42 GB | 180 | $11,500 | $1.51 |
+| 7 | 27.8 GB | 220 | $45,000 | $2.92 |
+| 8 | 104 GB | 260 | $140,000 | $5.65 |
+| 9 | 391 GB | 300 | $420,000 | $10.94 |
+| 10 | 1.47 TB | 350 | $1.25M | $21.19 |
+| 11 | 5.50 TB | 400 | $4M | $41.04 |
+| 12 | 20.6 TB | 450 | $13M | $79.47 |
 | 13+ | x 3.75 each | +50 each | x 2.4 each | x 1.94 each |
 
 Tier 13 and up are generated by the formula, together with datasets from number 9 on (x 8 size, x 3.95 price). This is the endless part.
@@ -217,15 +233,28 @@ Old parts can be sold for 25 % of their price or moved to another PC.
 
 The first PC is an old, complete office tower. For every further PC the player first sets up a place in the garage and then **builds the whole PC from its 8 parts**.
 
-| PC | Place available from (biggest model) | Price of the place |
-|---|---|---|
-| 2 | 5M | $3,000 |
-| 3 | 50M | $20,000 |
-| 4 | 1.5B | $75,000 |
-| 5 | 10B | $170,000 |
-| 6 | 50B | $350,000 |
+| PC | Place available from (biggest model) | Price of the place | Needs |
+|---|---|---|---|
+| 2 | 100K | $250 | |
+| 3 | 30M | $12,000 | Garage 2 |
+| 4 | 100M | $40,000 | Garage 2 |
 
 More GPUs in one PC need a motherboard with more slots.
+
+### Servers
+
+One rack is one server and one machine. It has 5 free bays for modules in any mix, one bay for the power unit and one for the network unit.
+
+| Module | Purpose | Needed |
+|---|---|---|
+| GPU module | VRAM, 8.8 TB in tier 1, x 3.75 per tier. $2.4M, later x 1.95 per tier | At least 1 |
+| Memory, storage, processor module | RAM, storage, faster answers | No |
+| Power unit | Watts for the whole rack | Yes |
+| Network unit | Every further GPU module costs speed, a better unit loses less | Yes |
+
+- Brands: Stratorack and Colossum. All modules have endless tiers.
+- Modules are pushed in from the front. **The rack has no door and no cover plates, it is always open**, so its content can be seen from the room.
+- Buying a module for a full rack only shows a warning.
 
 ### Ordering and installing
 
@@ -263,7 +292,7 @@ A tripped fuse never costs progress, only the time to walk there. The shop warns
 | 3 | Second circuit | Air conditioner | 2,500 |
 | 4 | Industrial connection | Large ventilation pipe | 6,000 |
 | 5 | Own transformer | Liquid cooling | 15,000 |
-| 6+ | generated, x 2.5 each | generated, x 2.5 each | |
+| 6+ | generated | generated | x 1.8 each, price x 2.2 each |
 
 Cooling levels are visible objects in the garage and are placed automatically.
 
@@ -273,16 +302,14 @@ Cooling levels are visible objects in the garage and are placed automatically.
 
 ### Room
 
-One closed room of about 6 x 7 m, no house and no outside. Walls, concrete floor, closed garage door with delivery hatch.
+Closed rooms, no house and no outside. Moving is a short fade to black, running trainings continue.
 
-| Place | Content |
-|---|---|
-| Back wall | Desk with the first PC and monitor, LED board above it |
-| Left wall | Space for PC 2 and 3 |
-| Right wall | Space for PC 4 to 6 |
-| Beside the door | Fuse box, thermometer |
-| Door | Hatch for packages |
-| Middle | Free, later full of cables |
+| Level | Room | Machines | Available from | Price |
+|---|---|---|---|---|
+| 1 | Garage, 6 x 7 m | 2 PCs | Start | - |
+| 2 | Bigger garage, about 8 x 8 m | 4 PCs | 30M | $30,000 |
+| 3 | Workshop with a server corner, about 10 x 9 m | 4 PCs, 1 server | 3B | $1.5M |
+| 4 | Server room, the workshop with a second rack | 4 PCs, 2 servers | 40B | $8M |
 
 Reserved places are marked on the floor. PCs are placed there automatically, there is no free building. The garage visibly changes with progress: dark and empty at first, later full of lights, cables and fans.
 
@@ -317,12 +344,13 @@ A small operating system, reduced to a few apps. **It is first built as HTML, CS
 
 | App | Content |
 |---|---|
-| Training | Planning (size, datasets, tokenizer), rating, tests, RSI, finishing |
-| Tokenizer | All tokenizers, finding and deleting tokens |
+| Training | Planning (machine, size, datasets, tokenizer), rating, tests, finishing |
+| Machines | All PCs and servers with their jobs, starting and stopping RSI and token search |
+| Tokenizer | All tokenizers, finding, sorting and deleting tokens |
 | Models | Finished models, storage, deleting |
 | Market | Quantize and release, what is on sale |
 | Chat | "Ask AI" sends a random question to a finished model. No typing |
-| Shop | 8 kinds of parts, datasets, fuse and cooling, places for PCs, inventory |
+| Shop | Parts of PCs and servers with pictures of the real models, datasets, garage, places, fuse and cooling, own parts |
 
 - The top bar is always visible: money, income per second, parameters of the biggest model, power, temperature.
 - Every technical term has a tooltip with one sentence, for example: "VRAM: fast memory of the GPUs. Models that fit in it completely run at full speed."
@@ -332,17 +360,17 @@ A small operating system, reduced to a few apps. **It is first built as HTML, CS
 
 ## 10. Balancing
 
-A scripted player plays the whole game with the real rules (`simulation.tests/PacingTests.cs`). It reads 7 to 18 seconds per rating (half of it for models below 1M), needs breaks between two models, waits for deliveries and installs everything. Trends, RSI and models in the RAM are not used by it.
+A scripted player plays the whole game with the real rules (`simulation.tests/PacingTests.cs`): all machines, RSI, token search, garages and servers. Its speed is calibrated with the save game of the user. Average of 8 games per style, in hours and minutes:
 
-| Playing style | Time to 300B | Longest time without a purchase |
-|---|---|---|
-| Fast: 95 % good ratings | 4.4 hours | 4.5 min |
-| Normal: 75 % good | 4.9 hours | 9.6 min |
-| Relaxed: 60 % good, hardly quantizes | 5.5 hours | 21.3 min |
+| Playing style | RSI possible | Garage 2 | First server | 300B | 1,000T | Longest time without something new |
+|---|---|---|---|---|---|---|
+| Fast | 0:19 | 0:48 | 1:48 | 3:02 | 5:12 | 9 min |
+| Normal | 0:31 | 1:13 | 2:25 | 3:57 | 6:47 | 14 min |
+| Relaxed | 0:38 | 1:21 | 2:38 | 4:14 | 7:50 | 14 min |
 
-Normal player: 100K after 24 minutes, 1M after 45, 10M after 63, 100M after 99, 1B after 135, 10B after 191.
-
-- The most sensitive values are `MarketFactor` in `Game.Market.cs` and the price growth per GPU tier (2.4).
+- `PACING_SEEDS=8` plays more games, `PACING_DIARY=1` prints every purchase.
+- RSI in every training saves about 20 % of the time, token search about 4 %.
+- The most sensitive values are `MarketFactor` in `Game.Market.cs` and the prices of the GPUs.
 - The play time of the user is more important than the script. It has to be compared after the first real playthrough.
 
 ---
@@ -363,17 +391,18 @@ The PCs and their parts are the stars of the game and get the most detail. The p
 
 | Group | Models | Detail |
 |---|---|---|
-| Parts | GPUs of 3 brands in 3 sizes, 2 brands each of motherboard, CPU, cooler, RAM, SSD and power supply (tiers differ in labels and details), cables | very high |
+| Parts | All kinds of parts in 3 generations per brand, GPUs in 4, cables | very high |
 | PCs | Old office tower, cases of 2 brands in 3 sizes, all with an opening side | very high |
 | Workplace | Desk, chair, monitor, keyboard, mouse, phone | high |
+| Servers | Rack, 6 modules of 2 brands in 2 generations, cables | very high |
 | Garage technology | Fuse box, 5 cooling levels, thermometer, LED board | medium |
-| Room and other | Garage, door with hatch, lamp, shelf, clutter, package (closed, open) | medium |
+| Rooms and other | Three rooms with baked light, door with hatch, lamp, shelf, clutter, package (closed, open) | medium |
 
 About 45 models. Every model is checked as rendered pictures from close up before it is exported as `.glb`. Free materials and models (for example Poly Haven, CC0) may be used for the room and clutter, sources in `CREDITS.md`. PCs and parts are made for this game.
 
 ### Performance
 
-- Goal: 60 frames per second at 1080p on an RTX 2060 (the user's card), also with 6 full PCs.
+- Goal: 60 frames per second at 1080p on an RTX 2060 (the user's card), also with 4 full PCs and 2 full racks.
 - Fine details such as small screws and board traces come from normal maps, larger ones are modelled.
 - Simpler versions of the PCs from a distance, the inside is only drawn while a case is open or has a window.
 
@@ -428,7 +457,7 @@ TrainYourAI/
 - Training: limits, several PCs, several trainings at the same time, VRAM and RAM, finishing early
 - Economy: the balance never goes below 0, the value of a release never rises by itself
 - Saving: save and load gives the same state
-- Balancing: the scripted player reaches 300B in 3 to 5 hours and never waits longer than 6 minutes
+- Balancing: the scripted player reaches 300B in 3 to 5 hours and never waits longer than about 15 minutes for something new
 
 ---
 
@@ -466,7 +495,7 @@ Every phase ends with something the user can try out. The next phase starts only
 | Output of the real model is boring or unreadable | Test with the corpus at the start of phase 3, before the interface depends on it. Corpus with simple, funny sentences |
 | Jump from the real model to prewritten text is noticeable | Blend both between 30M and 1B, same style in corpus and answers |
 | Conversation repeats itself | Templates with exchangeable words, recently used answers are blocked |
-| Long waits in the late game | Test with the scripted player, maximum of 6 minutes |
+| Long waits in the late game | Test with the scripted player, about 15 minutes at most |
 | Realistic models take much more work than low poly | Style sample first, detail only where the player is close, free materials for the room |
 | Realistic light changes the colours of the interface on the 3D screen | The screen gets a material that cancels this out, checked by the self test pictures |
 | Power and heat are annoying | Warning before every purchase, no lasting damage, limits can be adjusted in data |

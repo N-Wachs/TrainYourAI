@@ -14,6 +14,9 @@ from mathutils import Euler, Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from label_table import LABELS, LABEL_SIZE  # noqa: E402
 
+# True builds small things with fewer faces (used for garage_1 to garage_3): nobody sees the difference from eye height, the files get much smaller.
+ECONOMY = False
+
 PROJECT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 MODELS = os.path.join(PROJECT, "game", "models", "room")
 TO_BLENDER = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
@@ -175,6 +178,10 @@ class Model:
         center = Vector(center)
         if base:
             center = center + Vector((0, size.y / 2, 0))
+        if ECONOMY:
+            segments = 1 if bevel < 0.006 else min(segments, 2)
+            if max(size) < 0.03 or bevel < 0.0012 or sorted(size)[1] < 0.012:
+                bevel = 0
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=1)
         for v in bm.verts:
@@ -193,6 +200,9 @@ class Model:
     def lathe(self, profile, center, mat, axis="y", segments=24, rotation=None, closed=False, wear=(), uv_label=None, mats=None):
         """profile: list of (radius, height along the axis). uv_label: index of the profile segment that gets a label from the atlas."""
         vertices, faces, uvs, marks, face_mats = [], [], [], [], []
+        if ECONOMY:
+            largest = max(radius for radius, _ in profile)
+            segments = min(segments, 8 if largest < 0.012 else 12 if largest < 0.03 else 20 if largest < 0.09 else 32)
         for radius, height in profile:
             for step in range(segments):
                 angle = 2 * math.pi * step / segments
@@ -238,17 +248,25 @@ class Model:
         bevel = min(bevel, radius * 0.45, length * 0.45)
         low = 0 if base else -length / 2
         high = low + length
+        if ECONOMY and (radius < 0.012 or bevel == 0):
+            self.lathe([(0, low), (radius, low), (radius, high), (0, high)], center, mat, axis, segments, rotation)
+            return
         profile = [(0, low), (radius - bevel, low), (radius, low + bevel), (radius, high - bevel), (radius - bevel, high), (0, high)]
         self.lathe(profile, center, mat, axis, segments, rotation, wear=(1, 3))
 
     def ring(self, radius, thickness, center, mat, axis="y", segments=32, sides=8, rotation=None):
         """Torus."""
+        if ECONOMY:
+            sides = 5 if thickness < 0.004 else 6 if thickness < 0.02 else 8
         profile = [(radius + thickness * math.cos(-2 * math.pi * i / sides), -thickness * math.sin(-2 * math.pi * i / sides)) for i in range(sides)]
         self.lathe(profile, center, mat, axis, segments, rotation, closed=True)
 
     def tube(self, points, radius, mat, sides=8, closed=False, caps=True):
         points = [Vector(p) for p in points]
         count = len(points)
+        if ECONOMY:
+            largest = max(radius) if isinstance(radius, (list, tuple)) else radius
+            sides = min(sides, 3 if largest < 0.002 else 5 if largest < 0.006 else 6 if largest < 0.012 else 10)
         vertices, faces, uvs = [], [], []
         up = Vector((0, 1, 0))
         previous = None
@@ -317,7 +335,9 @@ class Model:
     def screw(self, center, rotation=None, radius=0.004, mat="Steel", hexagon=False):
         """Head looks to +z before turning."""
         with self.at(center, rotation):
-            if hexagon:
+            if ECONOMY:
+                self.lathe([(radius, 0), (radius * 0.85, radius * 0.45), (0, radius * 0.5)], (0, 0, 0), mat, "z", 6 if hexagon else 8)
+            elif hexagon:
                 self.cylinder(radius * 1.25, 0.001, (0, 0, 0.0005), mat, "z", 16, 0.0003)
                 self.cylinder(radius, radius * 0.8, (0, 0, radius * 0.4), mat, "z", 6, radius * 0.12)
             else:
@@ -364,6 +384,14 @@ class Model:
         return result
 
 
+def moved(model, offset=(0, 0, 0), yaw=0, center=(0, 0, 0)):
+    """Moves a finished model, before that it is turned by yaw degrees around center."""
+    center = Vector(center)
+    matrix = Matrix.Translation(Vector(offset) + center) @ turn((0, yaw, 0)) @ Matrix.Translation(-center)
+    model.vertices = [matrix @ v for v in model.vertices]
+    return model
+
+
 class _Placed:
     def __init__(self, model, matrix):
         self.model, self.matrix = model, matrix
@@ -381,9 +409,11 @@ def _label_uv(name):
     return x / LABEL_SIZE, 1 - (y + h) / LABEL_SIZE, w / LABEL_SIZE, h / LABEL_SIZE
 
 
-def empty(name, position):
+def empty(name, position, yaw=0):
+    """Named place without a mesh. yaw = degrees around the vertical axis, like a rotation around Y in Godot."""
     result = bpy.data.objects.new(name, None)
     result.location = TO_BLENDER @ Vector(position)
+    result.rotation_euler = (0, 0, math.radians(yaw))
     bpy.context.scene.collection.objects.link(result)
     return result
 

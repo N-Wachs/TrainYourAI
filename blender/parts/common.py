@@ -51,9 +51,10 @@ def choke(geo, z, y, size=0.0072, height=0.0052, mat="Ferrite"):
     geo.quad((-height - 0.00004, y - size * 0.2, z), Z, Y, size * 0.42, size * 0.07, "CapMark")
 
 
-def tiny_parts(geo, area, count, seed, blocked=(), base=0.0, height=0.0006):
-    """Small resistors and ceramic capacitors in the area (z0, z1, y0, y1)."""
+def tiny_parts(geo, area, count, seed, blocked=(), base=0.0, height=0.0006, apart=False):
+    """Small resistors and ceramic capacitors in the area (z0, z1, y0, y1). apart: they never touch each other."""
     rnd = random.Random(seed)
+    blocked = list(blocked)
     placed = 0
     for _ in range(count * 6):
         if placed >= count:
@@ -62,6 +63,7 @@ def tiny_parts(geo, area, count, seed, blocked=(), base=0.0, height=0.0006):
         if any(b[0] - 0.001 < z < b[1] + 0.001 and b[2] - 0.001 < y < b[3] + 0.001 for b in blocked):
             continue
         w, d, tall, mat = rnd.choice([(0.0017, 0.0009, 0.0006, "Chip"), (0.0017, 0.0009, 0.0009, "Ceramic"), (0.0022, 0.0013, 0.0013, "Ceramic"), (0.0028, 0.0018, 0.0014, "Chip")])
+        tall = tall * 0.65 if apart else tall
         turned = rnd.random() < 0.4
         end = w * 0.2
         for a, b, m in ((-w / 2, -w / 2 + end, "Nickel"), (-w / 2 + end, w / 2 - end, mat), (w / 2 - end, w / 2, "Nickel")):
@@ -71,6 +73,9 @@ def tiny_parts(geo, area, count, seed, blocked=(), base=0.0, height=0.0006):
             else:
                 h_box(geo, z + a, z + b, y - d / 2 - grow, y + d / 2 + grow, base, base + tall + grow, m, 0)
         placed += 1
+        if apart:
+            half = max(w, d) / 2
+            blocked.append((z - half + 0.0002, z + half - 0.0002, y - half + 0.0002, y + half - 0.0002))
 
 
 def power_socket(geo, matrix, columns, rows, depth=0.010, mat="PlasticBlack", latch=True, pitch=0.0042):

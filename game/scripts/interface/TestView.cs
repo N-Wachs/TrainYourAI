@@ -7,20 +7,20 @@ using Rules = TrainYourAI.Simulation.Game;
 
 namespace TrainYourAI.Game;
 
-/// <summary>The side of the training: tests, curve of the AI Index, finishing and the RSI helper.</summary>
+/// <summary>The side of the training: tests, curve of the AI Index, finishing and RSI.</summary>
 public partial class TestView : Control
 {
     private const float ViewWidth = 384;
     private const float Side = 18;
     private const float Inside = ViewWidth - 2 * Side;
     private const float RowHeight = 29;
+    private const float RsiSide = 16;
+    private const float RsiInside = Inside - 2 * RsiSide;
 
     private readonly PcInterface _host;
     private readonly TrainingRun _run;
     private readonly List<Action> _updates = [];
-    private Section _helper = null!;
-    private int _helperIndex;
-    private int _helperPc = -1;
+    private Section _rsi = null!;
 
     public TestView(PcInterface host, TrainingRun run)
     {
@@ -37,8 +37,8 @@ public partial class TestView : Control
         BuildIndex(panel);
         BuildTests(panel);
         BuildButtons(panel);
-        _helper = new Section(GetHelperKey, BuildHelper) { Position = new Vector2(Side, 566) };
-        panel.AddChild(_helper);
+        _rsi = new Section(GetRsiKey, BuildRsi) { Position = new Vector2(Side, 566) };
+        panel.AddChild(_rsi);
     }
 
     public void Refresh()
@@ -48,7 +48,7 @@ public partial class TestView : Control
             update();
         }
 
-        _helper.Refresh();
+        _rsi.Refresh();
     }
 
     // ---------- tests ----------
@@ -181,79 +181,84 @@ public partial class TestView : Control
 
     // ---------- RSI ----------
 
-    private string GetHelperKey() =>
-        $"{_run.HelperModelId} {_run.HelperPc} {_helperIndex} {_helperPc} {Game.State.Pcs.Count} {string.Join(',', Game.State.Models.Select(model => model.Id))} {string.Join(',', Game.State.Pcs.Select(pc => pc.IsOn))}";
+    private string GetRsiKey()
+    {
+        Pc? pc = Game.RsiMachine;
+        return $"{Game.IsRsiRating} {(pc == null ? "" : $"{Game.GetMachineName(pc)} {pc.Job.ModelId} {pc.Job.FocusIds.Count} {Game.GetJobProblem(pc)}")} "
+            + $"{Game.State.Models.Count} {string.Join(',', Game.State.Pcs.Select(Game.IsFree))}";
+    }
 
-    private void BuildHelper(Section section)
+    /// <summary>The compact RSI part: what runs now, everything else is on the page of the machines.</summary>
+    private void BuildRsi(Section section)
     {
         Panel panel = Ui.AddField(section, 0, 0, Inside, 184);
-        Ui.AddTipText(panel, "RSI", "Recursive self-improvement: a finished model rates for you and makes the next one better. It occupies a whole PC and is wrong as often as it is bad.", 16, 10, 18, UiStyle.Gold, 600);
-        if (_run.HelperModelId is { } id && Game.State.Models.Find(model => model.Id == id) is { } helper)
+        Ui.AddTipText(panel, "RSI", "Recursive self-improvement: a finished model rates for you and makes the next one better. It needs a machine of its own.", RsiSide, 11, 18, UiStyle.Gold, 600);
+        if (Game.IsRsiRating && Game.RsiMachine is { } pc && Game.GetJobModel(pc) is { } model)
         {
-            Ui.AddText(panel, $"{helper.Name} rates on PC {_run.HelperPc + 1}", 16, 48, Inside - 32, 19, null, 600);
-            AddAccuracy(section, panel, helper, 78);
-            Ui.AddButton(panel, "Stop the helper", 16, 128, Inside - 32, 42, Game.StopHelper);
+            BuildRating(section, panel, pc, model);
             return;
         }
 
-        if (Game.State.Pcs.Count < 2 || Game.State.Models.Count == 0)
+        (string text, string button, Pc? target, bool isOffer) = GetOffer();
+        Ui.AddParagraph(panel, text, RsiSide, 40, RsiInside, 16);
+        Ui.AddButton(panel, button, RsiSide, 128, RsiInside, 42, () =>
         {
-            Ui.AddParagraph(panel, Game.State.Pcs.Count < 2
-                ? "With a second PC, a finished model can rate the answers for you. The place for it is in the shop."
-                : "A finished model can rate for you. Keep your first one.", 16, 46, Inside - 32, 17);
-            return;
-        }
+            if (target != null)
+            {
+                _host.OpenMachine(target);
+            }
+            else
+            {
+                _host.OpenPage(InterfacePageId.Machines);
+            }
+        }, isOffer ? ButtonLook.Main : ButtonLook.Normal, 18);
+    }
 
-        List<AiModel> models = [.. Game.State.Models.OrderByDescending(Game.GetHelperAccuracy)];
-        _helperIndex = Math.Clamp(_helperIndex, 0, models.Count - 1);
-        if (_helperPc < 0 || _helperPc >= Game.State.Pcs.Count)
-        {
-            _helperPc = Math.Max(0, Enumerable.Range(0, Game.State.Pcs.Count).FirstOrDefault(index => Game.GetHelperProblem(models[_helperIndex], index) == null, 1));
-        }
-
-        AiModel chosen = models[_helperIndex];
-        AddArrow(panel, "<", 64, -1, models.Count);
-        Ui.AddText(panel, $"{chosen.Name}, {NumberTexts.Parameters(chosen.Parameters)}", 98, 10, Inside - 98 - 48, 16, null, 600, HorizontalAlignment.Center);
-        AddArrow(panel, ">", Inside - 46, 1, models.Count);
-
-        float x = 16;
-        int count = Game.State.Pcs.Count;
-        float width = (Inside - 32 - (count - 1) * 6) / count;
-        for (int index = 0; index < count; index++)
-        {
-            int number = index;
-            UiButton button = Ui.AddButton(panel, count > 4 ? $"{index + 1}" : $"PC {index + 1}", x, 48, width, 32, () => _helperPc = number, ButtonLook.Normal, 16);
-            button.SetSelected(index == _helperPc);
-            Pc pc = Game.State.Pcs[index];
-            Ui.SetTip(button, $"PC {index + 1} has {NumberTexts.Memory(Game.GetVram([pc]))} VRAM and {NumberTexts.Memory(Game.GetRam([pc]))} RAM.");
-            x += width + 6;
-        }
-
-        AddAccuracy(section, panel, chosen, 86);
-        UiButton start = Ui.AddButton(panel, "Let it rate", 16, 130, Inside - 32, 42, () => Game.StartHelper(chosen, _helperPc), ButtonLook.Main);
+    private void BuildRating(Section section, Panel panel, Pc pc, AiModel model)
+    {
+        Ui.AddText(panel, $"{model.Name} on {Game.GetMachineName(pc)}", 70, 13, Inside - 70 - RsiSide, 16, UiStyle.SoftText, 400, HorizontalAlignment.Right);
+        Label progress = Ui.AddText(panel, "", RsiSide, 40, RsiInside, 17);
+        UiBar bar = Ui.AddBar(panel, RsiSide, 72, RsiInside, 7, UiStyle.Gold);
+        bar.IsTimer = true;
+        Label accuracy = Ui.AddText(panel, "", RsiSide, 89, RsiInside, 16, UiStyle.SoftText);
+        Ui.AddButton(panel, "Change it in Machines", RsiSide, 128, RsiInside, 42, () => _host.OpenMachine(pc), ButtonLook.Normal, 18);
         section.Track(() =>
         {
-            string? problem = Game.GetHelperProblem(chosen, _helperPc);
-            start.Disabled = problem != null;
-            Ui.Show(start, problem ?? "Let it rate");
+            Ui.Show(progress, MachineTexts.GetRsiProgress(Game, pc));
+            bar.Value = MachineLook.GetRsiShare(Game, pc);
+            string focuses = pc.Job.FocusIds.Count == 0 ? "All focuses"
+                : Game.GetRsiFocuses(_run, pc.Job).Count is var count && count == 1 ? "1 chosen focus" : $"{count} chosen focuses";
+            Ui.Show(accuracy, $"{focuses}, finds the best in {Ui.Percent(Game.GetHelperAccuracy(model))}");
         });
     }
 
-    private void AddArrow(Panel panel, string text, float x, int step, int count)
+    /// <summary>Why nobody rates for the player, and where to change it.</summary>
+    private (string Text, string Button, Pc? Target, bool IsOffer) GetOffer()
     {
-        UiButton arrow = Ui.AddButton(panel, text, x, 7, 30, 30, () => _helperIndex = (_helperIndex + step + count) % count, ButtonLook.Normal, 17);
-        arrow.Disabled = count < 2;
-    }
-
-    private void AddAccuracy(Section section, Panel panel, AiModel model, float y)
-    {
-        Label text = Ui.AddText(panel, "", 16, y, Inside - 32, 17, UiStyle.SoftText);
-        UiBar bar = Ui.AddBar(panel, 16, y + 28, Inside - 32, 7, UiStyle.Gold);
-        section.Track(() =>
+        const string open = "Open Machines";
+        if (Game.State.Models.Count == 0)
         {
-            double accuracy = Game.GetHelperAccuracy(model);
-            Ui.Show(text, $"Finds the best answer in {Ui.Percent(accuracy)}");
-            bar.Value = accuracy;
-        });
+            return ("A finished model can rate the answers for you. Finish your first training for it.", open, null, false);
+        }
+
+        if (Game.RsiMachine is { } waiting)
+        {
+            string name = Game.GetMachineName(waiting);
+            string text = !Game.State.IsFuseTripped && !Game.IsRunning(waiting) ? $"{name} has this job, but is switched off."
+                : Game.GetRsiFocuses(_run, waiting.Job).Count == 0 ? $"{name} waits, this model has none of its focuses."
+                : $"{name} has this job, but it waits. {Game.GetJobProblem(waiting)}.";
+            return (text, open, waiting, false);
+        }
+
+        Pc[] free = [.. Game.State.Pcs.Where(Game.IsFree)];
+        if (free.FirstOrDefault(pc => Game.State.Models.Exists(model => Game.GetRsiProblem(model, pc) == null)) is { } offer)
+        {
+            string name = Game.GetMachineName(offer);
+            return ($"{name} is free. A finished model can rate the answers for you there.", $"Give {name} the job", offer, true);
+        }
+
+        return (free.Length > 0 ? $"{Game.GetMachineName(free[0])} is free, but no finished model fits into it."
+            : Game.State.Pcs.Count == 1 ? "A second PC can do it: a finished model rates the answers for you."
+            : "All other machines are busy or switched off.", open, free.FirstOrDefault(), false);
     }
 }

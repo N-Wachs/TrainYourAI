@@ -11,7 +11,7 @@
       "prompt": "How many legs does a spider have?",
       "good": "A spider has eight legs. That makes it an arachnid, like scorpions and ticks, and not an insect, because insects have six legs. Most spiders also have eight eyes, but many of them still see quite badly. They feel their world mainly through vibrations.",
       "medium": "A spider has eight legs. That is why it belongs to the insects, the group of all small animals with eight legs. Most spiders also have eight eyes, but many of them still see quite badly. They feel their world mainly through vibrations, for example in the web.",
-      "bad": "A spider has one long leg that it folds several times. At night it unfolds the leg and uses it as a fishing rod. The other things you see are chopsticks. Spiders are actually very small giraffes that got lost in the bathroom."
+      "bad": "A spider has one long leg that it folds several times. At night it unfolds the leg and uses it as a fishing rod. The other things you see are chopsticks. Spiders are actually very small giraffes that got lost in the bathroom. The eighth chopstick is only for guests, so please do not count it."
     },
     {
       "prompt": "What is the capital of Australia?",
@@ -29,7 +29,7 @@
       "prompt": "Do penguins live at the North Pole?",
       "good": "No, there are no wild penguins at the North Pole. Almost all of them live in the southern half of the Earth, in Antarctica but also in South Africa and South America. Polar bears live in the north. So the two never meet, except in cartoons and bad jokes.",
       "medium": "No, there are no wild penguins at the North Pole. All of them live in Antarctica, because they can only survive on ice. In warmer countries you find them only in the zoo. Polar bears live in the north. So the two never meet, except in cartoons and bad jokes.",
-      "bad": "Yes, they run the post office there and close at four. The polar bears bring them parcels full of snow, which are then sent to people who forgot their fridge. Penguins wear black and white because it is their work uniform."
+      "bad": "Yes, they run the post office there and close at four. The polar bears bring them parcels full of snow, which are then sent to people who forgot their fridge. Penguins wear black and white because it is their work uniform. In summer they are ironed and hung up next to the northern lights."
     },
     {
       "prompt": "What do bees make honey from?",
@@ -65,7 +65,7 @@
       "prompt": "What is the longest side of a right triangle called?",
       "good": "It is called the hypotenuse, and it always lies opposite the right angle. The two shorter sides are called legs. With the theorem of Pythagoras you can work out its length: if the legs are 3 and 4, the hypotenuse is 5, because 9 plus 16 is 25.",
       "medium": "It is called the hypotenuse, and it always lies next to the right angle. The two shorter sides are called legs. With the theorem of Pythagoras you can work out its length: if the legs are 3 and 4, the hypotenuse is 7, because you simply add them up.",
-      "bad": "It is called Gerald and does not like to be measured. The other two sides are his sisters. When you draw a triangle with a pencil, they start to argue about who is allowed to lie at the bottom. Use a soft ruler and speak calmly."
+      "bad": "It is called Gerald and does not like to be measured. The other two sides are his sisters. When you draw a triangle with a pencil, they start to argue about who is allowed to lie at the bottom. Use a soft ruler and speak calmly. On his birthday he is allowed to be round for an hour."
     },
     {
       "prompt": "Which gas do plants take in from the air to grow?",
@@ -131,7 +131,7 @@
       "prompt": "What does a barometer measure?",
       "good": "A barometer measures air pressure. That is useful because pressure often changes before the weather does. When it falls quickly, rain or a storm may be coming, and rising pressure usually means better weather. The pressure also gets lower the higher you climb.",
       "medium": "A barometer measures air pressure. That is useful because pressure often changes before the weather does. When it rises quickly, rain or a storm may be coming, and falling pressure usually means sunny weather. Many old houses still have a nice one hanging on the wall.",
-      "bad": "A barometer measures the distance to the nearest bar. The needle shakes when somebody orders peanuts. Captains used it to find their way home after dark, mostly without success. Modern ones also tell you whether the music is good."
+      "bad": "A barometer measures the distance to the nearest bar. The needle shakes when somebody orders peanuts. Captains used it to find their way home after dark, mostly without success. Modern ones also tell you whether the music is good. When it rains, it orders a second glass and tells you about its youth."
     },
     {
       "prompt": "How long does the Earth need to orbit the sun?",
@@ -149,7 +149,7 @@
       "prompt": "Which blood vessels carry blood away from the heart?",
       "good": "Those are the arteries. They carry blood away from the heart, and most of it is rich in oxygen. The veins bring it back. The largest artery is the aorta, about as thick as a garden hose. When you feel your pulse at your wrist, you are touching an artery.",
       "medium": "Those are the veins. They carry blood away from the heart, and most of it is rich in oxygen. The arteries bring it back. The largest vessel is the aorta, about as thick as a garden hose. You can feel your pulse at your wrist, because a vessel lies right under the skin.",
-      "bad": "The blood takes the stairs, that is healthier for everybody. It starts at the heart, turns left at the liver and buys a ticket at the knee. There it rests on a small bench and reads. If your foot is asleep, the lift is broken again."
+      "bad": "The blood takes the stairs, that is healthier for everybody. It starts at the heart, turns left at the liver and buys a ticket at the knee. There it rests on a small bench and reads. If your foot is asleep, the lift is broken again. On Sundays it stays in the ear and listens to the radio with the wax."
     }
   ]
 }

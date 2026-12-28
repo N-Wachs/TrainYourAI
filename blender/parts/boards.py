@@ -207,10 +207,10 @@ def build(name, slots):
     # Voltage supply around the socket
     sink = style["sink"]
     if name == "motherlode":
-        ribbed_sink(geo, 0.0440, 0.0610, -0.1160, -0.0340, 0.0270 if better else 0.0200, sink, 6, "y")
+        ribbed_sink(geo, 0.0440, 0.0575, -0.1160, -0.0340, 0.0270 if better else 0.0200, sink, 6, "y")
         ribbed_sink(geo, 0.0660, 0.1340, -0.0245, -0.0070, 0.0240 if better else 0.0180, sink, 6, "z")
     else:
-        for z0, z1, y0, y1, cut in ((0.0440, 0.0610, -0.1160, -0.0340, "y"), (0.0660, 0.1340, -0.0245, -0.0070, "z")):
+        for z0, z1, y0, y1, cut in ((0.0440, 0.0575, -0.1160, -0.0340, "y"), (0.0660, 0.1340, -0.0245, -0.0070, "z")):
             ribbed_sink(geo, z0, z1, y0, y1, 0.0200, sink, 4 if cut == "y" else 4, cut)
             f = face_frame()
             c = 0.0035

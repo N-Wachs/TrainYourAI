@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Godot;
+using TrainYourAI.Simulation;
 using TrainYourAI.Simulation.Data;
 
 namespace TrainYourAI.Game.Garage;
@@ -8,6 +10,7 @@ public sealed class SaveStore
 {
     private readonly string _path;
     private readonly string _backupPath;
+    private bool _hasOldVersion;
 
     /// <param name="folder">For example "user://". Self tests use their own folder.</param>
     public SaveStore(string folder)
@@ -42,6 +45,13 @@ public sealed class SaveStore
 
             try
             {
+                if (IsOldVersion(path))
+                {
+                    KeepOldVersion(path);
+                    Problem = "New version of the game, the old save game is kept as a file";
+                    continue;
+                }
+
                 Simulation.Game game = Simulation.Game.Load(data, File.ReadAllText(path));
                 CheckState(game);
                 return game;
@@ -54,7 +64,7 @@ public sealed class SaveStore
             }
         }
 
-        if (Problem != null)
+        if (Problem != null && !_hasOldVersion)
         {
             Problem = "The save game was broken, started a new game";
         }
@@ -105,6 +115,20 @@ public sealed class SaveStore
 
         game.GetNextGoal();
         _ = game.UsedWatts + game.FuseWatts + game.Temperature + game.Income;
+    }
+
+    private static bool IsOldVersion(string path)
+    {
+        using JsonDocument save = JsonDocument.Parse(File.ReadAllText(path));
+        return save.RootElement.TryGetProperty(nameof(GameState.Version), out JsonElement version) && version.GetInt32() < GameState.CurrentVersion;
+    }
+
+    /// <summary>savegame.json becomes savegame_v1.json. Never overwrites a file that is already kept.</summary>
+    private void KeepOldVersion(string path)
+    {
+        _hasOldVersion = true;
+        string kept = Path.ChangeExtension(path, null) + "_v1.json";
+        File.Move(path, File.Exists(kept) ? Path.ChangeExtension(path, null) + $"_v1_{DateTime.Now:yyyyMMdd_HHmmss}.json" : kept);
     }
 
     private static void KeepBrokenFile(string path)

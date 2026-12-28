@@ -1,0 +1,42 @@
+namespace TrainYourAI.Simulation.Hardware;
+
+public enum MachineJobType
+{
+    Free,
+    Training,
+    Rsi,
+    TokenSearch,
+}
+
+/// <summary>What a machine works on. It keeps its job while it is switched off.</summary>
+public sealed class MachineJob
+{
+    public MachineJobType Type { get; set; }
+
+    /// <summary>The finished model that works for RSI or searches for tokens.</summary>
+    public int? ModelId { get; set; }
+
+    /// <summary>RSI: what it may practise. Empty means everything.</summary>
+    public List<string> FocusIds { get; set; } = [];
+
+    /// <summary>Token search: the tokenizer that gets the tokens.</summary>
+    public int? TokenizerId { get; set; }
+
+    /// <summary>Token search: seconds in the current attempt.</summary>
+    public double Seconds { get; set; }
+
+    public int Attempts { get; set; }
+
+    public int Found { get; set; }
+
+    /// <summary>Token search: the token found last, null before the first one.</summary>
+    public string? LastToken { get; set; }
+}
+
+/// <summary>Whether a model fits into one machine. All values in parameters.</summary>
+/// <param name="RamShare">Part of the model that lies in the RAM, 0 to 1.</param>
+public readonly record struct ModelFit(double Parameters, double Vram, double Ram, bool Fits, double RamShare)
+{
+    /// <summary>The RAM is only worth mentioning when the VRAM is not enough.</summary>
+    public bool NeedsRam => Parameters > Vram * 1.0001;
+}

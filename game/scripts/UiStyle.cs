@@ -23,6 +23,7 @@ public static class UiStyle
     public static readonly Color Good = new("6fd596");
     public static readonly Color Bad = new("ff8d7c");
     public static readonly Color Gold = new("f5c451");
+    public static readonly Color Teal = new("58c3b5");
     public static readonly Color GoldHover = new("f8d27a");
     public static readonly Color GoldText = new("2b1f00");
     public static readonly Color TokenText = new("17181a");
@@ -139,11 +140,13 @@ public static class UiStyle
     /// <summary>The colour of a kind of model, also used for its datasets.</summary>
     public static Color GetKindColor(string kind) => kind switch
     {
+        "story" => new Color("d9c79a"),
         "languages" => new Color("58c3b5"),
         "homework" => new Color("f0a35e"),
         "assistant" => new Color("e07fb4"),
         "code" => new Color("8fd06a"),
         "researcher" => new Color("b394f5"),
+        "medicine" => new Color("e4676b"),
         _ => Accent,
     };
 

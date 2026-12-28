@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace TrainYourAI.Game;
 
 /// <summary>Plans a training, or shows the one that is running.</summary>
@@ -8,7 +10,7 @@ public partial class TrainingPage : InterfacePage
 
     public TrainingPage(PcInterface host) : base(host)
     {
-        _content = new Section(() => Game.State.Run == null ? "plan" : "run", Build);
+        _content = new Section(() => Game.State.Run is { } run ? $"run {RuntimeHelpers.GetHashCode(run)}" : "plan", Build);
         AddChild(_content);
     }
 

@@ -1,0 +1,149 @@
+{
+  "id": "characters",
+  "items": [
+    {
+      "prompt": "A shy boy has to give a speech",
+      "good": "Leo held on to the paper with both hands. His voice was so quiet that the first row leaned forward. After three sentences he looked up and saw his sister nodding. He read a little louder. When it was over, he sat down quickly and noticed that he had forgotten to breathe.",
+      "medium": "Leo jumped onto the table and waved at the crowd. He loved nothing more than a big stage. He told jokes until the last row was laughing and asked for more applause. Then he sat down, because he was so shy.",
+      "bad": "Leo opened his mouth, and a small train came out. The first row got on. His paper was a lizard and corrected his spelling. He was so shy that he turned into a curtain with flowers."
+    },
+    {
+      "prompt": "A greedy merchant finds a purse",
+      "good": "Mr Gold looked left and right before he picked it up. He counted the coins twice and thought about the reward he could ask for. Then he saw the name on the purse. It belonged to the judge. With a deep sigh he carried it back and mentioned three times how honest he was.",
+      "medium": "Mr Gold did not even look inside. He gave the purse to the first child he met and added all of his own coins. Money had never meant anything to him. Then he opened his shop and gave away the carpets as well.",
+      "bad": "Mr Gold found a purse that was wearing a smaller Mr Gold. They bowed and swapped noses. The coins were soft and sang about their time at sea. A judge made of pudding came by and wobbled in anger. Then the town was put into the till, and everybody got a receipt and a snail."
+    },
+    {
+      "prompt": "A grumpy neighbour gets flowers",
+      "good": "Mrs Stone opened the door only a little. \"What is that supposed to be?\" she asked. \"Flowers\", said the girl. Mrs Stone muttered that they would only make a mess. But she did not close the door. In the evening the flowers stood in her window, in the good vase, turned towards the sun.",
+      "medium": "Mrs Stone opened the door and hugged the girl at once. \"How sweet of you!\" she cried and danced through the hall. She invited the whole street for cake, as she did every day. Everyone knew that she was the grumpiest woman far and wide. In the evening she sang on the balcony until midnight.",
+      "bad": "Mrs Stone opened the flowers, and a door was inside. \"Moo\", said the girl, but she meant it politely. The vase had a job at the harbour and was late. Then the sun came in, wiped its feet and asked for a bed. In the evening Mrs Stone was planted in the window and needed a lot of salt."
+    },
+    {
+      "prompt": "An old sailor sees the sea again",
+      "good": "He stood at the railing for a long time and said nothing. The wind smelled of salt and diesel, exactly as it used to. His hands moved a little, as if they were tying a knot. \"It will rain at four\", he said at last. His granddaughter looked at the blue sky. At four it rained.",
+      "medium": "He stood at the railing and asked what all that water was. He had been a sailor for fifty years, but the sea was new to him. The wind made him afraid, and he did not know what a knot was. \"Will it rain?\" he asked his granddaughter. She was four and knew a lot more about boats than he did.",
+      "bad": "He stood on the sea and polished it with a sock. The wind was out of order and had to be blown by hand. His hands swam away and sent a postcard. \"It will cheese at four\", said the railing. At four his granddaughter was unrolled, and there were three sailors in her, one inside the other."
+    },
+    {
+      "prompt": "A detective questions a witness",
+      "good": "\"You were at home all evening\", said Inspector Wolf and looked at the wet umbrella in the corner. It had only rained after nine. He did not mention it. He just asked for a glass of water and watched her hands. She spilled some of it. \"Take your time\", he said and sat down.",
+      "medium": "\"You were at home all evening\", said Inspector Wolf. He never notices anything, that is why he is the best. \"Is that umbrella wet? It does not matter.\" Then he told her everything he knew about the case and asked what she would do in his place. He believed her every word and went home early.",
+      "bad": "\"You were a home all evening\", said Inspector Wolf to the witness, who was a small garage. He licked the umbrella and wrote down the taste. Then he arrested the rain for being wet. The glass of water confessed to everything. \"Take your thyme\", he said and seasoned the sofa until it was done."
+    },
+    {
+      "prompt": "A strict teacher finds a frog in her drawer",
+      "good": "Mrs Kern closed the drawer again, very slowly. The class held its breath. \"Whoever lost something green\", she said, \"may pick it up after the lesson. It will be graded.\" Nobody laughed out loud. Only when she turned to the board did the corner of her mouth move, for about a second.",
+      "medium": "Mrs Kern screamed with joy and threw all the exams out of the window. \"No more rules!\" she called, and that was nothing new for her strict lessons. She let the class do whatever it wanted. The frog was allowed to give the grades. After that she fell asleep at her desk and snored.",
+      "bad": "Mrs Kern found a drawer in her frog. In it there were two more teachers and a warm wind. The class was boiled for eight minutes and then peeled. \"Whoever lost a Wednesday\", said the board, \"may keep it.\" Then the frog rang, and everyone had to pick up and say hello to his mother in Spain."
+    },
+    {
+      "prompt": "A thief falls in love with the painting he wants to steal",
+      "good": "Victor had the frame in his hands already. Then the moonlight fell on her face, and he forgot the time. He had stolen forty pictures and never really looked at one. The guard's steps came closer. He hung her back, a little straighter than before. The next day he bought a ticket.",
+      "medium": "Victor had come to steal the painting, and he did not care about it at all. That is why he fell in love with it. He took it down, sold it an hour later and never thought of it again. He could not live without her.",
+      "bad": "Victor had the moon in a frame, but it was ticking. The painting got up, stole him and ran down the fire stairs. The guard was a bowl of soup with a torch. Forty pictures sneezed at the same time. The next day a ticket bought Victor and hung him up in the bathroom next to a stuffed cloud."
+    },
+    {
+      "prompt": "A tired nurse at the end of a night shift",
+      "good": "Sara wrote the last line and rubbed her eyes. In room seven the old man was awake again. She was already wearing her jacket, but she went in and filled up his water. \"Go home, girl\", he said. \"I am on my way\", she answered and stayed for another five minutes.",
+      "medium": "Sara had slept wonderfully all night, as nurses do on a night shift. She did not know any of the patients and wanted to keep it that way. In room seven the old man was awake and called. She turned up the radio. \"I love my job\", she said, \"but not the people.\" Then she danced off to the gym.",
+      "bad": "Sara wrote the last line on a banana and sent it to the king. Room seven had left the hospital on foot. The old man was filled with water and put on the balcony. \"Go home, jacket\", he said, and the jacket cried. Then the night was folded into a drawer, and out came a very small Monday."
+    },
+    {
+      "prompt": "A spoiled princess has to cook",
+      "good": "Princess Isabel looked at the potato as if it had insulted her. \"Who usually takes off the skin?\" she asked. The cook handed her a knife. The first potato ended up as big as a cherry. But she did not want to give up in front of him. The tenth one looked almost like a potato again.",
+      "medium": "Princess Isabel rolled up her sleeves, for she had been cooking for the servants since she was five. She never let anyone help her. \"Dirty hands are the best thing there is\", said the spoiled girl. She peeled a hundred potatoes in ten minutes. The cook asked her how a stove is switched on.",
+      "bad": "Princess Isabel was peeled, and there was a smaller castle inside. The potato demanded a crown and four holidays. \"Who usually takes off the king?\" asked the knife. The cook had been a wardrobe since spring. Then the soup rode away on a cherry and shouted that it would be back in the year seven."
+    },
+    {
+      "prompt": "Two brothers inherit a boat",
+      "good": "\"We will sell it\", said Mark, who always had a list with him. Finn had already taken off his shoes and was sitting in it. \"It leaks\", said Mark. \"Only a little\", said Finn. Mark sighed and went to fetch a bucket. An hour later he had made a new list. At the top it said: paint, blue.",
+      "medium": "\"We will keep it and sail around the world\", said Mark, who never does anything without a plan. He threw his lists into the water. Finn, the dreamer, had calculated the costs in a table and wanted to sell. \"Order is all that counts for me\", he said. Then they swapped their names again.",
+      "bad": "\"We will iron it\", said the boat about the two brothers. Mark had a list of all the holes and knew them by name. Finn was poured into a bucket and turned blue. The lake asked for its money back. An hour later they were three sisters, and the oldest of them was made of wood and very fond of ham."
+    },
+    {
+      "prompt": "A liar tells the truth for once",
+      "good": "\"There is a wolf in the garden\", said Pit. Nobody even looked up from the table. Last week it had been a tiger, and before that a queen. \"Really this time\", he said, and his voice sounded different. His mother put down her fork. She had known that voice since he was born, and she got up.",
+      "medium": "\"There is a wolf in the garden\", said Pit, who had never told a lie in his life. That is why nobody believed him. Everyone jumped up at once and stayed in their seats. He told them that it was not true and that he meant it.",
+      "bad": "\"There is a garden in the wolf\", said Pit, and it had a nice pond. Last week he himself had been a tiger with a tax number. The fork put down his mother. A queen looked out of the potatoes and asked for the bus to Rome."
+    },
+    {
+      "prompt": "A boss meets his former teacher",
+      "good": "Mr Berger, head of 300 people, stood up straight without noticing it. \"Good evening, Mrs Lang\", he said and took his hand out of his pocket. She looked at him over her glasses. \"Berger. You still owe me an essay.\" The people around them laughed. He laughed too, but a little less than the others.",
+      "medium": "Mr Berger, head of 300 people, had never been to school and greeted his old teacher. \"Who are you?\" they asked each other warmly. She had always been afraid of him, although he had been such a quiet child. He told her to fetch his coat. She was proud, since he had forgotten all she had taught him.",
+      "bad": "Mr Berger, head of 300 cabbages, saluted a lamp. \"Good evening, Mrs Long\", it said and got shorter. She looked at him through a slice of cheese. An essay came running and bit him in the tie. Then the 300 were watered, and the biggest one was allowed to be the boss until somebody made it into a salad."
+    },
+    {
+      "prompt": "A knight who is afraid of horses",
+      "good": "Sir Roland checked the saddle for the fifth time. \"A fine day for a walk\", he said. His squire held the reins and kept a straight face. The horse snorted, and Sir Roland took a step back. In the end he led it to the tournament by a very long rope. He said that it was tired.",
+      "medium": "Sir Roland jumped onto the wildest horse and rode it with his eyes closed. He was so afraid of horses that he owned forty of them. \"Faster!\" he called to his squire, who was riding him to the tournament. He slept in the stable, since he felt safe there. Only walking on foot scared him even more.",
+      "bad": "Sir Roland was a horse until lunch and a knight after it. The saddle checked him for the fifth time and found a leak. His squire was printed on both sides. \"A fine day for a sock\", said the rope and left the room. At the tournament everybody got a carrot in the ear, and the winner was the letter B."
+    },
+    {
+      "prompt": "A child explains why the vase is broken",
+      "good": "\"The vase was already tired\", said Emma and looked at her shoes. Behind her back something was bouncing softly on the floor. Dad waited. \"And the ball only wanted to see it from close up\", she added. Then her chin began to shake. \"Will you help me with the pieces?\" he asked.",
+      "medium": "\"According to my calculations, the vase had a weak point\", said Emma, who is four. She had already called the insurance and filled in the forms. She did not know the word ball. Dad began to cry and hid behind her. \"You have to be more careful with my money\", she told him and read the newspaper.",
+      "bad": "\"The vase broke me\", said Emma and showed her hinges. The ball was the father of the carpet and very strict. Dad waited in a jar until he was sour. Then her shoes began to speak Latin. \"Will you help me with the ocean?\" asked the pieces, but the broom had just become the president of the bathroom."
+    },
+    {
+      "prompt": "A lonely lighthouse keeper gets a visitor",
+      "good": "Old Henrik put a second cup on the table, and it took him a while to find it. He talked too much and then suddenly not at all. He showed the visitor the lamp, the log book and all three of his plants. When the boat left, he waved for a long time. He left the cup where it stood.",
+      "medium": "Old Henrik was annoyed, since it was the ninth visitor that hour. He had so many friends that he had moved to the lonely island. He did not have a second cup, only two hundred of them. He said nothing and never stopped talking. When the boat left, he did not wave, because he was on it with his whole choir.",
+      "bad": "Old Henrik was a cup, and the visitor drank him with milk. The lamp had a cough and shone in brown. The three plants played cards for the island and lost it. Then the boat came up the stairs and complained about the noise of the fish. He waved so long that his arm went home alone and got married there."
+    },
+    {
+      "prompt": "A vain actor loses his voice",
+      "good": "Adrian wrote on a piece of paper: \"I will play anyway.\" Then he crossed it out and wrote it again in bigger letters. During the show he moved his lips, and a young colleague spoke behind the curtain. The audience cheered. He bowed seven times. Only at the eighth bow did he point at the curtain.",
+      "medium": "Adrian was glad about it, for he never liked to be looked at. He gave his part to a colleague and went to clean the toilets. \"Applause is for others\", said the vain man loudly without a voice. He took all the mirrors down. The audience did not know him, although his face was on every poster he hated.",
+      "bad": "Adrian looked for his voice under the sink and found somebody else's. It was a goose with a diploma. He wrote with a fish on a piece of rain. The curtain fell in love, and the audience was eaten from left to right."
+    },
+    {
+      "prompt": "A mother says goodbye to her son at the station",
+      "good": "\"Have you got your charger?\" she asked for the third time. \"Yes, Mum.\" She pulled at his collar, though it was fine. The doors beeped. She wanted to say something big, but she said: \"Eat something warm now and then.\" He nodded and looked out of the window until the platform was gone.",
+      "medium": "\"Who are you?\" she asked for the third time. She had raised him alone and thought of him day and night. The doors beeped, and she used the time to sell him her umbrella. She cried because he was finally gone and he was still there. \"Never call me\", she said and wrote down his number so as not to lose it.",
+      "bad": "\"Have you got your chimney?\" she asked the platform. Her son was in the suitcase and had been folded very neatly. The doors beeped in the key of ham. She pulled at his collar until a flag came out, and then a second mother. The train said something warm and big and lay down in the grass to have calves."
+    },
+    {
+      "prompt": "A scientist sees her experiment succeed",
+      "good": "Dr Osei read the number, and then she read it again. She did not call anyone. First she checked the cable, the sample and the date on the screen. Then she started the whole thing from the beginning. When the same number appeared at midnight, she allowed herself a biscuit and sat down on the floor.",
+      "medium": "Dr Osei did not look at the number, because she is a very careful person. She called the newspapers and told them what she wished for. \"Checking is for people with too much time\", she said, as always. Then she lost the sample and was happy about it. At midnight she threw the biscuit away and forgot why.",
+      "bad": "Dr Osei read the number, and the number read her. It had a small moustache and came from a good family. The cable had eaten the date and was now a snake with a degree. She started the biscuit from the beginning."
+    },
+    {
+      "prompt": "A pirate is offered an honest job",
+      "good": "Captain Red turned the pen in his hand. \"Every day at eight?\" he asked. \"And who do I shout at?\" The harbour master pointed to the ships that had to be brought in. The captain looked out at them for a while. \"Can I keep the hat?\" he asked. He could keep the hat, and he signed.",
+      "medium": "Captain Red had always dreamed of filling in forms. He got seasick when he saw a glass of water, and he never raised his voice. \"Rules are the best thing about being a pirate\", he said. He was glad to give up the hat he had never worn. He signed, took the harbour with him and was very honest about it.",
+      "bad": "Captain Red was offered an honest cheese. \"Every day at ate?\" he asked and swallowed the clock. His parrot had a captain on the shoulder and fed him with nails. The ships were hung on the line to dry. Then the hat signed the harbour master, and he had to live in a box with a picture of a windy cucumber."
+    },
+    {
+      "prompt": "A clumsy waiter on his first day",
+      "good": "Jonas carried only one glass at a time, but with both hands. At table four everything went well, and he was so happy about it that he walked into the door. The guests looked up. \"I meant to do that\", he said, all red. Then a small girl held out her napkin and helped him to pick up the pieces.",
+      "medium": "Jonas carried nine plates on one arm and juggled with the knives, as clumsy people do. He had never dropped anything. The guests did not see him, since it was his last day after forty years. He threw a glass at the door because he was so careful. A small girl asked him to teach her how he does it.",
+      "bad": "Jonas carried the door to table four and served it with sauce. Both of his hands had ordered soup and were waiting. The guests were stacked by size and dusted. \"I meant to be a tram\", he said and rang. Then a napkin helped the pieces to pick up the small girl, and everyone got a free lake."
+    },
+    {
+      "prompt": "A wise old woman is asked for advice",
+      "good": "\"Should I go or stay?\" asked the young man. The old woman went on cutting beans. \"What did you pack?\" she asked. He looked at his bag, which was already standing by the door. She pushed some bread and an apple towards him. \"Then you did not come here to ask\", she said and smiled.",
+      "medium": "\"Should I go or stay?\" asked the young man. The old woman had no idea and said so for two hours. She was known for her good advice and had never listened to anyone. \"Do both and neither\", she said and cut the bag into beans. He had not asked her.",
+      "bad": "\"Should I goat or stay?\" asked the young bean. The old woman was cut into slices and each of them knew something else. The door packed its things and was tired of being opened. \"Then you did not come here to moo\", said the apple. After that the bread smiled so widely that three birds could park inside."
+    },
+    {
+      "prompt": "A perfectionist bakes for a party",
+      "good": "Clara measured the cherries, and there were 24 of them, all the same size. The 25th was a bit crooked, so she ate it. At eleven at night she baked the bottom layer again. \"It looks great\", said her husband. \"From the left\", she answered and turned the plate until the good side was in front.",
+      "medium": "Clara threw everything into a bowl and did not look. \"It will be fine somehow\", said the perfectionist, as she had said all her life. The cake was black at the bottom and still frozen on top. She was proud of it, because every detail was right. Her husband measured the cherries and was not allowed to come.",
+      "bad": "Clara measured the party, and it was two metres too loud. The cherries stood in a row and sang the national song of the fridge. The bottom layer went to bed at eleven. \"It looks grapes\", said her husband, who was made of icing. Then the plate turned Clara until she was a screw and held up the ceiling."
+    },
+    {
+      "prompt": "A gentle giant meets a frightened kitten",
+      "good": "The giant lay down flat in the grass, so that he was not so tall any more. He put one finger on the ground and waited. The kitten hissed at it. The giant did not move, not even when an ant walked over his nose. Around noon something warm fell asleep on his fingernail. He stayed until evening.",
+      "medium": "The giant stamped his foot, for that is how gentle giants say hello. The kitten was not afraid and hid under a stone. He shouted at it until it was calm. He could not wait for even a second, because he had so much patience.",
+      "bad": "The giant was very small and lived in the ear of the kitten. The grass lay down on him and asked for a story. One of his fingers was an elevator and stopped at every ant. Around noon the kitten hatched, and it was a bus full of bakers."
+    },
+    {
+      "prompt": "A very honest girl plays poker",
+      "good": "Nele looked at her cards and beamed. \"Oh, that is good!\" she said and put her hand over her mouth. The others laid down their cards at once. In the next round she tried to look sad, but her ears turned red. \"I have nothing\", she said. That was true as well. Her brother pushed some of his chips over to her.",
+      "medium": "Nele looked at her cards and did not move a muscle. She had hidden two aces in her sleeve, as honest girls do. \"I have nothing\", she lied, and she did it so well that nobody knew when. She took all the money from her little brother and laughed at him. Then she told her mother that he had been the one who cheated.",
+      "bad": "Nele looked at her cards, and the cards blushed. The queen of hearts climbed out to buy some stamps. \"I have nothing\", said the table, and it had four legs of it. In the next round the chips were eaten with vinegar. Her ears were red on the outside and first class on the inside."
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Sync rule: `CLAUDE.md`, `AGENTS.md` and `GEMINI.md` in this folder are identical. After changing one, copy it to the other two.
 
-Incremental game in first person: train an AI in a garage, earn money, upgrade PCs. Hobby project. The full design and all phases are in `PLAN.md`. Read it before working on a feature.
+Incremental game in first person: train an AI in a garage, earn money, upgrade PCs. Hobby project. The full design is in `PLAN.md`. Read it before working on a feature. `PLAN_UPDATE_1.md` explains the changes of update 1.
 
 ## Working rules
 
@@ -13,12 +13,15 @@ Incremental game in first person: train an AI in a garage, earn money, upgrade P
 
 ## Structure
 
-- `simulation/` - game rules as plain C#. Must never reference Godot. All commands go through `Game` (partial class: hardware, tokenizer, training, market), everything that is saved is in `GameState`. `simulation.tests/` - xUnit tests, `PacingTests` plays the whole game with a scripted player.
-- `game/` - Godot project. Displays the state and sends commands to the simulation. Numbers are in `game/data/balance.json`, texts in `game/data/content/`.
+- `simulation/` - game rules as plain C#. Must never reference Godot. All commands go through `Game` (partial class: hardware, machines, tokenizer, token search, training, RSI, market), everything that is saved is in `GameState`. `simulation.tests/` - xUnit tests, `PacingTests` plays the whole game with a scripted player.
+- `game/` - Godot project. Displays the state and sends commands to the simulation. Numbers are in `game/data/`: `hardware.json` (parts, servers, garages, power), `datasets.json` (datasets, kinds, focuses, tests), `balance.json` (the rest). Texts in `game/data/content/`.
 - `game/scripts/interface/` - the PC interface. `game/scripts/garage/` - PCs in the room, packages, installing. `game/scripts/models/` - materials for the models.
-- `blender/` - Python scripts that build all models. The `.glb` files contain no pictures, the materials are set in Godot by their names. `tools/sound/` makes the sounds.
+- `Pc` is every machine, also a server (`Form`). A model has to fit into one machine, never add up the memory of several. `MachineJob` is its job. All texts about machines come from `simulation/Texts/MachineTexts.cs`.
+- `blender/` - Python scripts that build all models. The `.glb` files contain no pictures, the materials are set in Godot by their names. Names of files, nodes and places are in `blender/NAMES.md`. `tools/sound/cut_recordings.py` cuts the recordings from Freesound (runs in Blender, sources in `CREDITS.md`), `tools/sound/make_sounds.py` makes the other sounds.
 - `GarageGame.cs` - main script, switches between walking, sitting and pause. `Player.cs` - walking, view, object under the crosshair (`IUsable` on the collision body).
-- Installing: the state in `Game` changes first, `PcView.cs` always follows `State.Pcs` and plays the animation afterwards. So leaving in the middle is safe.
+- `GarageRoom.cs` builds the room of the current garage level from `garage_<n>.glb` and `.json` (`RoomPlan.cs`), only this one is loaded. `MachineView.cs` is the base of `PcView.cs` and `RackView.cs`.
+- Server racks have no door and no cover plates, the user wants to see the modules at any time.
+- Installing: the state in `Game` changes first, `MachineView.cs` always follows `State.Pcs` and plays the animation afterwards. So leaving in the middle is safe.
 - `garage/SaveStore.cs` - save game with a backup, in `user://`. The self test uses its own folder `user://selftest/`.
 - Memory: one parameter needs 1 KB. The rules calculate in parameters, texts for VRAM, RAM and storage use `NumberTexts.Memory`.
 - `ComputerStation.cs` - PC with monitor, the interface is drawn into a texture (`InterfaceViewport.cs`) and always stays on the 3D screen. Never draw it as 2D above the view, the user does not want that. `MonitorView.cs` - camera movement, turns mouse positions into positions on the screen.
@@ -32,10 +35,12 @@ Incremental game in first person: train an AI in a garage, earn money, upgrade P
 - Engine: `../Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe`, Godot 4.8 .NET, net10.0.
 - Blender without a window: `E:/Programme/Blender/blender.exe --background --factory-startup --python <script>`.
 - Run `dotnet build` before starting from the command line.
-- Tests: `dotnet test simulation.tests`
-- Self test in the game (about 2 minutes, can save pictures): `--path game -- selftest [folder]`. It ignores real keys and mouse. Also try other window formats with `--resolution 1680x720`.
+- Tests: `dotnet test simulation.tests`. Faster in parts at the same time after one build: `--no-build --filter "FullyQualifiedName~PacingTests"` and `!~`.
+- Self test in the game (about 3 minutes, can save pictures): `--path game -- selftest [folder]`. It ignores real keys and mouse. Also try other window formats with `--resolution 1680x720`.
 
 ## Pitfalls
 
+- A normal start uses the save game of the user in AppData. For checks use the self test, or set `APPDATA` to another folder.
+- Run Godot with `--headless --import` after new or changed models.
 - Tone mapping is linear, so the interface keeps its colours on the 3D screen. Changing it needs a correction in the screen material.
 - Right click is handled in `GarageGame._Input`, because panels of the interface would swallow it.

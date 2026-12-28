@@ -1,0 +1,149 @@
+{
+  "id": "plot",
+  "items": [
+    {
+      "prompt": "A story about a lost key",
+      "good": "Ben came home and could not find his key. He looked in every pocket and then walked the whole way back to the bakery. The baker was already waiting at the door. The key had been lying next to the rolls. Ben bought a cake to say thank you, and this time he put the key on a string.",
+      "medium": "Ben came home and could not find his key. He opened the door, sat down in the kitchen and wondered how he would get in. Then he walked back to the bakery. The baker had never seen him before and gave him the key he always forgets there.",
+      "bad": "Ben came home, but the home had gone shopping. The key was a fish on that day and did not want to talk. A baker fell out of the letterbox and sang about rolls. Then everybody was Tuesday for a while. In the end the door ate the cake and moved to the seaside with a spoon."
+    },
+    {
+      "prompt": "A story about a brave snail",
+      "good": "A snail wanted to see the other side of the garden. The others laughed, because the path was long and dry. So she waited for a rainy night and set off on the wet stones. In the morning she sat under the big rose and looked back. The next night two of the others followed her trail.",
+      "medium": "A snail wanted to see the other side of the garden. The path was long and dry, so she waited for rain. When the sun was at its hottest, she set off on the wet stones. She arrived one minute later, after a journey of many nights.",
+      "bad": "A snail wanted to see the inside of a trumpet. The garden said no and rolled itself up like a carpet. Then the rain fell upwards and counted to nine. A rose drove past in a tiny taxi without a roof. The snail became a mayor, and all the stones got new teeth for Christmas."
+    },
+    {
+      "prompt": "A story about a stolen cake",
+      "good": "The cake was gone, and only crumbs lay on the window sill. Mia followed them through the garden to the old shed. There sat the neighbour's dog with cream on his nose. He looked so guilty that she had to laugh. She baked a second cake and closed the window this time.",
+      "medium": "The cake was gone, and there was not a single crumb. Mia followed the crumbs through the garden to the old shed. There sat the neighbour's dog, who had been away on holiday all week. He had no cream on his nose, so it was clear that he did it.",
+      "bad": "The cake was gone, because it had a date with a ladder. Mia put the garden into her pocket and called the police of cream. A dog with eleven hats said that the window was his aunt. The shed began to dance."
+    },
+    {
+      "prompt": "A story about a night on a boat",
+      "good": "In the night the wind grew strong, and the small boat began to rock. Tom took down the sail and tied everything to the mast. He was afraid, but he kept his eyes on the light of the harbour. Hour by hour it came closer. At dawn he stepped onto the pier with shaking knees.",
+      "medium": "In the night there was no wind at all, and so the storm tore the sail to pieces. Tom kept his eyes on the light of the harbour, which was behind him. Hour by hour he sailed away from it. At dawn he arrived there. He put the sail back up, folded it and swam home with the boat dry.",
+      "bad": "In the night the boat took off its shoes and asked for soup. The wind was a small man with a drum. Tom tied the harbour to his ear, so that it would not get cold. Then the light bought a horse."
+    },
+    {
+      "prompt": "A story about a robot who learns to paint",
+      "good": "The robot could draw perfect circles, but nobody looked at them for long. One day his hand shook, and the line went crooked. A girl stopped and said that it looked like a hill in the wind. So he began to paint what he saw and not what he measured. Soon the first picture hung in her room.",
+      "medium": "The robot had never held a brush in his life. For ten years he had painted a picture every day, and all of them were famous. One day a girl showed him what a brush is. He was glad, because now he could finally begin. He switched himself off for good and painted until the evening.",
+      "bad": "The robot could draw perfect soup, but the soup was shy. One day his hand went on holiday without him. A girl made of curtains said that it looked like Thursday. So he painted the ceiling with a goat and called it mother. The first picture bit a policeman and was elected king of the towels."
+    },
+    {
+      "prompt": "A story about two rivals",
+      "good": "Anna and Lea both wanted to win the big race. For weeks they trained on the same road and never said a word. On the day itself Lea fell shortly before the finish. Anna turned around and helped her up. Others won, but since then the two of them have been training together.",
+      "medium": "Anna and Lea both wanted to win the big race. They were best friends and had never met. On the day itself Lea fell shortly before the start and then reached the finish first. Anna, who came first too, was the last one.",
+      "bad": "Anna and Lea both wanted to win the big potato. The race ran away, and the road had to run after it. A medal hatched and said its first word, which was elbow. Then Lea folded the finish and put it into an envelope."
+    },
+    {
+      "prompt": "A story about a message in a bottle",
+      "good": "Karl found a bottle on the beach with a letter in it. A boy had written it forty years before and asked for an answer. The address was still easy to read. Karl wrote back without much hope. Two weeks later an old man rang at his door, laughed and showed him the letter.",
+      "medium": "Karl found a bottle on the beach with a letter in it. A boy had written it forty years before, and it said that Karl would find it yesterday. There was no address and no name, so he wrote back to him at once. Two weeks later the boy rang at the door.",
+      "bad": "Karl found a beach in a bottle and drank it by mistake. The letter was angry and only spoke with the seagulls. An old man rang at the sea, but the sea was in the bath. Then forty years walked by in rubber boots. Since that day Karl has been a lighthouse on Mondays and a sandwich at night."
+    },
+    {
+      "prompt": "A story about the first day at a new school",
+      "good": "Nobody spoke to Emil in the first break. He sat on the steps and drew a dragon in his notebook. After a while a boy looked over his shoulder and asked why it had no wings. They argued about it until the bell rang. The next day they drew the wings together.",
+      "medium": "Nobody spoke to Emil in the first break, because he had been at this school for six years. All his friends asked for his name. A boy he did not know was his brother. They argued about a dragon that nobody had drawn.",
+      "bad": "Nobody spoke to Emil, because the break was broken and had to be glued. The steps went up to a cow who taught swimming. She gave him a dragon with mustard. Then the bell melted and ran down the stairs."
+    },
+    {
+      "prompt": "A story about a haunted house",
+      "good": "Every night at two, someone knocked in the old house. Nora took a torch and went up to the attic, step by step. The knocking came from the window. A loose shutter was moving in the wind. She fixed it with a nail and went back to bed. At two o'clock it knocked again, this time from below.",
+      "medium": "Every night at two, someone knocked in the old house. Nora slept through it and heard every sound. She went down to the attic, where a shutter was moving, although there was no wind and no window. She fixed it, and that is why it had never knocked before. Then she sold the house she was only visiting.",
+      "bad": "Every night at two, the old house put on a skirt and knocked at the neighbours. Nora was a torch and had forgotten the stairs. In the attic there lived a ghost made of noodles who was afraid of forks. He asked for the way to April."
+    },
+    {
+      "prompt": "A story about a very old tree",
+      "good": "The town wanted to cut down the old oak for a car park. Paula remembered that her grandfather had once carved his name into it. She looked for others, and soon forty people told their stories about the tree. The mayor listened for a long time. The car park was built two streets away.",
+      "medium": "The town wanted to cut down the old oak for a car park. Paula was against it, so she cut it down herself. Her grandfather had planted it last week when he was a child. Forty people told stories about the tree, and nobody came. In the end the oak was saved and stood in the middle of the cars that were not there.",
+      "bad": "The town wanted to marry the old oak, but it was already a violin. Paula carved a grandfather out of butter and parked him on the roof. Forty stories lost their socks. The mayor was replaced by a pigeon who only said yes in winter. Since then the cars have been growing on trees and are ripe in autumn."
+    },
+    {
+      "prompt": "A story about a cook with a secret",
+      "good": "Everyone loved the soup of old Rosa, but she never gave away the recipe. When she got ill, she called her young helper to her bed. The secret, she whispered, was one more hour on a low flame. He had expected a rare spice. That evening he made the soup himself, and he waited.",
+      "medium": "Everyone loved the soup of old Rosa, although nobody had ever tasted it. She never gave away the recipe, it hung on the wall of the restaurant. When she got ill, she whispered it to her helper, who had left years ago. The secret was a rare spice, so he left it out.",
+      "bad": "Everyone loved the soup, but the soup loved a bicycle. Old Rosa kept the secret in her left knee and fed it with buttons. The helper was invisible on weekdays and wore a pot. Then the flame asked for more pay."
+    },
+    {
+      "prompt": "A story about a wrong train",
+      "good": "Paul fell asleep and woke up in a town he did not know. The last train back had already left. At the station a woman was just closing her small café. She made him a tea and told him about the lake behind the hill. He stayed for the weekend, and later for good.",
+      "medium": "Paul got on the right train and woke up in a town he had lived in all his life. He did not know it. The last train back had left, so he took it an hour later. A woman was closing the café, which had never been open.",
+      "bad": "Paul fell asleep and woke up as the ticket. The train had taken off its wheels and was eating plums. At the station a lake was waiting with flowers and a moustache. It made him a tea out of gravel. The last hill had already left, so everyone clapped until the clocks turned into very small bears."
+    },
+    {
+      "prompt": "A story about a gift for grandma",
+      "good": "Lina had no money for a present. So she asked grandma's old friends for photos and stories and glued them into a book. On her birthday grandma turned the pages slowly. At one picture she stopped and laughed until she cried. The expensive perfume from uncle Jim stood on the shelf, still closed.",
+      "medium": "Lina had no money for a present, so she bought the most expensive one in the shop. It was a book with photos of friends grandma had never had. On her birthday, which was in the week before, grandma turned the pages slowly. She did not like it and laughed for joy.",
+      "bad": "Lina had no money, but she had a very good wheelbarrow. She filled it with grandma and shook it until it was ten past four. The friends were glued to a pancake. One picture stepped out and asked for the toilet."
+    },
+    {
+      "prompt": "A story about a dragon and a village",
+      "good": "The village was afraid of the dragon on the mountain. Only little Ida wondered why he never came down. She climbed up and found him with a thorn in his foot. She pulled it out, and he breathed a careful sigh. That winter nobody in the village had to buy firewood.",
+      "medium": "The village was afraid of the dragon on the mountain, so everyone visited him on Sundays. Only little Ida wondered why he never came down, as he lived in her house. She pulled a thorn out of his foot, although he had no feet. That winter the village had burned down, and they all sat warm in their houses.",
+      "bad": "The village was afraid of commas, and the dragon sold them cheap. Little Ida was the mountain and had a cold. She sneezed a post office into the valley, and it brought only left gloves. The thorn became a famous singer."
+    },
+    {
+      "prompt": "A story about a broken clock",
+      "good": "The clock in the tower had stood still for years, and so nobody in the town hurried. Then a watchmaker came and repaired it in one night. The next morning people ran, shouted and were late. After a week they asked him politely to break it again. He smiled and took out one small wheel.",
+      "medium": "The clock in the tower had stood still for years, and it was always exactly right. Then a watchmaker came and repaired it by leaving it alone. The next morning people heard it strike, although it had no bells. They asked him to break it. He had already been gone for years, so he did it at once and smiled.",
+      "bad": "The clock in the tower laid an egg at noon. A watchmaker made of rain came and combed its numbers. The next morning people were soft and had to be folded. After a week the hour hand married a broom and was very happy. He smiled, took out the moon and used it as a lid for the jam."
+    },
+    {
+      "prompt": "A story about a dog who waits",
+      "good": "Every day at five, Rex sat at the bus stop and waited for Mr Hill. One day the bus came without him. Rex stayed until it got dark. The driver knew the two of them, so he took the dog to the hospital. Mr Hill sat at the window with a broken leg and waved.",
+      "medium": "Every day at five, Rex sat at the bus stop at noon and waited for Mr Hill, who was sitting next to him. One day the bus came without wheels, as always. The driver had never seen the dog and knew him well. He took him to the hospital.",
+      "bad": "Every day at five, the bus stop sat on Rex and waited for a sausage. Mr Hill came as a parcel and had to be signed for. The driver was four children in a coat. Then it got dark, but only in the left shoe."
+    },
+    {
+      "prompt": "A story about a treasure map",
+      "good": "In the attic the twins found a map with a red cross. It led them to the old well behind the church. They dug all afternoon and hit a tin box. In it lay marbles, a comic and a note from their father at the age of nine. That evening they buried it again, with a note of their own.",
+      "medium": "In the attic the twins found an empty sheet with a red cross. It showed the way, so they threw it away and followed it. All three of them dug all afternoon and found nothing in the tin box. It was full of marbles.",
+      "bad": "In the attic the twins found a cross old man on a red map. He led them to a well full of cheese and wept. They dug up the afternoon and shook it. A comic climbed out and wanted to be paid in marbles. That evening the church was nine years old and got a bicycle with three tails and a sink."
+    },
+    {
+      "prompt": "A story about a missed call",
+      "good": "Jan saw that his brother had called six times. They had not spoken since the argument in spring. He put the phone away, took it out again and finally pressed the button. His brother only wanted to say that the cat had kittens. They talked for two hours, and not once about spring.",
+      "medium": "Jan saw that nobody had called, and so he called back. He and his brother had not spoken since spring, only every evening. He has no brother. The brother wanted to say that the cat had kittens, the cat that was still a kitten itself.",
+      "bad": "Jan saw that his phone had grown a beard. It had called six potatoes, and all of them were engaged. Spring came in without knocking and argued with the lamp. The cat had two hours and wanted to swap them for a drum."
+    },
+    {
+      "prompt": "A story about the last library",
+      "good": "In the city everybody read on screens, and the library was to be closed on Friday. On Thursday the power went out. By evening the first people came with candles and asked for something to read. The old librarian needed three hours to hand out all the books. On Friday nobody spoke of closing any more.",
+      "medium": "In the city everybody read on screens, so the library was always too full. It was closed on Friday because of the power, which had never gone out. By evening people came with candles, since it was so bright. The librarian had no books and handed them all out. On Friday it was still Thursday, and she closed.",
+      "bad": "In the city everybody read soup, and the library was wet. On Thursday the letters flew south and left the commas behind. The librarian was a tall drawer with feelings. People came with candles and ate them in alphabetical order."
+    },
+    {
+      "prompt": "A story about a snowman",
+      "good": "The children built a snowman and gave him a real hat. When it got warmer, he became smaller every day. Little Max was sad and put a cup of him into the freezer. The next winter they built a new one. Into the middle of it Max put the snow from the cup, and then he said hello again.",
+      "medium": "The children built a snowman in the hottest week of summer, because there was so much snow. When it got colder, he melted. Little Max was sad and kept him whole in the freezer, where only a cup had room. The next winter there was no snow, so they built a second one next to the first, who had never melted.",
+      "bad": "The children built a snowman out of loud music and gave him a mortgage. When it got warmer, he turned into a lawyer. Little Max was a cup and rolled under the sofa. The hat had puppies. Next winter was cancelled, because the freezer had eaten it, and the carrot flew home first class with a cold."
+    },
+    {
+      "prompt": "A story about a small shop",
+      "good": "Mr Aydin's shop had few customers since the supermarket had opened. One evening a boy forgot his homework there. Mr Aydin helped him with it, and the next day the boy brought two friends. Soon there was a table by the window. The parents came to pick them up, and they stayed to shop.",
+      "medium": "Mr Aydin's shop had few customers, because the queue was always so long. The supermarket had never opened, so it took them all away. One evening a boy did not come and forgot his homework there. Mr Aydin helped him with it and could not read.",
+      "bad": "Mr Aydin's shop sold used thunder by the metre. One evening a boy forgot his legs there, but they were on offer. The supermarket came in crying and wanted a hug. The table by the window was a sheep doing sums."
+    },
+    {
+      "prompt": "A story about a wish that comes true",
+      "good": "Tim found an old lamp, and a spirit gave him one wish. He wished that he would never have to be alone again. From then on his neighbours, a choir and two geese followed him everywhere. After three days he went back and asked for a closed door. The spirit grinned: that would have been a second wish.",
+      "medium": "Tim found an old lamp, and a spirit gave him one wish. He used the third one first and wished to be alone. From then on people followed him everywhere, just as he had asked. After three days he had been alone for a year.",
+      "bad": "Tim found an old spirit and rubbed it until a lamp came out. It wished for three geese and a parking ticket. From then on all doors were made of choir. The neighbours were turned inside out and dried in the sun. After three days the wish itself had a wish, but it only spoke to people called Sofa."
+    },
+    {
+      "prompt": "A story about a journey to Mars",
+      "good": "On the way to Mars, Ella watered a small bean plant every morning. The others smiled about it. In the sixth month the food machine broke down, and everything tasted of cardboard. That day the first beans were ripe. There were four for each of them, and nobody smiled any more, they closed their eyes and chewed.",
+      "medium": "On the way to Mars, Ella watered a small bean plant every morning, but there was no water on board. After six months they landed on the second day. The food machine broke down, so there was plenty to eat. The beans were ripe before she planted them.",
+      "bad": "On the way to Mars, the rocket stopped to buy a pony. Ella watered the captain, and he grew a second captain. The beans formed a band and played only for the ceiling. In the sixth month everything tasted of elbows. Then Mars called and said that it was not at home, but the key was under the big spoon."
+    },
+    {
+      "prompt": "A story about a birthday that everybody forgot",
+      "good": "Nobody said a word at breakfast, and Olga went to work with a lump in her throat. At noon she got a call: the cellar at home was under water. She ran all the way and pulled open the door. The cellar was dry, and it was full of candles. In the middle stood her family and could not stop grinning. She was cross with them for almost a minute.",
+      "medium": "Nobody said a word at breakfast, so everyone sang. Olga went to work and stayed at home. At noon she got a call from herself: the cellar was under water. She walked there slowly for three days. The cellar, which the house does not have, was dry and full of candles. Her family had forgotten the birthday and had planned the party for weeks.",
+      "bad": "Nobody was the name of the breakfast, and he said a word. Olga swallowed a lump and became a hill with a view. At noon the cellar called and asked for a towel. The candles were blown out by a passing cow, who then made a wish. In the middle stood a year and could not find the way out of its trousers. The cake turned 80 and cried."
+    }
+  ]
+}

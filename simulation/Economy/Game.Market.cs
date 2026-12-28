@@ -25,7 +25,7 @@ public sealed partial class Game
     public double Income => State.Releases.Keys.Sum(GetIncome);
 
     /// <summary>Electricity per second, never more than about a third of the income.</summary>
-    public double ElectricityCost => Math.Min(Income * 0.35, RunningPcs.SelectMany(pc => pc.Gpus).OfType<PartId>().Sum(gpu =>
+    public double ElectricityCost => Math.Min(Income * 0.35, RunningPcs.SelectMany(pc => pc.GetParts(PartKinds.Gpu)).Sum(gpu =>
         0.05 * GetBaseValue(Parts.Get(gpu).Memory) * Parts.Get(gpu).Watts / Parts.Get(gpu with { Brand = 0 }).Watts));
 
     public double GetIncome(string kind)

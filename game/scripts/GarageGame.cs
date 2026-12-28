@@ -8,27 +8,36 @@ namespace TrainYourAI.Game;
 
 /// <summary>
 /// Builds the garage, runs the simulation and switches between walking, sitting at the monitor,
-/// working on an open PC and the pause menu.
+/// working on an open machine, moving into the next garage and the pause menu.
 /// </summary>
 public partial class GarageGame : Node3D
 {
     private const double SaveSeconds = 30;
     private const double ConfirmSeconds = 3;
     private const double LongestStep = 0.25;
+    private const double StateSeconds = 0.1;
+    private const double DarkSeconds = 0.35;
     private const float HatchDegrees = 85;
 
-    private readonly List<PcView> _pcViews = [];
+    private readonly List<MachineView> _machines = [];
     private SaveStore _store = null!;
     private GameSettings _settings = null!;
     private GarageRoom _room = null!;
+    private FuseBox _fuseBox = null!;
     private GarageMood _mood = null!;
     private ComputerStation _station = null!;
     private Hud _hud = null!;
     private double _sinceSave;
     private double _confirmLeft;
     private double _inventoryPause;
+    private double _statePause;
+    private float _heat;
     private int _tokenCombo;
     private bool _savesSoon;
+    private bool _isMoving;
+
+    /// <summary>The garage in which the player stands. The state is already ahead when a new one was bought.</summary>
+    private int _shownLevel;
     private bool _isSelfTest;
 
     public Simulation.Game Game { get; private set; } = null!;
@@ -51,7 +60,16 @@ public partial class GarageGame : Node3D
 
     public GameSettings Settings => _settings;
 
-    public IReadOnlyList<PcView> PcViews => _pcViews;
+    /// <summary>In the same order as in the state.</summary>
+    public IReadOnlyList<MachineView> Machines => _machines;
+
+    /// <summary>Only the PCs, without the servers.</summary>
+    public IReadOnlyList<PcView> PcViews => [.. _machines.OfType<PcView>()];
+
+    public GarageRoom Room => _room;
+
+    /// <summary>The player has bought a garage, the picture is dark or on its way there.</summary>
+    public bool IsMoving => _isMoving;
 
     public bool IsPaused { get; private set; }
 
@@ -98,12 +116,13 @@ public partial class GarageGame : Node3D
         {
             Game.Step(Math.Min(delta, LongestStep));
             HandleEvents();
+            StepMoving();
             ShowState(delta);
             StepSaving(delta);
         }
 
         IUsable? target = Player.HasControl ? Player.Target : null;
-        _hud.ShowHint(target);
+        _hud.ShowHint(target, delta);
     }
 
     // Before the interface gets the event, otherwise every panel below the mouse would swallow the right click.
@@ -119,6 +138,12 @@ public partial class GarageGame : Node3D
 
         if (!inputEvent.IsActionPressed(InputActions.Back))
         {
+            return;
+        }
+
+        if (_isMoving)
+        {
+            GetViewport().SetInputAsHandled();
             return;
         }
 
@@ -173,32 +198,39 @@ public partial class GarageGame : Node3D
     private void BuildGarage()
     {
         AddChild(new Sound());
-        _room = new GarageRoom();
-        AddPausable(_room);
+        BuildRoom();
 
         Interface = new PcInterface(Game);
         Interface.SoundRequested += PlayInterfaceSound;
-        _station = new ComputerStation(Interface) { Transform = GarageRoom.MonitorPlace, HasPicture = false };
+        _station = new ComputerStation(Interface) { Transform = GaragePlaces.Monitor, HasPicture = false };
         _station.Used += SitDown;
         AddPausable(_station);
 
-        Player = new Player { Position = GaragePlaces.PlayerStart };
+        Player = new Player();
         Player.Stepped += GarageSounds.PlayStep;
         AddPausable(Player);
-        Player.LookAtPoint(new Vector3(0.38f, 1.0f, -3));
+        Player.PlaceAt(GaragePlaces.Player.Position, GaragePlaces.Player.LookAt);
 
         Package = new PackageBox(Game, Player);
         Package.Unpacked += Unpack;
         Package.HatchMoved += share => _room.HatchFlap.Rotation = new Vector3(share * Mathf.DegToRad(HatchDegrees), 0, 0);
         AddPausable(Package);
 
-        var fuseBox = new FuseBox(Game);
-        fuseBox.Flipped += FlipFuse;
-        AddPausable(fuseBox);
+        _fuseBox = new FuseBox(Game);
+        _fuseBox.Flipped += FlipFuse;
+        AddPausable(_fuseBox);
 
-        _mood = new GarageMood(Game, _room);
+        _mood = new GarageMood(Game);
         AddPausable(_mood);
-        _mood.Board.MilestoneReached += _ => GarageSounds.Play("milestone");
+        _mood.PlaceInRoom(_room);
+        _mood.Board.MilestoneReached += _ => GarageSounds.Play("notification");
+    }
+
+    private void BuildRoom()
+    {
+        _shownLevel = Game.State.GarageLevel;
+        _room = new GarageRoom(RoomPlan.Load(RoomPlan.GetRoomNumber(Game.State.GarageLevel)));
+        AddPausable(_room);
     }
 
     private void BuildViews()
@@ -208,7 +240,7 @@ public partial class GarageGame : Node3D
         AddPausable(MonitorView);
 
         InstallView = new InstallView(Game);
-        InstallView.Left += LeavePc;
+        InstallView.Left += LeaveMachine;
         InstallView.Changed += () => _savesSoon = true;
         AddPausable(InstallView);
 
@@ -233,59 +265,131 @@ public partial class GarageGame : Node3D
         AddChild(node);
     }
 
+    // ---------- moving ----------
+
+    /// <summary>As soon as the state has a bigger garage: dark, everything into the new room, light again. Trainings go on meanwhile.</summary>
+    private void StepMoving()
+    {
+        if (_isMoving || Game.State.GarageLevel == _shownLevel)
+        {
+            return;
+        }
+
+        _isMoving = true;
+        Player.HasControl = false;
+        _hud.FadeOut(MoveIntoRoom);
+    }
+
+    private void MoveIntoRoom()
+    {
+        MonitorView.LeaveAtOnce();
+        InstallView.LeaveAtOnce();
+        _shownLevel = Game.State.GarageLevel;
+
+        // The server room is the workshop with a second rack.
+        if (RoomPlan.GetRoomNumber(_shownLevel) != _room.Plan.Number)
+        {
+            RemoveChild(_room);
+            _room.Free();
+            // Nobody sees the pause now, and the light and the walls of the old room leave the graphics card at once.
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            BuildRoom();
+            _station.Transform = GaragePlaces.Monitor;
+            _fuseBox.PlaceInRoom();
+            _mood.PlaceInRoom(_room);
+            _machines.ForEach(view => view.PlaceInRoom());
+        }
+
+        AddMissingMachines();
+        Package.PlaceInRoom();
+        Player.PlaceAt(GaragePlaces.Player.Position, GaragePlaces.Player.LookAt);
+        _hud.StayDark(DarkSeconds);
+        _isMoving = false;
+        StandUp();
+        GarageSounds.Play("hatch_close");
+        _hud.ShowToast("You have moved", Game.Garage.Name, HudParts.Good);
+        _savesSoon = true;
+    }
+
     // ---------- state to garage ----------
 
     private void ShowState(double delta)
     {
-        while (_pcViews.Count < Game.State.Pcs.Count)
+        // A new rack belongs into the new room, not into the old one.
+        if (Game.State.GarageLevel == _shownLevel)
         {
-            var view = new PcView(Game, Game.State.Pcs[_pcViews.Count], _pcViews.Count);
-            view.OpenRequested += RequestOpen;
-            view.PowerRequested += SwitchPower;
-            _pcViews.Add(view);
-            AddPausable(view);
-            _room.RefreshReflections();
+            AddMissingMachines();
         }
 
         if (_confirmLeft > 0 && (_confirmLeft -= delta) <= 0)
         {
-            foreach (PcView view in _pcViews)
-            {
-                view.IsOpeningConfirmed = false;
-            }
+            _machines.ForEach(view => view.IsOpeningConfirmed = false);
         }
 
-        // The interface can sell parts, and a delivery changes the cards of an open PC.
+        // The interface can sell parts, and a delivery changes the cards of an open machine.
         if ((_inventoryPause -= delta) <= 0)
         {
             _inventoryPause = 0.5;
-            foreach (PcView view in _pcViews)
-            {
-                view.Sync(false);
-            }
+            _machines.ForEach(view => view.Sync(false));
         }
 
-        IReadOnlyList<Pc> running = Game.RunningPcs;
-        IReadOnlyList<Pc> training = Game.TrainingPcs(Game.State.Run);
-        bool isWorking = Game.State.Run is { } run && (run.IsTesting || run.Task is { IsWritten: false } || run.HelperModelId != null);
-        float heat = (float)Math.Clamp((1 - Game.HeatFactor) * 2, 0, 1);
-        foreach (PcView view in _pcViews)
+        if ((_statePause -= delta) <= 0)
         {
-            bool isHelper = Game.State.Run?.HelperPc == view.Index;
-            view.ShowText(!running.Contains(view.Pc) ? "" : isHelper ? "RSI"
-                : Game.State.Run is { } current ? NumberTexts.Parameters(current.Parameters) : "READY");
-            view.Step(delta, running.Contains(view.Pc), isWorking && (training.Contains(view.Pc) || isHelper), heat);
+            _statePause = StateSeconds;
+            ShowJobs();
+        }
+
+        foreach (MachineView view in _machines)
+        {
+            view.Step(delta, Game.IsRunning(view.Pc), _heat);
         }
 
         _mood.Step(delta);
+    }
+
+    /// <summary>One view for every machine of the state, in the same order.</summary>
+    private void AddMissingMachines()
+    {
+        while (_machines.Count < Game.State.Pcs.Count)
+        {
+            Pc pc = Game.State.Pcs[_machines.Count];
+            MachineView view = pc.IsServer ? new RackView(Game, pc) : new PcView(Game, pc);
+            view.OpenRequested += RequestOpen;
+            view.PowerRequested += SwitchPower;
+            _machines.Add(view);
+            AddPausable(view);
+            _room.RefreshReflections();
+        }
+    }
+
+    /// <summary>Displays, lights of the work and everything else that does not have to be exact in every frame.</summary>
+    private void ShowJobs()
+    {
+        _heat = (float)Math.Clamp((1 - Game.HeatFactor) * 2, 0, 1);
+        foreach (MachineView view in _machines)
+        {
+            view.IsBusy = IsBusy(view.Pc);
+            view.ShowJob(Game.IsRunning(view.Pc) ? MachineTexts.GetJob(Game, view.Pc) : "");
+        }
+
         Player.HasLight = Game.State.IsFuseTripped;
-        _station.HasPicture = running.Count > 0;
+        _station.HasPicture = Game.State.Pcs.Exists(Game.IsRunning);
         _station.NoPictureHint = Game.State.IsFuseTripped ? "No power, look at the fuse box" : "No picture, switch on a PC first";
-        if (running.Count == 0 && MonitorView.IsActive)
+        if (!_station.HasPicture && MonitorView.IsActive)
         {
             MonitorView.Leave();
         }
     }
+
+    /// <summary>Has something to calculate at this moment.</summary>
+    private bool IsBusy(Pc pc) => pc.Job.Type switch
+    {
+        MachineJobType.Training => Game.State.Run is { } run && (run.IsTesting || run.Task is { IsWritten: false } || Game.IsRsiRating),
+        MachineJobType.Rsi => Game.IsRsiRating,
+        MachineJobType.TokenSearch => Game.GetJobProblem(pc) == null,
+        _ => false,
+    };
 
     private void HandleEvents()
     {
@@ -314,7 +418,7 @@ public partial class GarageGame : Node3D
         switch (gameEvent.Type)
         {
             case GameEventType.DownloadFinished:
-                GarageSounds.Play("download_done");
+                GarageSounds.Play("notification");
                 Tell("Download finished", gameEvent.Text, HudParts.Good);
                 break;
             case GameEventType.UpgradeInstalled:
@@ -325,18 +429,18 @@ public partial class GarageGame : Node3D
                 TripFuse();
                 break;
             case GameEventType.TrainingFinished:
-                GarageSounds.Play("training_done");
+                GarageSounds.Play("notification");
                 Tell("Training finished", gameEvent.Text, HudParts.Good);
                 break;
             case GameEventType.Released:
                 _savesSoon = true;
                 break;
             case GameEventType.TrendStarted:
-                GarageSounds.Play("trend");
+                GarageSounds.Play("notification");
                 Tell("Trend", $"{gameEvent.Text} models earn twice as much for a while", HudParts.Warning);
                 break;
             case GameEventType.NewStage:
-                GarageSounds.Play("new_stage");
+                GarageSounds.Play("notification");
                 _mood.Celebrate();
                 Tell("Your AI reached a new stage", gameEvent.Text, UiStyle.Accent);
                 _savesSoon = true;
@@ -378,7 +482,7 @@ public partial class GarageGame : Node3D
 
     // ---------- power ----------
 
-    private void SwitchPower(PcView view)
+    private void SwitchPower(MachineView view)
     {
         Pc pc = view.Pc;
         if (pc.IsOn)
@@ -411,10 +515,10 @@ public partial class GarageGame : Node3D
 
     private void FlipFuse()
     {
-        bool[] wasOn = [.. Game.State.Pcs.Select(pc => pc.IsOn)];
+        MachineView[] wereOn = [.. _machines.Where(view => view.Pc.IsOn)];
         Game.ResetFuse();
         Sound.Instance?.PlayAt("fuse_switch", GaragePlaces.FuseBox);
-        string[] stayedOff = [.. _pcViews.Where(view => wasOn[view.Index] && !view.Pc.IsOn).Select(view => view.Title)];
+        string[] stayedOff = [.. wereOn.Where(view => !view.Pc.IsOn).Select(view => view.Title)];
         if (stayedOff.Length > 0)
         {
             _hud.ShowToast($"{string.Join(", ", stayedOff)} stays off", "Too many watts for this fuse, a bigger one is in the shop", HudParts.Warning);
@@ -441,7 +545,6 @@ public partial class GarageGame : Node3D
         Player.HasControl = false;
         _hud.ShowWalking(false);
         _hud.ShowToasts(false);
-        GarageSounds.Play("chair");
         MonitorView.Enter(station, Player.Camera);
     }
 
@@ -452,8 +555,8 @@ public partial class GarageGame : Node3D
         _hud.ShowToasts(true);
     }
 
-    /// <summary>A running PC asks once before it is switched off.</summary>
-    private void RequestOpen(PcView view)
+    /// <summary>A running machine asks once before it is switched off.</summary>
+    private void RequestOpen(MachineView view)
     {
         if (!view.HasCase && Game.State.Inventory.All(part => part.Kind != PartKinds.Case))
         {
@@ -468,10 +571,10 @@ public partial class GarageGame : Node3D
             return;
         }
 
-        OpenPc(view);
+        OpenMachine(view);
     }
 
-    private void OpenPc(PcView view)
+    private void OpenMachine(MachineView view)
     {
         view.IsOpeningConfirmed = false;
         if (view.Pc.IsOn)
@@ -485,7 +588,7 @@ public partial class GarageGame : Node3D
         InstallView.Enter(view, Player.Camera);
     }
 
-    private void LeavePc(PcView view, bool switchesOn)
+    private void LeaveMachine(MachineView view, bool switchesOn)
     {
         StandUp();
         _room.RefreshReflections();
@@ -495,7 +598,7 @@ public partial class GarageGame : Node3D
         }
     }
 
-    private void Unpack(PcView? view)
+    private void Unpack(MachineView? view)
     {
         string names = string.Join(", ", Game.State.Package.GroupBy(part => part)
             .Select(group => (group.Count() > 1 ? $"{group.Count()} x " : "") + Game.Parts.Get(group.Key).Name));
@@ -504,7 +607,7 @@ public partial class GarageGame : Node3D
         _savesSoon = true;
         if (view != null)
         {
-            OpenPc(view);
+            OpenMachine(view);
         }
     }
 

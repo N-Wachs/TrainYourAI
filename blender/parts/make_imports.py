@@ -1,9 +1,11 @@
-"""Writes the import settings of the textures (compressed, mipmaps): python make_imports.py <texture folder>"""
+"""Writes the import settings of the textures (compressed, mipmaps): python make_imports.py <texture folder> [--all]"""
 import os,glob
 import sys
 D = sys.argv[1].rstrip('/') + '/'
 for f in glob.glob(D+'*.png'):
     n=os.path.basename(f)
+    if os.path.exists(f+'.import') and '--all' not in sys.argv:     # keep the ids that Godot has given
+        continue
     normal='_normal' in n; orm='_orm' in n
     hq = n.startswith('decals') or 'pcb' in n and 'albedo' in n
     open(f+'.import','w',newline='\n').write(f'''[remap]

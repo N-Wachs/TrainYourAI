@@ -359,6 +359,18 @@ def radio(m, position, angle):
 def right_side():
     """Tyres, bicycle, cartons at the right wall, content of the steel rack."""
     m = Model()
+    door_corner(m)
+    rack_content(m)
+    below_workbench(m)
+    # small things on the workbench, places of the PCs stay free
+    top = 0.85
+    coil_on_table(m, (-2.50, top, -1.86 + 0.02))
+    wall_prints(m)
+    return m
+
+
+def door_corner(m):
+    """Tyres, bicycle and what stands below it."""
     # tyre stack
     rnd = random.Random(21)
     for i in range(4):
@@ -369,6 +381,9 @@ def right_side():
     carton(m, (0.40, 0.26, 0.32), (2.68, 0.425, 1.70), -97, ("fragile", 0.20, 0.057, 0.04, 0.03), "CardboardDark")
     jerrycan(m, (2.76, 0, 2.20), -78)
     bucket(m, (2.70, 0, 2.62), angle=40)
+
+
+def rack_content(m):
     # rack: upper board
     cx, cz = W - 0.050 - 0.32, -0.98
     y = 1.739
@@ -389,6 +404,9 @@ def right_side():
     old_screen(m, (cx - 0.02, y, cz - 0.25), -84)
     crate(m, (cx, y, cz + 0.33), (0.46, 0.30, 0.38), -88)
     toolbox(m, (cx - 0.05, y, cz + 0.86), -95)
+
+
+def below_workbench(m):
     # below the left workbench
     lx, y = -W + 0.36, 0.247
     crate(m, (lx, y, -1.62), (0.46, 0.27, 0.36), 88)
@@ -397,9 +415,9 @@ def right_side():
     paint_can(m, (lx + 0.12, y, -0.24), 0.118, 0.25, "paint_1", 60)
     paint_can(m, (lx - 0.10, y, -0.06), 0.086, 0.19, "paint_3", 90)
     paint_can(m, (lx + 0.13, y, 0.06), 0.086, 0.19, "paint_2", 110)
-    # small things on the workbench, places of the PCs stay free
-    top = 0.85
-    coil_on_table(m, (-2.50, top, -1.86 + 0.02))
+
+
+def wall_prints(m):
     # poster and licence plate
     m.label("poster", (0.40, 0.567), (-1.86, 1.62, D - 0.004), (0, 180, 0))
     for sx in (-1, 1):
@@ -409,7 +427,6 @@ def right_side():
     m.label("licence", (0.516, 0.119), (1.32, 1.60, -D + 0.0048))
     for x in (-0.22, 0.22):
         m.screw((1.32 + x, 1.60, -D + 0.005), None, 0.005)
-    return m
 
 
 def coil_on_table(m, position):

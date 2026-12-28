@@ -13,6 +13,6 @@ def wanted(name):
     return not names or any(name.startswith(n) for n in names)
 
 
-for module in ("gpus", "boards", "small", "cases", "cables"):
+for module in ("gpus", "boards", "cpus", "coolers", "memory", "drives", "psus", "cases", "cables"):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), module + ".py")):
         importlib.import_module(module).run(folder, wanted)

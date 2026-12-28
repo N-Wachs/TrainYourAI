@@ -115,7 +115,7 @@ public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
         IReadOnlyList<Pc> pcs = _game.RunningPcs;
         Assert.Equal(1, _game.GetSlowness(10_000, pcs));
         Assert.Equal(3, _game.GetSlowness(20_000, pcs), 6);
-        Assert.Equal(0, _game.GetTokensPerSecond(20_001, pcs));
+        Assert.Equal(0, _game.GetTokensPerSecond(20_010, pcs));
     }
 
     [Fact]
@@ -200,11 +200,11 @@ public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
 
     [Theory]
     [InlineData(20_000, 10)]
-    [InlineData(200_000, 20)]
-    [InlineData(300e9, 81)]
+    [InlineData(200_000, 19)]
+    [InlineData(300e9, 1021)]
     public void TokenLimitGrowsWithMemory(double memory, int expected)
     {
-        Assert.Equal(expected, TokenizerRules.GetTokenLimit(memory));
+        Assert.Equal(expected, _game.TokenizerRules.GetTokenLimit(memory));
     }
 
     [Fact]
@@ -232,7 +232,7 @@ public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
         }
 
         Assert.Equal(_game.TokenLimit, tokenizer.Tokens.Count);
-        Assert.InRange(_game.GetTokenizerSpeed(tokenizer), 1.15, 2);
+        Assert.InRange(_game.GetTokenizerSpeed(tokenizer), 1.1, 2);
     }
 
     [Fact]
@@ -324,11 +324,11 @@ public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
-    public void HelperNeedsASecondPcAndRates()
+    public void RsiNeedsASecondPcAndRates()
     {
         AiModel helper = Train(5000);
         TestGames.Start(_game, 9000);
-        Assert.NotNull(_game.GetHelperProblem(helper, 0));
+        Assert.NotNull(_game.GetRsiProblem(helper, _game.State.Pcs[0]));
         var second = new Pc { IsOn = true };
         foreach (string kind in PartKinds.All.Where(kind => kind != PartKinds.Gpu))
         {
@@ -338,7 +338,7 @@ public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
         second.Gpus[0] = new PartId(PartKinds.Gpu, 0, 0);
         _game.State.FuseLevel = 1;
         _game.State.Pcs.Add(second);
-        Assert.True(_game.StartHelper(helper, 1));
+        Assert.True(_game.StartRsi(helper, second, []));
         for (int step = 0; step < 6000; step++)
         {
             _game.Step(0.1);

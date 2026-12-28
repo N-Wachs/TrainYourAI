@@ -4,7 +4,7 @@ namespace TrainYourAI.Game;
 
 /// <summary>
 /// Plays all sounds and the music. Add it once to the game, then use <see cref="Instance"/>.
-/// The files in res://sounds are made by tools/sound/make_sounds.py and already have the right volume to each other.
+/// The files in res://sounds come from tools/sound and already have the right volume to each other.
 /// </summary>
 public partial class Sound : Node
 {
@@ -17,15 +17,15 @@ public partial class Sound : Node
     private const int PlayerCount3D = 16;
     private const float CrossfadeSeconds = 6;
     private const float SilentDb = -60;
+    private const ulong RepeatMilliseconds = 50;
 
-    private static readonly string[] MusicNames = ["music_1", "music_2", "music_3"];
+    private static readonly string[] MusicNames = ["music_1", "music_2", "music_3", "music_4"];
 
     /// <summary>Sounds that repeat often get a slightly different pitch every time.</summary>
     private static readonly Dictionary<string, float> PitchVariations = new()
     {
         ["click"] = 0.04f,
         ["hover"] = 0.04f,
-        ["rate"] = 0.03f,
         ["knock"] = 0.03f,
         ["part_pick"] = 0.05f,
         ["part_snap"] = 0.04f,
@@ -35,6 +35,7 @@ public partial class Sound : Node
     };
 
     private readonly Dictionary<string, AudioStream?> _streams = [];
+    private readonly Dictionary<string, ulong> _startTimes = [];
     private readonly List<AudioStreamPlayer> _players = [];
     private readonly List<AudioStreamPlayer3D> _players3D = [];
     private readonly AudioStreamPlayer[] _musicPlayers = new AudioStreamPlayer[2];
@@ -112,6 +113,14 @@ public partial class Sound : Node
             return;
         }
 
+        // Several messages at the same moment must not add up to a loud one.
+        ulong now = Time.GetTicksMsec();
+        if (_startTimes.TryGetValue(name, out ulong started) && now - started < RepeatMilliseconds)
+        {
+            return;
+        }
+
+        _startTimes[name] = now;
         int index = FindPlayer(_players.Count, _nextPlayer, candidate => _players[candidate].Playing);
         _nextPlayer = (index + 1) % _players.Count;
         AudioStreamPlayer player = _players[index];
@@ -241,13 +250,13 @@ public partial class Sound : Node
             return stream;
         }
 
-        string path = $"{Folder}{name}.wav";
+        string path = $"{Folder}{name}{(MusicNames.Contains(name) ? ".ogg" : ".wav")}";
         stream = ResourceLoader.Exists(path) ? ResourceLoader.Load<AudioStream>(path) : null;
         if (stream == null)
         {
             GD.PushWarning($"Sound not found: {name}");
         }
-        else if (stream is AudioStreamWav wave && (name.Contains("_loop") || MusicNames.Contains(name)))
+        else if (stream is AudioStreamWav wave && name.Contains("_loop"))
         {
             wave.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
             wave.LoopBegin = 0;
@@ -277,8 +286,8 @@ public partial class Sound : Node
             newPlayer.VolumeDb = SilentDb;
             newPlayer.Play();
             _musicIndex = index;
-            // Every song plays twice, the files are endless loops.
-            _musicSecondsLeft = Math.Max(stream.GetLength() * 2 - CrossfadeSeconds, 1);
+            // The songs are no loops, the next one starts during the last seconds.
+            _musicSecondsLeft = Math.Max(stream.GetLength() - CrossfadeSeconds, 1);
 
             _crossfade?.Kill();
             _crossfade = CreateTween().SetParallel();

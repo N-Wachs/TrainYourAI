@@ -12,6 +12,7 @@ public partial class MemoryZones : Control
     private float _knobSize;
     private string _vram = "";
     private string _ram = "";
+    private string? _note;
 
     public MemoryZones()
     {
@@ -21,8 +22,9 @@ public partial class MemoryZones : Control
     /// <param name="border">Place on the slider, 1 if the RAM is not needed.</param>
     public void ShowBorder(double border, float knobSize, string vram, string ram)
     {
-        if (Mathf.Abs(_border - (float)border) > 0.0005f || _knobSize != knobSize || _vram != vram || _ram != ram)
+        if (_note != null || Mathf.Abs(_border - (float)border) > 0.0005f || _knobSize != knobSize || _vram != vram || _ram != ram)
         {
+            _note = null;
             _border = (float)border;
             _knobSize = knobSize;
             _vram = vram;
@@ -31,8 +33,25 @@ public partial class MemoryZones : Control
         }
     }
 
+    /// <summary>Only a text, while there is no memory.</summary>
+    public void ShowNote(string note)
+    {
+        if (_note != note)
+        {
+            _note = note;
+            QueueRedraw();
+        }
+    }
+
     public override void _Draw()
     {
+        if (_note != null)
+        {
+            DrawString(UiStyle.GetFont(400), new Vector2(0, 18), _note, HorizontalAlignment.Left, -1, TextSize, UiStyle.SoftText);
+            DrawRect(new Rect2(0, Size.Y - 3, Size.X, 3), UiStyle.Line);
+            return;
+        }
+
         bool hasRam = _border < 0.999f;
         float end = hasRam ? _knobSize / 2 + (Size.X - _knobSize) * _border : Size.X;
         DrawZone("VRAM", _vram, 0, end - (hasRam ? Space / 2 : 0), UiStyle.Accent, UiStyle.SoftText);

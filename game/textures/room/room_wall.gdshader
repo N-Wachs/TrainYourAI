@@ -14,6 +14,12 @@ uniform float base_size = 2.4;
 uniform float under_size = 1.0;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform bool is_floor = false;
+// Joints of the floor in metres: place of the one along the room, distance of the ones across counted from the door
+uniform float joint_x = 3.0;
+uniform float joint_every = 2.34;
+// Paint on the floor: 0 = bare concrete, 1 = completely covered
+uniform float coat = 0.0;
+uniform vec3 coat_color : source_color = vec3(0.55, 0.57, 0.59);
 // Old oil paint on the lower part of the walls
 uniform float band_height = 1.12;
 uniform vec3 band_color : source_color = vec3(0.42, 0.47, 0.44);
@@ -39,6 +45,11 @@ void fragment() {
 	float occlusion = 1.0;
 
 	if (is_floor) {
+		// floor paint, worn off a bit where people walk
+		float covered = coat * (1.0 - smoothstep(0.80, 0.86, mix(fine.g, large.g, 0.4) + 0.16 * marks.g));
+		color = mix(color, coat_color * (0.92 + 0.14 * large.b), covered);
+		normal = mix(normal, vec3(0.5, 0.5, 1.0), covered * 0.75);
+		rough = mix(rough, 0.34 + 0.22 * fine.r, covered);
 		float oil = smoothstep(0.02, 0.9, marks.r + (fine.r - 0.4) * 0.12 * step(0.02, marks.r));
 		color *= mix(1.0, 1.16, marks.g * (0.6 + 0.4 * fine.b));
 		color = mix(color, dirt_color * 0.75, clamp(marks.a * (0.55 + 0.9 * fine.r), 0.0, 0.85) * 0.75);
@@ -46,7 +57,7 @@ void fragment() {
 		rough = mix(rough + 0.10 * marks.a, 0.30 + 0.25 * fine.r, oil * 0.9);
 		rough -= marks.g * 0.10;
 		// joints every 2 m across and along the middle
-		vec2 joint_distance = abs(vec2(metres.x - 3.0, mod(metres.y + 1.17, 2.34) - 1.17));
+		vec2 joint_distance = abs(vec2(metres.x - joint_x, mod(metres.y + joint_every * 0.5, joint_every) - joint_every * 0.5));
 		float joint = 1.0 - smoothstep(0.0025, 0.0050, min(joint_distance.x, joint_distance.y));
 		float joint_edge = 1.0 - smoothstep(0.0, 0.035, min(joint_distance.x, joint_distance.y) + (fine.r - 0.4) * 0.03);
 		color = mix(color, dirt_color * 0.45, joint_edge * 0.35);

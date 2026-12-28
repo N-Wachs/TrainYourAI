@@ -1,0 +1,27 @@
+TrainYourAI
+Copyright (c) 2026 N-Wachs. All rights reserved.
+
+This repository is public so that the game can be downloaded and its source
+code can be read. It is not open source.
+
+You may:
+- download, install and play the unmodified game free of charge for personal use,
+- read the source code,
+- make and publish videos, streams and screenshots of the game.
+
+Without written permission of the copyright holder you may not:
+- copy, modify, redistribute or sell the game, its source code or its assets,
+  in whole or in part,
+- use the source code or the assets in other projects.
+
+Rights that the GitHub Terms of Service give to other GitHub users, such as
+viewing and forking this repository on GitHub, and rights that the law gives
+you regardless of this text are not affected.
+
+Third-party components are not covered by this license. They remain under
+their own licenses, see THIRD_PARTY_NOTICES.md and CREDITS.md. For the
+Microsoft .NET files, the terms in licenses/DOTNET_LICENSE.txt apply to you.
+
+THE GAME AND THE SOURCE CODE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED. TO THE EXTENT PERMITTED BY LAW, THE COPYRIGHT HOLDER
+IS NOT LIABLE FOR ANY DAMAGES ARISING FROM THEIR USE.

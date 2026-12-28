@@ -5,11 +5,11 @@
       "prompt": "Why does ice float on water?",
       "good": "Ice is less dense than liquid water. When water freezes, its molecules form a pattern with a lot of space in between, so the same amount takes up more room. That is also why a full glass bottle can burst in the freezer. For fish it is lucky: lakes freeze from the top.",
       "medium": "Ice is colder than the water, and cold things always rise. When water freezes, its molecules form a pattern with a lot of space in between, so the same amount takes up more room. That is also why a full glass bottle can burst in the freezer. For fish it is lucky: lakes freeze from the top.",
-      "bad": "Ice floats because it is afraid of the fish below. It holds on to the surface with tiny cold fingers and screams very quietly. If you put it into lemonade, it calms down and starts to sing. Icebergs are ice cubes that have eaten too much."
+      "bad": "Ice floats because it is afraid of the fish below. It holds on to the surface with tiny cold fingers and screams very quietly. If you put it into lemonade, it calms down and starts to sing. Icebergs are ice cubes that have eaten too much. The small ones in your glass are still learning to swim and are holding hands, so stir with care."
     },
     {
       "prompt": "What do we call the smallest unit of a chemical element?",
-      "good": "That is the atom. It is the smallest part that still has the properties of the element, so a gold atom is still gold. An atom itself has a core of protons and neutrons, with electrons around it. If atoms join together, you get a molecule, for example H2O, which is water.",
+      "good": "That is the atom. It is the smallest part that still has the properties of the element, so a gold atom is still gold. An atom itself has a core of protons and neutrons, with electrons around it. If atoms join together, you get a molecule, for example H2O, which is water. All of them are far too small to be seen with the eye.",
       "medium": "That is the molecule. It is the smallest part that still has the properties of the element, so a gold molecule is still gold. If you split it, you get atoms, and those are the same for all elements. The best known example is H2O, which is water. You can only see them with special microscopes.",
       "bad": "That is the crumb. Two crumbs make a biscuit, and nine biscuits make a wall. If you split a crumb, a tiny cook jumps out and is very angry. All elements in the table were sorted by taste, and that is why gold is next to the pickles. The heaviest element is my aunt's potato salad on a hot day."
     },
@@ -41,7 +41,7 @@
       "prompt": "What happens to most metals when they get warm?",
       "good": "They expand a little when they get warm, because the atoms move more and need more space. One metre of steel gets only a tiny bit longer, but on a long bridge it adds up to centimetres. That is why bridges have small gaps. In summer power lines hang lower than in winter.",
       "medium": "They shrink a little when they get warm, because the heat pushes the atoms closer together. One metre of steel gets only a tiny bit shorter, but on a long bridge it adds up to centimetres. That is why bridges have small gaps. In winter the metal gets longer again and closes them, as you can see.",
-      "bad": "They start to sweat and ask for a glass of water. Iron turns red because it is embarrassed, and copper takes off its jacket. If you heat a spoon for too long, it forgets that it is a spoon and wants to be a river. Gold only laughs about it."
+      "bad": "They start to sweat and ask for a glass of water. Iron turns red because it is embarrassed, and copper takes off its jacket. If you heat a spoon for too long, it forgets that it is a spoon and wants to be a river. Gold only laughs about it. Only the paper clip stays calm, because it has been on holiday in an oven every year."
     },
     {
       "prompt": "What is DNA for?",
@@ -59,7 +59,7 @@
       "prompt": "What do plants need for photosynthesis?",
       "good": "Plants need light, water and carbon dioxide. The water comes from the roots, the carbon dioxide from the air, and the light usually from the sun. From that they make sugar, and oxygen is set free. The green colour comes from chlorophyll, the substance that catches the light.",
       "medium": "Plants need light, water and oxygen. The water comes from the roots, the oxygen from the air, and the light usually from the sun. From that they make sugar, and carbon dioxide is set free. The green colour comes from chlorophyll, the substance that catches the light. At night it stops.",
-      "bad": "Plants need a camera and a leaf that knows its best side. First the tree says \"cheese\", then the sun presses the button. The green colour is only make-up. In autumn the pictures are printed and fall to the ground, because nobody bought an album."
+      "bad": "Plants need a camera and a leaf that knows its best side. First the tree says \"cheese\", then the sun presses the button. The green colour is only make-up. In autumn the pictures are printed and fall to the ground, because nobody bought an album. The cactus never looks good in them, he always closes his eyes and blames the wind."
     },
     {
       "prompt": "What is sound?",
@@ -77,7 +77,7 @@
       "prompt": "Why do we need vitamins?",
       "good": "Your body needs small amounts of vitamins to work properly, for example for the eyes, the bones or the immune system. It can't make most of them itself, so they have to come from food. They don't give you energy. More is not always better, some can be harmful in very high doses.",
       "medium": "Vitamins give the body most of its energy, a bit like petrol for a car. Sugar and fat are only there for the taste. Your body can't make most of the vitamins itself, so they have to come from food. If you are tired, simply take more of them. It is not possible to take too much, so don't worry.",
-      "bad": "Without vitamins the alphabet would be too boring for the oranges. Vitamin A opens doors, B barks, and C is a boat trip with a lemon. If you eat all the letters in the right order, your belly can write a short novel. Vitamin D is sunlight in socks."
+      "bad": "Without vitamins the alphabet would be too boring for the oranges. Vitamin A opens doors, B barks, and C is a boat trip with a lemon. If you eat all the letters in the right order, your belly can write a short novel. Vitamin D is sunlight in socks. The last page is missing, because the E has eaten it together with a small green comma."
     },
     {
       "prompt": "What is an ecosystem?",
@@ -89,7 +89,7 @@
       "prompt": "Which state of matter has a fixed volume but no fixed shape?",
       "good": "That is a liquid. Water in a tall glass has a different shape than in a bowl, but it is still the same amount. A solid has a fixed shape and a fixed volume. A gas has neither, it spreads through all the space that it can get. So the shape comes from the container, not from the water.",
       "medium": "That is a gas. In a tall glass it has a different shape than in a bowl, but it is still the same amount. A solid has a fixed shape and a fixed volume. A liquid has neither, it spreads through all the space that it can get. So the shape comes from the container, not from the matter itself.",
-      "bad": "That is a cat, but it is only liquid until dinner is ready. You can pour it into a vase, a box or a hat. If you shake it, it turns into a gas with claws. Scientists tried to weigh a cat and lost the scale. In winter it becomes solid and blocks the heater."
+      "bad": "That is a cat, but it is only liquid until dinner is ready. You can pour it into a vase, a box or a hat. If you shake it, it turns into a gas with claws. Scientists tried to weigh a cat and lost the scale. In winter it becomes solid and blocks the heater. The empty bottle next to it is probably the neighbour's cat, so do not throw it away."
     },
     {
       "prompt": "What does the pH value tell you?",
@@ -99,7 +99,7 @@
     },
     {
       "prompt": "Why does a compass needle point north?",
-      "good": "The Earth has a magnetic field, a bit as if there were a huge bar magnet inside it. The needle is a small magnet too and lines up with that field. It doesn't point exactly to the geographic North Pole, but roughly there. A phone or a magnet close by can disturb the needle.",
+      "good": "The Earth has a magnetic field, a bit as if there were a huge bar magnet inside it. The needle is a small magnet too and lines up with that field. It doesn't point exactly to the geographic North Pole, but roughly there. A phone or a magnet close by can disturb the needle. Hikers therefore hold the compass away from metal.",
       "medium": "At the North Pole there is a huge mountain of iron under the ice, and it pulls the needle towards it. The needle is made of metal, so it can't do anything else. It works anywhere in the world, but it gets weaker in the south. A phone or a magnet close by can disturb the needle, so keep them away.",
       "bad": "The needle left something in the oven up there and is very worried. It shakes because it can already smell the smoke. If you turn around quickly, it gets sick. Sailors used to calm it with a bit of rum and a story. In the south the needle points down, because it wants to see if you tied your shoes well."
     },
@@ -117,7 +117,7 @@
     },
     {
       "prompt": "How do vaccines work?",
-      "good": "A vaccine shows your immune system a harmless part or a weak version of a germ. The body learns to recognise it and keeps memory cells. If the real germ comes later, the reaction is much faster. You may feel tired for a day or two, that is often just the immune system at work.",
+      "good": "A vaccine shows your immune system a harmless part or a weak version of a germ. The body learns to recognise it and keeps memory cells. If the real germ comes later, the reaction is much faster. You may feel tired for a day or two, that is often just the immune system at work. Some of them have to be repeated after a few years.",
       "medium": "A vaccine is a medicine that kills all germs in the body, and it stays in the blood for some years. When it is used up, you need a new dose. That is why it also helps when you are already very ill. You may feel tired for a day or two, that is often just because of all the dead germs in there.",
       "bad": "A vaccine tells the germs a wrong address. They then travel to Belgium and wait in front of a closed ice cream shop. The needle is only the pen that is used to write the letter. Your arm hurts because the stamp is so big. If a virus still finds you, switch off the light and pretend that you are a cupboard."
     },
@@ -125,7 +125,7 @@
       "prompt": "What is inside the core of the Earth?",
       "good": "The core is made mostly of iron, with some nickel. The outer core is liquid, the inner one is solid, although it is more than 5,000 degrees hot. The huge pressure keeps it solid. The moving liquid iron creates the Earth's magnetic field. Nobody has been there, we know it from earthquake waves.",
       "medium": "The core is made mostly of iron, with some nickel. Both parts of it are ice cold, because no sunlight gets there. The huge pressure keeps it solid. That is also why cellars and caves are cool in the summer. Nobody has been there, but we know a lot about it from the waves of earthquakes.",
-      "bad": "In the core there is a smaller Earth with shorter opening hours. On it live people who look up and complain about our footsteps. If you dig in the garden for long enough, a hand comes out and gives you back the shovel. Volcanoes are their chimneys."
+      "bad": "In the core there is a smaller Earth with shorter opening hours. On it live people who look up and complain about our footsteps. If you dig in the garden for long enough, a hand comes out and gives you back the shovel. Volcanoes are their chimneys. On Mondays they swap places with us, and then everything falls upwards until the coffee is ready."
     },
     {
       "prompt": "What is evaporation?",

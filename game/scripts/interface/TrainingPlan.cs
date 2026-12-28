@@ -1,3 +1,5 @@
+using TrainYourAI.Simulation.Hardware;
+
 namespace TrainYourAI.Game;
 
 /// <summary>What the player has chosen for the next training. The shares of the datasets always sum to 100.</summary>
@@ -12,7 +14,13 @@ public sealed class TrainingPlan
     /// <summary>Place of the size slider, 0 to 1.</summary>
     public double SizeShare { get; set; } = -1;
 
+    /// <summary>The machine that shall train, null while no machine is free.</summary>
+    public Pc? Machine { get; set; }
+
     public int TokenizerId { get; set; }
+
+    /// <summary>The kind whose datasets are shown for adding.</summary>
+    public string ShownKind { get; set; } = "general";
 
     public IReadOnlyList<(string Id, double Share)> Mix => _mix;
 

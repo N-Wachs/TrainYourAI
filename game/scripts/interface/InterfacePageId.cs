@@ -4,6 +4,7 @@ namespace TrainYourAI.Game;
 public enum InterfacePageId
 {
     Training,
+    Machines,
     Tokenizer,
     Models,
     Market,

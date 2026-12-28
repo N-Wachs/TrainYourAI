@@ -1,48 +1,35 @@
+using System.Text.Json;
 using Godot;
+using TrainYourAI.Game.Garage;
 
 namespace TrainYourAI.Game;
 
 /// <summary>
-/// The closed garage with all furniture. The back wall is at -Z, the garage door at +Z.
-/// The bounce light is calculated in Blender (blender/room/light_bake.py) and lies in textures/room/light_*.exr,
+/// One of the garages with all its furniture, built from its model and its plan. The back wall is at -Z, the garage door at +Z.
+/// The bounce light is calculated in Blender (blender/room/light_bake.py) and lies in textures/room/garage_1 to garage_3,
 /// the direct light of the lamps with its shadows is calculated while playing.
 /// </summary>
 public partial class GarageRoom : Node3D
 {
+    /// <summary>Size of the first garage, RoomMaterials makes the walls for it. The other rooms change their copies.</summary>
     public const float Width = 6;
     public const float Depth = 7;
     public const float Height = 2.7f;
-    public const float DeskHeight = 0.75f;
-    public const float DeskDepth = 0.75f;
-    public const int PcPlaceCount = 6;
     public const int CoolingLevelCount = 5;
 
-    private const float WorkbenchHeight = 0.85f;
-    private const float RackHeight = 0.80f;
-
-    /// <summary>The same energies as in light_bake.py, otherwise direct and bounce light do not fit together.</summary>
-    private const float LampEnergy = 17.0f;
-    private const float DeskLampEnergy = 0.22f;
+    /// <summary>Beyond this distance a lamp gives a rack only some percent of its light.</summary>
+    private const float RackLampDistance = 5.5f;
 
     private static readonly string[] LightedMeshes = ["Shell", "Fixtures", "Furniture", "Clutter"];
 
-    private static readonly Transform3D[] PcPlaces =
-    [
-        new(Basis.Identity, new Vector3(0.68f, DeskHeight, -3.10f)),
-        new(new Basis(Vector3.Up, Mathf.Pi), new Vector3(-2.68f, WorkbenchHeight, -1.38f)),
-        new(new Basis(Vector3.Up, Mathf.Pi), new Vector3(-2.68f, WorkbenchHeight, -0.52f)),
-        new(Basis.Identity, new Vector3(2.66f, RackHeight, -1.80f)),
-        new(Basis.Identity, new Vector3(2.66f, RackHeight, -0.98f)),
-        new(Basis.Identity, new Vector3(2.66f, RackHeight, -0.16f)),
-    ];
-
+    private readonly RoomPlan _plan;
     private readonly List<Node3D> _coolings = [];
     private readonly List<Node3D> _fans = [];
-    private readonly Dictionary<int, CollisionShape3D> _coolingCollisions = [];
+    private readonly List<(int Cooling, CollisionShape3D Shape)> _coolingCollisions = [];
+    private readonly List<AreaLight3D> _lamps = [];
     private LightmapGI _bounceLight = null!;
     private LightmapGIData _lightOn = null!;
     private LightmapGIData _lightOff = null!;
-    private AreaLight3D _lamp = null!;
     private SpotLight3D _deskLamp = null!;
     private OmniLight3D _emergencyLamp = null!;
     private ReflectionProbe _reflections = null!;
@@ -50,34 +37,20 @@ public partial class GarageRoom : Node3D
     private Node3D _thermometerColumn = null!;
     private int _framesUntilReflection = -1;
 
-    /// <summary>Middle of the desk top below the screen, the screen faces +Z.</summary>
-    public static Transform3D MonitorPlace { get; } = new(Basis.Identity, new Vector3(0, DeskHeight, -3.23f));
+    public GarageRoom(RoomPlan plan)
+    {
+        _plan = plan;
+        GaragePlaces.Plan = plan;
+    }
 
-    /// <summary>Middle of the bottom of a delivered package, on the floor in front of the hatch.</summary>
-    public static Transform3D HatchPlace { get; } = new(new Basis(Vector3.Up, Mathf.Pi), new Vector3(-0.75f, 0, 3.12f));
-
-    /// <summary>Middle of the fuse box on the door wall, +Z of this place points into the room.</summary>
-    public static Transform3D FuseBoxPlace { get; } = new(new Basis(Vector3.Up, Mathf.Pi), new Vector3(2.30f, 1.50f, Depth / 2 - 0.12f));
+    public GarageRoom() : this(RoomPlan.Load(1))
+    {
+    }
 
     /// <summary>Middle of the dark field of the LED board, about 1.44 x 0.26 m, the lowest 5 cm have a print. Faces +Z.</summary>
-    public static Transform3D LedBoardPlace { get; } = new(Basis.Identity, new Vector3(0, 1.93f, -Depth / 2 + 0.0595f));
+    public static Transform3D LedBoardPlace => GaragePlaces.Plan.GetPlace("Place_LedBoard");
 
-    /// <summary>Middle of the thermometer on the back wall. Faces +Z.</summary>
-    public static Transform3D ThermometerPlace { get; } = new(Basis.Identity, new Vector3(-1.62f, 1.62f, -Depth / 2 + 0.03f));
-
-    public static Transform3D KeyboardPlace { get; } = new(Basis.Identity, new Vector3(-0.03f, DeskHeight, -2.92f));
-
-    public static Transform3D MousePlace { get; } = new(new Basis(Vector3.Up, 0.12f), new Vector3(0.335f, DeskHeight + 0.0028f, -2.92f));
-
-    /// <summary>Vent, standing fan, air conditioner, ventilation pipe, liquid cooling.</summary>
-    public static IReadOnlyList<Transform3D> CoolingPlaces { get; } =
-    [
-        new(Basis.Identity, new Vector3(2.35f, 2.10f, -Depth / 2)),
-        new(new Basis(Vector3.Up, Mathf.DegToRad(38)), new Vector3(-1.62f, 0, -2.86f)),
-        new(new Basis(Vector3.Up, Mathf.Pi / 2), new Vector3(-Width / 2, 2.27f, -0.80f)),
-        new(Basis.Identity, new Vector3(1.60f, 2.36f, -Depth / 2)),
-        new(Basis.Identity, new Vector3(1.62f, 0, -3.24f)),
-    ];
+    public RoomPlan Plan => _plan;
 
     /// <summary>Turns around its local X axis, 0 = closed, positive angles open it into the room.</summary>
     public Node3D HatchFlap { get; private set; } = null!;
@@ -89,28 +62,25 @@ public partial class GarageRoom : Node3D
 
     public bool HasPower { get; private set; } = true;
 
-    /// <summary>Where the origin of the case of a PC stands and how it is turned. 0 = main desk, 1 and 2 = workbench left, 3 to 5 = rack right.</summary>
-    public static Transform3D PlaceOfPc(int index) => PcPlaces[index];
-
     public override void _Ready()
     {
-        Node3D room = RoomMaterials.Load("room");
-        room.Name = "Room";
-        AddChild(room);
+        Node3D room = LoadRoom();
         HatchFlap = (Node3D)room.FindChild("Hatch_Flap", true, false);
         FuseSwitch = (Node3D)room.FindChild("Fuse_Switch", true, false);
         _thermometerColumn = (Node3D)room.FindChild("Fluid", true, false);
 
-        Monitor = Place("monitor", MonitorPlace);
-        Place("keyboard", KeyboardPlace);
-        Place("mouse_pad", new Transform3D(Basis.Identity, new Vector3(0.335f, DeskHeight, -2.91f)));
-        Place("mouse", MousePlace);
-        for (int level = 0; level < CoolingLevelCount; level++)
+        Monitor = Place("monitor", "Place_Monitor");
+        Place("keyboard", "Place_Keyboard");
+        Place("mouse_pad", "Place_MousePad");
+        Place("mouse", "Place_Mouse");
+        for (int number = 1; number <= CoolingLevelCount; number++)
         {
-            Node3D cooling = Place($"cooling_{level + 1}", CoolingPlaces[level]);
+            Node3D cooling = Place($"cooling_{number}", $"Place_Cooling{number}");
             _coolings.Add(cooling);
             foreach (Node fan in cooling.FindChildren("Fan*", nameof(MeshInstance3D), true, false))
             {
+                // A moving shadow would make every lamp draw all its shadows again in every frame.
+                ((MeshInstance3D)fan).CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
                 _fans.Add((Node3D)fan);
             }
         }
@@ -143,7 +113,10 @@ public partial class GarageRoom : Node3D
         }
     }
 
-    /// <summary>Shows the cooling up to this level (0 to 4): vent, standing fan, air conditioner, ventilation pipe, liquid cooling.</summary>
+    /// <summary>
+    /// Shows the cooling up to this level (0 to 4): vent, standing fan, air conditioner, ventilation pipe, liquid cooling.
+    /// Higher levels are only stronger.
+    /// </summary>
     public void SetCoolingLevel(int level)
     {
         for (int index = 0; index < _coolings.Count; index++)
@@ -151,9 +124,9 @@ public partial class GarageRoom : Node3D
             _coolings[index].Visible = index <= level;
         }
 
-        foreach ((int index, CollisionShape3D shape) in _coolingCollisions)
+        foreach ((int cooling, CollisionShape3D shape) in _coolingCollisions)
         {
-            shape.SetDeferred(CollisionShape3D.PropertyName.Disabled, index > level);
+            shape.SetDeferred(CollisionShape3D.PropertyName.Disabled, cooling > level + 1);
         }
 
         RefreshReflections();
@@ -163,7 +136,11 @@ public partial class GarageRoom : Node3D
     public void SetPower(bool isOn)
     {
         HasPower = isOn;
-        _lamp.Visible = isOn;
+        foreach (AreaLight3D lamp in _lamps)
+        {
+            lamp.Visible = isOn;
+        }
+
         _deskLamp.Visible = isOn;
         _emergencyLamp.Visible = !isOn;
         _bounceLight.LightData = isOn ? _lightOn : _lightOff;
@@ -190,71 +167,127 @@ public partial class GarageRoom : Node3D
         ((StandardMaterial3D)RoomMaterials.Get(material)!).EmissionEnergyMultiplier = energy;
     }
 
-    private Node3D Place(string model, Transform3D place)
+    private Node3D Place(string model, string place)
     {
         Node3D node = RoomMaterials.Load(model);
-        node.Transform = place;
+        node.Transform = _plan.GetPlace(place);
         AddChild(node);
         return node;
     }
 
+    /// <summary>Not with RoomMaterials.Load, that would keep the models of all rooms in memory.</summary>
+    private Node3D LoadRoom()
+    {
+        using PackedScene scene = ResourceLoader.Load<PackedScene>($"res://models/room/garage_{_plan.Number}.glb");
+        Node3D room = scene.Instantiate<Node3D>();
+        room.Name = "Room";
+        AddChild(room);
+        RoomMaterials.Apply(room);
+        var walls = _plan.WallMaterials.ToDictionary(wall => wall.Key, wall => CreateWall(wall.Key, wall.Value));
+        var shell = (MeshInstance3D)room.FindChild("Shell", true, false);
+        for (int surface = 0; surface < shell.Mesh.GetSurfaceCount(); surface++)
+        {
+            if (walls.TryGetValue(shell.Mesh.SurfaceGetMaterial(surface)?.ResourceName ?? "", out ShaderMaterial? wall))
+            {
+                shell.SetSurfaceOverrideMaterial(surface, wall);
+            }
+        }
+
+        return room;
+    }
+
+    /// <summary>The wall of the first garage with the size, stains and colours of this room.</summary>
+    private static ShaderMaterial CreateWall(string name, Dictionary<string, JsonElement> values)
+    {
+        var material = (ShaderMaterial)RoomMaterials.Get(name)!.Duplicate();
+        foreach ((string key, JsonElement value) in values)
+        {
+            if (key == "mask")
+            {
+                material.SetShaderParameter(key, LoadTexture(value.GetString()!));
+            }
+            else if (key == "texture")
+            {
+                material.SetShaderParameter("base_color", LoadTexture(value.GetString() + "_a"));
+                material.SetShaderParameter("base_normal", LoadTexture(value.GetString() + "_n"));
+                material.SetShaderParameter("base_rough", LoadTexture(value.GetString() + "_r"));
+            }
+            else
+            {
+                material.SetShaderParameter(key, RoomPlan.ReadValue(value));
+            }
+        }
+
+        return material;
+    }
+
+    private static Texture2D LoadTexture(string name) => GD.Load<Texture2D>($"res://textures/room/{name}.png");
+
     private void BuildLight()
     {
-        _lamp = new AreaLight3D
+        foreach (LampPlan plan in _plan.Lamps)
         {
-            Position = new Vector3(0, 2.435f, 0.3f),
-            RotationDegrees = new Vector3(-90, 0, 0),
-            AreaSize = new Vector2(1.2f, 0.13f),
-            AreaNormalizeEnergy = true,
-            AreaRange = 9,
-            AreaAttenuation = 2,
-            LightEnergy = LampEnergy,
-            LightColor = new Color(1.0f, 0.875f, 0.71f),
-            LightSize = 0.35f,
-            LightSpecular = 0.8f,
-            ShadowEnabled = true,
-            ShadowBias = 0.03f,
-            ShadowNormalBias = 1.2f,
-        };
-        AddChild(_lamp);
+            var lamp = new AreaLight3D
+            {
+                Position = plan.Position,
+                RotationDegrees = plan.RotationDegrees,
+                AreaSize = plan.Size,
+                AreaNormalizeEnergy = true,
+                AreaRange = plan.Range,
+                AreaAttenuation = plan.Attenuation,
+                LightEnergy = plan.Energy,
+                LightColor = plan.Color,
+                LightSize = plan.LightSize,
+                LightSpecular = plan.Specular,
+                LightCullMask = IsNearRack(plan) ? DrawLayers.Room | DrawLayers.Racks : DrawLayers.Room,
+                ShadowEnabled = true,
+                ShadowBias = 0.03f,
+                ShadowNormalBias = 1.2f,
+            };
+            _lamps.Add(lamp);
+            AddChild(lamp);
+        }
 
+        DeskLampPlan desk = _plan.DeskLamp;
         _deskLamp = new SpotLight3D
         {
-            Transform = new Transform3D(Basis.LookingAt(new Vector3(0.445f, -0.84f, 0.31f)), new Vector3(-0.60f, 1.195f, -3.20f)),
-            SpotAngle = 62,
-            SpotAngleAttenuation = 0.7f,
-            SpotAttenuation = 2,
-            SpotRange = 3,
-            LightEnergy = DeskLampEnergy,
-            LightColor = new Color(1.0f, 0.72f, 0.42f),
-            LightSize = 0.02f,
+            Transform = new Transform3D(Basis.LookingAt(desk.Direction), desk.Position),
+            SpotAngle = desk.Angle,
+            SpotAngleAttenuation = desk.AngleAttenuation,
+            SpotAttenuation = desk.Attenuation,
+            SpotRange = desk.Range,
+            LightEnergy = desk.Energy,
+            LightColor = desk.Color,
+            LightSize = desk.LightSize,
             ShadowEnabled = true,
             ShadowBias = 0.02f,
         };
         AddChild(_deskLamp);
 
+        // A bit in front of its model, otherwise the fuse box would only get light from the side.
+        EmergencyLampPlan emergency = _plan.EmergencyLamp;
         _emergencyLamp = new OmniLight3D
         {
-            // A bit in front of the lamp, otherwise the fuse box would only get light from the side.
-            Position = new Vector3(2.62f, 2.10f, Depth / 2 - 0.45f),
-            LightColor = new Color("ff8646"),
-            LightEnergy = 0.16f,
-            OmniRange = 5,
+            Position = emergency.Position,
+            LightColor = emergency.Color,
+            LightEnergy = emergency.Energy,
+            OmniRange = emergency.Range,
             OmniAttenuation = 2,
         };
         AddChild(_emergencyLamp);
 
+        ReflectionPlan reflections = _plan.ReflectionProbe;
         _reflections = new ReflectionProbe
         {
-            Position = new Vector3(0, Height / 2, 0),
-            Size = new Vector3(Width + 0.02f, Height + 0.02f, Depth + 0.02f),
-            OriginOffset = new Vector3(0, 0.15f, 0),
+            Position = reflections.Position,
+            Size = reflections.Size,
+            OriginOffset = reflections.OriginOffset,
             BoxProjection = true,
             Interior = true,
             EnableShadows = true,
             AmbientMode = ReflectionProbe.AmbientModeEnum.Disabled,
             UpdateMode = ReflectionProbe.UpdateModeEnum.Always,
-            MaxDistance = 12,
+            MaxDistance = reflections.MaxDistance,
         };
         AddChild(_reflections);
 
@@ -280,6 +313,8 @@ public partial class GarageRoom : Node3D
         AddChild(new WorldEnvironment { Environment = _environment });
     }
 
+    private bool IsNearRack(LampPlan lamp) => _plan.Racks.Any(rack => _plan.GetPlace(rack).Origin.DistanceTo(lamp.Position) < RackLampDistance);
+
     /// <summary>Light pictures from Blender as lightmaps of the engine.</summary>
     private void BuildBounceLight(Node3D room)
     {
@@ -287,17 +322,18 @@ public partial class GarageRoom : Node3D
         _lightOn = LoadBounceLight(room, "light_on");
         _lightOff = LoadBounceLight(room, "light_off");
         RenderingServer.LightmapsSetBicubicFilter(true);
-        RenderingServer.PositionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftMedium);
+        RenderingServer.PositionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftLow);
         AddChild(_bounceLight);
     }
 
-    private static LightmapGIData LoadBounceLight(Node3D room, string pictures)
+    private LightmapGIData LoadBounceLight(Node3D room, string pictures)
     {
         var images = new Godot.Collections.Array<Image>();
         var data = new LightmapGIData();
         for (int index = 0; index < LightedMeshes.Length; index++)
         {
-            images.Add(GD.Load<Texture2D>($"res://textures/room/{pictures}_{index}.exr").GetImage());
+            using Texture2D picture = GD.Load<Texture2D>($"res://textures/room/garage_{_plan.Number}/{pictures}_{index}.exr");
+            images.Add(picture.GetImage());
             Node mesh = room.FindChild(LightedMeshes[index], true, false);
             data.AddUser($"../{room.Name}/{room.GetPathTo(mesh)}", new Rect2(0, 0, 1, 1), index, -1);
         }
@@ -305,6 +341,7 @@ public partial class GarageRoom : Node3D
         var layers = new Texture2DArray();
         layers.CreateFromImages(images);
         data.LightmapTextures = [layers];
+        RenderingServer.LightmapSetProbeBounds(data.GetRid(), new Aabb(new Vector3(-_plan.Size.X / 2, 0, -_plan.Size.Z / 2), _plan.Size));
         return data;
     }
 
@@ -318,37 +355,16 @@ public partial class GarageRoom : Node3D
     /// <summary>Simple boxes for walking, the models themselves are too fine for that.</summary>
     private void BuildCollision()
     {
-        const float wall = 0.2f;
         var body = new StaticBody3D { Name = "Collision" };
         AddChild(body);
-        AddBox(new(0, -wall / 2, 0), new(Width + 2 * wall, wall, Depth + 2 * wall));
-        AddBox(new(0, Height + wall / 2, 0), new(Width + 2 * wall, wall, Depth + 2 * wall));
-        AddBox(new(-(Width + wall) / 2, Height / 2, 0), new(wall, Height, Depth));
-        AddBox(new((Width + wall) / 2, Height / 2, 0), new(wall, Height, Depth));
-        AddBox(new(0, Height / 2, -(Depth + wall) / 2), new(Width, Height, wall));
-        AddBox(new(0, Height / 2, (Depth + wall) / 2 - 0.04f), new(Width, Height, wall));
-
-        // Full height below the tables, so the player does not crawl under them.
-        AddBox(new(0, DeskHeight / 2, -3.12f), new(2.0f, DeskHeight, 0.75f));
-        AddBox(new(-2.65f, WorkbenchHeight / 2, -0.80f), new(0.70f, WorkbenchHeight, 2.37f));
-        AddBox(new(2.63f, RackHeight / 2, -0.98f), new(0.70f, RackHeight, 2.70f));
-        AddBox(new(2.63f, 1.90f, -0.98f), new(0.66f, 0.50f, 2.70f));
-        AddBox(new(-2.77f, 1, 1.70f), new(0.46f, 2, 1.54f));
-        AddBox(new(-2.70f, 0.3f, 3.05f), new(0.50f, 0.6f, 0.60f));
-        AddBox(new(2.62f, 0.4f, 0.98f), new(0.64f, 0.8f, 0.64f));
-        AddBox(new(2.70f, 0.35f, 2.05f), new(0.56f, 0.7f, 1.40f));
-        AddBox(new(2.87f, 1.55f, 2.25f), new(0.26f, 0.9f, 1.75f));
-
-        // Only the two coolings on the floor are in the way.
-        _coolingCollisions[1] = AddBox(new(-1.62f, 0.65f, -2.86f), new(0.34f, 1.3f, 0.34f));
-        _coolingCollisions[4] = AddBox(new(1.62f, 0.63f, -3.24f), new(0.64f, 1.26f, 0.50f));
-        return;
-
-        CollisionShape3D AddBox(Vector3 center, Vector3 size)
+        foreach (BoxPlan box in _plan.Collision)
         {
-            var shape = new CollisionShape3D { Position = center, Shape = new BoxShape3D { Size = size } };
+            var shape = new CollisionShape3D { Position = box.Center, Shape = new BoxShape3D { Size = box.Size } };
             body.AddChild(shape);
-            return shape;
+            if (box.Cooling is { } cooling)
+            {
+                _coolingCollisions.Add((cooling, shape));
+            }
         }
     }
 }

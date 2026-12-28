@@ -129,11 +129,10 @@ public sealed class TrainingRun
 
     public double TestSecondsTotal { get; set; }
 
-    /// <summary>RSI: a finished model rates instead of the player and needs a PC for itself.</summary>
-    public int? HelperModelId { get; set; }
+    /// <summary>The machine that trains the model.</summary>
+    public int PcIndex { get; set; }
 
-    public int? HelperPc { get; set; }
-
+    /// <summary>Seconds that RSI has read the current answers.</summary>
     public double HelperReading { get; set; }
 
     public bool IsTesting => TestSecondsLeft > 0;

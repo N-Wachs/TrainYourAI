@@ -2,6 +2,7 @@ using System.Text.Json;
 using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
+using TrainYourAI.Simulation.Training;
 
 namespace TrainYourAI.Simulation;
 
@@ -23,6 +24,7 @@ public sealed partial class Game
         _random = seed == null ? new Random() : new Random(seed.Value);
         _tasks = new Training.TaskMaker(data, Speech, _random);
         State = state ?? CreateStart();
+        TidyJobs();
     }
 
     public GameData Data { get; }
@@ -53,7 +55,9 @@ public sealed partial class Game
         State.PlaySeconds += seconds;
         StepOrders(seconds);
         StepPower();
+        TidyJobs();
         StepTokenizer(seconds);
+        StepTokenSearches(seconds);
         StepTraining(seconds);
         StepMarket(seconds);
     }
@@ -89,6 +93,16 @@ public sealed partial class Game
 
         if (State.Run != null)
         {
+            if (TrainingMachine is { } trains && GetJobProblem(trains) is { } problem)
+            {
+                return $"Next: continue the training. {problem}";
+            }
+
+            if (FindRsiOffer() is var (helper, pc))
+            {
+                return $"Next: let {helper.Name} rate on {GetMachineName(pc)} (RSI)";
+            }
+
             return State.Run.RatingCount < 8 ? "Next: rate the answers of your model" : "Next: test the model and finish it when it hardly improves";
         }
 
@@ -107,7 +121,7 @@ public sealed partial class Game
             return "Next: train your first model";
         }
 
-        double fullSpeed = GetVram(RunningPcs);
+        double fullSpeed = BestVram;
         if (Math.Min(fullSpeed, GetBestDataLimit()) > State.BestParameters * 1.2)
         {
             return $"Next: train a bigger model, up to {Texts.NumberTexts.Parameters(Math.Min(fullSpeed, GetBestDataLimit()))} at full speed";
@@ -116,10 +130,45 @@ public sealed partial class Game
         return FindNextPurchase();
     }
 
+    /// <summary>A free machine and a finished model that could rate well enough, null if there is no such pair.</summary>
+    private (AiModel Model, Pc Pc)? FindRsiOffer()
+    {
+        const double goodAccuracy = 0.6;
+        if (RsiMachine != null)
+        {
+            return null;
+        }
+
+        foreach (AiModel model in State.Models.Where(model => GetHelperAccuracy(model) >= goodAccuracy).OrderByDescending(GetHelperAccuracy))
+        {
+            if (RunningPcs.FirstOrDefault(pc => IsFree(pc) && GetRsiProblem(model, pc) == null) is { } free)
+            {
+                return (model, free);
+            }
+        }
+
+        return null;
+    }
+
     private string FindNextPurchase()
     {
+        if (State.Orders.Count == 0 && State.Pcs.Find(pc => !pc.IsComplete) is { } unfinished)
+        {
+            return $"Next: buy the missing parts for {GetMachineName(unfinished)}, first: {Data.GetKind(unfinished.MissingKinds.First(), unfinished.Form).Name}";
+        }
+
+        if (GetGarageProblem() == null)
+        {
+            return $"Next: move into the {NextGarage!.Name.ToLowerInvariant()}";
+        }
+
+        if (CanBuyPlace)
+        {
+            return $"Next: buy a place for PC {CountMachines(PartForms.Pc) + 1}";
+        }
+
         (string Name, double Price) best = ("", double.PositiveInfinity);
-        if (GetBestDataLimit() <= GetVram(RunningPcs) * 1.01)
+        if (GetBestDataLimit() <= BestVram * 1.01)
         {
             Dataset? dataset = GetOfferedDatasets().Where(d => d.Kind == "general" && d.Supports > GetBestDataLimit()).OrderBy(d => d.Price).FirstOrDefault();
             if (dataset != null)
@@ -129,9 +178,11 @@ public sealed partial class Game
         }
         else
         {
-            int tier = State.Pcs.SelectMany(pc => pc.Gpus).OfType<PartId>().Select(gpu => gpu.Tier).DefaultIfEmpty(-1).Max() + 1;
-            tier = Math.Min(tier, GetHighestTier(PartKinds.Gpu));
-            PartInfo gpu = Parts.Get(new PartId(PartKinds.Gpu, tier, 0));
+            // Only a better GPU in the strongest machine allows a bigger model.
+            Pc strongest = State.Pcs.MaxBy(pc => GetVram([pc]))!;
+            int tier = strongest.GetParts(PartKinds.Gpu).Select(gpu => gpu.Tier).DefaultIfEmpty(-1).Max() + 1;
+            tier = Math.Min(tier, GetHighestTier(PartKinds.Gpu, strongest.Form));
+            PartInfo gpu = Parts.Get(new PartId(PartKinds.Gpu, tier, 0, strongest.Form));
             best = (gpu.Name, gpu.Price);
         }
 

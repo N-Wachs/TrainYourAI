@@ -3,7 +3,7 @@ using TrainYourAI.Simulation.Hardware;
 
 namespace TrainYourAI.Game.Garage;
 
-/// <summary>What lies over the open PC: the list of its parts, the spare parts as cards and the keys.</summary>
+/// <summary>What lies over the open machine: the list of its parts, the spare parts as cards and the keys.</summary>
 public partial class InstallPanel : Control
 {
     private static readonly Vector2 CardSize = new(178, 172);
@@ -49,16 +49,22 @@ public partial class InstallPanel : Control
         return card?.GetGlobalRect().GetCenter();
     }
 
-    public void ShowPc(PcView view, Simulation.Game game)
+    public void ShowMachine(MachineView view, Simulation.Game game)
     {
         Pc pc = view.Pc;
         _title.Text = view.Title;
         double provides = pc.Parts.TryGetValue(PartKinds.Psu, out PartId? psu) ? game.Parts.Get(psu).Provides : 0;
         double watts = game.GetPcWatts(pc);
-        _subtitle.Text = provides > 0 ? $"Needs {watts:0} of {provides:0} W" : "No power supply yet";
+        _subtitle.Text = provides > 0 ? FormattableString.Invariant($"Needs {watts:N0} of {provides:N0} W") : $"No {game.Data.GetKind(PartKinds.Psu, pc.Form).Name.ToLowerInvariant()} yet";
         _subtitle.AddThemeColorOverride("font_color", provides > 0 && watts > provides ? HudParts.Bad : UiStyle.SoftText);
 
         HudParts.Clear(_list);
+        if (pc.IsServer)
+        {
+            ShowModules(pc, game);
+            return;
+        }
+
         foreach (string kind in PartKinds.All)
         {
             string kindName = game.Data.GetKind(kind).Name;
@@ -77,13 +83,15 @@ public partial class InstallPanel : Control
         }
     }
 
-    public void ShowCards(PcView view, Simulation.Game game, PartId? chosen)
+    public void ShowCards(MachineView view, Simulation.Game game, PartId? chosen)
     {
         HudParts.Clear(_row);
         _cards.Clear();
-        var groups = game.State.Inventory.GroupBy(part => part)
+        IReadOnlyList<string> kinds = view.Pc.IsServer ? PartKinds.OfServers : PartKinds.All;
+        // Parts for the other form of machine would only be in the way.
+        var groups = game.State.Inventory.Where(part => part.Form == view.Pc.Form).GroupBy(part => part)
             .OrderBy(group => game.GetInstallProblem(view.Pc, group.Key) != null)
-            .ThenBy(group => PartKinds.All.ToList().IndexOf(group.Key.Kind))
+            .ThenBy(group => kinds.ToList().IndexOf(group.Key.Kind))
             .ThenByDescending(group => group.Key.Tier);
         foreach (IGrouping<PartId, PartId> group in groups)
         {
@@ -92,6 +100,7 @@ public partial class InstallPanel : Control
             _cards.Add((group.Key, card));
         }
 
+        _emptyText.Text = $"No spare {(view.Pc.IsServer ? "modules" : "parts")}. New ones come with the next delivery.";
         _emptyText.Visible = _cards.Count == 0;
     }
 
@@ -146,6 +155,24 @@ public partial class InstallPanel : Control
         column.AddChild(_list);
     }
 
+    /// <summary>The bays in the order in which they are in the rack, below them power and network.</summary>
+    private void ShowModules(Pc pc, Simulation.Game game)
+    {
+        bool hasGpu = pc.GetParts(PartKinds.Gpu).Any();
+        for (int bay = 0; bay < pc.Bays.Count; bay++)
+        {
+            PartId? module = pc.Bays[bay];
+            bool isNeeded = !hasGpu && bay == pc.Bays.IndexOf(null);
+            string kind = module == null && !isNeeded ? "any module" : game.Data.GetKind(module?.Kind ?? PartKinds.Gpu, pc.Form).Name;
+            AddListRow($"Bay {bay + 1}, {kind}", module == null ? null : game.Parts.Get(module).Name, isNeeded);
+        }
+
+        foreach (string kind in new[] { PartKinds.Psu, PartKinds.Network })
+        {
+            AddListRow(game.Data.GetKind(kind, pc.Form).Name, pc.Parts.TryGetValue(kind, out PartId? part) ? game.Parts.Get(part).Name : null, true);
+        }
+    }
+
     private void AddListRow(string kind, string? name, bool isNeeded)
     {
         VBoxContainer entry = HudParts.WithSeparation(new VBoxContainer(), -4);
@@ -185,7 +212,7 @@ public partial class InstallPanel : Control
         center.AddChild(content);
         _row = HudParts.WithSeparation(new HBoxContainer(), 12);
         content.AddChild(_row);
-        _emptyText = HudParts.CreateText("No spare parts. New ones come with the next delivery.", 17, 400, UiStyle.SoftText);
+        _emptyText = HudParts.CreateText("", 17, 400, UiStyle.SoftText);
         PanelContainer emptyBox = HudParts.CreateGlass(14, 18, 9);
         emptyBox.AddChild(_emptyText);
         _emptyText.VisibilityChanged += () => emptyBox.Visible = _emptyText.Visible;

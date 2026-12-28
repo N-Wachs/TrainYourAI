@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using TrainYourAI.Simulation.Data;
 
 namespace TrainYourAI.Simulation.Language;
@@ -15,41 +17,27 @@ public sealed class Tokenizer
     public List<string> DatasetIds { get; set; } = [];
 }
 
+/// <summary>A possible new token.</summary>
+/// <param name="Saved">So many tokens fewer the texts would need with it, as a share of all tokens now.</param>
+public readonly record struct TokenCandidate(string Token, double Saved);
+
 /// <summary>Splits texts with the tokens of a tokenizer and measures how good they are.</summary>
-public sealed class TokenizerRules(GameData data)
+public sealed partial class TokenizerRules(GameData data)
 {
-    private readonly Dictionary<(string Tokens, string Group), double> _measured = [];
+    private readonly ConditionalWeakTable<TokenIndex, ConcurrentDictionary<string, double>> _measured = [];
+    private readonly ConcurrentDictionary<string, TextWords> _textWords = [];
 
     /// <summary>Capital letters make no difference. The longest known token wins, so a token can be deleted without breaking longer ones.</summary>
-    public static List<string> Split(string word, IReadOnlyCollection<string> tokens)
-    {
-        var parts = new List<string>();
-        for (int position = 0; position < word.Length;)
-        {
-            string best = word.Substring(position, 1);
-            foreach (string token in tokens)
-            {
-                if (token.Length > best.Length && string.Compare(word, position, token, 0, token.Length, StringComparison.OrdinalIgnoreCase) == 0
-                    && position + token.Length <= word.Length)
-                {
-                    best = word.Substring(position, token.Length);
-                }
-            }
-
-            parts.Add(best);
-            position += best.Length;
-        }
-
-        return parts;
-    }
+    public static List<string> Split(string word, IReadOnlyCollection<string> tokens) => Split(word, TokenIndex.Get(tokens));
 
     /// <summary>A whole answer as the tokens in which a model writes it. The space belongs to the token after it.</summary>
     public static List<string> SplitText(string text, IReadOnlyCollection<string> tokens)
     {
+        TokenIndex index = TokenIndex.Get(tokens);
         var parts = new List<string>();
         foreach (string word in text.Split(' '))
         {
-            List<string> split = Split(word, tokens);
+            List<string> split = Split(word, index);
             if (parts.Count > 0 && split.Count > 0)
             {
                 split[0] = " " + split[0];
@@ -66,31 +54,18 @@ public sealed class TokenizerRules(GameData data)
     /// </summary>
     public double MeasureGroup(IReadOnlyList<string> tokens, string group)
     {
-        if (tokens.Count == 0 || !data.DatasetTexts.TryGetValue(group, out List<string>? texts))
+        if (tokens.Count == 0 || !data.DatasetTexts.ContainsKey(group))
         {
             return 1;
         }
 
-        var key = (string.Join('\n', tokens), group);
-        if (_measured.TryGetValue(key, out double known))
+        TokenIndex index = TokenIndex.Get(tokens);
+        return _measured.GetOrCreateValue(index).GetOrAdd(group, _ =>
         {
-            return known;
-        }
-
-        int letters = 0;
-        int parts = 0;
-        foreach (string word in texts.SelectMany(text => text.Split(' ')))
-        {
-            letters += word.Length;
-            parts += Split(word, tokens).Count;
-        }
-
-        if (_measured.Count > 500)
-        {
-            _measured.Clear();
-        }
-
-        return _measured[key] = (double)letters / parts;
+            TextWords texts = GetTextWords(group);
+            int parts = texts.Words.Sum(entry => entry.Times * index.CountParts(entry.Word));
+            return parts == 0 ? 1 : (double)texts.Letters / parts;
+        });
     }
 
     /// <summary>The same for a mix of datasets. A tokenizer made for code helps little with cooking recipes.</summary>
@@ -100,15 +75,52 @@ public sealed class TokenizerRules(GameData data)
         return total <= 0 ? 1 : mix.Sum(entry => entry.Value / total * MeasureGroup(tokens, data.GetDataset(entry.Key).TextGroup));
     }
 
-    /// <summary>10 tokens at the start, about 10 more for every tenfold of memory.</summary>
-    public static int GetTokenLimit(double memory) => 10 + (int)Math.Floor(10 * Math.Log10(Math.Max(1, memory / 20_000)) + 1e-9);
+    /// <summary>10 tokens at the start, about twice as many for every tenfold of memory. The numbers are in the data.</summary>
+    public int GetTokenLimit(double memory)
+    {
+        TokenBalance balance = data.Balance.Tokens;
+        double limit = balance.StartLimit * Math.Pow(Math.Max(0, memory) / balance.StartMemory, balance.Exponent);
+        return (int)Math.Floor(Math.Clamp(limit, balance.StartLimit, balance.MaxLimit) + 1e-9);
+    }
+
+    private static List<string> Split(string word, TokenIndex index)
+    {
+        var parts = new List<string>();
+        for (int position = 0; position < word.Length;)
+        {
+            int length = index.FindLength(word.AsSpan(position));
+            parts.Add(word.Substring(position, length));
+            position += length;
+        }
+
+        return parts;
+    }
+
+    /// <summary>Every group only once, also if several datasets use it.</summary>
+    private TextWords[] GetTextWords(IEnumerable<string> datasetIds) =>
+        [.. datasetIds.Select(id => data.GetDataset(id).TextGroup).Distinct().Select(GetTextWords)];
+
+    private TextWords GetTextWords(string group) => _textWords.GetOrAdd(group, _ =>
+    {
+        (string Word, int Times)[] words =
+        [
+            .. data.DatasetTexts.GetValueOrDefault(group, [])
+                .SelectMany(text => text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                .GroupBy(word => word, StringComparer.OrdinalIgnoreCase)
+                .Select(same => (same.Key, same.Count())),
+        ];
+        return new TextWords(words, words.Sum(entry => entry.Word.Length * entry.Times));
+    });
+
+    /// <summary>The different words in the texts of a group and how often they occur.</summary>
+    private sealed record TextWords((string Word, int Times)[] Words, int Letters);
 }
 
 public readonly record struct TokenPlace(int Word, int Index);
 
 /// <summary>
 /// The page on which the player searches for tokens: choose two neighbours, then find all other places where they occur.
-/// When most of them are found, the pair becomes a token of the tokenizer.
+/// When most of them are found, the pair becomes a token of the tokenizer. Big tokenizers can also search for whole words.
 /// </summary>
 public sealed class TokenPage
 {
@@ -121,6 +133,9 @@ public sealed class TokenPage
     private readonly Random _random;
     private double _sinceHit = 99;
     private double _search;
+
+    /// <summary>A new token was found meanwhile, but the text is only split again when nothing can get lost.</summary>
+    private bool _isOutdated;
 
     public TokenPage(GameData data, Tokenizer tokenizer, Random random)
     {
@@ -143,6 +158,12 @@ public sealed class TokenPage
     public TokenPlace? Selected { get; private set; }
 
     public (string First, string Second)? Pair { get; private set; }
+
+    /// <summary>The whole word the player searches for instead of a pair.</summary>
+    public string? MarkedWord { get; private set; }
+
+    /// <summary>What becomes a token when enough places are found, null while nothing is searched for.</summary>
+    public string? Target => Pair is { } pair ? pair.First + pair.Second : MarkedWord;
 
     public int Hits { get; private set; }
 
@@ -191,6 +212,7 @@ public sealed class TokenPage
             }
         }
 
+        _isOutdated = false;
         Version++;
     }
 
@@ -198,12 +220,17 @@ public sealed class TokenPage
     public void Refresh()
     {
         Cancel();
-        for (int index = 0; index < Words.Count; index++)
-        {
-            Words[index] = TokenizerRules.Split(string.Concat(Words[index]), Tokenizer.Tokens);
-        }
+        SplitAgain();
+    }
 
-        Version++;
+    /// <summary>
+    /// The tokens were changed by a model. The text shows it at once, but a search of the player always goes on undisturbed,
+    /// then the text only changes after it.
+    /// </summary>
+    public void ShowFoundToken()
+    {
+        _isOutdated = true;
+        UpdateText();
     }
 
     /// <param name="hasRoom">False if the tokenizer is full, then no new pair can be started.</param>
@@ -212,9 +239,9 @@ public sealed class TokenPage
         Version++;
         Wrong = null;
         List<string> word = Words[place.Word];
-        if (Pair != null)
+        if (Target != null)
         {
-            int index = IsPlace(place) ? place.Index : IsPlace(place with { Index = place.Index - 1 }) ? place.Index - 1 : -1;
+            int index = FindStart(place);
             if (index < 0)
             {
                 Combo = 0;
@@ -228,7 +255,7 @@ public sealed class TokenPage
             Newest.Clear();
             Clicked?.Invoke(true);
             Join(place with { Index = index });
-            if (Pair != null && Combo % ComboGift == 0)
+            if (Target != null && Combo % ComboGift == 0)
             {
                 FindOne();
             }
@@ -247,11 +274,29 @@ public sealed class TokenPage
         }
     }
 
-    /// <summary>Gives the pair up. Without all places it does not become a token.</summary>
+    /// <summary>Marks a whole word in one go, then its other places are searched like those of a pair.</summary>
+    /// <returns>False if the word is already one token, or if the player is still searching for something else.</returns>
+    public bool ChooseWord(int wordIndex)
+    {
+        UpdateText();
+        if (Target != null || Words[wordIndex].Count < 2)
+        {
+            return false;
+        }
+
+        Version++;
+        Wrong = null;
+        MarkedWord = string.Concat(Words[wordIndex]);
+        StartSearch(new TokenPlace(wordIndex, 0));
+        return true;
+    }
+
+    /// <summary>Gives the pair or the word up. Without all places it does not become a token.</summary>
     public void Cancel()
     {
-        bool hadPair = Pair != null;
+        bool hadPair = Target != null;
         Pair = null;
+        MarkedWord = null;
         Selected = null;
         Hits = 0;
         Combo = 0;
@@ -273,13 +318,14 @@ public sealed class TokenPage
             Version++;
         }
 
-        if (Pair == null)
+        if (Target == null)
         {
             _search = 0;
+            UpdateText();
             return;
         }
 
-        for (_search += seconds * searchSpeed; _search >= 1 && Pair != null; _search--)
+        for (_search += seconds * searchSpeed; _search >= 1 && Target != null; _search--)
         {
             Newest.Clear();
             FindOne();
@@ -290,14 +336,15 @@ public sealed class TokenPage
     public List<TokenPlace> FindPlaces()
     {
         var places = new List<TokenPlace>();
-        for (int word = 0; Pair != null && word < Words.Count; word++)
+        for (int word = 0; Target != null && word < Words.Count; word++)
         {
             for (int index = 0; index + 1 < Words[word].Count; index++)
             {
-                if (IsPlace(new TokenPlace(word, index)))
+                var place = new TokenPlace(word, index);
+                if (CountMatching(place) is > 0 and int count)
                 {
-                    places.Add(new TokenPlace(word, index));
-                    index++;
+                    places.Add(place);
+                    index += count - 1;
                 }
             }
         }
@@ -305,17 +352,62 @@ public sealed class TokenPage
         return places;
     }
 
-    private bool IsPlace(TokenPlace place)
+    /// <summary>
+    /// How many tokens from this place on belong together: 2 for the searched pair, all tokens of the marked word, 0 if it is something else.
+    /// </summary>
+    public int CountMatching(TokenPlace place)
     {
         List<string> word = Words[place.Word];
-        return Pair is { } pair && place.Index >= 0 && place.Index + 1 < word.Count
-            && word[place.Index] == pair.First && word[place.Index + 1] == pair.Second;
+        if (Pair is { } pair)
+        {
+            return place.Index >= 0 && place.Index + 1 < word.Count && word[place.Index] == pair.First && word[place.Index + 1] == pair.Second ? 2 : 0;
+        }
+
+        // Capital letters make no difference for a word, as for all tokens. It can also be a part of a longer word.
+        int letters = 0;
+        for (int index = place.Index; MarkedWord != null && index >= 0 && index < word.Count; index++)
+        {
+            if (letters + word[index].Length > MarkedWord.Length
+                || string.Compare(MarkedWord, letters, word[index], 0, word[index].Length, StringComparison.OrdinalIgnoreCase) != 0)
+            {
+                return 0;
+            }
+
+            letters += word[index].Length;
+            if (letters == MarkedWord.Length)
+            {
+                // A single token is a place that was found already.
+                int count = index - place.Index + 1;
+                return count > 1 ? count : 0;
+            }
+        }
+
+        return 0;
+    }
+
+    /// <summary>The first token of the searched place that was clicked, -1 if it is not one.</summary>
+    private int FindStart(TokenPlace place)
+    {
+        for (int index = place.Index; index >= 0; index--)
+        {
+            if (CountMatching(place with { Index = index }) > place.Index - index)
+            {
+                return index;
+            }
+        }
+
+        return -1;
     }
 
     private void Choose(TokenPlace place)
     {
         List<string> word = Words[place.Word];
         Pair = (word[place.Index], word[place.Index + 1]);
+        StartSearch(place);
+    }
+
+    private void StartSearch(TokenPlace place)
+    {
         Selected = null;
         Hits = 0;
         Combo = 0;
@@ -339,23 +431,29 @@ public sealed class TokenPage
             Merge(rest[0]);
         }
 
-        string token = Pair!.Value.First + Pair.Value.Second;
+        string token = Target!;
         LastCompleted = (token, Hits);
+
+        // A pair only joins its own places, but a whole word can also be split differently inside of longer words.
+        _isOutdated |= MarkedWord != null;
         Pair = null;
+        MarkedWord = null;
         Combo = 0;
         if (!Tokenizer.Tokens.Contains(token))
         {
             Tokenizer.Tokens.Add(token);
         }
 
+        UpdateText();
         Completed?.Invoke(token);
     }
 
     private void Merge(TokenPlace place)
     {
         List<string> word = Words[place.Word];
-        word[place.Index] += word[place.Index + 1];
-        word.RemoveAt(place.Index + 1);
+        int count = CountMatching(place);
+        word[place.Index] = string.Concat(word.Skip(place.Index).Take(count));
+        word.RemoveRange(place.Index + 1, count - 1);
         Newest.Add(place);
         Hits++;
     }
@@ -366,6 +464,45 @@ public sealed class TokenPage
         if (places.Count > 0)
         {
             Join(places[_random.Next(places.Count)]);
+        }
+    }
+
+    private void UpdateText()
+    {
+        if (_isOutdated && Target == null)
+        {
+            SplitAgain();
+        }
+    }
+
+    /// <summary>If a token is selected and would change, its word stays as it is until the player has chosen something else.</summary>
+    private void SplitAgain()
+    {
+        _isOutdated = false;
+        bool hasChanged = false;
+        for (int index = 0; index < Words.Count; index++)
+        {
+            List<string> split = TokenizerRules.Split(string.Concat(Words[index]), Tokenizer.Tokens);
+            if (split.SequenceEqual(Words[index]))
+            {
+                continue;
+            }
+
+            if (Selected?.Word == index)
+            {
+                _isOutdated = true;
+                continue;
+            }
+
+            Words[index] = split;
+            hasChanged = true;
+        }
+
+        if (hasChanged)
+        {
+            Newest.Clear();
+            Wrong = null;
+            Version++;
         }
     }
 }

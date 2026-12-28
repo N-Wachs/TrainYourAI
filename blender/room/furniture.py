@@ -97,7 +97,34 @@ def conduit(m, points, radius=0.010, mat="PvcGrey"):
     m.tube(rounded(points, 0.05), radius, mat, 10)
 
 
-def pipes():
+def waste_pipe(m, px, pz):
+    m.lathe([(0.055, 0), (0.055, H)], (px, 0, pz), "PvcGrey", "y", 28)
+    for y in (0.75, 2.05):
+        m.lathe([(0.055, -0.06), (0.063, -0.058), (0.063, 0.03), (0.066, 0.034), (0.066, 0.052), (0.063, 0.056), (0.055, 0.058)], (px, y, pz), "PvcGrey", "y", 28)
+    for y in (0.4, 1.5, 2.4):
+        clamp(m, (px, y, pz), 0.056, (0, 0, -1), 0.075, "y")
+
+
+def light_switch(m, center):
+    """At the door wall, faces -z."""
+    with m.at(center, (0, 180, 0)):
+        m.box((0.08, 0.08, 0.035), (0, 0, 0.0175), "PlasticWhite", 0.005, segments=3)
+        m.box((0.052, 0.052, 0.012), (0, 0, 0.037), "PlasticWhite", 0.003, (5, 0, 0))
+
+
+def emergency_lamp(m, center):
+    """At the door wall, faces -z."""
+    with m.at(center, (0, 180, 0)):
+        m.lathe([(0.075, 0), (0.078, 0.008), (0.078, 0.035), (0.068, 0.045), (0.066, 0.045)], (0, 0, 0), "PaintGrey", "z", 28)
+        m.lathe([(0.062, 0.03), (0.062, 0.06), (0.052, 0.085), (0.030, 0.10), (0, 0.105)], (0, 0, 0), "GlowEmergency", "z", 28)
+        for angle in (0, 60, 120):
+            c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+            m.tube(curve([(c * r, s * r, z) for r, z in ((0.072, 0.04), (0.070, 0.075), (0.048, 0.105), (0, 0.114), (-0.048, 0.105), (-0.070, 0.075), (-0.072, 0.04))], 4), 0.0025, "Steel", 6)
+        m.ring(0.0715, 0.0025, (0, 0, 0.07), "Steel", "z", 32, 6)
+
+
+def pipes(rack_sockets=(-2.05, -1.0, 0.05)):
+    """rack_sockets: places of the sockets above the steel rack at the right wall."""
     m = Model()
     # copper heating pipes along the left wall, partly insulated
     for index, height in enumerate((2.60, 2.52)):
@@ -123,12 +150,7 @@ def pipes():
         m.box((0.05, 0.006, 0.005), (x, 1.05, -D + 0.10), "PlasticRed", 0.001, (0, 0, angle))
 
     # waste water pipe in the corner back right
-    px, pz = W - 0.075, -D + 0.075
-    m.lathe([(0.055, 0), (0.055, H)], (px, 0, pz), "PvcGrey", "y", 28)
-    for y in (0.75, 2.05):
-        m.lathe([(0.055, -0.06), (0.063, -0.058), (0.063, 0.03), (0.066, 0.034), (0.066, 0.052), (0.063, 0.056), (0.055, 0.058)], (px, y, pz), "PvcGrey", "y", 28)
-    for y in (0.4, 1.5, 2.4):
-        clamp(m, (px, y, pz), 0.056, (0, 0, -1), 0.075, "y")
+    waste_pipe(m, W - 0.075, -D + 0.075)
 
     # cable duct along the right wall to the bench, conduits from the fuse box
     m.box((0.04, 0.06, 5.75), (W - 0.02, 2.42, 0.42), "PlasticWhite", 0.002, grain="z")
@@ -142,7 +164,7 @@ def pipes():
         m.box((0.02, 0.022, 0.018), (x, 2.68, D - 0.10), "PvcGrey", 0.002)
     for z in (2.6, 1.8, 0.7):
         m.box((0.018, 0.022, 0.02), (0.35, 2.68, z), "PvcGrey", 0.002)
-    for z in (-2.05, -1.0, 0.05):
+    for z in rack_sockets:
         conduit(m, [(W - 0.02, 2.40, z), (W - 0.02, 1.52, z)])
         socket(m, (W, 1.48, z), (0, -90, 0), 2)
     # junction box
@@ -167,19 +189,11 @@ def pipes():
     conduit(m, [(-W + 0.018, 1.02, -1.88), (-W + 0.018, 1.02, -2.4), (-W + 0.018, 2.31, -2.4), (-W + 0.018, 2.31, -D + 0.02), (-W + 0.36, 2.31, -D + 0.02)])
 
     # light switch next to the door
-    with m.at((1.80, 1.12, D), (0, 180, 0)):
-        m.box((0.08, 0.08, 0.035), (0, 0, 0.0175), "PlasticWhite", 0.005, segments=3)
-        m.box((0.052, 0.052, 0.012), (0, 0, 0.037), "PlasticWhite", 0.003, (5, 0, 0))
+    light_switch(m, (1.80, 1.12, D))
     conduit(m, [(1.80, 1.16, D - 0.018), (1.80, 2.58, D - 0.018), (1.80, 2.67, D - 0.08)])
 
     # emergency lamp above the fuse box
-    with m.at((2.72, 2.12, D), (0, 180, 0)):
-        m.lathe([(0.075, 0), (0.078, 0.008), (0.078, 0.035), (0.068, 0.045), (0.066, 0.045)], (0, 0, 0), "PaintGrey", "z", 28)
-        m.lathe([(0.062, 0.03), (0.062, 0.06), (0.052, 0.085), (0.030, 0.10), (0, 0.105)], (0, 0, 0), "GlowEmergency", "z", 28)
-        for angle in (0, 60, 120):
-            c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
-            m.tube(curve([(c * r, s * r, z) for r, z in ((0.072, 0.04), (0.070, 0.075), (0.048, 0.105), (0, 0.114), (-0.048, 0.105), (-0.070, 0.075), (-0.072, 0.04))], 4), 0.0025, "Steel", 6)
-        m.ring(0.0715, 0.0025, (0, 0, 0.07), "Steel", "z", 32, 6)
+    emergency_lamp(m, (2.72, 2.12, D))
     conduit(m, [(2.72, 2.19, D - 0.018), (2.72, 2.42, D - 0.018)])
     return m
 
