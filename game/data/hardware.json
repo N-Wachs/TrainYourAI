@@ -274,42 +274,42 @@
     },
     {
      "name": "R5",
-     "price": 800.0,
+     "price": 1200,
      "memory": 1977539.0625
     },
     {
      "name": "R6",
-     "price": 1920.0,
+     "price": 4600,
      "memory": 7415771.484375
     },
     {
      "name": "R7",
-     "price": 4600.0,
+     "price": 18000,
      "memory": 27809143.06640625
     },
     {
      "name": "R8",
-     "price": 11000.0,
+     "price": 56000,
      "memory": 104284286.49902344
     },
     {
      "name": "R9",
-     "price": 26400.0,
+     "price": 170000,
      "memory": 391066074.3713379
     },
     {
      "name": "R10",
-     "price": 63200.0,
+     "price": 500000,
      "memory": 1466497778.892517
     },
     {
      "name": "R11",
-     "price": 152000.0,
+     "price": 1600000,
      "memory": 5499366670.846939
     },
     {
      "name": "R12",
-     "price": 365000.0,
+     "price": 5200000,
      "memory": 20622625015.67602
     }
    ],
@@ -389,49 +389,49 @@
     },
     {
      "name": "5",
-     "price": 2000,
+     "price": 2900,
      "memory": 1977539.0625,
      "watts": 150
     },
     {
      "name": "6",
-     "price": 4800,
+     "price": 11500,
      "memory": 7415771.484375,
      "watts": 180
     },
     {
      "name": "7",
-     "price": 11500,
+     "price": 45000,
      "memory": 27809143.06640625,
      "watts": 220
     },
     {
      "name": "8",
-     "price": 27500,
+     "price": 140000,
      "memory": 104284286.49902344,
      "watts": 260
     },
     {
      "name": "9",
-     "price": 66000,
+     "price": 420000,
      "memory": 391066074.3713379,
      "watts": 300
     },
     {
      "name": "10",
-     "price": 158000,
+     "price": 1250000,
      "memory": 1466497778.892517,
      "watts": 350
     },
     {
      "name": "11",
-     "price": 380000,
+     "price": 4000000,
      "memory": 5499366670.846939,
      "watts": 400
     },
     {
      "name": "12",
-     "price": 913000,
+     "price": 13000000,
      "memory": 20622625015.67602,
      "watts": 450
     }
@@ -460,7 +460,7 @@
      "name": "Hoardr",
      "note": "15 % more storage",
      "color": "#d9a441",
-     "price": 1.1,
+     "price": 1.2,
      "watts": 1,
      "speed": 1,
      "prefix": "",
@@ -490,42 +490,42 @@
     },
     {
      "name": "S5",
-     "price": 500.0,
+     "price": 720,
      "memory": 11865234.375
     },
     {
      "name": "S6",
-     "price": 1200.0,
+     "price": 2900,
      "memory": 44494628.90625
     },
     {
      "name": "S7",
-     "price": 2880.0,
+     "price": 11000,
      "memory": 166854858.3984375
     },
     {
      "name": "S8",
-     "price": 6880.0,
+     "price": 35000,
      "memory": 625705718.9941406
     },
     {
      "name": "S9",
-     "price": 16500.0,
+     "price": 100000,
      "memory": 2346396446.2280273
     },
     {
      "name": "S10",
-     "price": 39500.0,
+     "price": 310000,
      "memory": 8798986673.355103
     },
     {
      "name": "S11",
-     "price": 95000.0,
+     "price": 1000000,
      "memory": 32996200025.081635
     },
     {
      "name": "S12",
-     "price": 228000.0,
+     "price": 3200000,
      "memory": 123735750094.05612
     }
    ],
@@ -567,7 +567,7 @@
     },
     {
      "name": "400 W",
-     "price": 700,
+     "price": 400,
      "provides": 400
     },
     {
@@ -598,22 +598,22 @@
   {
    "name": "New fuse",
    "watts": 1000,
-   "price": 260
+   "price": 200
   },
   {
    "name": "Second circuit",
    "watts": 2500,
-   "price": 9000
+   "price": 15000
   },
   {
    "name": "Industrial connection",
    "watts": 6000,
-   "price": 90000
+   "price": 250000
   },
   {
    "name": "Own transformer",
    "watts": 15000,
-   "price": 600000,
+   "price": 2500000,
    "nextWatts": 1.8,
    "nextPrice": 2.2
   }
@@ -632,17 +632,17 @@
   {
    "name": "Air conditioner",
    "watts": 2500,
-   "price": 8000
+   "price": 12000
   },
   {
    "name": "Ventilation pipe",
    "watts": 6000,
-   "price": 80000
+   "price": 200000
   },
   {
    "name": "Liquid cooling",
    "watts": 15000,
-   "price": 550000,
+   "price": 2000000,
    "nextWatts": 1.8,
    "nextPrice": 2.2
   }
@@ -654,11 +654,11 @@
   },
   {
    "unlockedFrom": 30000000.0,
-   "price": 8000
+   "price": 12000
   },
   {
    "unlockedFrom": 100000000.0,
-   "price": 25000
+   "price": 40000
   }
  ],
  "serverParts": [
@@ -689,31 +689,31 @@
    "tiers": [
     {
      "name": "1",
-     "price": 600000,
+     "price": 2400000,
      "memory": 8800000000.0,
      "watts": 1800
     },
     {
      "name": "2",
-     "price": 1440000,
+     "price": 8300000,
      "memory": 33000000000.0,
      "watts": 2000
     },
     {
      "name": "3",
-     "price": 3456000,
+     "price": 23000000,
      "memory": 123750000000.0,
      "watts": 2200
     },
     {
      "name": "4",
-     "price": 8294400,
+     "price": 53000000,
      "memory": 464062500000.0,
      "watts": 2400
     }
    ],
    "growth": {
-    "price": 2.4,
+    "price": 1.95,
     "memory": 3.75,
     "watts": 200
    }
@@ -745,31 +745,31 @@
    "tiers": [
     {
      "name": "M1",
-     "price": 240000,
+     "price": 960000,
      "memory": 17600000000.0,
      "watts": 100
     },
     {
      "name": "M2",
-     "price": 576000,
+     "price": 3300000,
      "memory": 66000000000.0,
      "watts": 100
     },
     {
      "name": "M3",
-     "price": 1382400,
+     "price": 9200000,
      "memory": 247500000000.0,
      "watts": 100
     },
     {
      "name": "M4",
-     "price": 3317760,
+     "price": 21000000,
      "memory": 928125000000.0,
      "watts": 100
     }
    ],
    "growth": {
-    "price": 2.4,
+    "price": 1.95,
     "memory": 3.75,
     "watts": 0
    }
@@ -792,7 +792,7 @@
      "name": "Colossum",
      "note": "15 % more storage",
      "color": "#b8503f",
-     "price": 1.1,
+     "price": 1.2,
      "watts": 1,
      "speed": 1,
      "prefix": "",
@@ -802,31 +802,31 @@
    "tiers": [
     {
      "name": "D1",
-     "price": 190000,
+     "price": 600000,
      "memory": 132000000000.0,
      "watts": 60
     },
     {
      "name": "D2",
-     "price": 456000,
+     "price": 2100000,
      "memory": 495000000000.0,
      "watts": 60
     },
     {
      "name": "D3",
-     "price": 1094400,
+     "price": 5800000,
      "memory": 1856250000000.0,
      "watts": 60
     },
     {
      "name": "D4",
-     "price": 2626560,
+     "price": 13000000,
      "memory": 6960937500000.0,
      "watts": 60
     }
    ],
    "growth": {
-    "price": 2.4,
+    "price": 1.95,
     "memory": 3.75,
     "watts": 0
    }
@@ -858,35 +858,35 @@
    "tiers": [
     {
      "name": "E1",
-     "price": 60000,
+     "price": 100000,
      "watts": 400,
      "search": 5,
      "answers": 40
     },
     {
      "name": "E2",
-     "price": 144000,
+     "price": 300000,
      "watts": 460,
      "search": 6,
      "answers": 50
     },
     {
      "name": "E3",
-     "price": 345600,
+     "price": 900000,
      "watts": 520,
      "search": 7,
      "answers": 60
     },
     {
      "name": "E4",
-     "price": 829440,
+     "price": 2700000,
      "watts": 580,
      "search": 8,
      "answers": 70
     }
    ],
    "growth": {
-    "price": 2.4,
+    "price": 1.95,
     "memory": 1,
     "watts": 60,
     "answers": 10
@@ -925,19 +925,19 @@
     },
     {
      "name": "8000 W",
-     "price": 90000,
+     "price": 150000,
      "provides": 8000,
      "cools": 5
     },
     {
      "name": "14 kW",
-     "price": 240000,
+     "price": 600000,
      "provides": 14000,
      "cools": 5
     },
     {
      "name": "24 kW",
-     "price": 600000,
+     "price": 2400000,
      "provides": 24000,
      "cools": 5
     }
@@ -976,31 +976,31 @@
    "tiers": [
     {
      "name": "N1",
-     "price": 40000,
+     "price": 60000,
      "watts": 80,
      "loss": 8
     },
     {
      "name": "N2",
-     "price": 96000,
+     "price": 180000,
      "watts": 100,
      "loss": 5
     },
     {
      "name": "N3",
-     "price": 230400,
+     "price": 540000,
      "watts": 120,
      "loss": 3
     },
     {
      "name": "N4",
-     "price": 552960,
+     "price": 1600000,
      "watts": 140,
      "loss": 2
     }
    ],
    "growth": {
-    "price": 2.4,
+    "price": 1.95,
     "memory": 1,
     "watts": 20,
     "loss": 0.7
@@ -1018,21 +1018,21 @@
   {
    "name": "Bigger garage",
    "unlockedFrom": 30000000.0,
-   "price": 20000,
+   "price": 30000,
    "pcPlaces": 4,
    "serverPlaces": 0
   },
   {
    "name": "Workshop",
    "unlockedFrom": 3000000000.0,
-   "price": 200000,
+   "price": 1500000,
    "pcPlaces": 4,
    "serverPlaces": 1
   },
   {
    "name": "Server room",
    "unlockedFrom": 40000000000.0,
-   "price": 1500000,
+   "price": 8000000,
    "pcPlaces": 4,
    "serverPlaces": 2
   }
