@@ -1,4 +1,6 @@
 using Godot;
+using TrainYourAI.Game.Updates;
+using TrainYourAI.Simulation.Updates;
 
 namespace TrainYourAI.Game.Garage;
 
@@ -6,16 +8,19 @@ namespace TrainYourAI.Game.Garage;
 public partial class PausePanel : ColorRect
 {
     private readonly GameSettings _settings;
+    private readonly UpdateLog? _updateLog;
     private Control _menu = null!;
     private Control _settingsPage = null!;
     private Control _newGamePage = null!;
+    private Control _newsPage = null!;
 
-    public PausePanel(GameSettings settings)
+    public PausePanel(GameSettings settings, UpdateLog? updateLog)
     {
         _settings = settings;
+        _updateLog = updateLog;
     }
 
-    public PausePanel() : this(new GameSettings())
+    public PausePanel() : this(new GameSettings(), null)
     {
     }
 
@@ -29,17 +34,19 @@ public partial class PausePanel : ColorRect
 
     public override void _Ready()
     {
-        Color = new Color(0.02f, 0.025f, 0.035f, 0.7f);
+        Color = HudParts.Shade;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Visible = false;
         _menu = CreatePage("Paused", 400, column =>
         {
             column.AddChild(HudParts.CreateButton("Continue", () => ContinuePressed?.Invoke(), true));
             column.AddChild(HudParts.CreateButton("Settings", () => ShowPage(_settingsPage)));
+            column.AddChild(HudParts.CreateButton("What's new", () => ShowPage(_newsPage)));
             column.AddChild(HudParts.CreateButton("New game", () => ShowPage(_newGamePage)));
             column.AddChild(HudParts.CreateButton("Save and quit", () => QuitPressed?.Invoke()));
         });
         _settingsPage = CreatePage("Settings", 640, BuildSettings);
+        _newsPage = CreatePage("What's new", UpdateLogView.WindowWidth, BuildNews);
         _newGamePage = CreatePage("Start a new game?", 460, column =>
         {
             Label text = HudParts.CreateText("Your garage, your models and your money will be gone. This cannot be undone.", 18, 400, UiStyle.SoftText);
@@ -78,7 +85,7 @@ public partial class PausePanel : ColorRect
 
     private void ShowPage(Control page)
     {
-        foreach (Control other in new[] { _menu, _settingsPage, _newGamePage })
+        foreach (Control other in new[] { _menu, _settingsPage, _newsPage, _newGamePage })
         {
             other.Visible = other == page;
         }
@@ -86,19 +93,22 @@ public partial class PausePanel : ColorRect
 
     private Control CreatePage(string title, float width, Action<VBoxContainer> build)
     {
-        CenterContainer center = HudParts.CreateCenter();
+        CenterContainer center = HudParts.CreateWindow(title, width, out VBoxContainer column);
         AddChild(center);
-        StyleBoxFlat box = UiStyle.CreateBox(UiStyle.Face, 24, 32, 28);
-        box.ShadowColor = new Color(0, 0, 0, 0.4f);
-        box.ShadowSize = 30;
-        PanelContainer panel = HudParts.CreatePanel(box, new Vector2(width, 0));
-        center.AddChild(panel);
-        VBoxContainer column = HudParts.WithSeparation(new VBoxContainer(), 12);
-        panel.AddChild(column);
-        column.AddChild(HudParts.CreateText(title, 32, 600));
-        column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
         build(column);
         return center;
+    }
+
+    private void BuildNews(VBoxContainer column)
+    {
+        if (_updateLog != null)
+        {
+            column.AddChild(HudParts.CreateText($"You have version {_updateLog.Current}", 18, 400, UiStyle.SoftText));
+            column.AddChild(new UpdateLogView(_updateLog.Entries));
+        }
+
+        column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 2) });
+        column.AddChild(HudParts.CreateButton("Back", () => ShowPage(_menu), true));
     }
 
     private void BuildSettings(VBoxContainer column)

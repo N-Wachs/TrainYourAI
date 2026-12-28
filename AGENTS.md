@@ -23,6 +23,9 @@ Incremental game in first person: train an AI in a garage, earn money, upgrade P
 - Server racks have no door and no cover plates, the user wants to see the modules at any time.
 - Installing: the state in `Game` changes first, `MachineView.cs` always follows `State.Pcs` and plays the animation afterwards. So leaving in the middle is safe.
 - `garage/SaveStore.cs` - save game with a backup, in `user://`. The self test uses its own folder `user://selftest/`.
+- `game/data/update_log.json` - versions and their features, the newest first. **The first entry is the version of the game.** For a release add a new entry with version, date and features, the player sees everything since the last visit. Rules in `simulation/Updates/`.
+- `game/scripts/updates/` - `UpdateFlow.cs` runs once after the start: what is new, then the search for a newer release on GitHub. The download is unpacked into `.update/` in the folder of the game, the new version starts there without a window (`install-update`), waits for the end of the game, swaps the files and starts it. Only active in the exported game, never in the self test.
+- `.github/workflows/release.yml` - every push to `main` runs the tests and makes a draft release with the complete game as a ZIP. The user publishes it. If the version is already published, the draft is called "Test build". The updater needs the file name `TrainYourAI-<version>-windows.zip` and the tag `v<version>`.
 - Memory: one parameter needs 1 KB. The rules calculate in parameters, texts for VRAM, RAM and storage use `NumberTexts.Memory`.
 - `ComputerStation.cs` - PC with monitor, the interface is drawn into a texture (`InterfaceViewport.cs`) and always stays on the 3D screen. Never draw it as 2D above the view, the user does not want that. `MonitorView.cs` - camera movement, turns mouse positions into positions on the screen.
 - The interface is always 1600 x 900 in its own coordinates. The texture has the resolution at which it is displayed while seated.
@@ -35,6 +38,7 @@ Incremental game in first person: train an AI in a garage, earn money, upgrade P
 - Engine: `../Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe`, Godot 4.8 .NET, net10.0.
 - Blender without a window: `E:/Programme/Blender/blender.exe --background --factory-startup --python <script>`.
 - Run `dotnet build` before starting from the command line.
+- Export: `--headless --path game --export-release "Windows Desktop" <folder>/TrainYourAI.exe`, needs the export templates. `LICENSE`, `THIRD_PARTY_NOTICES.md`, `CREDITS.md` and `licenses/` belong into every published build.
 - Tests: `dotnet test simulation.tests`. Faster in parts at the same time after one build: `--no-build --filter "FullyQualifiedName~PacingTests"` and `!~`.
 - Self test in the game (about 3 minutes, can save pictures): `--path game -- selftest [folder]`. It ignores real keys and mouse. Also try other window formats with `--resolution 1680x720`.
 

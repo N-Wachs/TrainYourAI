@@ -1,0 +1,24 @@
+[
+  {
+    "version": "1.1.0",
+    "date": "2026-12-28",
+    "title": "Automatic updates",
+    "features": [
+      { "name": "Updates inside the game", "text": "The game looks for a new version when it starts and installs it if you want." },
+      { "name": "What's new", "text": "After an update you see everything that was added since your last visit." }
+    ]
+  },
+  {
+    "version": "1.0.0",
+    "date": "2026-12-28",
+    "title": "Servers and bigger garages",
+    "features": [
+      { "name": "Bigger garages", "text": "Move into a bigger garage, a workshop and finally a server room." },
+      { "name": "Server racks", "text": "Fill the bays of a rack with GPU, memory and storage modules." },
+      { "name": "A job for every machine", "text": "One PC trains while another one does RSI or searches for tokens." },
+      { "name": "Token search", "text": "Finished models look for new tokens on their own." },
+      { "name": "Storyteller and Medicine", "text": "Two new kinds of models with their own datasets and tests." },
+      { "name": "New sounds and music", "text": "Recorded sounds for the garage and four pieces of music." }
+    ]
+  }
+]

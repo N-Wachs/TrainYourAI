@@ -1,8 +1,10 @@
 using Godot;
 using TrainYourAI.Game.Garage;
+using TrainYourAI.Game.Updates;
 using TrainYourAI.Simulation;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Texts;
+using TrainYourAI.Simulation.Updates;
 
 namespace TrainYourAI.Game;
 
@@ -22,6 +24,9 @@ public partial class GarageGame : Node3D
     private readonly List<MachineView> _machines = [];
     private SaveStore _store = null!;
     private GameSettings _settings = null!;
+    private UpdateLog _updateLog = null!;
+    private VisitStore? _visits;
+    private bool _isInstaller;
     private GarageRoom _room = null!;
     private FuseBox _fuseBox = null!;
     private GarageMood _mood = null!;
@@ -77,6 +82,12 @@ public partial class GarageGame : Node3D
     {
         // Esc has to work while the rest of the game is paused.
         ProcessMode = ProcessModeEnum.Always;
+        if (OS.GetCmdlineUserArgs().Contains(UpdateInstaller.Argument))
+        {
+            InstallUpdate();
+            return;
+        }
+
         InputActions.Register();
         _isSelfTest = OS.GetCmdlineUserArgs().Contains("selftest");
         MouseCapture.IsAllowed = !_isSelfTest;
@@ -89,6 +100,8 @@ public partial class GarageGame : Node3D
             _store.Delete();
         }
 
+        _updateLog = SaveStore.LoadUpdateLog();
+        _visits = _isSelfTest ? null : new VisitStore(folder, _store.SavePath);
         Game = _store.LoadOrCreate(SaveStore.LoadData());
         _settings = _isSelfTest ? new GameSettings() : GameSettings.Load(folder + "settings.json");
         GetTree().AutoAcceptQuit = false;
@@ -107,6 +120,30 @@ public partial class GarageGame : Node3D
         if (_isSelfTest)
         {
             AddChild(new SelfTest(this));
+        }
+
+        if (_visits != null)
+        {
+            var updates = new UpdateFlow(_updateLog, _visits, _hud.Updates, () => !IsPaused && !_isMoving && Player.HasControl);
+            updates.QuitRequested += Quit;
+            AddChild(updates);
+        }
+    }
+
+    /// <summary>This is the new version without a window. It only replaces the old files and starts the game.</summary>
+    private void InstallUpdate()
+    {
+        _isInstaller = true;
+        SetProcess(false);
+        SetProcessInput(false);
+        try
+        {
+            UpdateInstaller.Run(OS.GetCmdlineUserArgs());
+        }
+        finally
+        {
+            // Without a window nobody could close it.
+            GetTree().Quit();
         }
     }
 
@@ -147,7 +184,16 @@ public partial class GarageGame : Node3D
             return;
         }
 
-        if (IsPaused)
+        if (_hud.Updates.Visible)
+        {
+            if (inputEvent is InputEventKey)
+            {
+                _hud.Updates.GoBack();
+            }
+
+            GetViewport().SetInputAsHandled();
+        }
+        else if (IsPaused)
         {
             if (!_hud.Pause.GoBack() && inputEvent is InputEventKey)
             {
@@ -180,7 +226,7 @@ public partial class GarageGame : Node3D
 
     public override void _Notification(int what)
     {
-        if (what == NotificationWMCloseRequest)
+        if (what == NotificationWMCloseRequest && !_isInstaller)
         {
             Quit();
         }
@@ -244,8 +290,9 @@ public partial class GarageGame : Node3D
         InstallView.Changed += () => _savesSoon = true;
         AddPausable(InstallView);
 
-        _hud = new Hud(Game, _settings);
+        _hud = new Hud(Game, _settings, _updateLog);
         AddChild(_hud);
+        _hud.Updates.OpenChanged += SetStopped;
         _hud.Pause.ContinuePressed += () => SetPaused(false);
         _hud.Pause.QuitPressed += Quit;
         _hud.Pause.NewGamePressed += StartNewGame;
@@ -615,9 +662,15 @@ public partial class GarageGame : Node3D
 
     private void SetPaused(bool isPaused)
     {
+        _hud.ShowPause(isPaused);
+        SetStopped(isPaused);
+    }
+
+    /// <summary>Everything in the garage stands still, for the pause menu and for the windows about updates.</summary>
+    private void SetStopped(bool isPaused)
+    {
         IsPaused = isPaused;
         GetTree().Paused = isPaused;
-        _hud.ShowPause(isPaused);
         MouseCapture.Set(!isPaused);
         if (isPaused)
         {

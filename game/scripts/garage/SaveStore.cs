@@ -2,6 +2,7 @@ using System.Text.Json;
 using Godot;
 using TrainYourAI.Simulation;
 using TrainYourAI.Simulation.Data;
+using TrainYourAI.Simulation.Updates;
 
 namespace TrainYourAI.Game.Garage;
 
@@ -32,6 +33,9 @@ public sealed class SaveStore
         string path = "res://data/" + file;
         return Godot.FileAccess.FileExists(path) ? Godot.FileAccess.GetFileAsString(path) : null;
     });
+
+    /// <summary>What every version of the game brought. Its first entry is the version of this game.</summary>
+    public static UpdateLog LoadUpdateLog() => UpdateLog.Load(Godot.FileAccess.GetFileAsString("res://data/update_log.json"));
 
     /// <summary>The save game, otherwise the backup, otherwise a new game. A broken file is kept aside.</summary>
     public Simulation.Game LoadOrCreate(GameData data)

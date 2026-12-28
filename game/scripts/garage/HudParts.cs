@@ -9,6 +9,9 @@ public static class HudParts
     public static readonly Color Warning = new("f2b84b");
     public static readonly Color Bad = new("f07167");
 
+    /// <summary>Lies over the garage while a window is open.</summary>
+    public static readonly Color Shade = new(0.02f, 0.025f, 0.035f, 0.7f);
+
     public static PanelContainer CreatePanel(StyleBox box, Vector2 smallestSize = default)
     {
         var panel = new PanelContainer { CustomMinimumSize = smallestSize, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -24,6 +27,22 @@ public static class HudParts
     {
         var center = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        return center;
+    }
+
+    /// <summary>A window in the middle of the picture with its title. Everything else belongs into the column.</summary>
+    public static CenterContainer CreateWindow(string title, float width, out VBoxContainer column)
+    {
+        CenterContainer center = CreateCenter();
+        StyleBoxFlat box = UiStyle.CreateBox(UiStyle.Face, 24, 32, 28);
+        box.ShadowColor = new Color(0, 0, 0, 0.4f);
+        box.ShadowSize = 30;
+        PanelContainer panel = CreatePanel(box, new Vector2(width, 0));
+        center.AddChild(panel);
+        column = WithSeparation(new VBoxContainer(), 12);
+        panel.AddChild(column);
+        column.AddChild(CreateText(title, 32, 600));
+        column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
         return center;
     }
 

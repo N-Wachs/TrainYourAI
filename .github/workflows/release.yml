@@ -1,0 +1,153 @@
+# Every push to main makes a draft release with the complete game. It is only visible to players after it was published.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.8-stable
+  GODOT_SHA512: 1f1c74707951bb597000bdeaabf5b2ce3df30db558abb5c6a8acd626893bd2cce17b53bca544e1f5ef7431e24670195220e77c236cf4c6eb84e07b0dd337ca6c
+  TEMPLATES_SHA512: 50110c0834c8a5bd183aba85842d6836798084f22f25874d8289f2a4605e2192b732aba35d9298deb46314765f36f8461526fa655f0660fc58495535b130992c
+
+jobs:
+  test:
+    name: Tests (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - name: rules
+            filter: FullyQualifiedName!~PacingTests
+          - name: balancing
+            filter: FullyQualifiedName~PacingTests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Test
+        env:
+          FILTER: ${{ matrix.filter }}
+        run: dotnet test simulation.tests --filter "$FILTER"
+
+  release:
+    name: Build and draft release
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Choose the version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(jq -r '.[0].version' game/data/update_log.json)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The version in game/data/update_log.json has to look like 1.2.3"
+            exit 1
+          fi
+          tag="v$version"
+          title="$version - $(jq -r '.[0].title' game/data/update_log.json)"
+          tags=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if [ "$GITHUB_REF" != refs/heads/main ] || grep -qx "refs/tags/$tag" <<< "$tags"; then
+            echo "::warning::Version $version is already published or this is not main. This becomes a test build. Add a new entry to game/data/update_log.json for a release."
+            tag=test-build
+            title="Test build ${GITHUB_SHA::7}"
+          fi
+          {
+            echo "VERSION=$version"
+            echo "TAG=$tag"
+            echo "TITLE=$title"
+          } >> "$GITHUB_ENV"
+
+      - name: Cache Godot
+        id: godot
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-mono-${{ env.GODOT_VERSION }}-windows-x86_64
+
+      - name: Download Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          source="https://github.com/godotengine/godot/releases/download/$GODOT_VERSION"
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/godot.zip" "$source/Godot_v${GODOT_VERSION}_mono_linux_x86_64.zip"
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/templates.tpz" "$source/Godot_v${GODOT_VERSION}_mono_export_templates.tpz"
+          echo "$GODOT_SHA512  $RUNNER_TEMP/godot.zip" | sha512sum -c
+          echo "$TEMPLATES_SHA512  $RUNNER_TEMP/templates.tpz" | sha512sum -c
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          mv "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_mono_linux_x86_64" ~/godot
+          unzip -q "$RUNNER_TEMP/templates.tpz" 'templates/version.txt' 'templates/windows_*_x86_64*' -d "$RUNNER_TEMP"
+          mkdir -p ~/.local/share/godot/export_templates
+          mv "$RUNNER_TEMP/templates" ~/.local/share/godot/export_templates/"$(tr -d '\r\n' < "$RUNNER_TEMP/templates/version.txt")"
+          rm "$RUNNER_TEMP/godot.zip" "$RUNNER_TEMP/templates.tpz"
+
+      - name: Cache imported files
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: game/.godot/imported
+          key: imported-${{ env.GODOT_VERSION }}-${{ hashFiles('game/models/**', 'game/textures/**', 'game/sounds/**') }}
+          restore-keys: imported-${{ env.GODOT_VERSION }}-
+
+      - name: Export the game
+        run: |
+          godot=~/godot/Godot_v${GODOT_VERSION}_mono_linux.x86_64
+          chmod +x "$godot"
+          mkdir -p build/TrainYourAI
+          dotnet build game/TrainYourAI.csproj
+          "$godot" --headless --path game --import
+          "$godot" --headless --path game --export-release "Windows Desktop" "$PWD/build/TrainYourAI/TrainYourAI.exe"
+          cp -r LICENSE THIRD_PARTY_NOTICES.md CREDITS.md licenses build/TrainYourAI/
+          for file in TrainYourAI.exe TrainYourAI.pck data_TrainYourAI_windows_x86_64/coreclr.dll data_TrainYourAI_windows_x86_64/TrainYourAI.dll; do
+            test -s "build/TrainYourAI/$file" || { echo "::error::$file is missing in the build"; exit 1; }
+          done
+          cd build
+          zip -qr "TrainYourAI-$VERSION-windows.zip" TrainYourAI
+          ls -l
+
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # The game reads the names of the features from these lines.
+          jq -r '.[0].features[] | "- **\(.name)**: \(.text)"' game/data/update_log.json > notes.md
+          printf '\nDownload the ZIP, unpack it and start `TrainYourAI.exe`.\n' >> notes.md
+          options=(--title "$TITLE" --notes-file notes.md --target "$GITHUB_SHA")
+          if [ "$TAG" = test-build ]; then
+            options+=(--prerelease)
+          fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" "${options[@]}" --draft
+            # Test builds of different versions have different file names.
+            gh release view "$TAG" --json assets --jq '.assets[].name' | while read -r name; do
+              gh release delete-asset "$TAG" "$name" --yes
+            done
+            gh release upload "$TAG" "build/TrainYourAI-$VERSION-windows.zip"
+          else
+            gh release create "$TAG" "build/TrainYourAI-$VERSION-windows.zip" "${options[@]}" --draft
+          fi
+          echo "[$TITLE]($GITHUB_SERVER_URL/$GH_REPO/releases) is ready as a draft." >> "$GITHUB_STEP_SUMMARY"

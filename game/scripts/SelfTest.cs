@@ -272,6 +272,11 @@ public partial class SelfTest : Node
         await TakePicture("settings");
         await PressKey(Key.Escape);
         Check(_game.IsPaused, "Esc goes back to the menu first");
+        await Click(_game.Hud.Pause.FindButton("What's new")!.Value, MouseButton.Left);
+        await Wait(0.2);
+        Check(_game.Hud.Pause.FindButton("Back") != null, "the pause menu shows the update log");
+        await TakePicture("whats_new");
+        await PressKey(Key.Escape);
         await Click(_game.Hud.Pause.FindButton("New game")!.Value, MouseButton.Left);
         await Wait(0.2);
         await TakePicture("new_game");

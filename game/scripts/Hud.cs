@@ -1,6 +1,8 @@
 using Godot;
 using TrainYourAI.Game.Garage;
+using TrainYourAI.Game.Updates;
 using TrainYourAI.Simulation.Texts;
+using TrainYourAI.Simulation.Updates;
 
 namespace TrainYourAI.Game;
 
@@ -17,6 +19,7 @@ public partial class Hud : CanvasLayer
 
     private readonly Simulation.Game _game;
     private readonly GameSettings _settings;
+    private readonly UpdateLog? _updateLog;
     private Control _walking = null!;
     private Control _line = null!;
     private RichTextLabel _lineText = null!;
@@ -35,17 +38,20 @@ public partial class Hud : CanvasLayer
     private double _darkSeconds;
     private Action? _whenDark;
 
-    public Hud(Simulation.Game game, GameSettings settings)
+    public Hud(Simulation.Game game, GameSettings settings, UpdateLog? updateLog)
     {
         _game = game;
         _settings = settings;
+        _updateLog = updateLog;
     }
 
-    public Hud() : this(null!, new GameSettings())
+    public Hud() : this(null!, new GameSettings(), null)
     {
     }
 
     public PausePanel Pause { get; private set; } = null!;
+
+    public UpdateWindow Updates { get; private set; } = null!;
 
     public bool IsPhoneShown => _phone.IsShown;
 
@@ -70,8 +76,11 @@ public partial class Hud : CanvasLayer
         _fade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(_fade);
 
-        Pause = new PausePanel(_settings) { Theme = theme };
+        Pause = new PausePanel(_settings, _updateLog) { Theme = theme };
         AddChild(Pause);
+
+        Updates = new UpdateWindow { Theme = theme };
+        AddChild(Updates);
     }
 
     public override void _Process(double delta)
