@@ -50,7 +50,7 @@ public partial class LedBoard : Node3D
         _viewport.AddChild(_display);
         AddChild(_viewport);
 
-        Position = GarageRoom.LedBoardPlace.Origin + new Vector3(0, 0.022f, 0.0008f);
+        PlaceInRoom();
         _material = new StandardMaterial3D
         {
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
@@ -73,6 +73,8 @@ public partial class LedBoard : Node3D
         _shown = _target = FindParameters();
         ShowNumber(true);
     }
+
+    public void PlaceInRoom() => Position = GarageRoom.LedBoardPlace.Origin + new Vector3(0, 0.022f, 0.0008f);
 
     public void Flash(double seconds) => _flash = Math.Max(_flash, seconds);
 
@@ -108,7 +110,7 @@ public partial class LedBoard : Node3D
         }
 
         ShowNumber(isLit);
-        float energy = _flash > 0 ? 1.6f : NormalEnergy;
+        float energy = !hasPower ? 0.1f : _flash > 0 ? 1.6f : NormalEnergy;
         _material.AlbedoColor = new Color(energy, energy, energy);
         _glow.LightEnergy = isLit ? 0.22f * energy : 0;
     }

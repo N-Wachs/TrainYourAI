@@ -115,13 +115,15 @@ public partial class Phone : Control
         _parameters.Text = biggest == null ? "None yet" : NumberTexts.Parameters(biggest.Parameters);
         _model.Text = _game.State.Run is { } run ? $"In training: {NumberTexts.Parameters(run.Parameters)}" : biggest?.Name ?? "Train one on the PC";
         double share = _game.UsedWatts / _game.FuseWatts;
-        _power.Text = _game.State.IsFuseTripped ? "The fuse has tripped" : FormattableString.Invariant($"{_game.UsedWatts:0} of {_game.FuseWatts:N0} W");
+        _power.Text = _game.State.IsFuseTripped ? "The fuse has tripped" : FormattableString.Invariant($"{_game.UsedWatts:N0} of {_game.FuseWatts:N0} W");
         _powerBar.Value = share;
         _powerBar.AddThemeStyleboxOverride("fill", UiStyle.CreateBox(share > 0.9 ? HudParts.Warning : UiStyle.Accent, 4));
         _temperature.Text = $"{_game.Temperature:0} °C{(_game.HeatFactor < 0.99 ? $", too hot: {_game.HeatFactor * 100:0} % speed" : "")}";
         _goal.Text = _game.GetNextGoal().Replace("Next: ", "");
         _goal.Text = _goal.Text[..1].ToUpperInvariant() + _goal.Text[1..];
         RefreshOrders();
+        // The wrapped goal first asks for many lines, the phone would stay that long.
+        _body.ResetSize();
     }
 
     private void RefreshOrders()

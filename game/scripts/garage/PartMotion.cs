@@ -3,21 +3,11 @@ using TrainYourAI.Simulation.Hardware;
 
 namespace TrainYourAI.Game.Garage;
 
-public enum PartMotionType
+/// <summary>The way of one part into a PC or out of it, with its screws. Only for the eye, the rules are already done.</summary>
+public sealed class PartMotion : ViewMotion
 {
-    Coming,
-    Leaving,
-
-    /// <summary>The cooler lifts off while the CPU below it is changed.</summary>
-    MakingRoom,
-}
-
-/// <summary>The way of one part into the PC or out of it, with its screws. Only for the eye, the rules are already done.</summary>
-public sealed class PartMotion
-{
-    public const double ComingSeconds = 1.5;
+    private const double ComingSeconds = 1.5;
     public const double LeavingSeconds = 1.05;
-
     private const double MakingRoomSeconds = 2.1;
 
     // Shares of the way in: approach, wait in front of the place, push in. The rest of the time belongs to the screws.
@@ -26,23 +16,14 @@ public sealed class PartMotion
     private const float PushEnd = 0.62f;
 
     private readonly Node3D _turner;
-    private readonly PartMotionType _type;
-    private readonly Transform3D _place;
     private readonly Vector3 _away;
     private readonly Vector3 _near;
     private readonly List<Node3D> _screws = [];
-    private double _delay;
-    private double _time;
     private bool _wasSnapped;
-    private bool _wasStarted;
 
-    public PartMotion(PartView view, Node3D turner, PartMotionType type, double delay)
+    public PartMotion(PartView view, Node3D turner, PartMotionType type, double delay) : base(view, type, delay)
     {
-        View = view;
         _turner = turner;
-        _type = type;
-        _delay = delay;
-        _place = view.Transform;
         bool isCase = view.Key == PartKinds.Case;
 
         // In the coordinates of the PC: the open side is at -X.
@@ -50,43 +31,39 @@ public sealed class PartMotion
         bool isPsu = view.Part.Kind == PartKinds.Psu;
         _near = isCase ? new Vector3(0, 0.12f, 0) : new Vector3(isPsu ? -0.19f : -0.05f, 0, 0);
         _away = isCase ? new Vector3(0, 0.55f, 0.25f) : new Vector3(isPsu ? -0.36f : -0.30f, isPsu ? -0.06f : -0.20f, 0.06f);
-        view.Visible = type != PartMotionType.Coming || delay <= 0;
         AddScrews();
         Place(0);
     }
 
-    public PartView View { get; }
-
-    private double Seconds => _type switch
+    protected override double Seconds => Type switch
     {
         PartMotionType.Coming => ComingSeconds,
         PartMotionType.Leaving => LeavingSeconds,
         _ => MakingRoomSeconds,
     };
 
-    /// <summary>True when it is finished.</summary>
-    public bool Step(double delta)
+    public override void Finish()
     {
-        if (_delay > 0)
+        foreach (Node3D screw in _screws)
         {
-            _delay -= delta;
-            return false;
+            screw.QueueFree();
         }
 
-        if (!_wasStarted)
-        {
-            _wasStarted = true;
-            View.Visible = true;
-            if (_type == PartMotionType.Leaving)
-            {
-                GarageSounds.Play(_screws.Count > 0 ? "screw" : "part_out", View);
-            }
-        }
+        _screws.Clear();
+        base.Finish();
+    }
 
-        _time += delta;
-        float share = (float)Math.Min(1, _time / Seconds);
-        Place(share);
-        if (_type == PartMotionType.Coming && !_wasSnapped && share >= PushEnd)
+    protected override void Begin()
+    {
+        if (Type == PartMotionType.Leaving)
+        {
+            GarageSounds.Play(_screws.Count > 0 ? "screw" : "part_out", View);
+        }
+    }
+
+    protected override void Place(float share)
+    {
+        if (Type == PartMotionType.Coming && !_wasSnapped && share >= PushEnd)
         {
             _wasSnapped = true;
             GarageSounds.Play("part_snap", View);
@@ -96,38 +73,9 @@ public sealed class PartMotion
             }
         }
 
-        if (share < 1)
-        {
-            return false;
-        }
-
-        Finish();
-        return true;
-    }
-
-    public void Finish()
-    {
-        foreach (Node3D screw in _screws)
-        {
-            screw.QueueFree();
-        }
-
-        _screws.Clear();
-        if (_type == PartMotionType.Leaving)
-        {
-            View.QueueFree();
-            return;
-        }
-
-        View.Visible = true;
-        View.Transform = _place;
-    }
-
-    private void Place(float share)
-    {
         Vector3 offset;
         float turns;
-        switch (_type)
+        switch (Type)
         {
             case PartMotionType.Coming:
                 float approach = 1 - Mathf.Pow(1 - Mathf.Min(1, share / ApproachEnd), 3);
@@ -148,7 +96,7 @@ public sealed class PartMotion
         }
 
         Basis toParent = View.GetParent() is Node3D parent && parent.IsInsideTree() ? parent.GlobalBasis.Inverse() * _turner.GlobalBasis : Basis.Identity;
-        View.Transform = _place.Translated(toParent * offset);
+        View.Transform = Target.Translated(toParent * offset);
         PlaceScrews(turns);
     }
 
@@ -164,7 +112,7 @@ public sealed class PartMotion
             _ => [],
         };
 
-        if (_type == PartMotionType.MakingRoom)
+        if (Type == PartMotionType.MakingRoom)
         {
             return;
         }
