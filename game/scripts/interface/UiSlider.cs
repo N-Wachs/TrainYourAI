@@ -102,7 +102,8 @@ public partial class UiSlider : Control
         }
 
         float size = KnobSize * (IsDragged ? 1.08f : 1);
-        Color color = _isHovered || IsDragged ? UiStyle.AccentHover : UiStyle.Accent;
+        Color normal = FillColor.A > 0 ? FillColor : UiStyle.Accent;
+        Color color = _isHovered || IsDragged ? normal.Lightened(0.15f) : normal;
         DrawCircle(new Vector2(knobX, middle), size / 2, color, true, -1, true);
     }
 

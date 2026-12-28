@@ -8,7 +8,7 @@ public static class NumberTexts
     private static readonly string[] Suffixes = ["K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No"];
 
     /// <summary>
-    /// Parameter count of a model: in full up to 99,999, then shortened (140.6K, 7.42M, 1.47B).
+    /// Parameter count of a model: in full up to 99,999, then shortened (140.6K, 7.42M, 2B).
     /// Always rounded down, so a limit is never shown before it is reached.
     /// </summary>
     public static string Parameters(double parameters)
@@ -34,7 +34,7 @@ public static class NumberTexts
         // decimal avoids 7.42 turning into 7.41 because of binary fractions
         int decimals = suffixIndex == 0 ? 1 : 2;
         decimal roundedDown = Math.Round((decimal)shortened, decimals, MidpointRounding.ToZero);
-        return roundedDown.ToString("F" + decimals, CultureInfo.InvariantCulture) + Suffixes[suffixIndex];
+        return roundedDown.ToString(decimals == 1 ? "0.#" : "0.##", CultureInfo.InvariantCulture) + Suffixes[suffixIndex];
     }
 
     /// <summary>
@@ -53,7 +53,7 @@ public static class NumberTexts
             unit++;
         }
 
-        string digits = value >= 99.95 || value == Math.Floor(value) ? "0" : value >= 9.995 ? "0.0" : "0.00";
+        string digits = value >= 99.95 ? "0" : value >= 9.995 ? "0.#" : "0.##";
         return value.ToString(digits, CultureInfo.InvariantCulture) + " " + units[unit];
     }
 

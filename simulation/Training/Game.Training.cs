@@ -463,7 +463,7 @@ public sealed partial class Game
     }
 
     private RatingTask? GetWrittenTask(TaskType type) =>
-        State.Run is { IsTesting: false, Task: { IsWritten: true } task } && task.Type == type && !IsRsiRating ? task : null;
+        State.Run is { IsTesting: false, Task: { IsWritten: true } task } && task.Type == type ? task : null;
 
     /// <param name="grade">2 good, 1 medium, 0 bad</param>
     /// <param name="weight">Quick tasks count less.</param>
@@ -489,6 +489,7 @@ public sealed partial class Game
         run.Streak = grade == 2 ? run.Streak + 1 : grade == 1 ? run.Streak : 0;
         run.RatingCount++;
         run.Task = null;
+        run.HelperReading = 0;
         run.RatingsLeft--;
         if (run.RatingsLeft <= 0)
         {

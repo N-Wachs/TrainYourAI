@@ -10,7 +10,7 @@ public sealed partial class Game
     private const double ShortestReading = 0.1;
     private const double LongestReading = 20;
 
-    /// <summary>True while a model rates. Then the player cannot rate.</summary>
+    /// <summary>True while a model rates. The player can still rate, whoever is first counts.</summary>
     public bool IsRsiRating => State.Run is { } run && RsiMachine is { } pc && GetJobModel(pc) is { } model
         && GetMachineProblem(pc, model.Parameters) == null && GetRsiFocuses(run, pc.Job).Count > 0;
 
@@ -82,7 +82,6 @@ public sealed partial class Game
         }
         else if (run.Task.IsWritten && (run.HelperReading += seconds) >= GetRsiReadingSeconds(helper, pc, run.Task))
         {
-            run.HelperReading = 0;
             double accuracy = GetHelperAccuracy(helper);
             double dice = _random.NextDouble();
             FinishTask(dice < accuracy ? 2 : dice < accuracy + (1 - accuracy) * 0.6 ? 1 : 0, run.Task.Type == TaskType.GoodOrBad ? QuickTaskWeight : 1);

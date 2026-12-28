@@ -109,10 +109,10 @@ public partial class RatingView : Control
         {
             foreach (AnswerCard card in _cards)
             {
-                card.ShowTokens(task.WrittenTokens, task.IsWritten && !IsHelped);
+                card.ShowTokens(task.WrittenTokens, task.IsWritten);
             }
 
-            foreach (UiButton button in _verdicts.Where(button => button.Disabled == (task.IsWritten && !IsHelped)))
+            foreach (UiButton button in _verdicts.Where(button => button.Disabled == task.IsWritten))
             {
                 button.Disabled = !button.Disabled;
                 button.Modulate = new Color(1, 1, 1, button.Disabled ? 0.4f : 1);
@@ -367,7 +367,7 @@ public partial class RatingView : Control
                     Ui.Appear(card, 18, index * 0.05);
                 }
 
-                if (task.Type == TaskType.SortAnswers && !IsHelped)
+                if (task.Type == TaskType.SortAnswers)
                 {
                     _undo = Ui.AddButton(section, "Undo", ViewWidth - Side - 100, _answersY - 58, 100, 36, UndoOrder);
                     _undo.Visible = false;
@@ -399,6 +399,12 @@ public partial class RatingView : Control
         }
 
         _instruction = Ui.AddText(section, "", Side, _answersY - 46, Inside - 130, 21, UiStyle.SoftText, 600);
+        if (IsHelped)
+        {
+            float end = ViewWidth - Side - (task.Type == TaskType.SortAnswers ? 116 : 0);
+            Ui.AddText(section, "You can still rate yourself, your click counts first.", end - 420, _answersY - 43, 420, 16, UiStyle.SoftText, 400, HorizontalAlignment.Right);
+        }
+
         _speed = Ui.AddDisplay(section, "", Side + 216, _answersY - 52, 300, 30, UiStyle.Accent);
         _cursor = new ColorRect { Color = UiStyle.Accent, Size = new Vector2(12, 25), Position = new Vector2(0, _answersY - 43), MouseFilter = MouseFilterEnum.Ignore };
         section.AddChild(_cursor);
@@ -487,7 +493,7 @@ public partial class RatingView : Control
     /// <summary>The same movement for every rating, so it does not tell whether it was right.</summary>
     private void LeaveAfter(AnswerCard? chosen, Action rate, UiButton? button = null)
     {
-        if (_leaving > 0 || Task is not { IsWritten: true } || IsHelped)
+        if (_leaving > 0 || Task is not { IsWritten: true })
         {
             return;
         }

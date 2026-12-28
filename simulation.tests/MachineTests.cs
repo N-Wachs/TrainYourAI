@@ -123,6 +123,27 @@ public class MachineTests
     }
 
     [Fact]
+    public void ThePlayerCanRateWhileRsiReads()
+    {
+        AiModel model = TestGames.Train(_game, 5000);
+        Pc second = TestGames.AddMachine(_game, 0);
+        TestGames.Start(_game, 9000);
+        TrainingRun run = _game.State.Run!;
+        _game.ChooseFocus(_game.GetFocuses(run)[0].Id);
+        _game.SendPrompt(0);
+        while (!run.Task!.IsWritten)
+        {
+            _game.Step(0.05);
+        }
+
+        Assert.True(_game.StartRsi(model, First.Job.Type == MachineJobType.Free ? First : second, []));
+        TestGames.Answer(_game, 2);
+        Assert.Equal(1, run.RatingCount);
+        Assert.Equal(0, run.HelperReading);
+        Assert.True(_game.IsRsiRating);
+    }
+
+    [Fact]
     public void RsiWithoutSuitableFocusesDoesNothing()
     {
         AiModel model = TestGames.Train(_game, 5000);

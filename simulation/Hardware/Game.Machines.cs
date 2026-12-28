@@ -78,7 +78,7 @@ public sealed partial class Game
                     : TrainingMachine is { } trains && GetJobProblem(trains) != null ? "The training is paused" : null;
             case MachineJobType.TokenSearch:
                 return State.Tokenizers.Find(tokenizer => tokenizer.Id == pc.Job.TokenizerId) is { } tokenizer && IsTokenSearchPaused(tokenizer)
-                    ? "The tokenizer is full" : null;
+                    ? tokenizer.Tokens.Count >= TokenLimit ? "The tokenizer is full" : "No useful tokens are left" : null;
             default:
                 return null;
         }
