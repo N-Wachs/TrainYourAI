@@ -37,6 +37,7 @@ public partial class RatingView : Control
     private Label? _speed;
     private ColorRect? _cursor;
     private Label? _sample;
+    private string? _rater;
     private bool _isChoosingFocus;
     private double _leaving;
     private double _sampleAge;
@@ -57,7 +58,8 @@ public partial class RatingView : Control
 
     private RatingTask? Task => _run.Task;
 
-    private bool IsHelped => _run.HelperModelId != null;
+    /// <summary>True while a finished model rates (RSI), then the player only watches.</summary>
+    private bool IsHelped => _rater != null;
 
     public override void _Ready()
     {
@@ -75,6 +77,7 @@ public partial class RatingView : Control
 
     public void Refresh()
     {
+        _rater = Game.IsRsiRating && Game.RsiMachine is { } pc ? Game.GetJobModel(pc)?.Name : null;
         _header.Refresh();
         _dots.Show(_run.FocusId == null ? 0 : Rules.RatingsPerFocus - _run.RatingsLeft, _run.FocusId != null);
         if (_flame.ShowStreak(_run.Streak))
@@ -132,8 +135,8 @@ public partial class RatingView : Control
 
     private void BuildHeader(Section section)
     {
-        string kind = Game.Data.GetModelKind(_run.Kind).Name;
-        string model = $"{kind} model, {NumberTexts.Parameters(_run.Parameters)} parameters";
+        string place = Game.TrainingMachine is { } pc ? $" on {Game.GetMachineName(pc)}" : "";
+        string model = $"{MachineTexts.GetRunName(Game)}{place}, {MachineTexts.Parameters(_run.Parameters)} parameters";
         if (_run.FocusId is { } id)
         {
             Focus focus = Game.Data.GetFocus(id);
@@ -184,12 +187,13 @@ public partial class RatingView : Control
             return "The fuse has tripped. Flip the switch at the fuse box beside the garage door.";
         }
 
-        if (Game.TrainingPcs(_run).Count == 0)
+        if (Game.TrainingMachine is not { } pc || Game.IsRunning(pc))
         {
-            return "No PC is running. Switch one on to continue.";
+            return Game.TrainingMachine is { } trains && GetTokensPerSecond() <= 0 ? MachineTexts.GetFit(Game, _run.Parameters, trains) : null;
         }
 
-        return GetTokensPerSecond() <= 0 ? "The model does not fit into the running PCs. Switch on more of them." : null;
+        string name = Game.GetMachineName(pc);
+        return pc.IsComplete ? $"{name} is switched off. Switch it on in the garage to continue." : $"{name} is not complete. {MachineTexts.GetMissing(Game, pc)}.";
     }
 
     private double GetTokensPerSecond() => Game.GetTokensPerSecond(_run.Parameters, Game.TrainingPcs(_run));
@@ -279,7 +283,7 @@ public partial class RatingView : Control
         else if (bottom < 610)
         {
             Panel field = Ui.AddField(section, Side, InterfacePage.PageHeight - 146, Inside, 122);
-            Ui.AddText(field, IsHelped ? "The helper chooses by itself. It says right now" : "It says right now", 18, 10, 500, 16, UiStyle.SoftText);
+            Ui.AddText(field, IsHelped ? $"{_rater} chooses by itself. The new model says right now" : "It says right now", 18, 10, 500, 16, UiStyle.SoftText);
             _sample = Ui.AddParagraph(field, Game.SaySample(_run), 18, 36, Inside - 36, 19, UiStyle.Text);
             _sample.Size = new Vector2(Inside - 36, 80);
             _sample.VerticalAlignment = VerticalAlignment.Top;
@@ -315,7 +319,7 @@ public partial class RatingView : Control
         const float width = 700;
         const float height = 92;
         IReadOnlyList<RatingTask> suggestions = Game.SuggestedPrompts;
-        Label title = Ui.AddText(section, IsHelped ? "The helper chooses a prompt" : "Send one of these prompts", Side, 176, Inside, 22, UiStyle.SoftText, 400, HorizontalAlignment.Center);
+        Label title = Ui.AddText(section, IsHelped ? $"{_rater} chooses a prompt" : "Send one of these prompts", Side, 176, Inside, 22, UiStyle.SoftText, 400, HorizontalAlignment.Center);
         Ui.Appear(title, 8);
         for (int index = 0; index < suggestions.Count; index++)
         {
@@ -531,13 +535,19 @@ public partial class RatingView : Control
 
         ShowSpeed(!task.IsWritten);
 
-        if (IsHelped)
-        {
-            Ui.Show(_instruction, task.IsWritten ? "The helper reads the answers" : "The model writes with", UiStyle.SoftText);
-        }
-        else if (!task.IsWritten)
+        if (!task.IsWritten)
         {
             Ui.Show(_instruction, "The model writes with", UiStyle.SoftText);
+        }
+        else if (IsHelped)
+        {
+            Ui.Show(_instruction, _rater + task.Type switch
+            {
+                TaskType.PickBest => " chooses the best answer",
+                TaskType.SortAnswers => " sorts the answers",
+                TaskType.GoodOrBad => " decides: good or bad",
+                _ => " searches for the mistake",
+            }, UiStyle.Text);
         }
         else
         {

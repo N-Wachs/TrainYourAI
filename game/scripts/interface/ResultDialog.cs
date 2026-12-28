@@ -34,7 +34,7 @@ public partial class ResultDialog : Control
         tween.TweenProperty(window, "modulate:a", 1f, 0.2);
 
         string kind = _host.Game.Data.GetModelKind(_model.Kind).Name;
-        Ui.AddText(window, $"{kind} model, {NumberTexts.Parameters(_model.Parameters)} parameters", 0, 22, DialogWidth, 20, UiStyle.SoftText, 400, HorizontalAlignment.Center);
+        Ui.AddText(window, $"{kind} model, {MachineTexts.Parameters(_model.Parameters)} parameters", 0, 22, DialogWidth, 20, UiStyle.SoftText, 400, HorizontalAlignment.Center);
         Ui.AddDisplay(window, $"AI Index {Ui.Number(_host.Game.GetIndex(_model))}", 0, 46, DialogWidth, 60, null, HorizontalAlignment.Center);
         AddSamples(Ui.AddField(window, 20, 146, 532, 304));
         AddTests(Ui.AddField(window, 568, 146, 532, 304));

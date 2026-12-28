@@ -1,0 +1,114 @@
+using Godot;
+using TrainYourAI.Simulation.Data;
+using TrainYourAI.Simulation.Hardware;
+using TrainYourAI.Simulation.Language;
+using TrainYourAI.Simulation.Texts;
+using TrainYourAI.Simulation.Training;
+using Rules = TrainYourAI.Simulation.Game;
+
+namespace TrainYourAI.Game;
+
+/// <summary>Everything that shows machines in the same way on several pages: colours, badges and progress.</summary>
+public static class MachineLook
+{
+    public const float FactHeight = 69;
+
+    private const int BadgeSize = 16;
+
+    public static Color GetJobColor(MachineJobType job) => job switch
+    {
+        MachineJobType.Training => UiStyle.Accent,
+        MachineJobType.Rsi => UiStyle.Gold,
+        MachineJobType.TokenSearch => UiStyle.Teal,
+        _ => UiStyle.Good,
+    };
+
+    /// <summary>Soft for machines that do not run.</summary>
+    public static Color GetStatusColor(Rules game, Pc pc) => game.IsRunning(pc) ? GetJobColor(pc.Job.Type) : UiStyle.SoftText;
+
+    public static Color GetFitColor(ModelFit fit) => !fit.Fits ? UiStyle.Bad : fit.NeedsRam ? UiStyle.Gold : UiStyle.Good;
+
+    public static float GetBadgeWidth(Rules game, Pc pc) => Ui.Measure(MachineTexts.GetStatus(game, pc), BadgeSize, 600) + 24;
+
+    /// <summary>A small coloured field with the status of the machine.</summary>
+    public static void AddBadge(Control parent, Rules game, Pc pc, float x, float y)
+    {
+        Color color = GetStatusColor(game, pc);
+        Panel badge = Ui.AddPanel(parent, x, y, GetBadgeWidth(game, pc), 27, new Color(color, 0.15f), 8);
+        Ui.AddText(badge, MachineTexts.GetStatus(game, pc), 0, 2, badge.Size.X, BadgeSize, color, 600, HorizontalAlignment.Center);
+    }
+
+    /// <summary>The line that says whether a model fits.</summary>
+    public static Label AddFit(Control parent, float x, float y, float width) => Ui.AddText(parent, "", x, y, width, 18, null, 600);
+
+    public static void ShowFit(Label label, Rules game, double parameters, Pc pc) =>
+        Ui.Show(label, MachineTexts.GetFit(game, parameters, pc), GetFitColor(game.GetFit(parameters, pc)));
+
+    /// <summary>A dark field with a name and a value. Returns the value.</summary>
+    public static Label AddFact(Control parent, float x, float y, float width, string name, string tip = "", string value = "")
+    {
+        Panel field = Ui.AddPanel(parent, x, y, width, FactHeight, UiStyle.Field, 12);
+        if (tip.Length > 0)
+        {
+            Ui.AddTipText(field, name, tip, 14, 9);
+        }
+        else
+        {
+            Ui.AddText(field, name, 14, 9, width - 24, 16, UiStyle.SoftText);
+        }
+
+        return Ui.AddText(field, value, 14, 32, width - 24, 20, null, 600);
+    }
+
+    /// <summary>"Everything Ever Written + 2"</summary>
+    public static string GetTexts(Rules game, Tokenizer tokenizer) => TokenizerPage.GetDatasetNames(game, tokenizer);
+
+    /// <summary>"612 of 1,000 tokens"</summary>
+    public static string GetTokenCount(Rules game, Tokenizer tokenizer) =>
+        FormattableString.Invariant($"{tokenizer.Tokens.Count:N0} of {game.TokenLimit:N0} tokens");
+
+    /// <summary>Tokens that are never used any more, a full tokenizer replaces them first.</summary>
+    public static int CountUseless(Rules game, Tokenizer tokenizer) => game.GetTokenShares(tokenizer).Count(token => token.Value <= 0);
+
+    /// <summary>Where RSI is in one rating: first the trained model writes, then the other one reads. 0 to 1.</summary>
+    public static double GetRsiShare(Rules game, Pc pc)
+    {
+        if (!game.IsRsiRating || game.State.Run is not { IsTesting: false, Task: { AnswerTokens.Count: > 0 } task } run || game.GetJobModel(pc) is not { } model
+            || game.TrainingMachine is not { } trains || game.GetTokensPerSecond(run.Parameters, trains) is not (> 0 and var speed))
+        {
+            return 0;
+        }
+
+        double writing = task.AnswerTokens.Max(tokens => tokens.Count) / speed;
+        double reading = game.GetRsiReadingSeconds(model, pc, task);
+        return (Math.Min(writing, task.WrittenTokens / speed) + Math.Min(reading, run.HelperReading)) / (writing + reading);
+    }
+
+    public static double GetSearchShare(Rules game, Pc pc) =>
+        game.GetJobModel(pc) is { } model ? pc.Job.Seconds / game.GetTokenSearchSeconds(model, pc) : 0;
+
+    /// <summary>The kinds of the texts the player owns, and those that are already used by a training or a job.</summary>
+    public static List<ModelKind> GetKnownKinds(Rules game, IEnumerable<string> focusIds)
+    {
+        HashSet<string> used = [.. game.State.DatasetIds.Select(id => game.Data.GetDataset(id).Kind), "general"];
+        if (game.State.Run is { } run)
+        {
+            used.Add(run.Kind);
+        }
+
+        string[] chosen = [.. focusIds];
+        return [.. game.Data.Balance.Kinds.Where(kind => used.Contains(kind.Id) || kind.Focuses.Exists(chosen.Contains))];
+    }
+
+    /// <summary>What belongs to a kind. General has everything that no specialist has for itself.</summary>
+    public static List<Focus> GetFocuses(Rules game, ModelKind kind)
+    {
+        if (kind.Focuses.Count > 0)
+        {
+            return kind.Focuses.ConvertAll(game.Data.GetFocus);
+        }
+
+        HashSet<string> special = [.. game.Data.Balance.Kinds.SelectMany(other => other.Focuses)];
+        return game.Data.Balance.Focuses.FindAll(focus => !special.Contains(focus.Id));
+    }
+}
