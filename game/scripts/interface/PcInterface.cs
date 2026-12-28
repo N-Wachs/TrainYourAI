@@ -98,9 +98,11 @@ public partial class PcInterface : Control
         RefreshSoon();
     }
 
-    public void OpenShop(string category)
+    /// <param name="category">See <see cref="ShopPage.ChooseCategory"/>.</param>
+    /// <param name="pc">The machine that needs something, the shop then shows it at the side.</param>
+    public void OpenShop(string category, Pc? pc = null)
     {
-        ((ShopPage)_pages[InterfacePageId.Shop]).ChooseCategory(category);
+        ((ShopPage)_pages[InterfacePageId.Shop]).ChooseCategory(category, pc);
         OpenPage(InterfacePageId.Shop);
     }
 

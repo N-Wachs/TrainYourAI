@@ -72,7 +72,8 @@ public sealed class PartCatalog(GameData data)
         return last with
         {
             // Power supplies are named after their watts, all other parts have a number.
-            Name = provides >= 10_000 ? FormattableString.Invariant($"{provides / 1000:0} kW")
+            Name = provides >= 10_000_000 ? FormattableString.Invariant($"{provides / 1e6:0.#} MW")
+                : provides >= 10_000 ? FormattableString.Invariant($"{provides / 1000:0} kW")
                 : provides > 0 ? FormattableString.Invariant($"{provides:0} W") : letters + (index + 1),
             Provides = provides,
             Answers = last.Answers + growth.Answers * steps,

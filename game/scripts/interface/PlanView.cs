@@ -163,7 +163,7 @@ public partial class PlanView : Control
                 _ => ("Get a GPU", PartKinds.Gpu),
             };
             float width = Ui.Measure(text, 17) + 28;
-            Ui.AddButton(section, text, right - width, 314, width, 32, () => _host.OpenShop(category), ButtonLook.Normal, 17);
+            Ui.AddButton(section, text, right - width, 314, width, 32, () => _host.OpenShop(category, pc), ButtonLook.Normal, 17);
             right -= width + 12;
         }
 

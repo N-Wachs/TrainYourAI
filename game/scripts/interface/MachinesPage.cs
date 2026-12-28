@@ -141,7 +141,7 @@ public partial class MachinesPage : InterfacePage
             BuildNote(section, $"{name} is not complete", pc.IsServer
                 ? $"{missing}. Order what is missing in the shop and push it into the rack."
                 : $"{missing.Replace("parts missing", "parts are missing", StringComparison.Ordinal)}. Order them in the shop and install them in the garage.",
-                "Open the shop", () => Host.OpenShop(pc.IsServer ? PartKinds.Gpu : pc.MissingKinds.First()));
+                "Open the shop", () => Host.OpenShop(pc.MissingKinds.First(), pc));
             return;
         }
 
@@ -160,7 +160,7 @@ public partial class MachinesPage : InterfacePage
             BuildNote(section, Game.State.IsFuseTripped ? $"{name} has no power" : $"{name} is switched off",
                 Game.State.IsFuseTripped ? "Flip the switch at the fuse box beside the garage door, then it can get a job."
                 : problem != null ? $"{problem}. Get a stronger one in the shop." : "Press the power button at its case, then it can get a job.",
-                problem != null ? "Open the shop" : null, () => Host.OpenShop(PartKinds.Psu));
+                problem != null ? "Open the shop" : null, () => Host.OpenShop(PartKinds.Psu, pc));
         }
         else if (Game.State.Models.Count == 0)
         {
