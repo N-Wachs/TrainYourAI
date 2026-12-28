@@ -179,8 +179,10 @@ public partial class MarketPage : InterfacePage
         Label costs = Ui.AddText(section, "", 300, 0, PageWidth - 300, 16, UiStyle.SoftText, 400, HorizontalAlignment.Right);
         section.Track(() => Ui.Show(costs, $"The value sinks with time. A better model brings it back up. Electricity -{NumberTexts.Money(Game.ElectricityCost)} /s"));
         List<ModelKind> kinds = Game.Data.Balance.Kinds;
-        const float gap = 10;
+        const float gap = 8;
+        const float side = 13;
         float width = (PageWidth - (kinds.Count - 1) * gap) / kinds.Count;
+        float inside = width - 2 * side;
         for (int index = 0; index < kinds.Count; index++)
         {
             ModelKind kind = kinds[index];
@@ -189,18 +191,21 @@ public partial class MarketPage : InterfacePage
             {
                 Panel empty = Ui.AddField(section, x, 36, width, 142);
                 empty.Modulate = new Color(1, 1, 1, 0.6f);
-                Ui.AddText(empty, kind.Name, 16, 12, width - 32, 19, null, 600);
-                Ui.AddText(empty, "Nothing on sale", 16, 40, width - 32, 16, UiStyle.SoftText);
-                Ui.AddText(empty, kind.Value > 1 ? $"worth up to {Ui.Percent(kind.Value - 1)} more" : "", 16, 62, width - 32, 16, UiStyle.SoftText);
+                Ui.AddText(empty, kind.Name, side, 9, inside, 19, null, 600);
+                Ui.AddText(empty, "Nothing on sale", side, 38, inside, 16, UiStyle.SoftText);
+                Ui.AddText(empty, kind.Value > 1 ? $"up to {Ui.Percent(kind.Value - 1)} more" : "", side, 62, inside, 16, UiStyle.SoftText);
                 continue;
             }
 
+            // The kind stands above it already, so the name only needs its number.
+            string name = release.ModelName.StartsWith(kind.Name + " ", StringComparison.Ordinal) ? "No. " + release.ModelName[(kind.Name.Length + 1)..] : release.ModelName;
             Panel card = Ui.AddPanel(section, x, 36, width, 142);
-            Ui.AddText(card, kind.Name, 16, 9, width - 32, 19, UiStyle.GetKindColor(kind.Id), 600);
-            Ui.AddText(card, $"{release.ModelName}, {NumberTexts.Parameters(release.Parameters)}", 16, 35, width - 32, 16, UiStyle.SoftText);
-            Label income = Ui.AddDisplay(card, "", 16, 57, width - 32, 24, UiStyle.Good);
-            UiBar bar = Ui.AddBar(card, 16, 96, width - 32);
-            Label share = Ui.AddText(card, "", 16, 111, width - 32, 16, UiStyle.SoftText);
+            card.MouseFilter = MouseFilterEnum.Pass;
+            Ui.AddText(card, kind.Name, side, 9, inside, 19, UiStyle.GetKindColor(kind.Id), 600);
+            Ui.AddText(card, $"{name}, {NumberTexts.Parameters(release.Parameters)}", side, 35, inside, 16, UiStyle.SoftText);
+            Label income = Ui.AddDisplay(card, "", side, 57, inside, 24, UiStyle.Good);
+            UiBar bar = Ui.AddBar(card, side, 96, inside);
+            Label share = Ui.AddText(card, "", side, 111, inside, 16, UiStyle.SoftText);
             section.Track(() =>
             {
                 Ui.Show(income, $"{NumberTexts.Money(Game.GetIncome(kind.Id))} /s");
@@ -208,7 +213,8 @@ public partial class MarketPage : InterfacePage
                 bar.Value = left;
                 bool isTrend = Game.State.Trend?.Kind == kind.Id;
                 bar.SetColor(isTrend ? UiStyle.Gold : UiStyle.Accent);
-                Ui.Show(share, isTrend ? $"Trend: twice the value for {Math.Ceiling(Game.State.Trend!.SecondsLeft)} s" : $"{Ui.Percent(left)} of the start value", isTrend ? UiStyle.Gold : UiStyle.SoftText);
+                Ui.Show(share, isTrend ? $"Trend: 2x for {Math.Ceiling(Game.State.Trend!.SecondsLeft)} s" : $"{Ui.Percent(left)} of the start", isTrend ? UiStyle.Gold : UiStyle.SoftText);
+                Ui.SetTip(card, $"{release.ModelName}: {Ui.Percent(left)} of its start value.{(isTrend ? " Trend: everybody wants this kind, it earns twice as much." : "")}");
             });
         }
     }

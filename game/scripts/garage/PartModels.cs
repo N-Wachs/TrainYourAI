@@ -7,6 +7,7 @@ namespace TrainYourAI.Game.Garage;
 public static class PartModels
 {
     private const string PartFolder = "res://models/parts/";
+    private const string ServerFolder = "res://models/server/";
     private const string RoomFolder = "res://models/room/";
 
     private static readonly Dictionary<string, PackedScene?> Scenes = [];
@@ -14,14 +15,24 @@ public static class PartModels
     /// <param name="isFirstPc">The old office tower at the desk looks different from a new small case.</param>
     public static Node3D CreatePart(PartId part, bool isFirstPc = false)
     {
-        return LoadModel(PartFolder, GetFileName(part, isFirstPc)) ?? StandInParts.Create(part);
+        return part.Form == PartForms.Server
+            ? ServerMaterials.Load(GetFileName(part))
+            : LoadModel(PartFolder, GetFileName(part, isFirstPc)) ?? StandInParts.Create(part);
     }
+
+    /// <summary>Where the model of a part or server module lies, to load it in the background.</summary>
+    public static string GetPath(PartId part) => $"{(part.Form == PartForms.Server ? ServerFolder : PartFolder)}{GetFileName(part)}.glb";
 
     /// <summary>A model that is not a part, for example a cable. Null if there is none.</summary>
     public static Node3D? CreateExtra(string name) => LoadModel(PartFolder, name) ?? LoadModel(RoomFolder, name);
 
     public static string GetFileName(PartId part, bool isFirstPc = false)
     {
+        if (part.Form == PartForms.Server)
+        {
+            return ServerMaterials.GetModuleName(part.Kind, part.Brand, part.Tier);
+        }
+
         string brand = (part.Kind, part.Brand) switch
         {
             (PartKinds.Case, 0) => "boxwood",
