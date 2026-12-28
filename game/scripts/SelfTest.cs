@@ -98,6 +98,7 @@ public partial class SelfTest : Node
         await TestSecondPc();
         await TestFullGarage();
         await TestInterface();
+        await TestJobs();
         TestSaving();
     }
 
@@ -125,7 +126,7 @@ public partial class SelfTest : Node
         await Wait(0.9);
         Check(_game.MonitorView.IsSeated, "player sits at the PC");
         await TakePicture("seated");
-        await Click(_game.MonitorView.GetWindowPosition(new Vector2(77, 554)), MouseButton.Left);
+        await Click(_game.MonitorView.GetWindowPosition(new Vector2(67, 649)), MouseButton.Left);
         Check(_game.Interface.CurrentPage == InterfacePageId.Shop, "mouse hits the interface on the 3D screen");
         await Wait(0.3);
         await TakePicture("shop");
@@ -328,47 +329,25 @@ public partial class SelfTest : Node
         await TakePicture("overview");
     }
 
-    /// <summary>All six PCs, the electric screwdriver and the moment of a new stage.</summary>
+    /// <summary>Both moves, four PCs, two servers, the electric screwdriver and the moment of a new stage.</summary>
     private async Task TestFullGarage()
     {
         Rules.State.BestParameters = 1e12;
         Rules.State.Money = 1e12;
-        Rules.State.FuseLevel = 4;
-        Rules.State.CoolingLevel = 4;
-        while (Rules.BuyPlace())
-        {
-        }
-
-        Check(Rules.State.Pcs.Count == 6, "all six places are bought");
+        Rules.State.FuseLevel = 14;
+        Rules.State.CoolingLevel = 14;
         Rules.State.Inventory.Clear();
-        foreach (Pc pc in Rules.State.Pcs.Skip(2))
-        {
-            int index = Rules.State.Pcs.IndexOf(pc);
-            if (index == 3)
-            {
-                continue;
-            }
-
-            foreach (string kind in PartKinds.All.Where(kind => kind != PartKinds.Gpu))
-            {
-                pc.Parts[kind] = new PartId(kind, kind == PartKinds.Case ? index % 3 : 3, index % 2);
-            }
-
-            for (int slot = 0; slot < Rules.CountGpuSlots(pc); slot++)
-            {
-                pc.Gpus[slot] = new PartId(PartKinds.Gpu, 7, slot % 3);
-            }
-
-            pc.IsOn = true;
-        }
-
+        await Move(2);
+        Check(Rules.BuyPlace() && Rules.BuyPlace() && !Rules.BuyPlace(), "garage 2 has places for four PCs");
+        BuildPc(Rules.State.Pcs[2]);
         foreach (string kind in PartKinds.All)
         {
             Rules.State.Inventory.Add(new PartId(kind, kind == PartKinds.Case ? 2 : 3, 0));
         }
 
         await Wait(0.6);
-        await GoTo(1.5f, -1.8f, GaragePlaces.GetPc(3).Origin);
+        await GoToPc(3);
+        await TakePicture("garage_2_place");
         await PressKey(Key.E);
         await Wait(1.3);
         Check(_game.InstallView.IsReady && _game.InstallView.HasScrewdriver, "the fourth PC can be built with the electric screwdriver");
@@ -378,25 +357,43 @@ public partial class SelfTest : Node
         await TakePicture("screwdriver");
         await PressKey(Key.F);
         await Wait(3.5);
-        Check(Rules.RunningPcs.Count == 6, "all six PCs run");
+        Check(Rules.RunningPcs.Count == 4, "all four PCs run");
 
-        await GoTo(-1.2f, 1.6f, new Vector3(1.4f, 1.1f, -2.5f));
+        await Move(3);
+        Check(Rules.RunningPcs.Count == 4 && Rules.State.Pcs.Count == 5, "the PCs keep running while moving, an empty rack is there");
+        await TestServer();
+        await Move(4);
+        Pc second = Rules.State.Pcs[5];
+        second.Parts[PartKinds.Psu] = new PartId(PartKinds.Psu, 8, 1, PartForms.Server);
+        second.Parts[PartKinds.Network] = new PartId(PartKinds.Network, 3, 1, PartForms.Server);
+        for (int bay = 0; bay < Pc.BayCount; bay++)
+        {
+            second.Bays[bay] = new PartId(bay == 4 ? PartKinds.Ram : PartKinds.Gpu, 5, bay % 2, PartForms.Server);
+        }
+
+        Check(Rules.SwitchPc(second, true), "server 2 can be switched on");
+        await Wait(1);
+        Check(Rules.RunningPcs.Count == 6, "four PCs and two servers run");
+        Vector3 rack = GaragePlaces.GetRack(0).Origin;
+        await GoTo(rack.X, rack.Z + 2.6f, rack + new Vector3(0.45f, 1.1f, 0));
+        await TakePicture("two_servers");
+        await MeasureFrames("four PCs and two servers, close to the racks");
+        await GoTo(0, 1.5f, rack + new Vector3(-2, 1, 0));
         await TakePicture("full_garage");
-        await GoTo(1.3f, 1.6f, new Vector3(-1.6f, 1.1f, -2.4f));
-        await TakePicture("full_garage_left");
-        await MeasureFrames("six PCs");
+        await MeasureFrames("four PCs and two servers");
 
         Rules.State.BestParameters = 1e6;
         Rules.State.FinishedModel = new Simulation.Training.AiModel { Name = "General 1", Parameters = 2.5e12, Quality = 0.8, Mix = new() { [Rules.State.DatasetIds[0]] = 1 } };
         Rules.KeepModel();
-        Player.LookAtPoint(new Vector3(0, 1.4f, -3.4f));
+        Player.LookAtPoint(GaragePlaces.Monitor.Origin);
         await Wait(1.45);
         Check(_game.Hud.LastToast == "Your AI reached a new stage", "a new stage is announced");
         await TakePicture("new_stage");
         await Wait(2);
-        await GoTo(0, -1.6f, GarageRoom.LedBoardPlace.Origin);
+        Vector3 board = GarageRoom.LedBoardPlace.Origin;
+        await GoTo(board.X, board.Z + 2, board);
         await TakePicture("led_board");
-        Check(_game.Board.Text == "2.50T", "the board shows the biggest model");
+        Check(_game.Board.Text == "2.5T", "the board shows the biggest model");
     }
 
     /// <summary>Sliders, tips and answers with the mouse on the 3D screen.</summary>
@@ -405,7 +402,7 @@ public partial class SelfTest : Node
         PcInterface screen = _game.Interface;
         Rules.State.Models.Clear();
         screen.OpenPage(InterfacePageId.Training);
-        await GoTo(0.05f, -2.35f, new Vector3(0, 1.05f, -3.15f));
+        await GoToMonitor();
         await PressKey(Key.E);
         await Wait(1.2);
         UiSlider slider = FindOnScreen<UiSlider>().First(other => !other.IsLocked);
@@ -460,7 +457,118 @@ public partial class SelfTest : Node
         await PressKey(Key.Escape);
         await Wait(0.9);
         Check(!_game.MonitorView.IsActive, "Esc leaves the monitor");
-        Rules.State.Run = null;
+        Rules.FinishTraining();
+        Rules.DiscardFinishedModel();
+    }
+
+    /// <summary>Moves into the next garage and waits until the picture is back.</summary>
+    private async Task Move(int level)
+    {
+        Check(Rules.BuyGarage(), $"garage {level} is bought");
+        await Wait(0.3);
+        Check(_game.IsMoving, "the picture fades out for the move");
+        for (int step = 0; step < 100 && _game.IsMoving; step++)
+        {
+            await Wait(0.1);
+        }
+
+        await Wait(0.5);
+        Check(!_game.IsMoving && Player.IsOnFloor() && Player.HasControl, $"player stands in garage {level}");
+        await TakePicture($"garage_{level}");
+    }
+
+    private void BuildPc(Pc pc)
+    {
+        foreach (string kind in PartKinds.All.Where(kind => kind != PartKinds.Gpu))
+        {
+            pc.Parts[kind] = new PartId(kind, kind == PartKinds.Case ? 2 : 3, 1);
+        }
+
+        for (int slot = 0; slot < Rules.CountGpuSlots(pc); slot++)
+        {
+            pc.Gpus[slot] = new PartId(PartKinds.Gpu, 7, slot % 3);
+        }
+
+        pc.IsOn = true;
+    }
+
+    /// <summary>Fills the first rack by clicks, takes one module out again and switches it on.</summary>
+    private async Task TestServer()
+    {
+        PartId gpu = new(PartKinds.Gpu, 4, 0, PartForms.Server);
+        PartId ram = new(PartKinds.Ram, 4, 1, PartForms.Server);
+        PartId power = new(PartKinds.Psu, 8, 0, PartForms.Server);
+        PartId network = new(PartKinds.Network, 2, 1, PartForms.Server);
+        Rules.State.Inventory.Clear();
+        Rules.State.Inventory.AddRange([gpu, ram, power, network]);
+        Vector3 rack = GaragePlaces.GetRack(0).Origin;
+        await GoTo(rack.X, rack.Z + 1.5f, rack + Vector3.Up);
+        await TakePicture("empty_rack");
+        Check(Player.Target is PcBody, "the rack can be reached");
+        await PressKey(Key.E);
+        await Wait(1.3);
+        InstallView view = _game.InstallView;
+        Check(view.IsReady, "the rack can be built");
+        await InstallByClick(gpu, "bay0");
+        await InstallByClick(ram, "bay2");
+        await TakePicture("rack_modules");
+        await InstallByClick(power, "psu");
+        await InstallByClick(network, "network");
+        Pc server = Rules.State.Pcs[4];
+        Check(server.IsComplete, "server 1 is complete");
+        await Click(view.FindOnWindow("bay2")!.Value, MouseButton.Left);
+        Check(server.Bays[2] == null && Rules.State.Inventory.Contains(ram), "click takes a module out");
+        await Wait(1.7);
+        await InstallByClick(ram, "bay2");
+        await PressKey(Key.F);
+        await Wait(2.5);
+        Check(server.IsOn && !view.IsActive, "server 1 runs");
+        await TakePicture("server_running");
+    }
+
+    /// <summary>Training on a server, RSI with chosen focuses and a token search at the same time.</summary>
+    private async Task TestJobs()
+    {
+        var helper = new Simulation.Training.AiModel
+        {
+            Id = 9001, Name = "General 7", Kind = "general", Parameters = 1e6, Quality = 0.8, Mix = new() { [Rules.State.DatasetIds[0]] = 1 },
+            LayerSensitivity = [.. Enumerable.Repeat(1.0, Simulation.Game.LayerCount)], LayerBits = [.. Enumerable.Repeat(16, Simulation.Game.LayerCount)],
+        };
+        Rules.State.Models.Add(helper);
+        List<Pc> pcs = Rules.State.Pcs;
+        Simulation.Language.Tokenizer tokenizer = Rules.State.Tokenizers[0];
+        var mix = new Dictionary<string, double> { [Rules.State.DatasetIds[^1]] = 1 };
+        Check(Rules.StartTraining(1e7, mix, tokenizer, pcs[4]), $"server 1 trains {Rules.GetStartProblem(1e7, mix, pcs[4])}");
+        string focus = Rules.GetFocuses(Rules.State.Run!)[0].Id;
+        Check(Rules.StartRsi(helper, pcs[2], [focus]), "PC 3 does RSI");
+        Check(Rules.StartTokenSearch(helper, pcs[1], tokenizer), "PC 2 searches for tokens");
+        int tokens = tokenizer.Tokens.Count;
+        await GoToPc(1);
+        await TakePicture("line_token_search");
+        for (int step = 0; step < 1800; step++)
+        {
+            Rules.Step(0.1);
+        }
+
+        Check(Rules.State.Run!.RatingCount > 0 && Rules.State.Run.Skills.Keys.Single() == focus, "RSI only practises the chosen focus");
+        Check(tokenizer.Tokens.Count > tokens, "the model finds tokens");
+        await GoToMonitor();
+        _game.Interface.OpenMachine(pcs[2]);
+        await PressKey(Key.E);
+        await Wait(1.2);
+        foreach (InterfacePageId page in Enum.GetValues<InterfacePageId>())
+        {
+            await Click(ToWindow(new Vector2(67, 121 + 88 * (int)page)), MouseButton.Left);
+            await Wait(1);
+            Check(_game.Interface.CurrentPage == page, $"page {page} opens by click");
+            await TakePicture("page_" + page);
+        }
+
+        await PressKey(Key.Escape);
+        await Wait(0.9);
+        Rules.StopJob(pcs[2]);
+        Rules.StopJob(pcs[1]);
+        Check(Rules.IsFree(pcs[2]) && Rules.IsFree(pcs[1]), "both jobs can be stopped");
     }
 
     private IEnumerable<T> FindOnScreen<T>() where T : Control =>
@@ -549,6 +657,21 @@ public partial class SelfTest : Node
         await Wait(0.1);
         Player.LookAtPoint(lookAt);
         await Wait(0.2);
+    }
+
+    private async Task GoToMonitor()
+    {
+        Transform3D monitor = GaragePlaces.Monitor;
+        Vector3 place = monitor.Origin + monitor.Basis.Z * 0.8f;
+        await GoTo(place.X, place.Z, monitor.Origin + Vector3.Up * 0.3f);
+    }
+
+    /// <summary>In front of the open side of a PC.</summary>
+    private async Task GoToPc(int index)
+    {
+        Transform3D pc = GaragePlaces.GetPc(index);
+        Vector3 place = pc.Origin + pc.Basis.Rotated(Vector3.Up, GaragePlaces.GetOpenYaw(index)) * Vector3.Left * 1.1f;
+        await GoTo(place.X, place.Z, pc.Origin + Vector3.Up * 0.12f);
     }
 
     private void Check(bool isFine, string description)

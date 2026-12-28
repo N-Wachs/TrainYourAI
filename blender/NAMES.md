@@ -20,7 +20,7 @@ One rack is one server: five free bays for modules in any mix, below them one ba
 
 ## Garages (E), `game/models/room/`
 
-- `garage_1.glb` to `garage_3.glb`. Level 4 uses `garage_3.glb`, there `Place_Rack2` is filled as well. The current `room.glb` stays until wave 2.
+- `garage_1.glb` to `garage_3.glb`. Level 4 uses `garage_3.glb`, there `Place_Rack2` is filled as well.
 - Meshes with baked light: `Shell`, `Fixtures`, `Furniture`, `Clutter`. Moving: `Hatch_Flap`, `Fuse_Switch`, `Fluid`.
 - Empties: `Place_Pc1` to `Place_Pc4`, `Place_Rack1`, `Place_Rack2` (rooms 3 and 4), `Place_Monitor`, `Place_Keyboard`, `Place_Mouse`, `Place_Hatch`, `Place_FuseBox`, `Place_LedBoard`, `Place_Thermometer`, `Place_Cooling1` to `Place_Cooling5`, `Place_Start`. With the same meaning as the constants in `GarageRoom.cs`.
 - `garage_<n>.json`: size of the room, lamps with their energy, collision boxes (centre, size).

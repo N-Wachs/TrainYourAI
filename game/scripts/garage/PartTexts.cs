@@ -13,9 +13,10 @@ public static class PartTexts
         PartKinds.Cpu => part.Answers > 0 ? $"+{part.Answers:0} % speed, {part.Watts:0} W" : $"{part.Watts:0} W",
         PartKinds.Cooler => part.Cools > 0 ? $"{part.Cools:0} % less heat" : "Keeps the CPU alive",
         PartKinds.Ram => $"{NumberTexts.Memory(part.Memory)} RAM",
-        PartKinds.Gpu => $"{NumberTexts.Memory(part.Memory)} VRAM, {part.Watts:0} W",
+        PartKinds.Gpu => $"{NumberTexts.Memory(part.Memory)} VRAM, {Ui.Watts(part.Watts)}",
         PartKinds.Ssd => $"{NumberTexts.Memory(part.Memory)} storage",
-        _ => $"Up to {part.Provides:0} W",
+        PartKinds.Network => $"{part.Loss.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} % loss per GPU",
+        _ => $"Up to {Ui.Watts(part.Provides)}",
     };
 
     /// <summary>Why the simulation does not allow to take a part out.</summary>

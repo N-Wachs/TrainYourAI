@@ -206,7 +206,7 @@ public sealed partial class Game
         _ => "a token search",
     };
 
-    /// <summary>Ends jobs whose model, tokenizer or training is gone, and keeps the values for the old helper up to date.</summary>
+    /// <summary>Ends jobs whose model, tokenizer or training is gone.</summary>
     private void TidyJobs()
     {
         foreach (Pc pc in State.Pcs)
@@ -224,16 +224,12 @@ public sealed partial class Game
             }
         }
 
-        if (State.Run is { } run)
+        if (State.Run != null)
         {
             if (TrainingMachine is { Job.Type: not MachineJobType.Training } trains)
             {
                 trains.Job = new MachineJob { Type = MachineJobType.Training };
             }
-
-            Pc? helper = IsRsiRating ? RsiMachine : null;
-            run.HelperModelId = helper?.Job.ModelId;
-            run.HelperPc = helper == null ? null : State.Pcs.IndexOf(helper);
         }
     }
 

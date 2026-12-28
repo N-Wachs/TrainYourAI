@@ -132,16 +132,7 @@ public sealed class TrainingRun
     /// <summary>The machine that trains the model.</summary>
     public int PcIndex { get; set; }
 
-    /// <summary>
-    /// RSI: a finished model rates instead of the player and needs a PC for itself. Only a copy for the interface,
-    /// the real values are in the job of the machine. Null while RSI does not rate.
-    /// </summary>
-    [System.Text.Json.Serialization.JsonIgnore]
-    public int? HelperModelId { get; set; }
-
-    [System.Text.Json.Serialization.JsonIgnore]
-    public int? HelperPc { get; set; }
-
+    /// <summary>Seconds that RSI has read the current answers.</summary>
     public double HelperReading { get; set; }
 
     public bool IsTesting => TestSecondsLeft > 0;

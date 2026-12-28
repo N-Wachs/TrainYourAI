@@ -324,11 +324,11 @@ public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
-    public void HelperNeedsASecondPcAndRates()
+    public void RsiNeedsASecondPcAndRates()
     {
         AiModel helper = Train(5000);
         TestGames.Start(_game, 9000);
-        Assert.NotNull(_game.GetHelperProblem(helper, 0));
+        Assert.NotNull(_game.GetRsiProblem(helper, _game.State.Pcs[0]));
         var second = new Pc { IsOn = true };
         foreach (string kind in PartKinds.All.Where(kind => kind != PartKinds.Gpu))
         {
@@ -338,7 +338,7 @@ public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
         second.Gpus[0] = new PartId(PartKinds.Gpu, 0, 0);
         _game.State.FuseLevel = 1;
         _game.State.Pcs.Add(second);
-        Assert.True(_game.StartHelper(helper, 1));
+        Assert.True(_game.StartRsi(helper, second, []));
         for (int step = 0; step < 6000; step++)
         {
             _game.Step(0.1);

@@ -194,7 +194,7 @@ public partial class Hud : CanvasLayer
     /// <summary>The first or the last words of the state get a colour if they say that the machine does not work.</summary>
     private void AddState(string state, bool isComplete)
     {
-        const string paused = "paused, the tokenizer is full";
+        int pause = state.IndexOf("paused, ", StringComparison.Ordinal);
         int comma = state.IndexOf(',');
         if (!isComplete)
         {
@@ -204,10 +204,10 @@ public partial class Hud : CanvasLayer
         {
             AddColored(state, HudParts.Good);
         }
-        else if (state.EndsWith(paused, StringComparison.Ordinal))
+        else if (pause > 0)
         {
-            _lineText.AddText(state[..^paused.Length]);
-            AddColored(paused, HudParts.Warning);
+            _lineText.AddText(state[..pause]);
+            AddColored(state[pause..], HudParts.Warning);
         }
         else if (state.StartsWith("Switched off", StringComparison.Ordinal) || state.StartsWith("No power", StringComparison.Ordinal))
         {

@@ -198,7 +198,9 @@ public abstract partial class MachineView : Node3D
     protected abstract Vector3 FindPowerButton();
 
     /// <summary>Parts were added or taken away.</summary>
-    protected abstract void ShowChange(bool isAnimated);
+    protected virtual void ShowChange(bool isAnimated)
+    {
+    }
 
     /// <summary>Called after every change and when a part has arrived. True if a cable was connected just now.</summary>
     protected abstract bool TryConnectCables(bool isMoving);
@@ -208,8 +210,6 @@ public abstract partial class MachineView : Node3D
     protected virtual void AddedPart(PartView view, bool isAnimated)
     {
     }
-
-    protected bool IsLeaving(string key) => _motions.Any(motion => motion.IsLeaving && motion.View.Key == key);
 
     protected void AddMotion(PartView view, PartMotionType type, double delay = 0) => _motions.Add(CreateMotion(view, type, delay));
 

@@ -18,22 +18,6 @@ public sealed partial class Game
     public IReadOnlyList<Focus> GetRsiFocuses(TrainingRun run, MachineJob job) =>
         [.. GetFocuses(run).Where(focus => job.FocusIds.Count == 0 || job.FocusIds.Contains(focus.Id))];
 
-    // The interface uses the helper until it is rebuilt. These are the same jobs with other names.
-
-    /// <summary>Why a finished model cannot rate for the player, null if it can.</summary>
-    public string? GetHelperProblem(AiModel model, int pcIndex) =>
-        State.Run == null ? "Needs a running training" : GetRsiProblem(model, State.Pcs[pcIndex]);
-
-    public bool StartHelper(AiModel model, int pcIndex) => GetHelperProblem(model, pcIndex) == null && StartRsi(model, State.Pcs[pcIndex], []);
-
-    public void StopHelper()
-    {
-        if (RsiMachine is { } pc)
-        {
-            StopJob(pc);
-        }
-    }
-
     /// <summary>How often a helper finds the best answer.</summary>
     public double GetHelperAccuracy(AiModel model)
     {

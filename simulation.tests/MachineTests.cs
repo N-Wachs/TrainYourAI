@@ -119,7 +119,6 @@ public class MachineTests
         Assert.True(run.RatingCount > 5);
         Assert.Equal([chosen], run.Skills.Keys);
         Assert.True(_game.IsRsiRating);
-        Assert.Equal(model.Id, run.HelperModelId);
     }
 
     [Fact]
@@ -501,7 +500,7 @@ public class MachineTests
         Game loaded = Game.Load(TestGames.Data, saved);
         Assert.Equal(saved, loaded.Save());
         Assert.Equal([MachineJobType.Training, MachineJobType.Rsi, MachineJobType.TokenSearch], loaded.State.Pcs.Select(pc => pc.Job.Type));
-        Assert.Equal(1, loaded.State.Run!.HelperPc);
+        Assert.Same(loaded.State.Pcs[1], loaded.RsiMachine);
         Assert.Equal(Pc.BayCount, loaded.State.Pcs[2].Bays.Count);
         TestGames.Wait(loaded, 60);
         Assert.True(loaded.State.Run!.RatingCount > 0);
