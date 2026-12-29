@@ -267,11 +267,11 @@ public partial class TokenizerPage : InterfacePage
     // ---------- searches of the models ----------
 
     private List<Pc> GetSearchingMachines() =>
-        [.. Game.State.Pcs.Where(pc => pc.Job.Type == MachineJobType.TokenSearch && pc.Job.TokenizerId == Selected.Id && Game.GetJobModel(pc) != null)];
+        [.. Game.State.Pcs.Where(pc => pc.Job.Type == MachineJobType.TokenSearch && Game.GetSearchTokenizer(pc) == Selected && Game.GetJobModel(pc) != null)];
 
     /// <summary>A free machine, best of all one that can hold a finished model.</summary>
     private Pc? FindFreeMachine() => Game.State.Pcs.Where(Game.IsFree)
-        .OrderByDescending(pc => Game.State.Models.Any(model => Game.GetTokenSearchProblem(model, pc, Selected) == null)).FirstOrDefault();
+        .OrderByDescending(pc => Game.State.Models.Any(model => Game.GetTokenSearchProblem(model, pc) == null)).FirstOrDefault();
 
     private string GetSearchesKey()
     {
@@ -339,8 +339,10 @@ public partial class TokenizerPage : InterfacePage
                 bool isPaused = Game.IsRunning(pc) && Game.GetJobProblem(pc) != null;
                 Ui.Show(state, !Game.IsRunning(pc) ? "switched off" : isPaused ? "paused" : Game.GetMachineName(pc));
                 double seconds = Game.GetTokenSearchSeconds(model, pc);
+                int maxTokens = Game.GetMaxTokensPerAttempt();
+                string multi = maxTokens > 1 ? $", up to {maxTokens} tokens per attempt" : "";
                 bar.Value = isPaused || !Game.IsRunning(pc) ? 0 : pc.Job.Seconds / seconds;
-                Ui.SetTip(row, $"{Game.GetMachineName(pc)}: {(Game.GetJobProblem(pc) is { } problem ? $"{problem}. " : "")}One attempt takes {MachineTexts.GetAttempt(Game, model, pc)}, {Ui.Percent(Game.GetTokenSearchChance(model))} token quality. Found so far: {pc.Job.Found}");
+                Ui.SetTip(row, $"{Game.GetMachineName(pc)}: {(Game.GetJobProblem(pc) is { } problem ? $"{problem}. " : "")}One attempt takes {MachineTexts.GetAttempt(Game, model, pc)}{multi}, {Ui.Percent(Game.GetTokenSearchChance(model))} token quality. Found so far: {pc.Job.Found}");
             });
             y += SearchRowHeight;
         }

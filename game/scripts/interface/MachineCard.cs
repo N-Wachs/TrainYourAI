@@ -154,7 +154,9 @@ public partial class MachineCard : UiButton
     }
 
     private static string GetTokenizerName(Rules game, Pc pc) =>
-        pc.Job.Type == MachineJobType.TokenSearch ? game.State.Tokenizers.Find(tokenizer => tokenizer.Id == pc.Job.TokenizerId)?.Name ?? "" : "";
+        pc.Job.Type != MachineJobType.TokenSearch ? ""
+        : game.GetSearchTokenizer(pc)?.Name
+            ?? (game.State.Tokenizers.Count == 1 ? game.State.Tokenizers[0].Name : "All tokenizers");
 
     private string GetProgress()
     {
@@ -200,6 +202,5 @@ public partial class MachineCard : UiButton
     }
 
     private static string? GetPause(Rules game, Pc pc) =>
-        pc.Job.Type == MachineJobType.TokenSearch && game.State.Tokenizers.Find(tokenizer => tokenizer.Id == pc.Job.TokenizerId) is Tokenizer tokenizer
-            ? MachineTexts.GetSearchPause(game, tokenizer) : null;
+        pc.Job.Type == MachineJobType.TokenSearch ? MachineTexts.GetSearchPause(game) : null;
 }

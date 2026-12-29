@@ -123,7 +123,7 @@ public partial class MachinesPage : InterfacePage
     private string GetPanelKey()
     {
         Pc pc = Chosen;
-        return $"{Game.State.Pcs.IndexOf(pc)} {MachineTexts.GetStatus(Game, pc)} {pc.Job.Type} {pc.Job.ModelId} {pc.Job.TokenizerId} {MachineTexts.GetMissing(Game, pc)} {Game.State.Models.Count > 0} {Game.State.IsFuseTripped}";
+        return $"{Game.State.Pcs.IndexOf(pc)} {MachineTexts.GetStatus(Game, pc)} {pc.Job.Type} {pc.Job.ModelId} {Game.GetSearchTokenizer(pc)?.Id} {MachineTexts.GetMissing(Game, pc)} {Game.State.Models.Count > 0} {Game.State.IsFuseTripped}";
     }
 
     private void BuildPanel(Section section)

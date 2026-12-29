@@ -450,7 +450,7 @@ public class PacingTests(ITestOutputHelper output)
                 return new Dictionary<string, double> { [general.Id] = 1 };
             }
 
-            return GetBest(kind) is { } special ? new Dictionary<string, double> { [general.Id] = 0.4, [special.Id] = 0.6 } : null;
+            return GetBest(kind) is { } special ? new Dictionary<string, double> { [general.Id] = 0.3, [special.Id] = 0.7 } : null;
         }
 
         /// <summary>A part of the model may lie in the RAM, if that is still fast enough and unlocks something new.</summary>
@@ -533,7 +533,7 @@ public class PacingTests(ITestOutputHelper output)
                     .MaxBy(model => _game.GetTokenSearchChance(model) / _game.GetTokenSearchSeconds(model, pc));
                 if (model != null)
                 {
-                    _game.StartTokenSearch(model, pc, State.Tokenizers[0]);
+                    _game.StartTokenSearch(model, pc);
                 }
             }
         }
@@ -848,9 +848,9 @@ public class PacingTests(ITestOutputHelper output)
         {
             const double paybackSeconds = 600;
             double now = owned.Where(own => own.Kind == dataset.Kind).Select(own => own.Supports).DefaultIfEmpty(0).Max();
-            double size = Math.Min(vram, Math.Min(data / 0.4, dataset.Supports / 0.6));
-            var mix = new Dictionary<string, double> { ["lists"] = 0.4, [dataset.Id] = 0.6 };
-            return size > now / 0.6 * 1.3 && GetExtraIncome(dataset.Kind, mix, size) * paybackSeconds > dataset.Price;
+            double size = Math.Min(vram, Math.Min(data / 0.3, dataset.Supports / 0.7));
+            var mix = new Dictionary<string, double> { ["lists"] = 0.3, [dataset.Id] = 0.7 };
+            return size > now / 0.7 * 1.3 && GetExtraIncome(dataset.Kind, mix, size) * paybackSeconds > dataset.Price;
         }
 
         /// <summary>Places for PCs and the parts they are missing.</summary>

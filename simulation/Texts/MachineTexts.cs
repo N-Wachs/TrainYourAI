@@ -134,6 +134,13 @@ public static class MachineTexts
     public static string? GetSearchPause(Game game, Tokenizer tokenizer) =>
         !game.IsTokenSearchPaused(tokenizer) ? null : IsFull(game, tokenizer) ? "the tokenizer is full" : "no useful tokens are left";
 
+    /// <summary>Why automatic token search cannot find anything across all tokenizers. Null if at least one has room.</summary>
+    public static string? GetSearchPause(Game game) =>
+        !game.IsTokenSearchPaused() ? null
+        : game.State.Tokenizers.All(tokenizer => IsFull(game, tokenizer))
+            ? game.State.Tokenizers.Count == 1 ? "the tokenizer is full" : "all tokenizers are full"
+            : "no useful tokens are left";
+
     /// <summary>What the player searches for by hand keeps its place.</summary>
     public static bool IsFull(Game game, Tokenizer tokenizer) =>
         tokenizer.Tokens.Count + (game.TokenPage is { Target: not null } page && page.Tokenizer == tokenizer ? 1 : 0) >= game.TokenLimit;
@@ -207,8 +214,7 @@ public static class MachineTexts
             return pc.Job.Type == MachineJobType.Free ? GetOff(game) : $"{GetOff(game)}, {job} waits";
         }
 
-        string? pause = pc.Job.Type == MachineJobType.TokenSearch && game.State.Tokenizers.Find(tokenizer => tokenizer.Id == pc.Job.TokenizerId) is { } tokenizer
-            ? GetSearchPause(game, tokenizer) : null;
+        string? pause = pc.Job.Type == MachineJobType.TokenSearch ? GetSearchPause(game) : null;
         return pause == null ? job : $"{job}, paused, {pause}";
     }
 

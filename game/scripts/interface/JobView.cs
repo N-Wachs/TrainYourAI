@@ -36,12 +36,13 @@ public partial class JobView : Control
 
     public void Refresh() => _content.Refresh();
 
-    private Tokenizer? FindTokenizer() => Game.State.Tokenizers.Find(tokenizer => tokenizer.Id == _pc.Job.TokenizerId);
+    private Tokenizer FindTokenizer() =>
+        Game.GetSearchTokenizer(_pc) ?? Game.State.Tokenizers.Find(tokenizer => tokenizer.Id == _pc.Job.TokenizerId) ?? Game.State.Tokenizers[0];
 
     private string GetKey() => _pc.Job.Type switch
     {
         MachineJobType.Training => $"{MachineTexts.GetRunName(Game)} {Game.IsRunning(_pc)}",
-        MachineJobType.TokenSearch when FindTokenizer() is { } tokenizer => $"search {MachineTexts.GetSearchPause(Game, tokenizer)} {Game.IsRunning(_pc)}",
+        MachineJobType.TokenSearch => $"search {MachineTexts.GetSearchPause(Game)} {FindTokenizer().Id} {Game.IsRunning(_pc)}",
         _ => $"{Game.IsRunning(_pc)}",
     };
 
@@ -68,9 +69,9 @@ public partial class JobView : Control
             {
                 BuildRsi(section, y, model);
             }
-            else if (FindTokenizer() is { } tokenizer)
+            else
             {
-                BuildSearch(section, y, model, tokenizer);
+                BuildSearch(section, y, model, FindTokenizer());
             }
         }
     }
@@ -153,24 +154,26 @@ public partial class JobView : Control
     private void BuildSearch(Section section, float y, AiModel model, Tokenizer tokenizer)
     {
         MachineJob job = _pc.Job;
-        string? pause = MachineTexts.GetSearchPause(Game, tokenizer);
+        string? pause = MachineTexts.GetSearchPause(Game);
         y -= 4;
         if (pause != null)
         {
-            BuildPause(section, y, tokenizer);
+            BuildPause(section, y);
             y += 126;
         }
         else
         {
             Panel field = Ui.AddField(section, 0, y, _width, 77);
-            Label attempt = Ui.AddText(field, "", 18, 15, 300, 19, null, 600);
+            Label attempt = Ui.AddText(field, "", 18, 15, 360, 19, null, 600);
             Label left = Ui.AddText(field, "", _width - 18 - 200, 15, 200, 19, UiStyle.SoftText, 400, HorizontalAlignment.Right);
             UiBar bar = Ui.AddBar(field, 18, 51, _width - 36, 10, UiStyle.Teal);
             bar.IsTimer = true;
             section.Track(() =>
             {
                 double seconds = Game.GetTokenSearchSeconds(model, _pc);
-                Ui.Show(attempt, FormattableString.Invariant($"Attempt {job.Attempts + 1:N0}"));
+                int maxTokens = Game.GetMaxTokensPerAttempt();
+                string multi = maxTokens > 1 ? $" (up to {maxTokens} tokens)" : "";
+                Ui.Show(attempt, FormattableString.Invariant($"Attempt {job.Attempts + 1:N0}{multi}"));
                 Ui.Show(left, Game.IsRunning(_pc) ? $"{Math.Max(0, Math.Ceiling(seconds - job.Seconds)):0} s left" : "stopped");
                 bar.Value = Game.IsRunning(_pc) ? job.Seconds / seconds : 0;
             });
@@ -214,14 +217,18 @@ public partial class JobView : Control
         Ui.AddButton(section, "Stop token search", half + 12, ButtonY, half, ButtonHeight, () => Game.StopJob(_pc));
     }
 
-    private void BuildPause(Section section, float y, Tokenizer tokenizer)
+    private void BuildPause(Section section, float y)
     {
-        bool isFull = MachineTexts.IsFull(Game, tokenizer);
+        bool allFull = Game.State.Tokenizers.All(tokenizer => MachineTexts.IsFull(Game, tokenizer));
+        bool single = Game.State.Tokenizers.Count == 1;
         Panel field = Ui.AddField(section, 0, y, _width, 112);
-        Ui.AddText(field, isFull ? $"Paused, {tokenizer.Name} is full" : $"Paused, {tokenizer.Name} has all useful tokens", 18, 15, _width - 36, 19, UiStyle.Gold, 600);
-        Ui.AddParagraph(field, isFull
-            ? FormattableString.Invariant($"All {Game.TokenLimit:N0} tokens are used. The search continues when you delete tokens or get more VRAM and RAM.")
-            : "No other token would help with its texts. The search continues when it gets more texts.", 18, 50, _width - 36, 17);
+        string title = allFull
+            ? single ? $"Paused, {Game.State.Tokenizers[0].Name} is full" : "Paused, all tokenizers are full"
+            : single ? $"Paused, {Game.State.Tokenizers[0].Name} has all useful tokens" : "Paused, all tokenizers have all useful tokens";
+        Ui.AddText(field, title, 18, 15, _width - 36, 19, UiStyle.Gold, 600);
+        Ui.AddParagraph(field, allFull
+            ? FormattableString.Invariant($"All {Game.TokenLimit:N0} tokens are used. The search continues automatically when you delete tokens, create a new tokenizer or get more VRAM and RAM.")
+            : "No other token would help with the texts. The search continues automatically when a tokenizer gets more texts.", 18, 50, _width - 36, 17);
     }
 
     /// <summary>The newest tokens of the tokenizer, because only the last one is known for every machine.</summary>

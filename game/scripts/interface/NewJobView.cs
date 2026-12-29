@@ -15,8 +15,6 @@ public partial class NewJobView : Control
 
     private const float RowHeight = 38;
     private const float RowStep = 42;
-    private const float TokenizerHeight = 66;
-    private const float TokenizerStep = 72;
     private const float ButtonY = 694;
     private const float WarningY = 660;
 
@@ -43,8 +41,6 @@ public partial class NewJobView : Control
 
     private AiModel ChosenModel => Game.State.Models.Find(model => model.Id == _choice.ModelId) ?? SortModels()[0];
 
-    private Tokenizer ChosenTokenizer => Game.State.Tokenizers.Find(tokenizer => tokenizer.Id == _choice.TokenizerId) ?? Game.State.Tokenizers[0];
-
     public void Refresh()
     {
         // Only one machine can do RSI, so another one can only search for tokens.
@@ -62,8 +58,8 @@ public partial class NewJobView : Control
     private void Build(Section section)
     {
         BuildTabs(section);
-        // Many kinds or tokenizers need the space of the fourth row.
-        bool isTight = IsRsi ? MachineLook.GetKnownKinds(Game, []).Count > 3 : Game.State.Tokenizers.Count > 2;
+        // Many kinds need the space of the fourth row.
+        bool isTight = IsRsi && MachineLook.GetKnownKinds(Game, []).Count > 3;
         float height = Math.Min(isTight ? 3 : 4, Game.State.Models.Count) * RowStep - (RowStep - RowHeight);
         BuildModels(section, height);
 
@@ -101,7 +97,7 @@ public partial class NewJobView : Control
 
         Label about = Ui.AddParagraph(section, IsRsi
             ? "Recursive self-improvement: a finished model rates the answers for you and makes the next one better."
-            : "A finished model looks for useful tokens and adds them to one of your tokenizers.", x, 57, _width - x, 16);
+            : "A finished model looks for useful tokens and adds them wherever a tokenizer still has room.", x, 57, _width - x, 16);
         about.AddThemeConstantOverride("line_spacing", -1);
     }
 
@@ -184,20 +180,13 @@ public partial class NewJobView : Control
 
     private void BuildSearch(Section section, float y)
     {
-        Ui.AddText(section, "Tokenizer", 0, y + 3, 300, 19, null, 600);
-        y += 37;
-        List<Tokenizer> tokenizers = Game.State.Tokenizers;
-        float height = Math.Min(3, tokenizers.Count) * TokenizerStep - (TokenizerStep - TokenizerHeight);
-        var list = new Section(() => string.Join('|', tokenizers.Select(tokenizer => $"{tokenizer.Id} {string.Join(',', tokenizer.DatasetIds)}")), BuildTokenizers);
-        Ui.AddScroll(section, 0, y, _width + 14, height, list);
-        section.Track(list.Refresh);
-        y += height + 11;
-
         float width = (_width - 20) / 3;
+        y += 6;
         Label takes = MachineLook.AddFact(section, 0, y, width, "One attempt takes");
         Label quality = MachineLook.AddFact(section, width + 10, y, width, "Token quality", QualityTip);
         Label rate = MachineLook.AddFact(section, 2 * (width + 10), y, width, "About");
-        y += MachineLook.FactHeight + 9;
+        y += MachineLook.FactHeight + 14;
+        Label multi = Ui.AddParagraph(section, "", 0, y, _width, 17, UiStyle.SoftText);
         Label hint = Ui.AddParagraph(section, "", 0, y, _width, 17);
         Label warning = Ui.AddText(section, "", 0, y, _width, 17, UiStyle.Gold);
         section.Track(() =>
@@ -206,48 +195,51 @@ public partial class NewJobView : Control
             bool fits = Game.GetFit(model.Parameters, _pc).Fits;
             double seconds = Game.GetTokenSearchSeconds(model, _pc);
             double found = Game.GetTokenSearchChance(model);
+            int maxTokens = Game.GetMaxTokensPerAttempt();
             Ui.Show(takes, fits ? MachineTexts.GetAttempt(Game, model, _pc) : "-");
             Ui.Show(quality, Ui.Percent(found));
-            Ui.Show(rate, fits ? $"{Ui.Number(60 / seconds * found, "0.#")} per minute" : "-");
-            (string text, Color color) = GetTokenizerHint(ChosenTokenizer);
+            Ui.Show(rate, fits ? $"{Ui.Number(60 / seconds * found * maxTokens, "0.#")} per minute" : "-");
+
+            string multiText = maxTokens > 1
+                ? FormattableString.Invariant($"Can find up to {maxTokens} tokens per attempt at a limit of {Game.TokenLimit:N0} tokens.")
+                : "";
+            Ui.Show(multi, multiText);
+            float multiHeight = multiText.Length == 0 ? 0 : Ui.GetTextHeight(multiText, _width, 17) + 8;
+            multi.Size = new Vector2(_width, multiHeight);
+
+            (string text, Color color) = GetSearchHint();
+            hint.Position = new Vector2(0, y + multiHeight);
             Ui.Show(hint, text, color);
-            float hintHeight = text.Length == 0 ? 0 : Ui.GetTextHeight(text, _width, 17) + 6;
+            float hintHeight = text.Length == 0 ? 0 : Ui.GetTextHeight(text, _width, 17) + 8;
             hint.Size = new Vector2(_width, hintHeight);
             Ui.Show(warning, GetWarning());
-            warning.Position = new Vector2(0, Math.Min(WarningY, y + hintHeight));
+            warning.Position = new Vector2(0, Math.Min(WarningY, y + multiHeight + hintHeight));
         });
     }
 
-    private void BuildTokenizers(Section section)
+    private (string Text, Color Color) GetSearchHint()
     {
-        float y = 0;
-        foreach (Tokenizer tokenizer in Game.State.Tokenizers)
+        if (MachineTexts.GetSearchPause(Game) != null)
         {
-            UiButton row = Ui.AddButton(section, "", 0, y, _width, TokenizerHeight, () => _choice.TokenizerId = tokenizer.Id, ButtonLook.FieldCard);
-            Ui.AddText(row, tokenizer.Name, 14, 8, 300, 17, null, 600);
-            Ui.AddText(row, MachineLook.GetTexts(Game, tokenizer), 14, 35, _width - 28, 16, UiStyle.SoftText);
-            Label tokens = Ui.AddText(row, "", _width - 14 - 260, 8, 260, 17, UiStyle.SoftText, 400, HorizontalAlignment.Right);
-            section.Track(() =>
-            {
-                row.SetSelected(tokenizer == ChosenTokenizer);
-                Ui.Show(tokens, MachineLook.GetTokenCount(Game, tokenizer), MachineTexts.IsFull(Game, tokenizer) ? UiStyle.Gold : UiStyle.SoftText);
-            });
-            y += TokenizerStep;
+            bool allFull = Game.State.Tokenizers.All(tokenizer => MachineTexts.IsFull(Game, tokenizer));
+            return (allFull
+                ? Game.State.Tokenizers.Count == 1
+                    ? "Your tokenizer is full and every token is used. Delete tokens, create another tokenizer, or get more VRAM and RAM."
+                    : "All tokenizers are full and every token is used. Delete tokens, create another tokenizer, or get more VRAM and RAM."
+                : "No other token would help with the texts of your tokenizers. Give them more texts.", UiStyle.Gold);
         }
 
-        section.CustomMinimumSize = new Vector2(_width, y - (TokenizerStep - TokenizerHeight));
-    }
-
-    private (string Text, Color Color) GetTokenizerHint(Tokenizer tokenizer)
-    {
-        bool isFull = MachineTexts.IsFull(Game, tokenizer);
-        if (MachineTexts.GetSearchPause(Game, tokenizer) != null)
+        int withRoom = Game.State.Tokenizers.Count(tokenizer => !MachineTexts.IsFull(Game, tokenizer) && !Game.IsTokenSearchPaused(tokenizer));
+        if (withRoom > 0)
         {
-            return (isFull ? "This tokenizer is full and every token is used. Delete tokens, or get more VRAM and RAM."
-                : "No other token would help with the texts of this tokenizer. Give it more texts.", UiStyle.Gold);
+            string target = Game.State.Tokenizers.Count == 1
+                ? $"{Game.State.Tokenizers[0].Name} ({MachineLook.GetTokenCount(Game, Game.State.Tokenizers[0])})"
+                : $"{withRoom} of {Game.State.Tokenizers.Count} tokenizers have room";
+            return ($"Searches automatically wherever there is room: {target}.", UiStyle.SoftText);
         }
 
-        return (isFull ? $"It is full. Tokens that are never used are replaced first, {MachineLook.CountUseless(Game, tokenizer)} are left." : "", UiStyle.SoftText);
+        int useless = Game.State.Tokenizers.Sum(tokenizer => MachineLook.CountUseless(Game, tokenizer));
+        return ($"All tokenizers are full. Unused tokens are replaced first, {useless:N0} are left.", UiStyle.SoftText);
     }
 
     // ---------- start ----------
@@ -276,15 +268,17 @@ public partial class NewJobView : Control
             return Game.GetRsiProblem(ChosenModel, _pc);
         }
 
-        return MachineTexts.GetSearchPause(Game, ChosenTokenizer) == null ? Game.GetTokenSearchProblem(ChosenModel, _pc, ChosenTokenizer)
-            : MachineTexts.IsFull(Game, ChosenTokenizer) ? "The tokenizer is full" : "The tokenizer has all useful tokens";
+        return MachineTexts.GetSearchPause(Game) == null ? Game.GetTokenSearchProblem(ChosenModel, _pc)
+            : Game.State.Tokenizers.All(tokenizer => MachineTexts.IsFull(Game, tokenizer))
+                ? Game.State.Tokenizers.Count == 1 ? "The tokenizer is full" : "All tokenizers are full"
+                : "No useful tokens are left";
     }
 
     private void Start()
     {
         bool isStarted = IsRsi
             ? Game.StartRsi(ChosenModel, _pc, _choice.FocusIds, _choice.TestEvery, _choice.TargetIndex)
-            : Game.StartTokenSearch(ChosenModel, _pc, ChosenTokenizer);
+            : Game.StartTokenSearch(ChosenModel, _pc);
         if (!isStarted)
         {
             _host.PlaySound("denied");

@@ -234,7 +234,7 @@ public partial class PlanView : Control
 
     private void BuildMix(Panel panel)
     {
-        TipLabel title = Ui.AddTipText(panel, "Training data", "The texts the model learns from. Their mix decides what kind of model it becomes: 40 % texts of one field make a specialist.", Side, 12, 19, UiStyle.Text, 600);
+        TipLabel title = Ui.AddTipText(panel, "Training data", "The texts the model learns from. Their mix decides what kind of model it becomes: 40 % texts of one field make a specialist, 70 % bring its full bonus.", Side, 12, 19, UiStyle.Text, 600);
         Label count = Ui.AddText(panel, "", Side + title.Size.X + 12, 14, 160, 16, UiStyle.SoftText);
         _updates.Add(() => Ui.Show(count, $"{_plan.Mix.Count} of at most {TrainingPlan.MaxDatasets}"));
         AddResult(panel);
@@ -268,9 +268,19 @@ public partial class PlanView : Control
             string name = Game.Data.GetModelKind(id).Name;
             bool isWeak = Game.GetMixQuality(mix) < 0.999;
             Color color = isWeak ? UiStyle.Bad : UiStyle.SoftText;
-            string result = isWeak ? "model, but it speaks badly without 20 % general texts" : "model";
-            string become = "AEIOU".Contains(name[0]) ? "Becomes an" : "Becomes a";
             bool isGeneral = id == "general";
+            string bonus = "";
+            if (!isGeneral)
+            {
+                double current = Game.GetKindValue(id, mix) - 1;
+                double max = Game.Data.GetModelKind(id).Value - 1;
+                string currentText = Ui.Percent(current);
+                string maxText = Ui.Percent(max);
+                bonus = current >= max - 0.001 || currentText == maxText ? $" (+{maxText})" : $" (+{currentText} of {maxText})";
+            }
+
+            string result = isWeak ? $"model{bonus}, but it speaks badly without 20 % general texts" : $"model{bonus}";
+            string become = "AEIOU".Contains(name[0]) ? "Becomes an" : "Becomes a";
             Ui.Show(after, isGeneral ? $"{become} {name} {result}" : result, color);
             Ui.Show(kind, isGeneral ? "" : name, UiStyle.GetKindColor(id));
             Ui.Show(before, isGeneral ? "" : become, color);

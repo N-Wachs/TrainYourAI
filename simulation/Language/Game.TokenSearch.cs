@@ -50,11 +50,50 @@ public sealed partial class Game
         return Math.Max(chance, Balance.Tokens.WorstChance);
     }
 
+    /// <summary>Maximum tokens a single attempt can find at the current token limit (1 below 200, 2 from 200, 3 from 400, ...).</summary>
+    public int GetMaxTokensPerAttempt()
+    {
+        int step = Balance.Tokens.MultiTokenStep;
+        return step > 0 ? 1 + TokenLimit / step : 1;
+    }
+
     /// <summary>
     /// True if a search cannot find anything at the moment: the tokenizer is full and has no useless tokens that could be replaced,
     /// or no new token would help. Right after a change it can take some milliseconds until the answer is up to date.
     /// </summary>
     public bool IsTokenSearchPaused(Tokenizer tokenizer) => GetAnalysis(tokenizer) is { } analysis && !CanFindToken(tokenizer, analysis);
+
+    /// <summary>True if no tokenizer can accept new or replacement tokens at the moment.</summary>
+    public bool IsTokenSearchPaused() => FindSearchTokenizer() == null;
+
+    /// <summary>The tokenizer this machine currently searches for, or null if all tokenizers are paused.</summary>
+    public Tokenizer? GetSearchTokenizer(Pc pc) =>
+        pc.Job.Type == MachineJobType.TokenSearch ? FindSearchTokenizer(pc.Job.TokenizerId) : null;
+
+    /// <summary>
+    /// Picks a tokenizer that still has room to grow. Prefers tokenizers with free slots before those that only replace unused tokens,
+    /// and sticks to the preferred tokenizer while it still qualifies.
+    /// </summary>
+    internal Tokenizer? FindSearchTokenizer(int? preferredId = null)
+    {
+        Tokenizer? preferred = preferredId is { } id ? State.Tokenizers.Find(tokenizer => tokenizer.Id == id) : null;
+        if (preferred != null && GetTokenRoom(preferred) > 0 && !IsTokenSearchPaused(preferred))
+        {
+            return preferred;
+        }
+
+        if (State.Tokenizers.Find(tokenizer => GetTokenRoom(tokenizer) > 0 && !IsTokenSearchPaused(tokenizer)) is { } withRoom)
+        {
+            return withRoom;
+        }
+
+        if (preferred != null && !IsTokenSearchPaused(preferred))
+        {
+            return preferred;
+        }
+
+        return State.Tokenizers.Find(tokenizer => !IsTokenSearchPaused(tokenizer));
+    }
 
     /// <summary>
     /// For every token the share of all letters in the texts of the tokenizer it is used for, 0 to 1. Tokens with 0 are useless.
@@ -86,6 +125,7 @@ public sealed partial class Game
         }
 
         double chance = GetTokenSearchChance(model);
+        int maxTokens = GetMaxTokensPerAttempt();
         int foundBefore = job.Found;
         TokenAnalysis analysis = knowledge.Analysis.Result;
         while (job.Seconds >= needed)
@@ -99,9 +139,12 @@ public sealed partial class Game
 
             job.Seconds -= needed;
             job.Attempts++;
-            if (_random.NextDouble() < chance)
+            for (int roll = 0; roll < maxTokens && CanFindToken(tokenizer, analysis); roll++)
             {
-                analysis = AddFoundToken(job, model, tokenizer, analysis);
+                if (_random.NextDouble() < chance)
+                {
+                    analysis = AddFoundToken(job, model, tokenizer, analysis);
+                }
             }
         }
 
@@ -177,7 +220,7 @@ public sealed partial class Game
         }
 
         string[] datasetIds = [.. tokenizer.DatasetIds];
-        int count = Balance.Tokens.WorstChoices + 1;
+        int count = Balance.Tokens.WorstChoices + GetMaxTokensPerAttempt();
         TokenAnalysis? previous = known?.Analysis.IsCompletedSuccessfully == true ? known.Analysis.Result : known?.Previous;
         var knowledge = new TokenKnowledge(index, datasetIds, Task.Run(() => TokenizerRules.Analyze(index, datasetIds, count)), previous);
         _knowledge.AddOrUpdate(tokenizer, knowledge);

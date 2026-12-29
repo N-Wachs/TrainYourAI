@@ -78,8 +78,11 @@ public sealed partial class Game
                     : GetRsiFocuses(run, pc.Job).Count == 0 ? "The model in training has none of the chosen focuses"
                     : TrainingMachine is { } trains && GetJobProblem(trains) != null ? "The training is paused" : null;
             case MachineJobType.TokenSearch:
-                return State.Tokenizers.Find(tokenizer => tokenizer.Id == pc.Job.TokenizerId) is { } tokenizer && IsTokenSearchPaused(tokenizer)
-                    ? tokenizer.Tokens.Count >= TokenLimit ? "The tokenizer is full" : "No useful tokens are left" : null;
+                return IsTokenSearchPaused()
+                    ? State.Tokenizers.All(tokenizer => tokenizer.Tokens.Count >= TokenLimit)
+                        ? State.Tokenizers.Count == 1 ? "The tokenizer is full" : "All tokenizers are full"
+                        : "No useful tokens are left"
+                    : null;
             default:
                 return null;
         }
@@ -122,17 +125,17 @@ public sealed partial class Game
     }
 
     /// <summary>Why a finished model cannot search for tokens on this machine, null if it can.</summary>
-    public string? GetTokenSearchProblem(AiModel model, Pc pc, Tokenizer tokenizer) =>
-        State.Tokenizers.Contains(tokenizer) ? GetStartJobProblem(model, pc, MachineJobType.TokenSearch) : "This tokenizer was deleted";
+    public string? GetTokenSearchProblem(AiModel model, Pc pc) =>
+        GetStartJobProblem(model, pc, MachineJobType.TokenSearch);
 
-    public bool StartTokenSearch(AiModel model, Pc pc, Tokenizer tokenizer)
+    public bool StartTokenSearch(AiModel model, Pc pc)
     {
-        if (GetTokenSearchProblem(model, pc, tokenizer) != null)
+        if (GetTokenSearchProblem(model, pc) != null)
         {
             return false;
         }
 
-        pc.Job = new MachineJob { Type = MachineJobType.TokenSearch, ModelId = model.Id, TokenizerId = tokenizer.Id };
+        pc.Job = new MachineJob { Type = MachineJobType.TokenSearch, ModelId = model.Id, TokenizerId = FindSearchTokenizer()?.Id };
         return true;
     }
 
@@ -225,12 +228,16 @@ public sealed partial class Game
             {
                 MachineJobType.Training => pc != TrainingMachine,
                 MachineJobType.Rsi => GetJobModel(pc) == null,
-                MachineJobType.TokenSearch => GetJobModel(pc) == null || State.Tokenizers.All(tokenizer => tokenizer.Id != pc.Job.TokenizerId),
+                MachineJobType.TokenSearch => GetJobModel(pc) == null,
                 _ => false,
             };
             if (isLost)
             {
                 pc.Job = new MachineJob();
+            }
+            else if (pc.Job.Type == MachineJobType.TokenSearch && pc.Job.TokenizerId != null && State.Tokenizers.All(tokenizer => tokenizer.Id != pc.Job.TokenizerId))
+            {
+                pc.Job.TokenizerId = null;
             }
         }
 
@@ -248,8 +255,9 @@ public sealed partial class Game
         foreach (Pc pc in State.Pcs)
         {
             if (pc.Job.Type == MachineJobType.TokenSearch && GetJobModel(pc) is { } model && GetMachineProblem(pc, model.Parameters) == null
-                && State.Tokenizers.Find(tokenizer => tokenizer.Id == pc.Job.TokenizerId) is { } tokenizer)
+                && FindSearchTokenizer(pc.Job.TokenizerId) is { } tokenizer)
             {
+                pc.Job.TokenizerId = tokenizer.Id;
                 StepTokenSearch(pc, pc.Job, model, tokenizer, seconds);
             }
         }

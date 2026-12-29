@@ -10,8 +10,6 @@ public sealed class JobChoice
 
     public int ModelId { get; set; }
 
-    public int TokenizerId { get; set; }
-
     /// <summary>What RSI may practise, empty for everything.</summary>
     public List<string> FocusIds { get; set; } = [];
 

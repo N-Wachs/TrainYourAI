@@ -546,7 +546,7 @@ public partial class SelfTest : Node
         Check(Rules.StartTraining(1e7, mix, tokenizer, pcs[4]), $"server 1 trains {Rules.GetStartProblem(1e7, mix, pcs[4])}");
         string focus = Rules.GetFocuses(Rules.State.Run!)[0].Id;
         Check(Rules.StartRsi(helper, pcs[2], [focus]), "PC 3 does RSI");
-        Check(Rules.StartTokenSearch(helper, pcs[1], tokenizer), "PC 2 searches for tokens");
+        Check(Rules.StartTokenSearch(helper, pcs[1]), "PC 2 searches for tokens");
         int tokens = tokenizer.Tokens.Count;
         await GoToPc(1);
         await TakePicture("line_token_search");

@@ -25,7 +25,7 @@ public sealed class MachineJob
     /// <summary>RSI: pause once a test reaches at least this index, 0 for off.</summary>
     public double TargetIndex { get; set; }
 
-    /// <summary>Token search: the tokenizer that gets the tokens.</summary>
+    /// <summary>Token search: the tokenizer currently or last worked on, picked automatically.</summary>
     public int? TokenizerId { get; set; }
 
     /// <summary>Token search: seconds in the current attempt.</summary>
