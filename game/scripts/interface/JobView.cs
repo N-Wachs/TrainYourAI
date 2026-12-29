@@ -122,7 +122,16 @@ public partial class JobView : Control
         bar.IsTimer = true;
         y += 52;
 
-        var focuses = new FocusChoice(_host, _width, () => _pc.Job.FocusIds, chosen => Game.StartRsi(model, _pc, chosen), !Game.IsRunning(_pc)) { Position = new Vector2(0, y) };
+        var goals = new RsiGoalChoice(_host, _width, () => _pc.Job.TestEvery, () => _pc.Job.TargetIndex,
+            (testEvery, targetIndex) => Game.StartRsi(model, _pc, _pc.Job.FocusIds, testEvery, targetIndex), !Game.IsRunning(_pc))
+        {
+            Position = new Vector2(0, y),
+        };
+        section.AddChild(goals);
+        y += RsiGoalChoice.ControlHeight + 8;
+
+        var focuses = new FocusChoice(_host, _width, () => _pc.Job.FocusIds,
+            chosen => Game.StartRsi(model, _pc, chosen, _pc.Job.TestEvery, _pc.Job.TargetIndex), !Game.IsRunning(_pc)) { Position = new Vector2(0, y) };
         section.AddChild(focuses);
         Ui.AddButton(section, "Stop RSI", 0, ButtonY, _width, ButtonHeight, () => Game.StopJob(_pc), ButtonLook.Normal, 21);
         section.Track(() =>
@@ -134,6 +143,7 @@ public partial class JobView : Control
             reading.Size = new Vector2(Ui.Measure(reading.Text, 17) + 2, reading.Size.Y);
             Ui.SetTip(reading, $"It has {Ui.Rate(Game.GetTokensPerSecond(model.Parameters, _pc))} tokens per second on {Game.GetMachineName(_pc)}. A faster machine or a smaller model reads faster.");
             bar.Value = MachineLook.GetRsiShare(Game, _pc);
+            goals.Refresh();
             focuses.Refresh();
         });
     }
@@ -168,12 +178,12 @@ public partial class JobView : Control
         }
 
         Label takes = MachineLook.AddFact(section, 0, y, FactWidth, "One attempt takes");
-        Label chance = MachineLook.AddFact(section, FactWidth + Space, y, FactWidth, "Chance to find one", NewJobView.ChanceTip);
+        Label quality = MachineLook.AddFact(section, FactWidth + Space, y, FactWidth, "Token quality", NewJobView.QualityTip);
         Label found = MachineLook.AddFact(section, 2 * (FactWidth + Space), y, FactWidth, "Found so far");
         section.Track(() =>
         {
             Ui.Show(takes, MachineTexts.GetAttempt(Game, model, _pc));
-            Ui.Show(chance, Ui.Percent(Game.GetTokenSearchChance(model)));
+            Ui.Show(quality, Ui.Percent(Game.GetTokenSearchChance(model)));
             Ui.Show(found, FormattableString.Invariant($"{job.Found:N0}"));
         });
         y += MachineLook.FactHeight + 14;

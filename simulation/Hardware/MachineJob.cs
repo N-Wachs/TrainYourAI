@@ -19,6 +19,12 @@ public sealed class MachineJob
     /// <summary>RSI: what it may practise. Empty means everything.</summary>
     public List<string> FocusIds { get; set; } = [];
 
+    /// <summary>RSI: automatically run tests every so many ratings, 0 for off.</summary>
+    public int TestEvery { get; set; }
+
+    /// <summary>RSI: pause once a test reaches at least this index, 0 for off.</summary>
+    public double TargetIndex { get; set; }
+
     /// <summary>Token search: the tokenizer that gets the tokens.</summary>
     public int? TokenizerId { get; set; }
 

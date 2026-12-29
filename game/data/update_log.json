@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.2.0",
+    "date": "2026-12-29",
+    "title": "RSI goals and smarter quantizing",
+    "features": [
+      { "name": "RSI auto-tests and index goal", "text": "Set how often RSI runs tests automatically and pick a target index to pause at, starting from your rival's index." },
+      { "name": "Mixed-precision quantizing", "text": "Keeping tall, sensitive layers at 16 or 8 bit while compressing short layers to 4 bit now pays off much more." },
+      { "name": "Named tokenizers", "text": "Tokenizers are named after the texts they use (General, Story, Code, and more), and machines show the tokenizer they search for." },
+      { "name": "Streak flame on every tab", "text": "While training a model, your streak flame moves into the top-right corner when you switch PC tabs." },
+      { "name": "Smoother progress bars", "text": "Progress bars have clean rounded ends, animated progress arrows, and no longer reset when another machine finds a token." },
+      { "name": "Clearer token search quality", "text": "Token search now labels its percentage as token quality so it is clear that bigger models find better tokens." }
+    ]
+  },
+  {
     "version": "1.1.1",
     "date": "2026-12-29",
     "title": "Faster token search",

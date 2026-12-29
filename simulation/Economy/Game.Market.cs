@@ -70,7 +70,11 @@ public sealed partial class Game
     public Offer GetOffer(AiModel model)
     {
         double size = model.LayerBits.Sum() / (16.0 * LayerCount);
-        double loss = model.LayerBits.Select((bits, layer) => model.LayerSensitivity[layer] * (bits == 16 ? 0 : bits == 8 ? 0.5 : 2.2)).Sum() / 100;
+        double loss = model.LayerBits.Select((bits, layer) =>
+        {
+            double sensitivity = model.LayerSensitivity[layer];
+            return sensitivity * sensitivity * (bits == 16 ? 0 : bits == 8 ? 0.19 : 1.35);
+        }).Sum() / 100;
         double quality = Math.Max(0.2, 1 - loss) * model.Quality;
         (string devices, _, double buyers) = Devices.Last(device => size <= device.UpTo + 0.001);
         double novelty = GetNovelty(model);

@@ -330,7 +330,7 @@ public sealed partial class Game
             TokenizerName = run.TokenizerName,
             Tokens = run.Tokens,
             LettersPerToken = run.LettersPerToken,
-            LayerSensitivity = [.. Enumerable.Range(0, LayerCount).Select(_ => 0.25 + 2.6 * Math.Pow(_random.NextDouble(), 1.7))],
+            LayerSensitivity = CreateLayerSensitivities(),
             LayerBits = [.. Enumerable.Repeat(16, LayerCount)],
         };
         State.Run = null;
@@ -443,6 +443,12 @@ public sealed partial class Game
                 run.LastTest = Measure(run);
                 run.TestHistory.Add(run.LastTest);
                 Report(GameEventType.TestFinished, "Test finished", run.LastTest.Index);
+                if (IsRsiGoalReached && RsiMachine is { } rsiPc && GetJobModel(rsiPc) is { } helper
+                    && GetMachineProblem(rsiPc, helper.Parameters) == null)
+                {
+                    string text = FormattableString.Invariant($"{Texts.MachineTexts.GetRunName(this)} reached index {run.LastTest.Index:0.#}, RSI paused");
+                    Report(GameEventType.RsiGoalReached, text, run.LastTest.Index);
+                }
             }
 
             return;
@@ -501,6 +507,17 @@ public sealed partial class Game
         }
 
         Report(GameEventType.Rated, "Rated", run.Streak);
+    }
+
+    private double[] CreateLayerSensitivities()
+    {
+        double[] values = [.. Enumerable.Range(0, LayerCount).Select(index =>
+        {
+            double share = (index + _random.NextDouble()) / LayerCount;
+            return 0.15 + 3.85 * Math.Pow(share, 2.4);
+        })];
+        _random.Shuffle(values);
+        return values;
     }
 
     private static double GetSizeScore(double parameters) => Math.Max(0, Math.Log10(parameters) - 3) / 8.8;

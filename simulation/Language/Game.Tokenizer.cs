@@ -38,8 +38,9 @@ public sealed partial class Game
         }
 
         int id = NextId();
-        var tokenizer = new Tokenizer { Id = id, Name = CreateTokenizerName(), DatasetIds = [State.DatasetIds[^1]] };
+        var tokenizer = new Tokenizer { Id = id, DatasetIds = [State.DatasetIds[^1]] };
         State.Tokenizers.Add(tokenizer);
+        RenameTokenizers();
         return tokenizer;
     }
 
@@ -52,6 +53,7 @@ public sealed partial class Game
 
         copy.Tokens = [.. original.Tokens];
         copy.DatasetIds = [.. original.DatasetIds];
+        RenameTokenizers();
         return copy;
     }
 
@@ -68,6 +70,7 @@ public sealed partial class Game
             TokenPage = null;
         }
 
+        RenameTokenizers();
         return true;
     }
 
@@ -86,6 +89,7 @@ public sealed partial class Game
             tokenizer.DatasetIds.Add(datasetId);
         }
 
+        RenameTokenizers();
         if (TokenPage?.Tokenizer == tokenizer)
         {
             TokenPage.ShowNewText();
@@ -123,14 +127,63 @@ public sealed partial class Game
 
     private void StepTokenizer(double seconds) => TokenPage?.Step(seconds, SearchSpeed);
 
-    private string CreateTokenizerName()
+    private void RenameTokenizers()
     {
-        int number = State.Tokenizers.Count + 1;
-        while (State.Tokenizers.Any(tokenizer => tokenizer.Name == $"Tokenizer {number}"))
+        var groups = new Dictionary<string, List<Tokenizer>>();
+        foreach (Tokenizer tokenizer in State.Tokenizers)
         {
-            number++;
+            string baseName = GetTokenizerBaseName(tokenizer);
+            if (!groups.TryGetValue(baseName, out List<Tokenizer>? list))
+            {
+                list = [];
+                groups[baseName] = list;
+            }
+
+            list.Add(tokenizer);
         }
 
-        return $"Tokenizer {number}";
+        foreach ((string baseName, List<Tokenizer> list) in groups)
+        {
+            if (list.Count == 1)
+            {
+                list[0].Name = baseName;
+            }
+            else
+            {
+                for (int index = 0; index < list.Count; index++)
+                {
+                    list[index].Name = $"{baseName} {index + 1}";
+                }
+            }
+        }
+    }
+
+    private string GetTokenizerBaseName(Tokenizer tokenizer)
+    {
+        string? kind = null;
+        foreach (string id in tokenizer.DatasetIds)
+        {
+            string current = Data.GetDataset(id).Kind;
+            if (kind == null)
+            {
+                kind = current;
+            }
+            else if (kind != current)
+            {
+                return "General";
+            }
+        }
+
+        return kind switch
+        {
+            "story" => "Story",
+            "languages" => "Languages",
+            "homework" => "Homework",
+            "assistant" => "Assistant",
+            "code" => "Code",
+            "researcher" => "Research",
+            "medicine" => "Medicine",
+            _ => "General",
+        };
     }
 }

@@ -324,6 +324,53 @@ public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void MixedPrecisionQuantizingBeatsUniformBits()
+    {
+        AiModel model = Train(10_000);
+        int[] bySensitivity = [.. Enumerable.Range(0, Game.LayerCount).OrderBy(layer => model.LayerSensitivity[layer])];
+
+        foreach (int layer in bySensitivity)
+        {
+            _game.SetLayerBits(model, layer, 8);
+        }
+
+        double all8 = _game.GetOffer(model).StartValue;
+
+        // Mixed Laptop (50 % size): 2 tallest at 16 bit, 4 shortest at 4 bit, rest at 8 bit.
+        foreach (int layer in bySensitivity[..4])
+        {
+            _game.SetLayerBits(model, layer, 4);
+        }
+
+        foreach (int layer in bySensitivity[^2..])
+        {
+            _game.SetLayerBits(model, layer, 16);
+        }
+
+        double mixedLaptop = _game.GetOffer(model).StartValue;
+        Assert.True(mixedLaptop > all8 * 1.05, $"mixedLaptop {mixedLaptop} vs all8 {all8}");
+
+        // Naive all 4 bit is worse than all 8 bit.
+        foreach (int layer in bySensitivity)
+        {
+            _game.SetLayerBits(model, layer, 4);
+        }
+
+        double all4 = _game.GetOffer(model).StartValue;
+        Assert.True(all4 < all8, $"all4 {all4} vs all8 {all8}");
+
+        // Mixed Phone (<= 35 % size): 4 tallest at 8 bit, 8 shortest at 4 bit beats both all 8 bit and all 4 bit.
+        foreach (int layer in bySensitivity[^4..])
+        {
+            _game.SetLayerBits(model, layer, 8);
+        }
+
+        double mixedPhone = _game.GetOffer(model).StartValue;
+        Assert.True(mixedPhone > all8 * 1.15, $"mixedPhone {mixedPhone} vs all8 {all8}");
+        Assert.True(mixedPhone > all4 * 1.5, $"mixedPhone {mixedPhone} vs all4 {all4}");
+    }
+
+    [Fact]
     public void RsiNeedsASecondPcAndRates()
     {
         AiModel helper = Train(5000);

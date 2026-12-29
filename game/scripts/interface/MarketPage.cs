@@ -66,7 +66,7 @@ public partial class MarketPage : InterfacePage
         }
 
         Ui.AddTipText(section, "Quantize the layers", "Quantizing stores every number with fewer bits. The model gets smaller, but some layers suffer from it.", Side, 70, 19, UiStyle.Text, 600);
-        Ui.AddText(section, "Click a layer to make it smaller. Tall ones are sensitive and lose more quality.", Side, 98, LayersWidth, 19, UiStyle.SoftText);
+        Ui.AddText(section, "Keep tall layers at 16 or 8 bit and compress short ones to 4 bit to fit smaller devices.", Side, 98, LayersWidth, 19, UiStyle.SoftText);
         const float gap = 8;
         const float width = (LayersWidth - (Rules.LayerCount - 1) * gap) / Rules.LayerCount;
         for (int index = 0; index < Rules.LayerCount; index++)

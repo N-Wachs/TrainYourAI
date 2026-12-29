@@ -45,7 +45,7 @@ public partial class MachineCard : UiButton
 
     /// <summary>Everything that needs a new card when it changes.</summary>
     public static string GetKey(Rules game, Pc pc) => string.Join(' ',
-        MachineTexts.GetStatus(game, pc), pc.Job.Type, pc.Job.ModelId, GetPause(game, pc), pc.Job.LastToken != null, game.GetVram([pc]), game.GetRam([pc]),
+        MachineTexts.GetStatus(game, pc), pc.Job.Type, pc.Job.ModelId, GetTokenizerName(game, pc), GetPause(game, pc), pc.Job.LastToken != null, game.GetVram([pc]), game.GetRam([pc]),
         MachineTexts.GetMissing(game, pc), string.Join(',', pc.Bays.Select(module => $"{module?.Kind}{module?.Brand}")));
 
     public void Refresh(bool isChosen)
@@ -147,10 +147,14 @@ public partial class MachineCard : UiButton
         {
             MachineJobType.Free => "No job",
             MachineJobType.Training => $"{MachineTexts.GetRunName(_game)}, {MachineTexts.Parameters(_game.State.Run?.Parameters ?? 0)} parameters",
+            MachineJobType.TokenSearch => _game.IsRunning(_pc) ? GetTokenizerName(_game, _pc) : $"{MachineTexts.GetJobName(_pc)}: {GetTokenizerName(_game, _pc)}",
             // While it is off the badge does not say which job it has.
             _ => _game.IsRunning(_pc) ? _game.GetJobModel(_pc)?.Name ?? "" : MachineTexts.GetJob(_game, _pc),
         };
     }
+
+    private static string GetTokenizerName(Rules game, Pc pc) =>
+        pc.Job.Type == MachineJobType.TokenSearch ? game.State.Tokenizers.Find(tokenizer => tokenizer.Id == pc.Job.TokenizerId)?.Name ?? "" : "";
 
     private string GetProgress()
     {

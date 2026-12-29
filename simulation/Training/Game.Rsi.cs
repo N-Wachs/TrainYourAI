@@ -10,9 +10,13 @@ public sealed partial class Game
     private const double ShortestReading = 0.2;
     private const double LongestReading = 40;
 
+    /// <summary>True when the latest finished test reached the RSI target index.</summary>
+    public bool IsRsiGoalReached => State.Run is { LastTest: { } test } && RsiMachine is { Job.TargetIndex: > 0 } pc
+        && test.Index >= pc.Job.TargetIndex;
+
     /// <summary>True while a model rates. The player can still rate, whoever is first counts.</summary>
     public bool IsRsiRating => State.Run is { } run && RsiMachine is { } pc && GetJobModel(pc) is { } model
-        && GetMachineProblem(pc, model.Parameters) == null && GetRsiFocuses(run, pc.Job).Count > 0;
+        && GetMachineProblem(pc, model.Parameters) == null && GetRsiFocuses(run, pc.Job).Count > 0 && !IsRsiGoalReached;
 
     /// <summary>What RSI may practise with this model. Chosen focuses that the model does not have are skipped.</summary>
     public IReadOnlyList<Focus> GetRsiFocuses(TrainingRun run, MachineJob job) =>
@@ -48,6 +52,13 @@ public sealed partial class Game
         }
 
         IReadOnlyList<Focus> focuses = GetRsiFocuses(run, pc.Job);
+        if (run.Task == null && pc.Job.TestEvery > 0 && run.RatingCount > 0
+            && run.RatingCount - (run.LastTest?.RatingCount ?? 0) >= pc.Job.TestEvery)
+        {
+            StartTest();
+            return;
+        }
+
         if (run.FocusId != null && focuses.All(focus => focus.Id != run.FocusId))
         {
             // The player has left something open that this model shall not practise.
