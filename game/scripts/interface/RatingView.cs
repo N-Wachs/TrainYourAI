@@ -30,7 +30,6 @@ public partial class RatingView : Control
     private readonly List<UiButton> _verdicts = [];
     private readonly List<int> _order = [];
 
-    private StreakFlame _flame = null!;
     private RatingDots _dots = null!;
     private UiButton? _undo;
     private Label? _instruction;
@@ -68,10 +67,6 @@ public partial class RatingView : Control
         AddChild(_content);
         _dots = new RatingDots { Position = new Vector2(Side, 74), Size = new Vector2(200, 20) };
         AddChild(_dots);
-        _flame = new StreakFlame { Position = new Vector2(ViewWidth - 176, 8), Size = new Vector2(160, 92) };
-        Ui.SetTip(_flame, "Your streak: good ratings in a row. It is only for your pride, the model does not learn faster from it.");
-        _flame.ShowAtOnce(_run.Streak);
-        AddChild(_flame);
         AddChild(new TokenSwitch(_host) { Position = new Vector2(ViewWidth - 176 - 170, 66) });
     }
 
@@ -80,10 +75,6 @@ public partial class RatingView : Control
         _rater = Game.IsRsiRating && Game.RsiMachine is { } pc ? Game.GetJobModel(pc)?.Name : null;
         _header.Refresh();
         _dots.Show(_run.FocusId == null ? 0 : Rules.RatingsPerFocus - _run.RatingsLeft, _run.FocusId != null);
-        if (_flame.ShowStreak(_run.Streak))
-        {
-            _host.PlaySound("streak");
-        }
 
         // The old answers leave before the next step appears.
         if (_leaving <= 0)
@@ -243,6 +234,7 @@ public partial class RatingView : Control
         Ui.AddDisplay(section, "The model takes its tests", Side, 320, Inside, 30, null, HorizontalAlignment.Center);
         Label left = Ui.AddText(section, "", Side, 368, Inside, 19, UiStyle.SoftText, 400, HorizontalAlignment.Center);
         UiBar bar = Ui.AddBar(section, ViewWidth / 2 - 220, 416, 440, 12);
+        bar.ShowFlow = true;
         section.Track(() =>
         {
             bar.Value = 1 - _run.TestSecondsLeft / Math.Max(0.01, _run.TestSecondsTotal);

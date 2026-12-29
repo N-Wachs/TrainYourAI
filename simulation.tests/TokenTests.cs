@@ -488,6 +488,39 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.All(page.Words, tokens => Assert.Equal(TokenizerRules.Split(string.Concat(tokens), Tokenizer.Tokens), tokens));
     }
 
+    // ---------- names ----------
+
+    [Fact]
+    public void TokenizersAreNamedAfterTheirTexts()
+    {
+        Assert.Equal("General", Tokenizer.Name);
+
+        _game.State.DatasetIds.AddRange(["story1", "story2", "code1"]);
+        Tokenizer code = _game.CreateTokenizer()!;
+        Assert.Equal("Code", code.Name);
+
+        Tokenizer story = _game.CreateTokenizer()!;
+        _game.ToggleTokenizerDataset(story, "story1");
+        _game.ToggleTokenizerDataset(story, "code1");
+        Assert.Equal("Story", story.Name);
+
+        // Multiple datasets of the same kind keep that name.
+        _game.ToggleTokenizerDataset(story, "story2");
+        Assert.Equal("Story", story.Name);
+
+        // Copying numbers both, deleting removes the number again.
+        Tokenizer storyCopy = _game.CopyTokenizer(story)!;
+        Assert.Equal("Story 1", story.Name);
+        Assert.Equal("Story 2", storyCopy.Name);
+        _game.DeleteTokenizer(storyCopy);
+        Assert.Equal("Story", story.Name);
+
+        // Mixed kinds become General, and multiple General tokenizers are numbered 1, 2, ...
+        _game.ToggleTokenizerDataset(story, "code1");
+        Assert.Equal("General 1", Tokenizer.Name);
+        Assert.Equal("General 2", story.Name);
+    }
+
     // ---------- helpers ----------
 
     /// <summary>The method of the first version, which tries every token at every position.</summary>

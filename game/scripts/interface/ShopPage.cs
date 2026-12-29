@@ -643,6 +643,7 @@ public partial class ShopPage : InterfacePage
         {
             Panel row = AddOwnRow(section, ref y, order.Part, order.Name, order.DatasetId != null ? "Downloading" : "On its way");
             UiBar bar = Ui.AddBar(row, 470, 31, 280);
+            bar.ShowFlow = true;
             Label left = Ui.AddText(row, "", 766, 22, 90, 19, null, 600, HorizontalAlignment.Right);
             section.Track(() =>
             {

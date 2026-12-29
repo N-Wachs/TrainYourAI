@@ -184,13 +184,19 @@ public partial class TestView : Control
     private string GetRsiKey()
     {
         Pc? pc = Game.RsiMachine;
-        return $"{Game.IsRsiRating} {(pc == null ? "" : $"{Game.GetMachineName(pc)} {pc.Job.ModelId} {pc.Job.FocusIds.Count} {Game.GetJobProblem(pc)}")} "
+        return $"{Game.IsRsiRating} {Game.IsRsiGoalReached} {_run.TestHistory.Count} {(pc == null ? "" : $"{Game.GetMachineName(pc)} {pc.Job.ModelId} {pc.Job.FocusIds.Count} {pc.Job.TestEvery} {pc.Job.TargetIndex} {Game.GetJobProblem(pc)}")} "
             + $"{Game.State.Models.Count} {string.Join(',', Game.State.Pcs.Select(Game.IsFree))}";
     }
 
     /// <summary>The compact RSI part: what runs now, everything else is on the page of the machines.</summary>
     private void BuildRsi(Section section)
     {
+        if (Game.IsRsiGoalReached && Game.RsiMachine is { } goalPc && Game.GetJobModel(goalPc) is { } goalModel && _run.LastTest is { } reached)
+        {
+            BuildGoalReached(section, goalPc, goalModel, reached);
+            return;
+        }
+
         Panel panel = Ui.AddField(section, 0, 0, Inside, 184);
         Ui.AddTipText(panel, "RSI", "Recursive self-improvement: a finished model rates for you and makes the next one better. It needs a machine of its own.", RsiSide, 11, 18, UiStyle.Gold, 600);
         if (Game.IsRsiRating && Game.RsiMachine is { } pc && Game.GetJobModel(pc) is { } model)
@@ -214,6 +220,18 @@ public partial class TestView : Control
         }, isOffer ? ButtonLook.Main : ButtonLook.Normal, 18);
     }
 
+    private void BuildGoalReached(Section section, Pc pc, AiModel model, TestResult reached)
+    {
+        Panel panel = Ui.AddPanel(section, 0, 0, Inside, 184, UiStyle.Field, UiStyle.PanelRadius, UiStyle.Good);
+        Ui.AddTipText(panel, "RSI", "Recursive self-improvement: paused because the model reached your target index.", RsiSide, 11, 18, UiStyle.Good, 600);
+        Panel badge = Ui.AddPanel(panel, RsiSide + 42, 11, 118, 24, new Color(UiStyle.Good, 0.18f), 8);
+        Ui.AddText(badge, "GOAL REACHED", 0, 2, badge.Size.X, 13, UiStyle.Good, 600, HorizontalAlignment.Center);
+        Ui.AddText(panel, $"{model.Name} on {Game.GetMachineName(pc)}", RsiSide + 166, 13, Inside - RsiSide - 166 - RsiSide, 15, UiStyle.SoftText, 400, HorizontalAlignment.Right);
+        Ui.AddText(panel, $"Index {Ui.Number(reached.Index)} reached your goal of {Ui.Number(pc.Job.TargetIndex, "0.#")}", RsiSide, 46, RsiInside, 18, UiStyle.Text, 600);
+        Ui.AddParagraph(panel, "RSI is paused. Finish the model or raise the goal.", RsiSide, 76, RsiInside, 16, UiStyle.SoftText);
+        Ui.AddButton(panel, "Change it in Machines", RsiSide, 128, RsiInside, 42, () => _host.OpenMachine(pc), ButtonLook.Normal, 18);
+    }
+
     private void BuildRating(Section section, Panel panel, Pc pc, AiModel model)
     {
         Ui.AddText(panel, $"{model.Name} on {Game.GetMachineName(pc)}", 70, 13, Inside - 70 - RsiSide, 16, UiStyle.SoftText, 400, HorizontalAlignment.Right);
@@ -228,7 +246,11 @@ public partial class TestView : Control
             bar.Value = MachineLook.GetRsiShare(Game, pc);
             string focuses = pc.Job.FocusIds.Count == 0 ? "All focuses"
                 : Game.GetRsiFocuses(_run, pc.Job).Count is var count && count == 1 ? "1 chosen focus" : $"{count} chosen focuses";
-            Ui.Show(accuracy, $"{focuses}, finds the best in {Ui.Percent(Game.GetHelperAccuracy(model))}");
+            string autoTest = pc.Job.TestEvery > 0 ? $", test every {pc.Job.TestEvery}" : "";
+            string goal = pc.Job.TargetIndex > 0 ? $", stop at {Ui.Number(pc.Job.TargetIndex, "0.#")}" : "";
+            Ui.Show(accuracy, pc.Job.TestEvery > 0 || pc.Job.TargetIndex > 0
+                ? $"{focuses}{autoTest}{goal}"
+                : $"{focuses}, finds the best in {Ui.Percent(Game.GetHelperAccuracy(model))}");
         });
     }
 

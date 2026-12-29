@@ -277,8 +277,7 @@ public partial class TokenizerPage : InterfacePage
     {
         List<Pc> machines = GetSearchingMachines();
         string jobs = string.Join(',', machines.Select(pc => $"{Game.GetMachineName(pc)} {pc.Job.ModelId}"));
-        string finds = machines.Count == 0 ? "" : $"{Selected.Tokens.Count} {Selected.Tokens.LastOrDefault()}";
-        return $"{Selected.Id} {jobs} {finds} {Game.State.Models.Count > 0} {FindFreeMachine() != null} {_searchPanel.Size.Y}";
+        return $"{Selected.Id} {jobs} {Game.State.Models.Count > 0} {FindFreeMachine() != null} {_searchPanel.Size.Y}";
     }
 
     private void BuildSearches(Section section)
@@ -302,7 +301,7 @@ public partial class TokenizerPage : InterfacePage
             section.Track(rows.Refresh);
             float y = 48 + listHeight + 6;
             Ui.AddText(section, "Newest tokens", side, y, inside, 16, UiStyle.SoftText);
-            AddNewestTokens(section, side, y + 31, inside, bottom);
+            section.AddSection(() => $"{Selected.Tokens.Count} {Selected.Tokens.LastOrDefault()}", part => AddNewestTokens(part, side, y + 31, inside, bottom));
         }
 
         if (hasModels)
@@ -341,7 +340,7 @@ public partial class TokenizerPage : InterfacePage
                 Ui.Show(state, !Game.IsRunning(pc) ? "switched off" : isPaused ? "paused" : Game.GetMachineName(pc));
                 double seconds = Game.GetTokenSearchSeconds(model, pc);
                 bar.Value = isPaused || !Game.IsRunning(pc) ? 0 : pc.Job.Seconds / seconds;
-                Ui.SetTip(row, $"{Game.GetMachineName(pc)}: {(Game.GetJobProblem(pc) is { } problem ? $"{problem}. " : "")}One attempt takes {MachineTexts.GetAttempt(Game, model, pc)}, {Ui.Percent(Game.GetTokenSearchChance(model))} find a token. Found so far: {pc.Job.Found}");
+                Ui.SetTip(row, $"{Game.GetMachineName(pc)}: {(Game.GetJobProblem(pc) is { } problem ? $"{problem}. " : "")}One attempt takes {MachineTexts.GetAttempt(Game, model, pc)}, {Ui.Percent(Game.GetTokenSearchChance(model))} token quality. Found so far: {pc.Job.Found}");
             });
             y += SearchRowHeight;
         }

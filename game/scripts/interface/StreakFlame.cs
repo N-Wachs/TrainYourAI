@@ -28,6 +28,8 @@ public partial class StreakFlame : Control
     private float _pop;
     private double _sparkPause;
 
+    public float NumberAlpha { get; set; } = 1;
+
     public void ShowAtOnce(int streak)
     {
         _streak = streak;
@@ -107,12 +109,16 @@ public partial class StreakFlame : Control
             DrawCircle(spark.Position, spark.Size * left, new Color(colors[1], left), true, -1, true);
         }
 
-        Font font = UiStyle.DisplayFont;
-        int size = 40 + (int)(10 * _pop);
-        string text = _streak.ToString();
-        float textWidth = font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X;
-        float baseline = 52 + size * 0.36f;
-        DrawString(font, new Vector2(122 - textWidth / 2, baseline), text, HorizontalAlignment.Left, -1, size, UiStyle.SoftText.Lerp(colors[1], _strength));
+        if (NumberAlpha > 0.01f)
+        {
+            Font font = UiStyle.DisplayFont;
+            int size = 40 + (int)(10 * _pop);
+            string text = _streak.ToString();
+            float textWidth = font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X;
+            float baseline = 52 + size * 0.36f;
+            Color color = UiStyle.SoftText.Lerp(colors[1], _strength);
+            DrawString(font, new Vector2(122 - textWidth / 2, baseline), text, HorizontalAlignment.Left, -1, size, new Color(color, color.A * NumberAlpha));
+        }
     }
 
     private int GetLevel() => Steps.Count(step => _streak >= step);

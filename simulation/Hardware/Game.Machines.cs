@@ -74,7 +74,8 @@ public sealed partial class Game
                     return "Waits for the next training";
                 }
 
-                return GetRsiFocuses(run, pc.Job).Count == 0 ? "The model in training has none of the chosen focuses"
+                return IsRsiGoalReached ? FormattableString.Invariant($"Goal reached (index {pc.Job.TargetIndex:0.#})")
+                    : GetRsiFocuses(run, pc.Job).Count == 0 ? "The model in training has none of the chosen focuses"
                     : TrainingMachine is { } trains && GetJobProblem(trains) != null ? "The training is paused" : null;
             case MachineJobType.TokenSearch:
                 return State.Tokenizers.Find(tokenizer => tokenizer.Id == pc.Job.TokenizerId) is { } tokenizer && IsTokenSearchPaused(tokenizer)
@@ -99,14 +100,23 @@ public sealed partial class Game
     }
 
     /// <param name="focusIds">What it may practise, empty for everything.</param>
-    public bool StartRsi(AiModel model, Pc pc, IReadOnlyList<string> focusIds)
+    /// <param name="testEvery">Automatically run tests every so many ratings, 0 for off.</param>
+    /// <param name="targetIndex">Pause RSI once a test reaches at least this index, 0 for off.</param>
+    public bool StartRsi(AiModel model, Pc pc, IReadOnlyList<string> focusIds, int testEvery = 0, double targetIndex = 0)
     {
         if (GetRsiProblem(model, pc) != null)
         {
             return false;
         }
 
-        pc.Job = new MachineJob { Type = MachineJobType.Rsi, ModelId = model.Id, FocusIds = [.. focusIds.Distinct()] };
+        pc.Job = new MachineJob
+        {
+            Type = MachineJobType.Rsi,
+            ModelId = model.Id,
+            FocusIds = [.. focusIds.Distinct()],
+            TestEvery = Math.Max(0, testEvery),
+            TargetIndex = Math.Max(0, targetIndex),
+        };
         TidyJobs();
         return true;
     }

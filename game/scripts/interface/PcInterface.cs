@@ -17,6 +17,9 @@ public partial class PcInterface : Control
     private const double RefreshSeconds = 0.1;
     private const float PageX = 134;
     private const float PageY = 80;
+    private static readonly Vector2 TrainingFlamePosition = new(PageX + RatingView.ViewWidth - 176, PageY + 8);
+    private static readonly Vector2 CornerFlamePosition = new(1510, 3);
+    private static readonly Vector2 CornerFlameScale = new(0.78f, 0.78f);
 
     private readonly Rules? _game;
     private readonly Dictionary<InterfacePageId, InterfacePage> _pages = [];
@@ -28,6 +31,10 @@ public partial class PcInterface : Control
     private Control _dialogLayer = null!;
     private MessageBox _messages = null!;
     private TipBox _tips = null!;
+    private StreakFlame _flame = null!;
+    private TrainingRun? _flameRun;
+    private Tween? _flameTween;
+    private bool _isFlameInCorner;
     private bool _isRefreshNeeded = true;
     private double _sinceRefresh;
     private int _testCount;
@@ -154,6 +161,10 @@ public partial class PcInterface : Control
         AddPage(InterfacePageId.Chat, new ChatPage(this));
         AddPage(InterfacePageId.Shop, new ShopPage(this));
 
+        _flame = new StreakFlame { Position = TrainingFlamePosition, Size = new Vector2(160, 92), Visible = false };
+        Ui.SetTip(_flame, "Your streak: good ratings in a row. It is only for your pride, the model does not learn faster from it.");
+        AddChild(_flame);
+
         _dialogLayer = new Control { Size = Size, MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_dialogLayer);
         _dialog = new Section(() => $"{Game.State.FinishedModel?.Id}", BuildDialog);
@@ -196,7 +207,64 @@ public partial class PcInterface : Control
 
         _orders.Refresh();
         _pages[CurrentPage].Refresh();
+        UpdateFlame();
         _dialog.Refresh();
+    }
+
+    private void UpdateFlame()
+    {
+        if (Game.State.Run is not { } run)
+        {
+            _flameRun = null;
+            _flameTween?.Kill();
+            _flame.Visible = false;
+            return;
+        }
+
+        bool inCorner = CurrentPage != InterfacePageId.Training;
+        if (!ReferenceEquals(run, _flameRun))
+        {
+            _flameRun = run;
+            _flame.ShowAtOnce(run.Streak);
+            PlaceFlame(inCorner, animate: false);
+        }
+        else
+        {
+            if (_flame.ShowStreak(run.Streak))
+            {
+                PlaySound("streak");
+            }
+
+            if (inCorner != _isFlameInCorner)
+            {
+                PlaceFlame(inCorner, animate: true);
+            }
+        }
+
+        _flame.Visible = true;
+    }
+
+    private void PlaceFlame(bool inCorner, bool animate)
+    {
+        _isFlameInCorner = inCorner;
+        _flame.MouseFilter = inCorner ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop;
+        Vector2 targetPosition = inCorner ? CornerFlamePosition : TrainingFlamePosition;
+        Vector2 targetScale = inCorner ? CornerFlameScale : Vector2.One;
+        float targetNumberAlpha = inCorner ? 0 : 1;
+
+        _flameTween?.Kill();
+        if (!animate)
+        {
+            _flame.Position = targetPosition;
+            _flame.Scale = targetScale;
+            _flame.NumberAlpha = targetNumberAlpha;
+            return;
+        }
+
+        _flameTween = _flame.CreateTween().SetParallel();
+        _flameTween.TweenProperty(_flame, "position", targetPosition, 0.28).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+        _flameTween.TweenProperty(_flame, "scale", targetScale, 0.28).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+        _flameTween.TweenMethod(Callable.From<float>(alpha => _flame.NumberAlpha = alpha), _flame.NumberAlpha, targetNumberAlpha, 0.18);
     }
 
     private void AddPage(InterfacePageId id, InterfacePage page)

@@ -5,7 +5,7 @@ namespace TrainYourAI.Game;
 /// <summary>One layer of a model: the height shows how sensitive it is, the width how many bits it has.</summary>
 public partial class LayerButton : UiButton
 {
-    private const double HighestSensitivity = 2.85;
+    private const double HighestSensitivity = 4.0;
     private const float FootHeight = 44;
 
     private readonly float _heightShare;

@@ -109,6 +109,8 @@ public enum GameEventType
     TokenFound,
     /// <summary>The player has moved into a bigger garage. The text is its name, the value its level.</summary>
     GarageMoved,
+    /// <summary>RSI paused because a test reached the target index. The value is the reached index.</summary>
+    RsiGoalReached,
 }
 
 /// <summary>Something that happened, for messages, sounds and light.</summary>

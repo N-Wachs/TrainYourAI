@@ -211,6 +211,64 @@ public class MachineTests
         Assert.Equal(MachineJobType.Free, First.Job.Type);
     }
 
+    [Fact]
+    public void RsiAutoTestsAndPausesOnlyOnFinishedTestResult()
+    {
+        AiModel model = TestGames.Train(_game, 5000);
+        Pc second = TestGames.AddMachine(_game, 3);
+        Assert.True(_game.StartTraining(9000, TestGames.FirstMix(_game), _game.State.Tokenizers[0], First));
+
+        // Very low target index (1): must NOT pause before an actual test finishes.
+        Assert.True(_game.StartRsi(model, second, [], testEvery: 5, targetIndex: 1));
+        Assert.False(_game.IsRsiGoalReached);
+
+        // Drain any earlier events.
+        while (_game.TakeEvent() != null)
+        {
+        }
+
+        // Step until 3 ratings are done (before the 5-rating auto-test): must still be rating and not paused.
+        while (_game.State.Run!.RatingCount < 3)
+        {
+            _game.Step(0.1);
+        }
+
+        Assert.Null(_game.State.Run.LastTest);
+        Assert.False(_game.IsRsiGoalReached);
+        Assert.True(_game.IsRsiRating);
+
+        // Step until the auto-test at 5 ratings completes.
+        for (int step = 0; step < 3000 && _game.State.Run.LastTest == null; step++)
+        {
+            _game.Step(0.1);
+        }
+
+        Assert.NotNull(_game.State.Run.LastTest);
+        Assert.Equal(5, _game.State.Run.LastTest.RatingCount);
+        Assert.True(_game.IsRsiGoalReached);
+        Assert.False(_game.IsRsiRating);
+
+        var events = new List<GameEvent>();
+        while (_game.TakeEvent() is { } gameEvent)
+        {
+            events.Add(gameEvent);
+        }
+
+        Assert.Contains(events, gameEvent => gameEvent.Type == GameEventType.RsiGoalReached);
+
+        // While paused, RSI does not do more ratings.
+        int ratingsAtPause = _game.State.Run.RatingCount;
+        TestGames.Wait(_game, 60);
+        Assert.Equal(ratingsAtPause, _game.State.Run.RatingCount);
+
+        // Raising the target index resumes RSI.
+        Assert.True(_game.StartRsi(model, second, [], testEvery: 5, targetIndex: 99));
+        Assert.False(_game.IsRsiGoalReached);
+        Assert.True(_game.IsRsiRating);
+        TestGames.Wait(_game, 60);
+        Assert.True(_game.State.Run.RatingCount > ratingsAtPause);
+    }
+
     // ---------- token search ----------
 
     [Fact]

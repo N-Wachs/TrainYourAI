@@ -6,6 +6,7 @@ namespace TrainYourAI.Game;
 public static class Ui
 {
     private const string TipKey = "tip";
+    private static readonly StyleBoxFlat CapsuleBox = new() { AntiAliasing = true, CornerDetail = 12 };
 
     public static Label AddText(
         Control parent, string text, float x, float y, float width, int size = 19, Color? color = null, int weight = 400,
@@ -109,18 +110,17 @@ public static class Ui
         return dot;
     }
 
-    /// <summary>A rounded line, for bars. Small surfaces would not become round enough.</summary>
+    /// <summary>A rounded line, for bars. Uses a single StyleBoxFlat so ends are seamless without visible dots.</summary>
     public static void DrawCapsule(CanvasItem canvas, Rect2 box, Color color)
     {
-        float radius = box.Size.Y / 2;
-        Vector2 left = box.Position + new Vector2(radius, radius);
-        float length = Math.Max(0, box.Size.X - 2 * radius);
-        canvas.DrawCircle(left, radius, color, true, -1, true);
-        if (length > 0)
+        if (box.Size.X <= 0 || box.Size.Y <= 0)
         {
-            canvas.DrawCircle(left + new Vector2(length, 0), radius, color, true, -1, true);
-            canvas.DrawRect(new Rect2(left.X, box.Position.Y, length, box.Size.Y), color);
+            return;
         }
+
+        CapsuleBox.BgColor = color;
+        CapsuleBox.SetCornerRadiusAll(Mathf.CeilToInt(box.Size.Y / 2));
+        canvas.DrawStyleBox(CapsuleBox, box);
     }
 
     /// <summary>Puts elements next to each other and continues in the next line. Returns the used height.</summary>

@@ -479,6 +479,10 @@ public partial class GarageGame : Node3D
                 GarageSounds.Play("notification");
                 Tell("Training finished", gameEvent.Text, HudParts.Good);
                 break;
+            case GameEventType.RsiGoalReached:
+                GarageSounds.Play("notification");
+                Tell("RSI goal reached", gameEvent.Text, HudParts.Good);
+                break;
             case GameEventType.Released:
                 _savesSoon = true;
                 break;

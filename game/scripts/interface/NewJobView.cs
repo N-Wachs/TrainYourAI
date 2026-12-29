@@ -11,7 +11,7 @@ namespace TrainYourAI.Game;
 public partial class NewJobView : Control
 {
     public const string AccuracyTip = "How often it chooses the best of three answers. Guessing would be 33 %.";
-    public const string ChanceTip = "Your biggest model has 80 %, smaller ones less.";
+    public const string QualityTip = "How good the found tokens are and how often an attempt finds one. Your biggest model reaches 80 %; smaller models find rarer, weaker tokens.";
 
     private const float RowHeight = 38;
     private const float RowStep = 42;
@@ -108,8 +108,8 @@ public partial class NewJobView : Control
     private void BuildModels(Section section, float height)
     {
         Ui.AddText(section, "Model", 0, 105, 200, 19, null, 600);
-        string value = IsRsi ? "finds the best answer" : "chance per attempt";
-        Ui.AddTipText(section, value, IsRsi ? AccuracyTip : ChanceTip, _width - 164 - Ui.Measure(value, 16) - 2, 111);
+        string value = IsRsi ? "finds the best answer" : "token quality";
+        Ui.AddTipText(section, value, IsRsi ? AccuracyTip : QualityTip, _width - 164 - Ui.Measure(value, 16) - 2, 111);
         Ui.AddText(section, "fit", _width - 142, 111, 100, 16, UiStyle.SoftText);
 
         List<AiModel> models = SortModels();
@@ -153,15 +153,23 @@ public partial class NewJobView : Control
     private void BuildRsi(Section section, float y)
     {
         Label reads = Ui.AddText(section, "", 0, y - 4, _width, 17, UiStyle.SoftText);
+        var goals = new RsiGoalChoice(_host, _width, () => _choice.TestEvery, () => _choice.TargetIndex, (testEvery, targetIndex) =>
+        {
+            _choice.TestEvery = testEvery;
+            _choice.TargetIndex = targetIndex;
+            return true;
+        }) { Position = new Vector2(0, y + 24) };
+        section.AddChild(goals);
         var focuses = new FocusChoice(_host, _width, () => _choice.FocusIds, chosen =>
         {
             _choice.FocusIds = chosen;
             return true;
-        }) { Position = new Vector2(0, y + 26) };
+        }) { Position = new Vector2(0, y + 24 + RsiGoalChoice.ControlHeight + 8) };
         section.AddChild(focuses);
         Label warning = Ui.AddText(section, "", 0, WarningY, _width, 17, UiStyle.Gold);
         section.Track(() =>
         {
+            goals.Refresh();
             focuses.Refresh();
             Ui.Show(warning, GetWarning());
             // With many kinds the warning is more important than the reading time.
@@ -187,7 +195,7 @@ public partial class NewJobView : Control
 
         float width = (_width - 20) / 3;
         Label takes = MachineLook.AddFact(section, 0, y, width, "One attempt takes");
-        Label chance = MachineLook.AddFact(section, width + 10, y, width, "Chance to find one");
+        Label quality = MachineLook.AddFact(section, width + 10, y, width, "Token quality", QualityTip);
         Label rate = MachineLook.AddFact(section, 2 * (width + 10), y, width, "About");
         y += MachineLook.FactHeight + 9;
         Label hint = Ui.AddParagraph(section, "", 0, y, _width, 17);
@@ -199,7 +207,7 @@ public partial class NewJobView : Control
             double seconds = Game.GetTokenSearchSeconds(model, _pc);
             double found = Game.GetTokenSearchChance(model);
             Ui.Show(takes, fits ? MachineTexts.GetAttempt(Game, model, _pc) : "-");
-            Ui.Show(chance, Ui.Percent(found));
+            Ui.Show(quality, Ui.Percent(found));
             Ui.Show(rate, fits ? $"{Ui.Number(60 / seconds * found, "0.#")} per minute" : "-");
             (string text, Color color) = GetTokenizerHint(ChosenTokenizer);
             Ui.Show(hint, text, color);
@@ -274,7 +282,9 @@ public partial class NewJobView : Control
 
     private void Start()
     {
-        bool isStarted = IsRsi ? Game.StartRsi(ChosenModel, _pc, _choice.FocusIds) : Game.StartTokenSearch(ChosenModel, _pc, ChosenTokenizer);
+        bool isStarted = IsRsi
+            ? Game.StartRsi(ChosenModel, _pc, _choice.FocusIds, _choice.TestEvery, _choice.TargetIndex)
+            : Game.StartTokenSearch(ChosenModel, _pc, ChosenTokenizer);
         if (!isStarted)
         {
             _host.PlaySound("denied");

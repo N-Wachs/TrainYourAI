@@ -24,6 +24,7 @@ public sealed partial class Game
         _random = seed == null ? new Random() : new Random(seed.Value);
         _tasks = new Training.TaskMaker(data, Speech, _random);
         State = state ?? CreateStart();
+        RenameTokenizers();
         TidyJobs();
     }
 
@@ -215,7 +216,7 @@ public sealed partial class Game
             Money = Balance.StartMoney,
             Pcs = [pc],
             DatasetIds = [Balance.Datasets[0].Id],
-            Tokenizers = [new Tokenizer { Id = 1, Name = "Tokenizer 1", DatasetIds = [Balance.Datasets[0].Id] }],
+            Tokenizers = [new Tokenizer { Id = 1, Name = "General", DatasetIds = [Balance.Datasets[0].Id] }],
             LastId = 1,
         };
     }
