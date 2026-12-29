@@ -123,7 +123,7 @@ public partial class MachinesPage : InterfacePage
     private string GetPanelKey()
     {
         Pc pc = Chosen;
-        return $"{Game.State.Pcs.IndexOf(pc)} {MachineTexts.GetStatus(Game, pc)} {pc.Job.Type} {pc.Job.ModelId} {pc.Job.TokenizerId} {MachineTexts.GetMissing(Game, pc)} {Game.State.Models.Count > 0} {Game.State.IsFuseTripped}";
+        return $"{Game.State.Pcs.IndexOf(pc)} {MachineTexts.GetStatus(Game, pc)} {pc.Job.Type} {pc.Job.ModelId} {pc.Job.ContractId} {Game.GetSearchTokenizer(pc)?.Id} {Game.GetOptimizeTokenizer(pc)?.Id} {MachineTexts.GetMissing(Game, pc)} {Game.State.Models.Count > 0} {Game.State.IsFuseTripped}";
     }
 
     private void BuildPanel(Section section)
@@ -161,11 +161,6 @@ public partial class MachinesPage : InterfacePage
                 Game.State.IsFuseTripped ? "Flip the switch at the fuse box beside the garage door, then it can get a job."
                 : problem != null ? $"{problem}. Get a stronger one in the shop." : "Press the power button at its case, then it can get a job.",
                 problem != null ? "Open the shop" : null, () => Host.OpenShop(PartKinds.Psu, pc));
-        }
-        else if (Game.State.Models.Count == 0)
-        {
-            BuildNote(section, "No finished model yet", "Finish your first training. Then the model can work here: it rates answers for the next one (RSI) or searches for tokens.",
-                "Go to Training", () => Host.OpenPage(InterfacePageId.Training));
         }
         else
         {

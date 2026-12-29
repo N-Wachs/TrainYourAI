@@ -55,7 +55,7 @@ public class MachineTextTests
         Assert.Equal("PC 2 - VRAM 37.5 MB, RAM 10 MB - RSI: General 1", MachineTexts.GetLine(_game, pc));
 
         _game.StopJob(pc);
-        Assert.True(_game.StartTokenSearch(model, pc, _game.State.Tokenizers[0]));
+        Assert.True(_game.StartTokenSearch(model, pc));
         Assert.Equal("PC 2 - VRAM 37.5 MB, RAM 10 MB - Token search: General 1", MachineTexts.GetLine(_game, pc));
 
         TestGames.Start(_game, 12_000);
@@ -109,7 +109,7 @@ public class MachineTextTests
         Pc pc = _game.State.Pcs[0];
         // All of them are used in the texts, so none can be replaced.
         tokenizer.Tokens = ["th", "he", "in", "an", "er", "on", "re", "ou", "at", "en"];
-        Assert.True(_game.StartTokenSearch(model, pc, tokenizer));
+        Assert.True(_game.StartTokenSearch(model, pc));
         Assert.True(MachineTexts.IsFull(_game, tokenizer));
         for (int attempt = 0; attempt < 200 && !_game.IsTokenSearchPaused(tokenizer); attempt++)
         {

@@ -52,13 +52,13 @@ public partial class RsiGoalChoice : Control
 
         _stopOff.SetSelected(targetIndex <= 0);
         _stopOff.Disabled = _isLocked;
-        _minus.Disabled = _isLocked || targetIndex <= 0;
+        double defaultIndex = GetDefaultTargetBase();
+        _minus.Disabled = _isLocked || (targetIndex <= 0 && defaultIndex <= 0);
         _plus.Disabled = _isLocked;
         _indexField.Editable = !_isLocked;
         if (!_indexField.HasFocus())
         {
-            double rivalIndex = GetRivalIndex();
-            _indexField.PlaceholderText = rivalIndex > 0 ? rivalIndex.ToString("0.#", CultureInfo.InvariantCulture) : "index";
+            _indexField.PlaceholderText = defaultIndex > 0 ? defaultIndex.ToString("0.#", CultureInfo.InvariantCulture) : "index";
             string wanted = targetIndex > 0 ? targetIndex.ToString("0.#", CultureInfo.InvariantCulture) : "";
             if (_indexField.Text != wanted)
             {
@@ -85,20 +85,20 @@ public partial class RsiGoalChoice : Control
         const float fieldWidth = 58;
         float right = width;
 
-        _plus = Ui.AddButton(this, "+", right - stepWidth, 2, stepWidth, 32, () => StepTarget(5), ButtonLook.Normal, 16);
+        _plus = Ui.AddButton(this, "+", right - stepWidth, 2, stepWidth, 32, () => StepTarget(1), ButtonLook.Normal, 16);
         right -= stepWidth + 4;
 
         _indexField = CreateIndexField(right - fieldWidth, fieldWidth);
         AddChild(_indexField);
         right -= fieldWidth + 4;
 
-        _minus = Ui.AddButton(this, "-", right - stepWidth, 2, stepWidth, 32, () => StepTarget(-5), ButtonLook.Normal, 16);
+        _minus = Ui.AddButton(this, "-", right - stepWidth, 2, stepWidth, 32, () => StepTarget(-1), ButtonLook.Normal, 16);
         right -= stepWidth + 4;
 
         _stopOff = Ui.AddButton(this, "Off", right - stopOffWidth, 2, stopOffWidth, 32, () => SetTarget(0), ButtonLook.Normal, 15);
         right -= stopOffWidth + 8;
 
-        TipLabel stopLabel = Ui.AddTipText(this, "Stop at", "Pause RSI once a finished test reaches at least this index.", 0, 7, 16, UiStyle.Text, 600);
+        TipLabel stopLabel = Ui.AddTipText(this, "Target Index", "Pause RSI once a finished test reaches at least this index.", 0, 7, 16, UiStyle.Text, 600);
         stopLabel.Position = new Vector2(right - stopLabel.Size.X, 7);
     }
 
@@ -158,20 +158,18 @@ public partial class RsiGoalChoice : Control
         return _host.Game.GetRival(kind) is { } rival ? _host.Game.GetIndex(rival) : 0;
     }
 
+    private double GetDefaultTargetBase()
+    {
+        double rival = GetRivalIndex();
+        double raw = rival > 0 ? rival : _host.Game.State.Run?.LastTest?.Index ?? 0;
+        return raw > 0 ? Math.Round(raw, 1) : 0;
+    }
+
     private void StepTarget(double delta)
     {
         double current = _getTargetIndex();
-        double next;
-        if (current <= 0 && delta > 0)
-        {
-            double baseIndex = Math.Max(GetRivalIndex(), _host.Game.State.Run?.LastTest?.Index ?? 0);
-            next = baseIndex > 0 ? Math.Ceiling((baseIndex + 0.01) / 5.0) * 5 : 5;
-        }
-        else
-        {
-            next = Math.Max(0, Math.Round(current + delta, 1));
-        }
-
+        double start = current > 0 ? current : GetDefaultTargetBase();
+        double next = Math.Clamp(Math.Round(start + delta, 1), 0, 999);
         SetTarget(next);
     }
 

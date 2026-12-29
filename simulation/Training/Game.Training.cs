@@ -17,6 +17,7 @@ public sealed partial class Game
     private const double MediumShare = 0.35;
     private const double QuickTaskWeight = 0.7;
     private const double KindShare = 0.4;
+    private const double FullKindShare = 0.7;
     private const double GeneralShareNeeded = 0.2;
     private const double TestLetters = 1100;
     private const int SpecialistStage = 4;
@@ -71,7 +72,7 @@ public sealed partial class Game
     public double GetKindValue(string kind, IReadOnlyDictionary<string, double> mix)
     {
         double share = mix.Where(entry => Data.GetDataset(entry.Key).Kind == kind).Sum(entry => entry.Value) / Math.Max(mix.Values.Sum(), 1e-9);
-        return kind == "general" ? 1 : 1 + (Data.GetModelKind(kind).Value - 1) * Math.Min(1, share / 0.6);
+        return kind == "general" ? 1 : 1 + (Data.GetModelKind(kind).Value - 1) * Math.Min(1, share / FullKindShare);
     }
 
     /// <summary>1 if a model fits into the VRAM, up to 5 if all of it is in the RAM. Fast RAM makes it a bit better.</summary>

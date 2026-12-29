@@ -23,6 +23,7 @@
   "worstChance": 0.2,
   "chancePerTenfold": 0.15,
   "bestChoices": 5,
-  "worstChoices": 100
+  "worstChoices": 100,
+  "multiTokenStep": 200
  }
 }

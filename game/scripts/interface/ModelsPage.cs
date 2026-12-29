@@ -112,7 +112,6 @@ public partial class ModelsPage : InterfacePage
 
         float right = ListWidth - 20;
         right -= AddRowButton(row, "Delete", right, () => _modelToDelete = model.Id) + 8;
-        right -= AddRowButton(row, "Chat", right, () => Host.OpenChat(model)) + 8;
         if (Game.CanRelease(model))
         {
             AddRowButton(row, "Release", right, () => Host.OpenMarket(model), Game.GetNovelty(model) > 0 ? ButtonLook.Gold : ButtonLook.Normal);

@@ -1,0 +1,486 @@
+* { box-sizing: border-box; margin: 0; }
+body { background: #0b0c0e; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+
+/* ---------- draft controls outside of the 1600x900 game screen ---------- */
+#tools {
+  flex: none;
+  height: 48px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 0 16px;
+  color: #b9b9bd;
+  font: 14px "Segoe UI", sans-serif;
+  white-space: nowrap;
+  background: #17181a;
+  border-bottom: 1px solid #26282e;
+  overflow-x: auto;
+}
+#tools span { display: flex; gap: 5px; align-items: center; }
+#tools button {
+  font: inherit;
+  padding: 5px 11px;
+  background: #25282e;
+  color: #e6e8ec;
+  border: 1px solid #3c4049;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#tools button:hover { background: #30343d; }
+#tools button.on { background: #4b5f97; border-color: #7ea2ff; color: #fff; }
+#stage { flex: 1; min-height: 0; position: relative; }
+
+/* ---------- game palette (matches UiStyle.cs & update_1/style.css) ---------- */
+.dark {
+  --desk: #101318;
+  --face: #1a1e25;
+  --hover: #20252d;
+  --raised: #262c36;
+  --field: #14171d;
+  --text: #f2f4f7;
+  --soft: #9da7b5;
+  --line: #2d333e;
+  --accent: #7ea2ff;
+  --accent-text: #0d1220;
+  --good: #6fd596;
+  --bad: #ff8d7c;
+  --gold: #f5c451;
+  --teal: #58c3b5;
+  --violet: #b794ff;
+  --orange: #f4a261;
+}
+
+#screen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1600px;
+  height: 900px;
+  overflow: hidden;
+  background: var(--desk);
+  color: var(--text);
+  font: 18px/1.38 "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  transform-origin: 0 0;
+  user-select: none;
+}
+
+#screen button {
+  font: inherit;
+  color: inherit;
+  padding: 8px 16px;
+  cursor: pointer;
+  text-align: center;
+  background: var(--raised);
+  border: 0;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+#screen button:hover:not(:disabled) { background: color-mix(in srgb, var(--raised), var(--text) 9%); }
+#screen button:disabled { color: var(--soft); cursor: default; opacity: 0.65; }
+#screen button.main { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+#screen button.main:hover:not(:disabled) { background: color-mix(in srgb, var(--accent), var(--text) 16%); }
+#screen button.main:disabled { background: var(--raised); color: var(--soft); opacity: 1; }
+#screen button.danger { background: color-mix(in srgb, var(--bad) 22%, var(--raised)); color: var(--bad); font-weight: 600; }
+#screen button.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--bad) 32%, var(--raised)); }
+#screen button.start { height: 52px; flex: none; font-size: 20px; }
+#screen button.start.grow { flex: 1; font-size: 18px; }
+#screen button.small { padding: 4px 12px; font-size: 16px; }
+
+h1 { font: 600 26px/1.25 "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+h2 { font-size: 18px; font-weight: 600; line-height: 1.3; }
+p, small, .soft { color: var(--soft); }
+small { font-size: 15px; line-height: 1.3; }
+p { font-size: 16px; line-height: 1.38; }
+
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.gold { color: var(--gold); }
+.teal { color: var(--teal); }
+.violet { color: var(--violet); }
+.orange { color: var(--orange); }
+
+.row { display: flex; gap: 10px; align-items: center; }
+.grow { flex: 1; min-width: 0; }
+.panel { background: var(--face); border-radius: 16px; }
+.field { background: var(--field); border: 1px solid var(--line); border-radius: 14px; }
+
+.bar { display: block; height: 9px; background: var(--raised); border-radius: 99px; overflow: hidden; flex: none; }
+.bar > span { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.15s linear; }
+.bar.gold > span { background: var(--gold); }
+.bar.teal > span { background: var(--teal); }
+.bar.violet > span { background: var(--violet); }
+.bar.orange > span { background: var(--orange); }
+.bar.good > span { background: var(--good); }
+.bar.bad > span { background: var(--bad); }
+
+.badge {
+  padding: 2px 10px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.mono { font-family: "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; }
+
+.token {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 8px;
+  color: #17181a;
+  font: 600 16px/1.35 "Cascadia Mono", Consolas, monospace;
+  white-space: nowrap;
+}
+
+.swap-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  font-size: 15px;
+}
+.swap-chip .old { color: var(--soft); text-decoration: line-through; font-family: "Cascadia Mono", Consolas, monospace; }
+.swap-chip .arr { color: var(--violet); font-weight: 600; }
+.swap-chip .new { color: var(--text); font-weight: 600; font-family: "Cascadia Mono", Consolas, monospace; }
+
+[data-scroll] {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--soft), transparent 45%) transparent;
+}
+
+.center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 24px 60px;
+}
+
+/* ---------- frame (status bar, dock, page, bottom strip) ---------- */
+#status > div { position: absolute; top: 10px; }
+#status small { display: block; font-size: 15px; line-height: 20px; }
+#status b { font: 600 26px/34px "Segoe UI Variable Display", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+#status i { font-style: normal; margin-left: 12px; color: var(--soft); font-size: 17px; }
+#status .meter b { display: inline-block; min-width: 110px; font: 600 20px/34px "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+#status .bar { display: inline-block; width: 106px; vertical-align: 1px; }
+
+#dock { position: absolute; left: 16px; top: 80px; width: 102px; }
+#screen #dock button {
+  display: block;
+  width: 102px;
+  height: 82px;
+  margin-bottom: 6px;
+  padding: 11px 0 0;
+  font-size: 15px;
+  line-height: 20px;
+  border-radius: 14px;
+  background: none;
+  color: var(--soft);
+  font-weight: 400;
+  position: relative;
+}
+#screen #dock button:hover, #screen #dock button.on { background: var(--face); }
+#screen #dock button.on { color: var(--text); }
+#dock svg { display: block; width: 32px; height: 32px; margin: 0 auto 5px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#dock .on svg { stroke: var(--accent); }
+#dock .pill {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--orange);
+  color: #101318;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+#page { position: absolute; left: 134px; top: 80px; width: 1448px; height: 770px; }
+#strip { position: absolute; left: 30px; top: 861px; font-size: 16px; color: var(--soft); }
+#strip b { color: var(--text); font-weight: 600; }
+
+/* ---------- MACHINES PAGE ---------- */
+.machines { height: 100%; display: grid; grid-template-columns: 774px 660px; gap: 14px; }
+.machinecolumns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.machinelist { display: grid; grid-template-rows: repeat(4, 182px); gap: 14px; }
+.machinelist.racks { grid-template-rows: repeat(2, 378px); }
+
+#screen button.machine {
+  min-width: 0;
+  padding: 14px 18px 16px;
+  border-radius: 16px;
+  background: var(--face);
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#screen button.machine:hover { background: var(--hover); }
+#screen button.machine.on { box-shadow: inset 0 0 0 3px var(--accent); }
+.machine .headrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.machine .headrow > b { font: 600 22px/1.25 "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+.machine .memory { font-size: 15px; color: var(--soft); display: flex; gap: 6px; margin-top: 2px; }
+.machine .memory b { color: var(--text); font-weight: 600; margin-right: 8px; }
+.machine .memory em { font-style: normal; margin-left: auto; }
+.machine .what { margin-top: auto; font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.machine .now { font-size: 15px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.machine .bar { margin-top: 6px; }
+.machine .rack-art {
+  margin: 12px 0 4px;
+  flex: none;
+  height: 168px;
+  border-radius: 10px;
+  background: #0d0f13;
+  border: 2px solid #2b313c;
+  padding: 8px;
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  gap: 5px;
+}
+.rack-art .bay {
+  border-radius: 4px;
+  background: #1c222b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.rack-art .bay .led { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 6px var(--good); }
+.rack-art .bay.gold .led { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+
+/* ---------- JOB PANEL (right side of Machines) ---------- */
+.jobpanel { padding: 16px 22px 18px; display: flex; flex-direction: column; gap: 11px; min-height: 0; }
+.jobpanel .panel-head { display: flex; align-items: center; gap: 12px; flex: none; }
+.jobpanel .panel-head .watts { margin-left: auto; color: var(--soft); font-size: 16px; }
+
+/* Segmented 4-job switcher */
+.job-switch {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  flex: none;
+}
+#screen .job-switch button {
+  padding: 7px 6px;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 8px;
+  background: none;
+  color: var(--soft);
+}
+#screen .job-switch button:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+#screen .job-switch button.on { background: var(--raised); color: var(--text); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--tab-color, var(--accent)); }
+.job-desc { font-size: 15px; color: var(--soft); line-height: 1.35; flex: none; min-height: 40px; }
+
+.facts3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex: none; }
+.facts3 > div { background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px; min-width: 0; }
+.facts3 small { display: block; color: var(--soft); font-size: 14px; }
+.facts3 b { display: block; margin-top: 2px; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.box { padding: 13px 16px; display: flex; flex-direction: column; gap: 8px; flex: none; }
+.fit-line { font-size: 16px; font-weight: 600; }
+
+/* Contract offer cards inside Machines -> New Job -> Contract */
+.contract-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  padding-right: 4px;
+}
+#screen button.contract-item {
+  width: 100%;
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  white-space: normal;
+  flex: none;
+}
+#screen button.contract-item:hover { background: var(--hover); }
+#screen button.contract-item.on { border-color: var(--orange); box-shadow: inset 0 0 0 1.5px var(--orange); background: color-mix(in srgb, var(--orange) 7%, var(--field)); }
+.contract-item .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.contract-item .company { font-size: 17px; font-weight: 600; color: var(--text); }
+.contract-item .pay { font-size: 18px; font-weight: 700; color: var(--good); font-variant-numeric: tabular-nums; }
+.contract-item .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 15px; color: var(--soft); align-items: center; }
+.contract-item .meta strong { color: var(--text); font-weight: 600; }
+.contract-item .check { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding-top: 2px; border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent); }
+
+/* Optimizer swaps and tokenizer summary */
+.swaps { display: flex; flex-wrap: wrap; gap: 7px; align-content: flex-start; min-height: 68px; }
+.tok-mini {
+  padding: 12px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tok-mini .row { justify-content: space-between; }
+
+/* ---------- MARKET PAGE (Releases / Contracts switcher) ---------- */
+.market-shell { height: 100%; display: flex; flex-direction: column; gap: 14px; }
+.market-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  flex: none;
+}
+.seg-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--field);
+  border: 1px solid var(--line);
+}
+#screen .seg-switch button {
+  padding: 6px 18px;
+  font-size: 17px;
+  background: none;
+  color: var(--soft);
+  border-radius: 9px;
+}
+#screen .seg-switch button.on { background: var(--raised); color: var(--text); font-weight: 600; }
+
+.contracts-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 480px;
+  gap: 14px;
+}
+.contracts-col {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+.offer-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-content: start;
+  flex: 1;
+  min-height: 0;
+  padding-right: 4px;
+}
+.offer-card {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.offer-card .hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.offer-card h3 { font-size: 18px; font-weight: 600; line-height: 1.25; }
+.offer-card .payout { font-size: 20px; font-weight: 700; color: var(--good); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.offer-card .specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--face);
+  font-size: 14px;
+}
+.offer-card .specs small { display: block; font-size: 13px; color: var(--soft); }
+.offer-card .specs b { font-weight: 600; color: var(--text); }
+.offer-card .assign-row { display: flex; gap: 8px; align-items: center; margin-top: auto; padding-top: 4px; }
+.offer-card .assign-row button { flex: 1; padding: 8px 12px; font-size: 16px; }
+
+.active-host-list { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+.active-host {
+  background: var(--field);
+  border: 1px solid color-mix(in srgb, var(--orange) 45%, var(--line));
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.active-host .row { justify-content: space-between; }
+
+/* ---------- TOKENIZER PAGE (showing CPU optimizer + model search together) ---------- */
+.tokenizer { height: 100%; display: grid; grid-template-columns: 310px 1fr 390px; gap: 14px; }
+.tokenizer > * { min-height: 0; min-width: 0; }
+.leftside { display: flex; flex-direction: column; gap: 10px; }
+.tok-cards { display: flex; flex-direction: column; gap: 8px; }
+#screen button.tok-card {
+  width: 100%;
+  text-align: left;
+  padding: 10px 15px;
+  border-radius: 14px;
+  background: var(--face);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#screen button.tok-card.on { box-shadow: inset 0 0 0 2.5px var(--accent); }
+.tok-card .row { justify-content: space-between; }
+
+.bg-jobs { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.bg-job-row {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.bg-job-row .row { justify-content: space-between; font-size: 15px; }
+.bg-job-row .bar { height: 6px; }
+
+.tok-main { padding: 16px 22px; display: flex; flex-direction: column; gap: 12px; }
+.tok-paper {
+  flex: 1;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px 14px;
+  font: 500 21px/1.2 "Cascadia Mono", Consolas, monospace;
+}
+.tok-known { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.tok-row-list { flex: 1; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+.tok-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--field);
+  font-size: 15px;
+}
+.tok-row.rare { border: 1px dashed color-mix(in srgb, var(--violet) 55%, transparent); }

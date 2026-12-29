@@ -435,6 +435,8 @@ public partial class GarageGame : Node3D
         MachineJobType.Training => Game.State.Run is { } run && (run.IsTesting || run.Task is { IsWritten: false } || Game.IsRsiRating),
         MachineJobType.Rsi => Game.IsRsiRating,
         MachineJobType.TokenSearch => Game.GetJobProblem(pc) == null,
+        MachineJobType.TokenOptimize => Game.GetJobProblem(pc) == null,
+        MachineJobType.Contract => Game.IsContractMeetingSpeed(pc),
         _ => false,
     };
 
@@ -497,6 +499,15 @@ public partial class GarageGame : Node3D
                 _savesSoon = true;
                 break;
             case GameEventType.Purchase:
+                _savesSoon = true;
+                break;
+            case GameEventType.ContractArrived:
+                GarageSounds.Play("notification");
+                Tell("New hosting contract", $"{gameEvent.Text} offers {NumberTexts.Money(gameEvent.Value)}", UiStyle.Orange);
+                break;
+            case GameEventType.ContractCompleted:
+                GarageSounds.Play("release");
+                Tell("Contract completed", $"{gameEvent.Text} paid {NumberTexts.Money(gameEvent.Value)}", HudParts.Good);
                 _savesSoon = true;
                 break;
         }

@@ -78,9 +78,19 @@ public sealed partial class Game
         double quality = Math.Max(0.2, 1 - loss) * model.Quality;
         (string devices, _, double buyers) = Devices.Last(device => size <= device.UpTo + 0.001);
         double novelty = GetNovelty(model);
-        double value = MarketFactor * GetBaseValue(model.Parameters) * GetKindValue(model.Kind, model.Mix) * Math.Pow(quality, 1.5) * buyers * novelty;
+        double value = GetBaseMarketValue(model, quality, buyers) * novelty;
         return new Offer(size, quality, devices, buyers, value, novelty);
     }
+
+    /// <summary>Base market value per second of a model without novelty decay, used for hosting contract payouts.</summary>
+    internal double GetStandaloneMarketValue(AiModel model)
+    {
+        Offer offer = GetOffer(model);
+        return GetBaseMarketValue(model, offer.Quality, offer.Buyers);
+    }
+
+    private double GetBaseMarketValue(AiModel model, double quality, double buyers) =>
+        MarketFactor * GetBaseValue(model.Parameters) * GetKindValue(model.Kind, model.Mix) * Math.Pow(quality, 1.5) * buyers;
 
     public bool ReleaseModel(AiModel model)
     {

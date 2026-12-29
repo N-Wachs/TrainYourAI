@@ -28,8 +28,7 @@ public partial class PlanView : Control
     private DigitRow _digits = null!;
     private UiSlider _slider = null!;
     private MemoryZones _zones = null!;
-    private Label _limitText = null!;
-    private Label _fit = null!;
+    private UiButton? _limitButton;
 
     public PlanView(PcInterface host, TrainingPlan plan)
     {
@@ -144,16 +143,16 @@ public partial class PlanView : Control
         };
         panel.AddChild(_slider);
 
-        _fit = MachineLook.AddFit(panel, Side, 317, Inside);
         var more = new Section(() => $"{GetLimitReason()} {_plan.Machine?.Form}", BuildLimit);
         panel.AddChild(more);
         _sections.Add(more);
     }
 
-    /// <summary>What limits the size and how to get more of it.</summary>
+    /// <summary>Shortcut to the shop for whatever currently limits the size. Shown when the slider hits 100 %.</summary>
     private void BuildLimit(Section section)
     {
         float right = LeftWidth - Side;
+        _limitButton = null;
         if (_plan.Machine is { } pc)
         {
             (string text, string category) = GetLimitReason() switch
@@ -163,16 +162,15 @@ public partial class PlanView : Control
                 _ => ("Get a GPU", PartKinds.Gpu),
             };
             float width = Ui.Measure(text, 17) + 28;
-            Ui.AddButton(section, text, right - width, 314, width, 32, () => _host.OpenShop(category, pc), ButtonLook.Normal, 17);
-            right -= width + 12;
+            _limitButton = Ui.AddButton(section, text, right - width, 314, width, 32, () => _host.OpenShop(category, pc), ButtonLook.Normal, 17);
         }
-
-        _limitText = Ui.AddText(section, "", right - 400, 318, 400, 17, UiStyle.SoftText, 400, HorizontalAlignment.Right);
     }
 
     private double GetMemoryLimit() => _plan.Machine is { } pc ? Game.GetMemoryLimit(pc) : 0;
 
     private double GetLimit() => Math.Min(Math.Min(GetMemoryLimit(), Game.GetDataLimit(_plan.CreateMix())), Game.StorageFree);
+
+    private bool IsAtLimit() => _plan.Machine != null && (_plan.SizeShare >= 0.999 || GetLimit() < Rules.SmallestModel);
 
     private string GetLimitReason()
     {
@@ -180,29 +178,13 @@ public partial class PlanView : Control
         return limit >= GetMemoryLimit() ? "memory" : limit >= Game.GetDataLimit(_plan.CreateMix()) ? "data" : "storage";
     }
 
-    /// <summary>Whether the size fits, and beside it the limit. Its reason is left out if there is no space for both.</summary>
+    /// <summary>Only show the shop shortcut under the slider when the slider hits 100 %.</summary>
     private void ShowFit()
     {
-        double size = GetChosenSize();
-        _fit.Visible = _plan.Machine != null && size > 0;
-        if (_fit.Visible)
+        if (_limitButton != null)
         {
-            MachineLook.ShowFit(_fit, Game, size, _plan.Machine!);
+            _limitButton.Visible = IsAtLimit();
         }
-
-        string limit = GetLimitText();
-        float space = _limitText.Position.X + _limitText.Size.X - Side - (_fit.Visible ? Ui.Measure(_fit.Text, 18, 600) + 12 : 0);
-        Ui.Show(_limitText, Ui.Measure(limit, 17) > space ? limit.Split(',')[0] : limit);
-    }
-
-    private string GetLimitText()
-    {
-        if (_plan.Machine == null)
-        {
-            return Game.State.IsFuseTripped ? "no power" : Game.RunningPcs.Count == 0 ? "all machines are off" : "all machines are busy";
-        }
-
-        return GetLimit() < Rules.SmallestModel ? $"not enough {GetLimitReason()}" : $"at most {MachineTexts.Parameters(GetLimit())}, limited by {GetLimitReason()}";
     }
 
     /// <summary>The slider works in equal steps of growth. Sizes are rounded to two digits, like 5,000 or 140,000.</summary>
@@ -234,7 +216,7 @@ public partial class PlanView : Control
 
     private void BuildMix(Panel panel)
     {
-        TipLabel title = Ui.AddTipText(panel, "Training data", "The texts the model learns from. Their mix decides what kind of model it becomes: 40 % texts of one field make a specialist.", Side, 12, 19, UiStyle.Text, 600);
+        TipLabel title = Ui.AddTipText(panel, "Training data", "The texts the model learns from. Their mix decides what kind of model it becomes: 40 % texts of one field make a specialist, 70 % bring its full bonus.", Side, 12, 19, UiStyle.Text, 600);
         Label count = Ui.AddText(panel, "", Side + title.Size.X + 12, 14, 160, 16, UiStyle.SoftText);
         _updates.Add(() => Ui.Show(count, $"{_plan.Mix.Count} of at most {TrainingPlan.MaxDatasets}"));
         AddResult(panel);
@@ -268,9 +250,19 @@ public partial class PlanView : Control
             string name = Game.Data.GetModelKind(id).Name;
             bool isWeak = Game.GetMixQuality(mix) < 0.999;
             Color color = isWeak ? UiStyle.Bad : UiStyle.SoftText;
-            string result = isWeak ? "model, but it speaks badly without 20 % general texts" : "model";
-            string become = "AEIOU".Contains(name[0]) ? "Becomes an" : "Becomes a";
             bool isGeneral = id == "general";
+            string bonus = "";
+            if (!isGeneral)
+            {
+                double current = Game.GetKindValue(id, mix) - 1;
+                double max = Game.Data.GetModelKind(id).Value - 1;
+                string currentText = Ui.Percent(current);
+                string maxText = Ui.Percent(max);
+                bonus = current >= max - 0.001 || currentText == maxText ? $" (+{maxText})" : $" (+{currentText} of {maxText})";
+            }
+
+            string result = isWeak ? $"model{bonus}, but it speaks badly without 20 % general texts" : $"model{bonus}";
+            string become = "AEIOU".Contains(name[0]) ? "Becomes an" : "Becomes a";
             Ui.Show(after, isGeneral ? $"{become} {name} {result}" : result, color);
             Ui.Show(kind, isGeneral ? "" : name, UiStyle.GetKindColor(id));
             Ui.Show(before, isGeneral ? "" : become, color);
@@ -419,7 +411,8 @@ public partial class PlanView : Control
 
     private void BuildFacts(Panel panel)
     {
-        AddFact(panel, 0, "Memory", "One parameter needs 1 KB, so 1M parameters need 1 GB. What fits in the VRAM runs at full speed, the part in the RAM is 5 times slower.", GetMemoryText);
+        AddFact(panel, 0, "Memory", "One parameter needs 1 KB, so 1M parameters need 1 GB. What fits in the VRAM runs at full speed, the part in the RAM is 5 times slower.",
+            GetMemoryText, () => IsAtLimit() && GetLimitReason() == "memory" ? UiStyle.Bad : UiStyle.Text);
         AddFact(panel, 1, "Speed", "", () =>
         {
             if (_plan.Machine is not { } pc || GetChosenSize() is not (> 0 and var size))
@@ -439,8 +432,12 @@ public partial class PlanView : Control
         });
         AddFact(panel, 4, "Can reach", "How well a model of this size can speak at best.", () =>
             GetChosenSize() > 0 ? Speech.Stages[(int)Speech.GetStage(GetChosenSize()) - 1].Name : "nothing");
-        AddFact(panel, 5, "Storage", "A finished model needs as much storage as memory: 1 KB for each parameter.", () =>
-            $"{(GetChosenSize() > 0 ? $"{MachineTexts.Memory(GetChosenSize())} of " : "")}{MachineTexts.Memory(Math.Max(0, Game.StorageFree))} free");
+        AddFact(panel, 5, "Data", "Biggest model that your chosen dataset mix supports.",
+            () => $"max {MachineTexts.Parameters(Game.GetDataLimit(_plan.CreateMix()))}",
+            () => IsAtLimit() && GetLimitReason() == "data" ? UiStyle.Bad : UiStyle.Text);
+        AddFact(panel, 6, "Storage", "A finished model needs as much storage as memory: 1 KB for each parameter.", () =>
+            $"{(GetChosenSize() > 0 ? $"{MachineTexts.Memory(GetChosenSize())} of " : "")}{MachineTexts.Memory(Math.Max(0, Game.StorageFree))} free",
+            () => IsAtLimit() && GetLimitReason() == "storage" ? UiStyle.Bad : UiStyle.Text);
 
         Ui.AddTipText(panel, "Tokenizer", "The model gets its own copy. A tokenizer helps most with the texts it was made for.", FactsSide, 217, 19, UiStyle.Text, 600);
         Ui.AddText(panel, "speed with this mix", RightWidth - FactsSide - 200, 218, 200, 16, UiStyle.SoftText, 400, HorizontalAlignment.Right);
@@ -473,20 +470,20 @@ public partial class PlanView : Control
         }
     }
 
-    private void AddFact(Panel panel, int row, string name, string tip, Func<string> getText)
+    private void AddFact(Panel panel, int row, string name, string tip, Func<string> getText, Func<Color>? getColor = null)
     {
-        float y = 19 + row * 31;
+        float y = 16 + row * 28;
         if (tip.Length > 0)
         {
-            Ui.AddTipText(panel, name, tip, FactsSide, y, 19);
+            Ui.AddTipText(panel, name, tip, FactsSide, y, 18);
         }
         else
         {
-            Ui.AddText(panel, name, FactsSide, y, 150, 19, UiStyle.SoftText);
+            Ui.AddText(panel, name, FactsSide, y, 150, 18, UiStyle.SoftText);
         }
 
-        Label value = Ui.AddText(panel, "", 150, y, RightWidth - 150 - FactsSide, 19, null, 600, HorizontalAlignment.Right);
-        _updates.Add(() => Ui.Show(value, getText()));
+        Label value = Ui.AddText(panel, "", 150, y, RightWidth - 150 - FactsSide, 18, null, 600, HorizontalAlignment.Right);
+        _updates.Add(() => Ui.Show(value, getText(), getColor?.Invoke()));
     }
 
     private void BuildTokenizers(Section section)

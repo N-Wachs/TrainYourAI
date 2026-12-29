@@ -23,7 +23,6 @@ public partial class TokenizerPage : InterfacePage
 
     private const float CardHeight = 88;
     private const float CardStep = CardHeight + 8;
-    private const int VisibleCards = 3;
     private const float SearchRowHeight = 45;
     private const int VisibleSearches = 3;
 
@@ -204,11 +203,22 @@ public partial class TokenizerPage : InterfacePage
 
     private static string GetSpeedText(double speed) => speed > 1.005 ? $"{Ui.Number(speed, "0.00")}x faster" : "no effect yet";
 
-    /// <summary>The list grows up to three tokenizers, the search below it takes the rest of the page.</summary>
+    /// <summary>The search box takes only what it needs, and the tokenizer list uses all remaining height.</summary>
     private void PlaceLeftSide()
     {
-        float height = Math.Min(Game.State.Tokenizers.Count, VisibleCards) * CardStep - 8;
-        if (_listScroll.Size.Y == height && _searchPanel.Position.Y > 0)
+        List<Pc> machines = GetSearchingMachines();
+        bool hasModels = Game.State.Models.Count > 0;
+        const float side = 16;
+        const float buttonHeight = 42;
+        float contentHeight = machines.Count > 0
+            ? Math.Min(machines.Count, VisibleSearches) * SearchRowHeight
+            : 48;
+        float searchHeight = 48 + contentHeight + (hasModels ? buttonHeight + 16 : 0) + side;
+        float availableList = PageHeight - searchHeight - 62;
+        float fullList = Game.State.Tokenizers.Count * CardStep - 8;
+        float height = Math.Max(CardHeight, Math.Min(fullList, availableList));
+
+        if (Math.Abs(_listScroll.Size.Y - height) < 0.5f && Math.Abs(_searchPanel.Size.Y - searchHeight) < 0.5f && _searchPanel.Position.Y > 0)
         {
             return;
         }
@@ -267,16 +277,18 @@ public partial class TokenizerPage : InterfacePage
     // ---------- searches of the models ----------
 
     private List<Pc> GetSearchingMachines() =>
-        [.. Game.State.Pcs.Where(pc => pc.Job.Type == MachineJobType.TokenSearch && pc.Job.TokenizerId == Selected.Id && Game.GetJobModel(pc) != null)];
+        [.. Game.State.Pcs.Where(pc =>
+            (pc.Job.Type == MachineJobType.TokenSearch && Game.GetSearchTokenizer(pc) == Selected && Game.GetJobModel(pc) != null)
+            || (pc.Job.Type == MachineJobType.TokenOptimize && Game.GetOptimizeTokenizer(pc) == Selected))];
 
     /// <summary>A free machine, best of all one that can hold a finished model.</summary>
     private Pc? FindFreeMachine() => Game.State.Pcs.Where(Game.IsFree)
-        .OrderByDescending(pc => Game.State.Models.Any(model => Game.GetTokenSearchProblem(model, pc, Selected) == null)).FirstOrDefault();
+        .OrderByDescending(pc => Game.State.Models.Any(model => Game.GetTokenSearchProblem(model, pc) == null)).FirstOrDefault();
 
     private string GetSearchesKey()
     {
         List<Pc> machines = GetSearchingMachines();
-        string jobs = string.Join(',', machines.Select(pc => $"{Game.GetMachineName(pc)} {pc.Job.ModelId}"));
+        string jobs = string.Join(',', machines.Select(pc => $"{Game.GetMachineName(pc)} {pc.Job.Type} {pc.Job.ModelId}"));
         return $"{Selected.Id} {jobs} {Game.State.Models.Count > 0} {FindFreeMachine() != null} {_searchPanel.Size.Y}";
     }
 
@@ -286,12 +298,11 @@ public partial class TokenizerPage : InterfacePage
         const float inside = ListWidth - 2 * side;
         const float buttonHeight = 42;
         bool hasModels = Game.State.Models.Count > 0;
-        float bottom = _searchPanel.Size.Y - side - (hasModels ? buttonHeight + 10 : 0);
-        Ui.AddTipText(section, "Token search", "Finished models search for tokens on free machines.", side, 14, 19, UiStyle.Text, 600);
+        Ui.AddTipText(section, "Token search", "Models and CPU optimizers working on this tokenizer.", side, 14, 19, UiStyle.Text, 600);
         List<Pc> machines = GetSearchingMachines();
         if (machines.Count == 0)
         {
-            Ui.AddParagraph(section, hasModels ? "No model searches for this tokenizer." : "Later a finished model can search for tokens while you do something else.", side, 50, inside, 17);
+            Ui.AddParagraph(section, hasModels ? "No machine works on this tokenizer." : "Assign a CPU optimizer or finished model on the Machines page.", side, 48, inside, 16);
         }
         else
         {
@@ -299,9 +310,6 @@ public partial class TokenizerPage : InterfacePage
             var rows = new Section(() => "", rows => BuildSearchRows(rows, machines));
             Ui.AddScroll(section, side, 48, inside + 12, listHeight, rows);
             section.Track(rows.Refresh);
-            float y = 48 + listHeight + 6;
-            Ui.AddText(section, "Newest tokens", side, y, inside, 16, UiStyle.SoftText);
-            section.AddSection(() => $"{Selected.Tokens.Count} {Selected.Tokens.LastOrDefault()}", part => AddNewestTokens(part, side, y + 31, inside, bottom));
         }
 
         if (hasModels)
@@ -327,52 +335,37 @@ public partial class TokenizerPage : InterfacePage
         float y = 0;
         foreach (Pc pc in machines)
         {
-            AiModel model = Game.GetJobModel(pc)!;
+            bool isOptimize = pc.Job.Type == MachineJobType.TokenOptimize;
+            AiModel? model = isOptimize ? null : Game.GetJobModel(pc);
             var row = new Control { Position = new Vector2(0, y), Size = new Vector2(width, SearchRowHeight), MouseFilter = MouseFilterEnum.Pass };
             section.AddChild(row);
             Label state = Ui.AddText(row, "", width - 110, 1, 110, 16, UiStyle.SoftText, 400, HorizontalAlignment.Right);
-            Ui.AddText(row, model.Name, 0, 0, width - 116, 17, null, 600);
-            UiBar bar = Ui.AddBar(row, 0, 28, width, 7, UiStyle.Teal);
+            Ui.AddText(row, isOptimize ? "CPU Optimize" : model!.Name, 0, 0, width - 116, 17, isOptimize ? UiStyle.Violet : null, 600);
+            UiBar bar = Ui.AddBar(row, 0, 28, width, 7, isOptimize ? UiStyle.Violet : UiStyle.Teal);
             bar.IsTimer = true;
             section.Track(() =>
             {
                 bool isPaused = Game.IsRunning(pc) && Game.GetJobProblem(pc) != null;
                 Ui.Show(state, !Game.IsRunning(pc) ? "switched off" : isPaused ? "paused" : Game.GetMachineName(pc));
-                double seconds = Game.GetTokenSearchSeconds(model, pc);
-                bar.Value = isPaused || !Game.IsRunning(pc) ? 0 : pc.Job.Seconds / seconds;
-                Ui.SetTip(row, $"{Game.GetMachineName(pc)}: {(Game.GetJobProblem(pc) is { } problem ? $"{problem}. " : "")}One attempt takes {MachineTexts.GetAttempt(Game, model, pc)}, {Ui.Percent(Game.GetTokenSearchChance(model))} token quality. Found so far: {pc.Job.Found}");
+                if (isOptimize)
+                {
+                    double seconds = Game.GetTokenOptimizeSeconds(pc);
+                    bar.Value = isPaused || !Game.IsRunning(pc) ? 0 : pc.Job.Seconds / seconds;
+                    Ui.SetTip(row, FormattableString.Invariant($"{Game.GetMachineName(pc)}: CPU optimizer ({seconds:0} s per pass). Swapped so far: {pc.Job.Found}"));
+                }
+                else
+                {
+                    double seconds = Game.GetTokenSearchSeconds(model!, pc);
+                    int maxTokens = Game.GetMaxTokensPerAttempt();
+                    string multi = maxTokens > 1 ? $", up to {maxTokens} tokens per attempt" : "";
+                    bar.Value = isPaused || !Game.IsRunning(pc) ? 0 : pc.Job.Seconds / seconds;
+                    Ui.SetTip(row, $"{Game.GetMachineName(pc)}: {(Game.GetJobProblem(pc) is { } problem ? $"{problem}. " : "")}One attempt takes {MachineTexts.GetAttempt(Game, model!, pc)}{multi}, {Ui.Percent(Game.GetTokenSearchChance(model!))} token quality. Found so far: {pc.Job.Found}");
+                }
             });
             y += SearchRowHeight;
         }
 
         section.CustomMinimumSize = new Vector2(width, y);
-    }
-
-    /// <summary>As many as fit above the button.</summary>
-    private void AddNewestTokens(Section section, float x, float y, float width, float bottom)
-    {
-        const float gap = 6;
-        float left = x;
-        float top = y;
-        for (int index = Selected.Tokens.Count - 1; index >= 0; index--)
-        {
-            var chip = new TokenChip(Selected.Tokens[index], maxWidth: width);
-            if (left > x && left + chip.Size.X > x + width)
-            {
-                left = x;
-                top += chip.Size.Y + gap;
-            }
-
-            if (top + chip.Size.Y > bottom)
-            {
-                chip.Free();
-                return;
-            }
-
-            chip.Position = new Vector2(left, top);
-            section.AddChild(chip);
-            left += chip.Size.X + gap;
-        }
     }
 
     // ---------- head ----------

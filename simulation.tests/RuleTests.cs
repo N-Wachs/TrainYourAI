@@ -179,6 +179,14 @@ public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.True(_game.GetMixQuality(new Dictionary<string, double> { ["code1"] = 1 }) < 1);
     }
 
+    [Fact]
+    public void KindValueReachesFullBonusAtSeventyPercent()
+    {
+        Assert.Equal(1.4, _game.GetKindValue("code", new Dictionary<string, double> { ["library"] = 60, ["code1"] = 40 }), 6);
+        Assert.Equal(1.7, _game.GetKindValue("code", new Dictionary<string, double> { ["library"] = 30, ["code1"] = 70 }), 6);
+        Assert.Equal(1.7, _game.GetKindValue("code", new Dictionary<string, double> { ["library"] = 20, ["code1"] = 80 }), 6);
+    }
+
     // ---------- storage ----------
 
     [Fact]

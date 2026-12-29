@@ -187,8 +187,68 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
             Search(job, needed, needed / 4);
         }
 
+        int maxTokens = _game.GetMaxTokensPerAttempt();
         Assert.InRange(job.Attempts, attempts - 2, attempts + 2);
-        Assert.InRange((double)job.Found / job.Attempts, 0.61, 0.69);
+        Assert.InRange((double)job.Found / (job.Attempts * maxTokens), 0.61, 0.69);
+    }
+
+    [Fact]
+    public void MaxTokensPerAttemptGrowsEveryTwoHundredTokens()
+    {
+        Assert.True(_game.TokenLimit < 200);
+        Assert.Equal(1, _game.GetMaxTokensPerAttempt());
+
+        MakeRoomForLimit(200);
+        Assert.InRange(_game.TokenLimit, 200, 399);
+        Assert.Equal(2, _game.GetMaxTokensPerAttempt());
+
+        MakeRoomForLimit(400);
+        Assert.InRange(_game.TokenLimit, 400, 599);
+        Assert.Equal(3, _game.GetMaxTokensPerAttempt());
+
+        MakeRoomForLimit(600);
+        Assert.InRange(_game.TokenLimit, 600, 799);
+        Assert.Equal(4, _game.GetMaxTokensPerAttempt());
+
+        MakeRoom(1e30);
+        Assert.Equal(5000, _game.TokenLimit);
+        Assert.Equal(26, _game.GetMaxTokensPerAttempt());
+    }
+
+    [Fact]
+    public void MultipleTokensCanBeFoundPerAttempt()
+    {
+        MakeRoomForLimit(400);
+        int maxTokens = _game.GetMaxTokensPerAttempt();
+        Assert.Equal(3, maxTokens);
+
+        double parameters = 5000;
+        while (_game.GetTokensPerSecond(parameters, _game.State.Pcs[0]) > 50)
+        {
+            parameters *= 1.1;
+        }
+
+        AiModel model = AddModel(parameters);
+        AddModel(parameters * 10);
+        MachineJob job = StartJob(model);
+        double needed = _game.GetTokenSearchSeconds(model, _game.State.Pcs[0]);
+        var counts = new int[maxTokens + 1];
+        for (int attempt = 0; attempt < 400; attempt++)
+        {
+            Tokenizer.Tokens.Clear();
+            int beforeAttempts = job.Attempts;
+            int beforeFound = job.Found;
+            Search(job, needed, needed / 4);
+            Assert.Equal(1, job.Attempts - beforeAttempts);
+            int gained = job.Found - beforeFound;
+            Assert.InRange(gained, 0, maxTokens);
+            Assert.Equal(gained, Tokenizer.Tokens.Distinct().Count());
+            counts[gained]++;
+        }
+
+        // With 65% chance and up to 3 tokens, both partial and full multi-token finds occur.
+        Assert.True(counts[0] > 0 && counts[1] > 0 && counts[2] > 0 && counts[3] > 0);
+        Assert.InRange((double)job.Found / (job.Attempts * maxTokens), 0.58, 0.72);
     }
 
     /// <summary>The time for the analysis of the texts must not slow down fast models.</summary>
@@ -201,8 +261,9 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.InRange(needed, 0.01, 0.21);
         MachineJob job = StartJob(model);
         Search(job, 20, 1 / 60.0);
+        int maxTokens = _game.GetMaxTokensPerAttempt();
         Assert.InRange(job.Attempts, 19 / needed, 20 / needed + 1);
-        Assert.InRange((double)job.Found / job.Attempts, 0.6, 1);
+        Assert.InRange((double)job.Found / (job.Attempts * maxTokens), 0.6, 1);
         Assert.Equal(job.Found, Tokenizer.Tokens.Count);
         Assert.Equal(job.Found, Tokenizer.Tokens.Distinct().Count());
     }
@@ -584,6 +645,16 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
     {
         int tier = 0;
         while (_game.TokenLimit < _game.TokenizerRules.GetTokenLimit(memory))
+        {
+            _game.State.Pcs[0].Gpus[0] = new PartId(PartKinds.Gpu, ++tier, 0);
+        }
+    }
+
+    /// <summary>Installs a graphics card that reaches at least this token limit.</summary>
+    private void MakeRoomForLimit(int targetLimit)
+    {
+        int tier = 0;
+        while (_game.TokenLimit < targetLimit)
         {
             _game.State.Pcs[0].Gpus[0] = new PartId(PartKinds.Gpu, ++tier, 0);
         }

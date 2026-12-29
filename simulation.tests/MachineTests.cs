@@ -59,7 +59,7 @@ public class MachineTests
         _game.StopJob(First);
         Assert.Equal(MachineJobType.Training, First.Job.Type);
         Assert.Contains("training", _game.GetRsiProblem(model, First));
-        Assert.Contains("training", _game.GetTokenSearchProblem(model, First, _game.State.Tokenizers[0]));
+        Assert.Contains("training", _game.GetTokenSearchProblem(model, First));
     }
 
     [Fact]
@@ -272,14 +272,13 @@ public class MachineTests
     // ---------- token search ----------
 
     [Fact]
-    public void SeveralMachinesSearchForTokensUntilTheTokenizerIsDeleted()
+    public void SeveralMachinesSearchForTokensAndKeepGoingWhenATokenizerIsDeleted()
     {
         AiModel model = TestGames.Train(_game, 5000);
         Pc second = TestGames.AddMachine(_game, 0);
         Tokenizer tokenizer = _game.CreateTokenizer()!;
-        Assert.True(_game.StartTokenSearch(model, First, tokenizer));
-        Assert.True(_game.StartTokenSearch(model, second, tokenizer));
-        Assert.Equal(tokenizer.Id, second.Job.TokenizerId);
+        Assert.True(_game.StartTokenSearch(model, First));
+        Assert.True(_game.StartTokenSearch(model, second));
         TestGames.Wait(_game, 1);
         Assert.Equal(MachineJobType.TokenSearch, second.Job.Type);
         Assert.NotNull(_game.GetRsiProblem(model, second));
@@ -287,8 +286,47 @@ public class MachineTests
         Assert.Equal(MachineJobType.Free, First.Job.Type);
         _game.DeleteTokenizer(tokenizer);
         _game.Step(0.1);
-        Assert.Equal(MachineJobType.Free, second.Job.Type);
-        Assert.False(_game.StartTokenSearch(model, First, tokenizer));
+        Assert.Equal(MachineJobType.TokenSearch, second.Job.Type);
+        Assert.Same(_game.State.Tokenizers[0], _game.GetSearchTokenizer(second));
+    }
+
+    [Fact]
+    public void TokenSearchMovesAutomaticallyToNextTokenizerWithRoom()
+    {
+        AiModel model = TestGames.Train(_game, 5000);
+        Pc second = TestGames.AddMachine(_game, 3);
+        Tokenizer first = _game.State.Tokenizers[0];
+        Tokenizer extra = _game.CreateTokenizer()!;
+        // Fill the first tokenizer with used tokens so only the second one has room.
+        first.Tokens.AddRange(_game.TokenizerRules.FindCandidates([], first.DatasetIds, _game.TokenLimit).Select(candidate => candidate.Token));
+        Assert.Equal(_game.TokenLimit, first.Tokens.Count);
+        Assert.True(_game.StartTokenSearch(model, second));
+        Assert.Same(extra, _game.GetSearchTokenizer(second));
+
+        for (int step = 0; step < 5000 && extra.Tokens.Count < _game.TokenLimit; step++)
+        {
+            _game.Step(0.1);
+            if (step % 100 == 0)
+            {
+                Thread.Sleep(1);
+            }
+        }
+
+        Assert.Equal(_game.TokenLimit, extra.Tokens.Count);
+
+        // Creating a new tokenizer automatically gives the running search new work.
+        Tokenizer third = _game.CreateTokenizer()!;
+        Assert.Same(third, _game.GetSearchTokenizer(second));
+        for (int step = 0; step < 3000 && third.Tokens.Count == 0; step++)
+        {
+            _game.Step(0.1);
+            if (step % 100 == 0)
+            {
+                Thread.Sleep(1);
+            }
+        }
+
+        Assert.True(third.Tokens.Count > 0);
     }
 
     [Fact]
@@ -298,7 +336,7 @@ public class MachineTests
         Tokenizer tokenizer = _game.State.Tokenizers[0];
         Pc second = TestGames.AddMachine(_game, 3);
         int before = tokenizer.Tokens.Count;
-        Assert.True(_game.StartTokenSearch(model, second, tokenizer));
+        Assert.True(_game.StartTokenSearch(model, second));
         for (int step = 0; step < 3000; step++)
         {
             _game.Step(0.1);
@@ -575,7 +613,7 @@ public class MachineTests
         Pc server = TestGames.AddMachine(_game, 0, Pc.BayCount, PartForms.Server);
         Assert.True(_game.StartTraining(9000, TestGames.FirstMix(_game), _game.State.Tokenizers[0], First));
         Assert.True(_game.StartRsi(model, second, ["letters"]));
-        Assert.True(_game.StartTokenSearch(model, server, _game.State.Tokenizers[0]));
+        Assert.True(_game.StartTokenSearch(model, server));
         string saved = _game.Save();
         Game loaded = Game.Load(TestGames.Data, saved);
         Assert.Equal(saved, loaded.Save());

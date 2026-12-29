@@ -8,6 +8,5 @@ public enum InterfacePageId
     Tokenizer,
     Models,
     Market,
-    Chat,
     Shop,
 }

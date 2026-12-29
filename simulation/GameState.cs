@@ -34,6 +34,26 @@ public sealed class Trend
     public double SecondsLeft { get; set; }
 }
 
+/// <summary>A company request to host one of the player's published models for a fixed duration.</summary>
+public sealed class HostingContract
+{
+    public int Id { get; set; }
+
+    public string Company { get; set; } = "";
+
+    public string Task { get; set; } = "";
+
+    public int ModelId { get; set; }
+
+    public double MinTokensPerSecond { get; set; }
+
+    public double Duration { get; set; }
+
+    public double Payout { get; set; }
+
+    public double ExpiresIn { get; set; }
+}
+
 /// <summary>Everything that is saved. Only changed by <see cref="Game"/>.</summary>
 public sealed class GameState
 {
@@ -85,6 +105,11 @@ public sealed class GameState
 
     public double SecondsToTrend { get; set; } = 200;
 
+    /// <summary>Open company hosting contracts, unlocked from Garage 2 on.</summary>
+    public List<HostingContract> Contracts { get; set; } = [];
+
+    public double SecondsToContract { get; set; } = 15;
+
     public int LastId { get; set; }
 
     /// <summary>Number of models made so far, for their names.</summary>
@@ -111,6 +136,10 @@ public enum GameEventType
     GarageMoved,
     /// <summary>RSI paused because a test reached the target index. The value is the reached index.</summary>
     RsiGoalReached,
+    /// <summary>A new company hosting contract is available.</summary>
+    ContractArrived,
+    /// <summary>A hosted company contract finished and paid out.</summary>
+    ContractCompleted,
 }
 
 /// <summary>Something that happened, for messages, sounds and light.</summary>

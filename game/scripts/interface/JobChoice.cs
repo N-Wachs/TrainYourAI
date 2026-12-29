@@ -5,12 +5,15 @@ namespace TrainYourAI.Game;
 /// <summary>What the player has chosen for the next job of a machine.</summary>
 public sealed class JobChoice
 {
-    /// <summary>RSI or token search, null until the player or the page has chosen one.</summary>
+    /// <summary>RSI, token search, CPU optimizer or contract, null until chosen.</summary>
     public MachineJobType? Type { get; set; }
 
     public int ModelId { get; set; }
 
-    public int TokenizerId { get; set; }
+    /// <summary>False for Max Quality preset, true for Fast (~100 tok/s) preset on RSI and Token search.</summary>
+    public bool PreferSpeed { get; set; }
+
+    public int ContractId { get; set; }
 
     /// <summary>What RSI may practise, empty for everything.</summary>
     public List<string> FocusIds { get; set; } = [];
@@ -26,6 +29,8 @@ public sealed class JobChoice
     {
         Type = null;
         ModelId = 0;
+        PreferSpeed = false;
+        ContractId = 0;
         FocusIds = [];
         TestEvery = 0;
         TargetIndex = 0;

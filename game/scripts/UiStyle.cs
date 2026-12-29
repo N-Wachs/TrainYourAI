@@ -24,6 +24,8 @@ public static class UiStyle
     public static readonly Color Bad = new("ff8d7c");
     public static readonly Color Gold = new("f5c451");
     public static readonly Color Teal = new("58c3b5");
+    public static readonly Color Violet = new("b794ff");
+    public static readonly Color Orange = new("f4a261");
     public static readonly Color GoldHover = new("f8d27a");
     public static readonly Color GoldText = new("2b1f00");
     public static readonly Color TokenText = new("17181a");

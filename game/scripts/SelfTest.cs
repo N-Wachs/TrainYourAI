@@ -126,7 +126,7 @@ public partial class SelfTest : Node
         await Wait(0.9);
         Check(_game.MonitorView.IsSeated, "player sits at the PC");
         await TakePicture("seated");
-        await Click(_game.MonitorView.GetWindowPosition(new Vector2(67, 649)), MouseButton.Left);
+        await Click(_game.MonitorView.GetWindowPosition(new Vector2(67, 121 + 88 * (int)InterfacePageId.Shop)), MouseButton.Left);
         Check(_game.Interface.CurrentPage == InterfacePageId.Shop, "mouse hits the interface on the 3D screen");
         await Wait(0.3);
         await TakePicture("shop");
@@ -546,7 +546,7 @@ public partial class SelfTest : Node
         Check(Rules.StartTraining(1e7, mix, tokenizer, pcs[4]), $"server 1 trains {Rules.GetStartProblem(1e7, mix, pcs[4])}");
         string focus = Rules.GetFocuses(Rules.State.Run!)[0].Id;
         Check(Rules.StartRsi(helper, pcs[2], [focus]), "PC 3 does RSI");
-        Check(Rules.StartTokenSearch(helper, pcs[1], tokenizer), "PC 2 searches for tokens");
+        Check(Rules.StartTokenSearch(helper, pcs[1]), "PC 2 searches for tokens");
         int tokens = tokenizer.Tokens.Count;
         await GoToPc(1);
         await TakePicture("line_token_search");

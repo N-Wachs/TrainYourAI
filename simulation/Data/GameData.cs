@@ -48,10 +48,12 @@ public sealed record GarageSize(string Name, double UnlockedFrom, double Price, 
 /// <param name="SearchTimes">How long one attempt takes, sorted from fast to slow models. Even faster models need proportionally less.</param>
 /// <param name="ChancePerTenfold">So much worse is a model that has a tenth of the parameters of the biggest one.</param>
 /// <param name="BestChoices">The biggest model takes one of so many best tokens, the weakest one of WorstChoices.</param>
+/// <param name="MultiTokenStep">Every so many possible tokens in the limit adds one more potential token per search attempt.</param>
 public sealed record TokenBalance(
     double StartLimit, double StartMemory, double Exponent, int MaxLimit,
     List<SearchTime> SearchTimes,
-    double BestChance, double WorstChance, double ChancePerTenfold, int BestChoices, int WorstChoices);
+    double BestChance, double WorstChance, double ChancePerTenfold, int BestChoices, int WorstChoices,
+    int MultiTokenStep = 200);
 
 /// <summary>A point of the curve for the token search: a model with this many tokens per second needs so long for one attempt.</summary>
 public sealed record SearchTime(double Speed, double Seconds);

@@ -7,7 +7,7 @@ public partial class StreakFlame : Control
 {
     private const int PointsPerSide = 14;
 
-    private static readonly int[] Steps = [3, 5, 10, 15, 25];
+    private static readonly int[] Steps = [3, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
 
     // Outer, middle and inner colour, one row for each step.
     private static readonly Color[][] FlameColors =
@@ -17,7 +17,13 @@ public partial class StreakFlame : Control
         [new("ff642b"), new("ff9f33"), new("ffeb9c")],
         [new("ff4b33"), new("ff8a2b"), new("fff0a6")],
         [new("e93d8c"), new("ff7a45"), new("fff2b0")],
+        [new("b144f0"), new("d46bff"), new("f5e4ff")],
         [new("6a5cff"), new("4fb3ff"), new("e2f6ff")],
+        [new("2f8cff"), new("4cd4ff"), new("e0f8ff")],
+        [new("12b3e8"), new("48e6f5"), new("dcffff")],
+        [new("0ec4b6"), new("48ecd4"), new("ddfff8")],
+        [new("18cc7e"), new("5ef2a5"), new("e2ffef")],
+        [new("32d94e"), new("82f774"), new("ecffe5")],
     ];
 
     private readonly List<(Vector2 Position, Vector2 Speed, double Age, double Life, float Size)> _sparks = [];
@@ -58,13 +64,14 @@ public partial class StreakFlame : Control
     public override void _Process(double delta)
     {
         float seconds = (float)delta;
-        _time += delta * (1 + 0.12 * GetLevel());
+        float progress = (float)GetLevel() / Steps.Length;
+        _time += delta * (1 + 0.75 * progress);
         _strength = Mathf.MoveToward(_strength, _streak > 0 ? 1 : 0, seconds * 4);
         _pop = Mathf.MoveToward(_pop, 0, seconds * 2.2f);
         _sparkPause -= delta;
         if (_streak >= Steps[1] && _sparkPause <= 0)
         {
-            _sparkPause = 0.7 / GetLevel();
+            _sparkPause = 0.7 / (1 + progress * 5);
             AddSparks(1);
         }
 
@@ -90,7 +97,8 @@ public partial class StreakFlame : Control
     public override void _Draw()
     {
         int level = GetLevel();
-        float height = (50 + level * 6) * (1 + 0.28f * _pop);
+        float progress = (float)level / Steps.Length;
+        float height = (50 + progress * 32) * (1 + 0.28f * _pop);
         var foot = new Vector2(48, Size.Y - 8);
         Color[] colors = FlameColors[level];
         if (_strength > 0.01f)
