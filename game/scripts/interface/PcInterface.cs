@@ -119,10 +119,10 @@ public partial class PcInterface : Control
         OpenPage(InterfacePageId.Market);
     }
 
-    public void OpenChat(AiModel model)
+    public void OpenContracts()
     {
-        ((ChatPage)_pages[InterfacePageId.Chat]).ChooseModel(model);
-        OpenPage(InterfacePageId.Chat);
+        ((MarketPage)_pages[InterfacePageId.Market]).ShowContracts();
+        OpenPage(InterfacePageId.Market);
     }
 
     /// <summary>The page of the machines with this one chosen.</summary>
@@ -158,7 +158,6 @@ public partial class PcInterface : Control
         AddPage(InterfacePageId.Tokenizer, new TokenizerPage(this));
         AddPage(InterfacePageId.Models, new ModelsPage(this));
         AddPage(InterfacePageId.Market, new MarketPage(this));
-        AddPage(InterfacePageId.Chat, new ChatPage(this));
         AddPage(InterfacePageId.Shop, new ShopPage(this));
 
         _flame = new StreakFlame { Position = TrainingFlamePosition, Size = new Vector2(160, 92), Visible = false };
@@ -365,7 +364,6 @@ public partial class PcInterface : Control
     {
         InterfacePageId.Tokenizer => Game.State.Tokenizers.All(tokenizer => tokenizer.Tokens.Count == 0),
         InterfacePageId.Training => Game.State is { Run: null, FinishedModel: null, Models.Count: 0 } && Game.State.Tokenizers.Any(tokenizer => tokenizer.Tokens.Count > 0),
-        InterfacePageId.Market => Game.State.Models.Any(model => Game.CanRelease(model) && Game.GetNovelty(model) > 0),
         _ => false,
     };
 

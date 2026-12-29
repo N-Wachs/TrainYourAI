@@ -8,6 +8,7 @@ public partial class UiBar : Control
     private float _shown;
     private float _value;
     private float _flow;
+    private bool _hasValue;
     private bool _isTimer;
     private bool _showFlow;
 
@@ -57,6 +58,20 @@ public partial class UiBar : Control
         set
         {
             float next = Mathf.Clamp((float)value, 0, 1);
+            if (!_hasValue)
+            {
+                _hasValue = true;
+                _value = next;
+                _shown = next;
+                QueueRedraw();
+                if (IsFlowing)
+                {
+                    SetProcess(true);
+                }
+
+                return;
+            }
+
             if (next != _value)
             {
                 if (IsTimer && next < _value)

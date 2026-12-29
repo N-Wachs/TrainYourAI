@@ -234,5 +234,10 @@ public sealed partial class Game
         public double Age { get; set; }
 
         public bool IsReady => Age >= AnalysisSeconds;
+
+        /// <summary>Cached result of testing whether swapping the rarest token improves tokenizer speed.</summary>
+        public (string Removed, string Added)? SwapCheckKey { get; set; }
+
+        public bool SwapImproves { get; set; }
     }
 }

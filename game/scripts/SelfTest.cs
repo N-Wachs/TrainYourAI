@@ -126,7 +126,7 @@ public partial class SelfTest : Node
         await Wait(0.9);
         Check(_game.MonitorView.IsSeated, "player sits at the PC");
         await TakePicture("seated");
-        await Click(_game.MonitorView.GetWindowPosition(new Vector2(67, 649)), MouseButton.Left);
+        await Click(_game.MonitorView.GetWindowPosition(new Vector2(67, 121 + 88 * (int)InterfacePageId.Shop)), MouseButton.Left);
         Check(_game.Interface.CurrentPage == InterfacePageId.Shop, "mouse hits the interface on the 3D screen");
         await Wait(0.3);
         await TakePicture("shop");

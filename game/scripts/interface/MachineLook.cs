@@ -20,6 +20,8 @@ public static class MachineLook
         MachineJobType.Training => UiStyle.Accent,
         MachineJobType.Rsi => UiStyle.Gold,
         MachineJobType.TokenSearch => UiStyle.Teal,
+        MachineJobType.TokenOptimize => UiStyle.Violet,
+        MachineJobType.Contract => UiStyle.Orange,
         _ => UiStyle.Good,
     };
 
@@ -83,6 +85,12 @@ public static class MachineLook
 
     public static double GetSearchShare(Rules game, Pc pc) =>
         game.GetJobModel(pc) is { } model ? pc.Job.Seconds / game.GetTokenSearchSeconds(model, pc) : 0;
+
+    public static double GetOptimizeShare(Rules game, Pc pc) =>
+        Math.Clamp(pc.Job.Seconds / Math.Max(1, game.GetTokenOptimizeSeconds(pc)), 0, 1);
+
+    public static double GetContractShare(Pc pc) =>
+        pc.Job.ContractDuration > 0 ? Math.Clamp(pc.Job.ContractElapsed / pc.Job.ContractDuration, 0, 1) : 0;
 
     /// <summary>The kinds of the texts the player owns, and those that are already used by a training or a job.</summary>
     public static List<ModelKind> GetKnownKinds(Rules game, IEnumerable<string> focusIds)

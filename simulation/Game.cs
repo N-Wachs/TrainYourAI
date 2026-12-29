@@ -59,8 +59,10 @@ public sealed partial class Game
         TidyJobs();
         StepTokenizer(seconds);
         StepTokenSearches(seconds);
+        StepTokenOptimizers(seconds);
         StepTraining(seconds);
         StepMarket(seconds);
+        StepContracts(seconds);
     }
 
     /// <summary>One sentence with the best next thing to do.</summary>

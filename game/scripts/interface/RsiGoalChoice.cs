@@ -98,7 +98,7 @@ public partial class RsiGoalChoice : Control
         _stopOff = Ui.AddButton(this, "Off", right - stopOffWidth, 2, stopOffWidth, 32, () => SetTarget(0), ButtonLook.Normal, 15);
         right -= stopOffWidth + 8;
 
-        TipLabel stopLabel = Ui.AddTipText(this, "Stop at", "Pause RSI once a finished test reaches at least this index.", 0, 7, 16, UiStyle.Text, 600);
+        TipLabel stopLabel = Ui.AddTipText(this, "Target Index", "Pause RSI once a finished test reaches at least this index.", 0, 7, 16, UiStyle.Text, 600);
         stopLabel.Position = new Vector2(right - stopLabel.Size.X, 7);
     }
 

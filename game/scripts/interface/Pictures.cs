@@ -14,7 +14,6 @@ public static class Pictures
         InterfacePageId.Tokenizer => "<rect x='3' y='10' width='12' height='14' rx='3'/><rect x='19' y='10' width='12' height='14' rx='3'/><path d='M15 17h4'/>",
         InterfacePageId.Models => "<path d='M17 3l12 6.5v14L17 30 5 23.500V9.500z'/><path d='M5 9.500l12 6.500 12-6.500M17 16v14'/>",
         InterfacePageId.Market => "<path d='M4 13l3-8h20l3 8'/><path d='M4 13a4.300 4.300 0 0 0 8.700 0 4.300 4.300 0 0 0 8.600 0 4.300 4.300 0 0 0 8.700 0'/><path d='M7 18v11h20V18'/>",
-        InterfacePageId.Chat => "<path d='M7 5h20a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H16l-8 6v-6H7a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z'/>",
         _ => "<path d='M6 11h22l-2 18H8z'/><path d='M12 14V9a5 5 0 0 1 10 0v5'/>",
     });
 

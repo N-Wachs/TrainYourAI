@@ -60,7 +60,29 @@ public sealed partial class Game
             return null;
         }
 
-        double parameters = pc.Job.Type == MachineJobType.Training ? State.Run?.Parameters ?? 0 : GetJobModel(pc)?.Parameters ?? 0;
+        if (pc.Job.Type == MachineJobType.TokenOptimize)
+        {
+            if (!IsRunning(pc))
+            {
+                return GetPowerProblem(pc) ?? $"{GetMachineName(pc)} is switched off";
+            }
+
+            if (State.Tokenizers.Count == 0)
+            {
+                return "No tokenizer exists";
+            }
+
+            return IsTokenOptimizePaused()
+                ? State.Tokenizers.Count == 1 ? "The tokenizer is already optimized" : "All tokenizers are already optimized"
+                : null;
+        }
+
+        double parameters = pc.Job.Type switch
+        {
+            MachineJobType.Training => State.Run?.Parameters ?? 0,
+            MachineJobType.Contract => GetJobModel(pc) is { } hosted ? GetReleasedParameters(hosted) : 0,
+            _ => GetJobModel(pc)?.Parameters ?? 0,
+        };
         if (GetMachineProblem(pc, parameters) is { } problem)
         {
             return problem;
@@ -82,6 +104,16 @@ public sealed partial class Game
                     ? State.Tokenizers.All(tokenizer => tokenizer.Tokens.Count >= TokenLimit)
                         ? State.Tokenizers.Count == 1 ? "The tokenizer is full" : "All tokenizers are full"
                         : "No useful tokens are left"
+                    : null;
+            case MachineJobType.Contract:
+                if (GetJobModel(pc) is not { } contractModel)
+                {
+                    return "The model was deleted";
+                }
+
+                double tps = GetContractTokensPerSecond(contractModel, pc);
+                return tps + 0.01 < pc.Job.ContractMinTps
+                    ? $"Below speed target ({Math.Floor(tps):0} of {pc.Job.ContractMinTps:0} tok/s)"
                     : null;
             default:
                 return null;
@@ -139,10 +171,10 @@ public sealed partial class Game
         return true;
     }
 
-    /// <summary>Ends RSI or a token search. A training only ends with FinishTraining.</summary>
+    /// <summary>Ends RSI, token search, CPU optimizer or a hosting contract. A training only ends with FinishTraining.</summary>
     public void StopJob(Pc pc)
     {
-        if (pc.Job.Type is MachineJobType.Rsi or MachineJobType.TokenSearch)
+        if (pc.Job.Type is MachineJobType.Rsi or MachineJobType.TokenSearch or MachineJobType.TokenOptimize or MachineJobType.Contract)
         {
             pc.Job = new MachineJob();
             TidyJobs();
@@ -216,6 +248,8 @@ public sealed partial class Game
     {
         MachineJobType.Training => "the training",
         MachineJobType.Rsi => "RSI",
+        MachineJobType.TokenOptimize => "CPU token optimization",
+        MachineJobType.Contract => "a hosting contract",
         _ => "a token search",
     };
 
@@ -229,17 +263,22 @@ public sealed partial class Game
                 MachineJobType.Training => pc != TrainingMachine,
                 MachineJobType.Rsi => GetJobModel(pc) == null,
                 MachineJobType.TokenSearch => GetJobModel(pc) == null,
+                MachineJobType.TokenOptimize => State.Tokenizers.Count == 0,
+                MachineJobType.Contract => GetJobModel(pc) is not { WasReleased: true },
                 _ => false,
             };
             if (isLost)
             {
                 pc.Job = new MachineJob();
             }
-            else if (pc.Job.Type == MachineJobType.TokenSearch && pc.Job.TokenizerId != null && State.Tokenizers.All(tokenizer => tokenizer.Id != pc.Job.TokenizerId))
+            else if (pc.Job.Type is MachineJobType.TokenSearch or MachineJobType.TokenOptimize
+                && pc.Job.TokenizerId != null && State.Tokenizers.All(tokenizer => tokenizer.Id != pc.Job.TokenizerId))
             {
                 pc.Job.TokenizerId = null;
             }
         }
+
+        State.Contracts.RemoveAll(contract => !State.Models.Any(model => model.Id == contract.ModelId && model.WasReleased));
 
         if (State.Run != null)
         {

@@ -29,7 +29,7 @@ public partial class PlanView : Control
     private UiSlider _slider = null!;
     private MemoryZones _zones = null!;
     private Label _limitText = null!;
-    private Label _fit = null!;
+    private UiButton? _limitButton;
 
     public PlanView(PcInterface host, TrainingPlan plan)
     {
@@ -144,16 +144,16 @@ public partial class PlanView : Control
         };
         panel.AddChild(_slider);
 
-        _fit = MachineLook.AddFit(panel, Side, 317, Inside);
         var more = new Section(() => $"{GetLimitReason()} {_plan.Machine?.Form}", BuildLimit);
         panel.AddChild(more);
         _sections.Add(more);
     }
 
-    /// <summary>What limits the size and how to get more of it.</summary>
+    /// <summary>What limits the size and how to get more of it. Shown in red only when the slider hits 100 %.</summary>
     private void BuildLimit(Section section)
     {
         float right = LeftWidth - Side;
+        _limitButton = null;
         if (_plan.Machine is { } pc)
         {
             (string text, string category) = GetLimitReason() switch
@@ -163,11 +163,11 @@ public partial class PlanView : Control
                 _ => ("Get a GPU", PartKinds.Gpu),
             };
             float width = Ui.Measure(text, 17) + 28;
-            Ui.AddButton(section, text, right - width, 314, width, 32, () => _host.OpenShop(category, pc), ButtonLook.Normal, 17);
+            _limitButton = Ui.AddButton(section, text, right - width, 314, width, 32, () => _host.OpenShop(category, pc), ButtonLook.Normal, 17);
             right -= width + 12;
         }
 
-        _limitText = Ui.AddText(section, "", right - 400, 318, 400, 17, UiStyle.SoftText, 400, HorizontalAlignment.Right);
+        _limitText = Ui.AddText(section, "", Side, 318, right - Side, 17, UiStyle.Bad, 600, HorizontalAlignment.Left);
     }
 
     private double GetMemoryLimit() => _plan.Machine is { } pc ? Game.GetMemoryLimit(pc) : 0;
@@ -180,29 +180,38 @@ public partial class PlanView : Control
         return limit >= GetMemoryLimit() ? "memory" : limit >= Game.GetDataLimit(_plan.CreateMix()) ? "data" : "storage";
     }
 
-    /// <summary>Whether the size fits, and beside it the limit. Its reason is left out if there is no space for both.</summary>
+    /// <summary>Only show the limiting reason (in red) when the slider is maxed out or training cannot start.</summary>
     private void ShowFit()
     {
-        double size = GetChosenSize();
-        _fit.Visible = _plan.Machine != null && size > 0;
-        if (_fit.Visible)
+        bool atLimit = _plan.Machine == null || GetLimit() < Rules.SmallestModel || _plan.SizeShare >= 0.999;
+        _limitText.Visible = atLimit;
+        if (_limitButton != null)
         {
-            MachineLook.ShowFit(_fit, Game, size, _plan.Machine!);
+            _limitButton.Visible = atLimit;
         }
 
-        string limit = GetLimitText();
-        float space = _limitText.Position.X + _limitText.Size.X - Side - (_fit.Visible ? Ui.Measure(_fit.Text, 18, 600) + 12 : 0);
-        Ui.Show(_limitText, Ui.Measure(limit, 17) > space ? limit.Split(',')[0] : limit);
+        if (atLimit)
+        {
+            Ui.Show(_limitText, GetLimitText(), UiStyle.Bad);
+        }
     }
 
     private string GetLimitText()
     {
         if (_plan.Machine == null)
         {
-            return Game.State.IsFuseTripped ? "no power" : Game.RunningPcs.Count == 0 ? "all machines are off" : "all machines are busy";
+            return Game.State.IsFuseTripped ? "Cannot train: no power" : Game.RunningPcs.Count == 0 ? "Cannot train: all machines are off" : "Cannot train: all machines are busy";
         }
 
-        return GetLimit() < Rules.SmallestModel ? $"not enough {GetLimitReason()}" : $"at most {MachineTexts.Parameters(GetLimit())}, limited by {GetLimitReason()}";
+        string reason = GetLimitReason() switch
+        {
+            "data" => "training data",
+            "storage" => "free storage",
+            _ => "VRAM and RAM",
+        };
+        return GetLimit() < Rules.SmallestModel
+            ? $"Cannot train: not enough {reason}"
+            : $"Cannot train larger: limited by {reason} (max {MachineTexts.Parameters(GetLimit())})";
     }
 
     /// <summary>The slider works in equal steps of growth. Sizes are rounded to two digits, like 5,000 or 140,000.</summary>

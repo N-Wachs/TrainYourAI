@@ -2,12 +2,14 @@
   {
     "version": "1.3.0",
     "date": "2026-12-29",
-    "title": "Smarter token search and more streak tiers",
+    "title": "Late-game PC jobs, contracts and cleaner UI",
     "features": [
-      { "name": "Automatic token search", "text": "Models searching for tokens no longer need a chosen tokenizer. They automatically search wherever there is still room and move on when a tokenizer is full." },
-      { "name": "Multiple tokens per attempt", "text": "Bigger token limits let models find more tokens at once: up to 2 from 200 tokens, up to 3 from 400, up to 4 from 600, and so on." },
-      { "name": "Specialist bonus preview", "text": "The training plan now shows your current and maximum specialist bonus. Specialists reach their full bonus at 70 % matching texts." },
-      { "name": "More streak flame tiers", "text": "The rating streak flame now grows through new colour tiers up to a 50-rating streak." }
+      { "name": "CPU tokenizer optimizer", "text": "Assign any PC to passively clean rare tokens and replace them with better ones across all tokenizers using its CPU, pausing automatically once every tokenizer is optimized." },
+      { "name": "Company hosting contracts", "text": "From Garage 2 on, companies request your published models (at their released quantized size) for 5-10 minutes with a speed requirement and lump-sum payout." },
+      { "name": "Simpler RSI and token search", "text": "Choose between Max Quality and Fast (~100 tok/s) presets instead of scrolling through all models, pick RSI practices by dataset kind, and set a Target Index." },
+      { "name": "Automatic multi-token search", "text": "Models searching for tokens automatically work across tokenizers with room and find more tokens per attempt as your token limit grows." },
+      { "name": "Cleaner PC interface", "text": "Removed the Chat app and Market badge dot, gave the tokenizer list more room, highlighted job tabs in colour, and showed pre-training limits in red only at 100 %." },
+      { "name": "Specialist bonus preview and streak tiers", "text": "The training plan shows your specialist bonus (full at 70 % matching texts), and the rating streak flame grows through new colour tiers up to 50." }
     ]
   },
   {

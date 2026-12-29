@@ -12,6 +12,7 @@ public partial class UiButton : Button
     private readonly string _ownText;
     private double _confirmLeft;
     private bool? _isSelected;
+    private Color? _accentColor;
 
     public UiButton(string text, Action action, ButtonLook look = ButtonLook.Normal, int fontSize = 19)
     {
@@ -35,6 +36,20 @@ public partial class UiButton : Button
     public string? ConfirmText { get; set; }
 
     public int Radius { get; init; } = 10;
+
+    /// <summary>Optional custom highlight colour when selected (for job tabs and preset cards).</summary>
+    public Color? AccentColor
+    {
+        get => _accentColor;
+        set
+        {
+            if (_accentColor != value)
+            {
+                _accentColor = value;
+                ApplyLook();
+            }
+        }
+    }
 
     /// <summary>Chosen tabs are filled, chosen cards get an edge.</summary>
     public void SetSelected(bool isSelected)
@@ -95,6 +110,8 @@ public partial class UiButton : Button
     {
         bool isCard = _look is ButtonLook.Card or ButtonLook.RaisedCard or ButtonLook.FieldCard;
         bool isOn = _isSelected == true;
+        Color accent = _accentColor ?? UiStyle.Accent;
+        bool isColoredQuiet = _look == ButtonLook.Quiet && isOn && _accentColor != null;
         (Color normal, Color hover, Color text) = _look switch
         {
             ButtonLook.Card => (UiStyle.Face, UiStyle.FaceHover, UiStyle.Text),
@@ -102,19 +119,22 @@ public partial class UiButton : Button
             ButtonLook.Main => (UiStyle.Accent, UiStyle.AccentHover, UiStyle.AccentText),
             ButtonLook.Gold => (UiStyle.Gold, UiStyle.GoldHover, UiStyle.GoldText),
             ButtonLook.Danger => (UiStyle.Bad, UiStyle.Bad.Lightened(0.15f), UiStyle.AccentText),
+            ButtonLook.Quiet when isColoredQuiet => (new Color(accent, 0.22f), new Color(accent, 0.28f), accent),
             ButtonLook.Quiet => (isOn ? UiStyle.Raised : Colors.Transparent, isOn ? UiStyle.Raised : UiStyle.Face, isOn ? UiStyle.Text : UiStyle.SoftText),
             ButtonLook.Dock => (isOn ? UiStyle.Face : Colors.Transparent, UiStyle.Face, isOn ? UiStyle.Text : UiStyle.SoftText),
-            _ when isOn && !isCard => (UiStyle.Accent, UiStyle.AccentHover, UiStyle.AccentText),
+            _ when isOn && !isCard => (accent, accent.Lightened(0.12f), UiStyle.AccentText),
             _ => (UiStyle.Raised, UiStyle.RaisedHover, UiStyle.Text),
         };
         int radius = isCard ? Math.Max(Radius, 14) : Radius;
-        Color? edge = isCard && isOn ? UiStyle.Accent : null;
-        SetBox("normal", normal, radius, edge);
-        SetBox("hover", hover, radius, edge);
-        SetBox("pressed", hover, radius, edge);
-        SetBox("hover_pressed", hover, radius, edge);
-        SetBox("disabled", isCard || _look == ButtonLook.Quiet ? normal : UiStyle.Raised, radius, edge);
+        Color? edge = (isCard && isOn) || isColoredQuiet ? accent : null;
+        int borderWidth = isColoredQuiet ? 2 : 3;
+        SetBox("normal", normal, radius, edge, borderWidth);
+        SetBox("hover", hover, radius, edge, borderWidth);
+        SetBox("pressed", hover, radius, edge, borderWidth);
+        SetBox("hover_pressed", hover, radius, edge, borderWidth);
+        SetBox("disabled", isCard || _look == ButtonLook.Quiet ? normal : UiStyle.Raised, radius, edge, borderWidth);
         AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
+        AddThemeFontOverride("font", UiStyle.GetFont(_look is ButtonLook.Main or ButtonLook.Gold || isColoredQuiet ? 600 : 400));
         foreach (string state in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color" })
         {
             AddThemeColorOverride(state, text);
@@ -123,6 +143,6 @@ public partial class UiButton : Button
         AddThemeColorOverride("font_disabled_color", UiStyle.SoftText);
     }
 
-    private void SetBox(string state, Color color, int radius, Color? edge) =>
-        AddThemeStyleboxOverride(state, UiStyle.GetBox(color, radius, edge, edge == null ? 0 : 3));
+    private void SetBox(string state, Color color, int radius, Color? edge, int borderWidth = 3) =>
+        AddThemeStyleboxOverride(state, UiStyle.GetBox(color, radius, edge, edge == null ? 0 : borderWidth));
 }

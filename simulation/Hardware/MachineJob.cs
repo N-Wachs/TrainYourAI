@@ -6,14 +6,19 @@ public enum MachineJobType
     Training,
     Rsi,
     TokenSearch,
+    TokenOptimize,
+    Contract,
 }
+
+/// <summary>One replacement made by the CPU tokenizer optimizer.</summary>
+public sealed record TokenSwap(string Removed, string Added);
 
 /// <summary>What a machine works on. It keeps its job while it is switched off.</summary>
 public sealed class MachineJob
 {
     public MachineJobType Type { get; set; }
 
-    /// <summary>The finished model that works for RSI or searches for tokens.</summary>
+    /// <summary>The finished model that works for RSI, token search or a hosting contract.</summary>
     public int? ModelId { get; set; }
 
     /// <summary>RSI: what it may practise. Empty means everything.</summary>
@@ -25,18 +30,36 @@ public sealed class MachineJob
     /// <summary>RSI: pause once a test reaches at least this index, 0 for off.</summary>
     public double TargetIndex { get; set; }
 
-    /// <summary>Token search: the tokenizer currently or last worked on, picked automatically.</summary>
+    /// <summary>Token search / optimizer: the tokenizer currently or last worked on, picked automatically.</summary>
     public int? TokenizerId { get; set; }
 
-    /// <summary>Token search: seconds in the current attempt.</summary>
+    /// <summary>Token search / optimizer: seconds in the current attempt or pass.</summary>
     public double Seconds { get; set; }
 
     public int Attempts { get; set; }
 
     public int Found { get; set; }
 
-    /// <summary>Token search: the token found last, null before the first one.</summary>
+    /// <summary>Token search / optimizer: the token found last, null before the first one.</summary>
     public string? LastToken { get; set; }
+
+    /// <summary>CPU optimizer: most recent swaps (newest first).</summary>
+    public List<TokenSwap> RecentSwaps { get; set; } = [];
+
+    /// <summary>Hosting contract: id of the accepted contract.</summary>
+    public int? ContractId { get; set; }
+
+    public string ContractCompany { get; set; } = "";
+
+    public string ContractTask { get; set; } = "";
+
+    public double ContractDuration { get; set; }
+
+    public double ContractElapsed { get; set; }
+
+    public double ContractMinTps { get; set; }
+
+    public double ContractPayout { get; set; }
 }
 
 /// <summary>Whether a model fits into one machine. All values in parameters.</summary>
