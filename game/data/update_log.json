@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.4.0",
+    "date": "2026-12-31",
+    "title": "Multi-tier tokenizers, slot weights and richer vocabularies",
+    "features": [
+      { "name": "Weighted token slots", "text": "Very frequent tokens like 'the' now take up to 20 slots in a tokenizer, while rare tokens take 1. The total slot limit per GB of memory is 20 % tighter, and older saves automatically trim the weakest tokens to fit." },
+      { "name": "Gen 1, Gen 2 and Gen 3 tokenizers", "text": "Unlock Phrase BPE at 150 slots (2-word tokens across spaces) and Macro BPE at 600 slots (up to 4-word tokens) to push compression far beyond single words." },
+      { "name": "Expanded dataset vocabularies", "text": "All datasets now carry much larger, domain-specific text pools, with fresh vocabularies for mid- and late-game datasets." },
+      { "name": "Smarter CPU tokenizer optimization", "text": "The CPU optimizer weighs token efficiency per slot and can trade multiple weak or oversized tokens for stronger words and phrases." },
+      { "name": "Better performance", "text": "The garage is drawn in about half the time, and machines that optimize tokenizers no longer slow down the game." }
+    ]
+  },
+  {
     "version": "1.3.0",
     "date": "2026-12-29",
     "title": "Late-game PC jobs, contracts and cleaner UI",

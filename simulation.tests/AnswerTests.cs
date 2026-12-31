@@ -243,8 +243,8 @@ public class AnswerTests(Xunit.Abstractions.ITestOutputHelper output)
     private static IEnumerable<(string Name, string[] Tokens)> CreateTokenLists(string focusId)
     {
         ModelKind? kind = Data.Balance.Kinds.FirstOrDefault(kind => kind.Focuses.Contains(focusId));
-        string[] words = [.. Data.Balance.Datasets.Where(dataset => dataset.Kind == "general").Select(dataset => dataset.TextGroup).Distinct()
-            .Concat(kind == null ? [] : [kind.Id])
+        string[] words = [.. Data.Balance.Datasets.Where(dataset => dataset.Kind == "general" || (kind != null && dataset.Kind == kind.Id))
+            .Select(dataset => dataset.TextGroup).Distinct()
             .SelectMany(group => Data.DatasetTexts[group]).SelectMany(line => line.Split(' ')).Where(word => word.Length > 0)];
         yield return ("20", GetFrequent(words.SelectMany(word => GetParts(word, 2, 2)), 20));
         yield return ("100", GetFrequent(words.SelectMany(word => GetParts(word, 2, 4)), 100));

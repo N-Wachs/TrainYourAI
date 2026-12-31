@@ -187,25 +187,31 @@ public sealed class GameData
     {
         const int lineLetters = 60;
         string[] special = [.. balance.Kinds.SelectMany(kind => kind.Focuses)];
-        string[] generalGroups = [.. balance.Datasets.Where(dataset => dataset.Kind == "general").Select(dataset => dataset.TextGroup).Distinct()];
+        string[] generalGroups = [.. balance.Datasets.Where(dataset => dataset.Kind == GeneralKind).Select(dataset => dataset.TextGroup).Distinct()];
+        var kindByGroup = balance.Datasets
+            .GroupBy(dataset => dataset.TextGroup)
+            .ToDictionary(group => group.Key, group => group.First().Kind);
         var generalItems = items.Where(entry => !special.Contains(entry.Key)).OrderBy(entry => entry.Key, StringComparer.Ordinal)
             .SelectMany(entry => entry.Value).ToList();
         foreach ((string group, List<string> lines) in texts)
         {
-            int index = Array.IndexOf(generalGroups, group);
+            int generalIndex = Array.IndexOf(generalGroups, group);
+            string kindId = kindByGroup.GetValueOrDefault(group, group);
             // Wrong answers as well, otherwise long tokens would only occur in the good ones and give them away.
-            IEnumerable<string> answers = (index >= 0
-                ? generalItems.Where((_, number) => number % generalGroups.Length == index)
-                : balance.Kinds.Where(kind => kind.Id == group).SelectMany(kind => kind.Focuses)
-                    .SelectMany(focus => items.GetValueOrDefault(focus, [])))
-                .SelectMany(item => new[] { item.Good, item.Medium, item.Bad });
+            IEnumerable<RatingItem> chosenItems = generalIndex >= 0
+                ? generalItems.Where((_, number) => number % generalGroups.Length == generalIndex)
+                : balance.Kinds.Where(kind => kind.Id == kindId).SelectMany(kind => kind.Focuses)
+                    .SelectMany(focus => items.GetValueOrDefault(focus, []));
+
+            IEnumerable<string> answers = chosenItems.SelectMany(item => new[] { item.Good, item.Medium, item.Bad });
+            bool keepCodeStyle = kindId == "code";
             foreach (string answer in answers.ToArray())
             {
                 string line = "";
                 foreach (string word in answer.Split(' '))
                 {
                     // Punctuation at the end of a word would only get in the way while searching.
-                    line += (line.Length > 0 ? " " : "") + (group == "code" ? word : word.Trim('.', ',', '!', '?', ':', '"').ToLowerInvariant());
+                    line += (line.Length > 0 ? " " : "") + (keepCodeStyle ? word : word.Trim('.', ',', '!', '?', ':', '"').ToLowerInvariant());
                     if (line.Length >= lineLetters)
                     {
                         lines.Add(line);

@@ -36,7 +36,7 @@ public class PcJobsTests
         }
 
         Assert.True(pc.Job.Found > 0);
-        Assert.Equal(limit, tokenizer.Tokens.Count);
+        Assert.InRange(game.GetUsedSlots(tokenizer), limit - 2, limit);
         Assert.NotEmpty(pc.Job.RecentSwaps);
         Assert.StartsWith("qz", pc.Job.RecentSwaps[0].Removed, StringComparison.Ordinal);
         Assert.False(string.IsNullOrEmpty(pc.Job.LastToken));
@@ -207,5 +207,38 @@ public class PcJobsTests
         Assert.True(game.IsTokenOptimizePaused(tokenizer));
         Assert.True(game.IsTokenOptimizePaused());
         Assert.NotNull(game.GetTokenOptimizeProblem(pc));
+
+        // The answer is kept between frames, but more slots have to change it at once.
+        TokenizerGen gen = game.TokenizerGen;
+        while (game.GetFreeSlots(tokenizer) < 20)
+        {
+            TestGames.AddMachine(game, 0);
+        }
+
+        Assert.Equal(gen, game.TokenizerGen);
+        Assert.False(game.IsTokenOptimizePaused(tokenizer));
+    }
+
+    [Fact]
+    public void UsedSlotsFollowEveryChangeOfTokensAndTexts()
+    {
+        Game game = TestGames.Create();
+        Tokenizer tokenizer = game.State.Tokenizers[0];
+        void AssertUsedSlots() => Assert.Equal(
+            tokenizer.Tokens.Sum(token => game.GetTokenCost(tokenizer, token)), game.GetUsedSlots(tokenizer));
+
+        AssertUsedSlots();
+        tokenizer.Tokens.AddRange(["the", "and", "qz"]);
+        AssertUsedSlots();
+        tokenizer.Tokens[2] = "was";
+        AssertUsedSlots();
+        tokenizer.Tokens.Remove("the");
+        AssertUsedSlots();
+
+        tokenizer.Tokens.Add("the");
+        int before = game.GetUsedSlots(tokenizer);
+        tokenizer.DatasetIds = ["code1"];
+        AssertUsedSlots();
+        Assert.NotEqual(before, game.GetUsedSlots(tokenizer));
     }
 }

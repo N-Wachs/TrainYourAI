@@ -551,19 +551,21 @@ public class PacingTests(ITestOutputHelper output)
                 }
             }
 
-            count = Math.Min(count, _game.TokenLimit - tokenizer.Tokens.Count);
-            for (int number = 0; number < count; number++)
+            int added = 0;
+            for (int number = 0; number < count && _game.GetFreeSlots(tokenizer) > 0; number++)
             {
-                // By hand it is always a pair, whole words are only possible with many tokens.
-                var candidates = _game.TokenizerRules.FindCandidates(tokenizer.Tokens, tokenizer.DatasetIds, 60);
-                string[] good = [.. candidates.Where(candidate => candidate.Token.Length <= (_game.CanMarkWords ? 12 : 3)).Take(6).Select(candidate => candidate.Token)];
+                int free = _game.GetFreeSlots(tokenizer);
+                // By hand it is always a pair, whole words are only possible with many slots.
+                var candidates = _game.TokenizerRules.FindCandidates(tokenizer.Tokens, tokenizer.DatasetIds, 80, _game.TokenizerGen);
+                string[] good = [.. candidates.Where(candidate => candidate.Cost <= free && candidate.Token.Length <= (_game.CanMarkWords ? 12 : 3)).Take(6).Select(candidate => candidate.Token)];
                 if (good.Length > 0)
                 {
                     tokenizer.Tokens.Add(good[_random.Next(good.Length)]);
+                    added++;
                 }
             }
 
-            Work(Math.Max(0, count) * style.TokenSeconds);
+            Work(added * style.TokenSeconds);
         }
 
         // ---------- packages and installing ----------

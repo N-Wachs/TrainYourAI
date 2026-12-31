@@ -207,9 +207,9 @@ public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
     // ---------- tokenizer ----------
 
     [Theory]
-    [InlineData(20_000, 10)]
-    [InlineData(200_000, 19)]
-    [InlineData(300e9, 1021)]
+    [InlineData(20_000, 8)]
+    [InlineData(200_000, 15)]
+    [InlineData(300e9, 817)]
     public void TokenLimitGrowsWithMemory(double memory, int expected)
     {
         Assert.Equal(expected, _game.TokenizerRules.GetTokenLimit(memory));
@@ -239,8 +239,9 @@ public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
             FindBestPair(page);
         }
 
-        Assert.Equal(_game.TokenLimit, tokenizer.Tokens.Count);
-        Assert.InRange(_game.GetTokenizerSpeed(tokenizer), 1.1, 2);
+        Assert.InRange(_game.GetUsedSlots(tokenizer), _game.TokenLimit - 2, _game.TokenLimit);
+        Assert.True(tokenizer.Tokens.Count > 0);
+        Assert.InRange(_game.GetTokenizerSpeed(tokenizer), 1.02, 2);
     }
 
     [Fact]
@@ -437,7 +438,9 @@ public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
 
     private void FindBestPair(TokenPage page)
     {
+        int free = _game.GetFreeSlots(page.Tokenizer);
         var best = page.Words.SelectMany((word, w) => Enumerable.Range(0, word.Count - 1).Select(i => (Key: (word[i], word[i + 1]), Place: new TokenPlace(w, i))))
+            .Where(entry => _game.GetTokenCost(page.Tokenizer, entry.Key.Item1 + entry.Key.Item2) <= free)
             .GroupBy(entry => entry.Key).MaxBy(group => group.Count());
         if (best == null)
         {

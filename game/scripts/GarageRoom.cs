@@ -20,13 +20,28 @@ public partial class GarageRoom : Node3D
     /// <summary>Beyond this distance a lamp gives a rack only some percent of its light.</summary>
     private const float RackLampDistance = 5.5f;
 
+    // The lamps are spotlights that shine almost to the side. Area lights would look a bit softer, but three of them
+    // take more than half of the time of a frame. With these values the room is as bright as with area lights.
+    private const float LampAngle = 85;
+    private const float LampAngleAttenuation = 1;
+    private const float LampEnergyFactor = 1.2f;
+    private const float LampShadowSize = 0.1f;
+
+    /// <summary>
+    /// Rails and the cable tray close to the ceiling lie beside the light of the spotlights and would be black.
+    /// One weak light without shadows in the middle of the room only reaches the fixtures.
+    /// </summary>
+    private const float FixtureLightEnergy = 0.4f;
+    private const float FixtureLightHeight = 1.7f;
+
     private static readonly string[] LightedMeshes = ["Shell", "Fixtures", "Furniture", "Clutter"];
 
     private readonly RoomPlan _plan;
     private readonly List<Node3D> _coolings = [];
     private readonly List<Node3D> _fans = [];
     private readonly List<(int Cooling, CollisionShape3D Shape)> _coolingCollisions = [];
-    private readonly List<AreaLight3D> _lamps = [];
+    private readonly List<SpotLight3D> _lamps = [];
+    private OmniLight3D _fixtureLight = null!;
     private LightmapGI _bounceLight = null!;
     private LightmapGIData _lightOn = null!;
     private LightmapGIData _lightOff = null!;
@@ -136,10 +151,12 @@ public partial class GarageRoom : Node3D
     public void SetPower(bool isOn)
     {
         HasPower = isOn;
-        foreach (AreaLight3D lamp in _lamps)
+        foreach (SpotLight3D lamp in _lamps)
         {
             lamp.Visible = isOn;
         }
+
+        _fixtureLight.Visible = isOn;
 
         _deskLamp.Visible = isOn;
         _emergencyLamp.Visible = !isOn;
@@ -183,6 +200,7 @@ public partial class GarageRoom : Node3D
         room.Name = "Room";
         AddChild(room);
         RoomMaterials.Apply(room);
+        ((MeshInstance3D)room.FindChild("Fixtures", true, false)).Layers = DrawLayers.Room | DrawLayers.Fixtures;
         var walls = _plan.WallMaterials.ToDictionary(wall => wall.Key, wall => CreateWall(wall.Key, wall.Value));
         var shell = (MeshInstance3D)room.FindChild("Shell", true, false);
         for (int surface = 0; surface < shell.Mesh.GetSurfaceCount(); surface++)
@@ -227,17 +245,17 @@ public partial class GarageRoom : Node3D
     {
         foreach (LampPlan plan in _plan.Lamps)
         {
-            var lamp = new AreaLight3D
+            var lamp = new SpotLight3D
             {
                 Position = plan.Position,
                 RotationDegrees = plan.RotationDegrees,
-                AreaSize = plan.Size,
-                AreaNormalizeEnergy = true,
-                AreaRange = plan.Range,
-                AreaAttenuation = plan.Attenuation,
-                LightEnergy = plan.Energy,
+                SpotAngle = LampAngle,
+                SpotAngleAttenuation = LampAngleAttenuation,
+                SpotRange = plan.Range,
+                SpotAttenuation = plan.Attenuation,
+                LightEnergy = plan.Energy * LampEnergyFactor,
                 LightColor = plan.Color,
-                LightSize = plan.LightSize,
+                LightSize = LampShadowSize,
                 LightSpecular = plan.Specular,
                 LightCullMask = IsNearRack(plan) ? DrawLayers.Room | DrawLayers.Racks : DrawLayers.Room,
                 ShadowEnabled = true,
@@ -247,6 +265,18 @@ public partial class GarageRoom : Node3D
             _lamps.Add(lamp);
             AddChild(lamp);
         }
+
+        _fixtureLight = new OmniLight3D
+        {
+            Position = new Vector3(0, FixtureLightHeight, 0),
+            OmniRange = _plan.Size.Length(),
+            OmniAttenuation = 0.5f,
+            LightEnergy = FixtureLightEnergy,
+            LightColor = _plan.Lamps[0].Color,
+            LightSpecular = 0.5f,
+            LightCullMask = DrawLayers.Fixtures,
+        };
+        AddChild(_fixtureLight);
 
         DeskLampPlan desk = _plan.DeskLamp;
         _deskLamp = new SpotLight3D
@@ -298,7 +328,8 @@ public partial class GarageRoom : Node3D
             BackgroundColor = Colors.Black,
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
             TonemapMode = Godot.Environment.ToneMapper.Linear,
-            SsaoEnabled = true,
+            // Hardly visible next to the baked light, but costs almost 1 ms per frame.
+            SsaoEnabled = false,
             SsaoRadius = 0.35f,
             SsaoIntensity = 1.6f,
             SsaoPower = 1.4f,

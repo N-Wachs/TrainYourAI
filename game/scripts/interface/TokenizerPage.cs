@@ -105,7 +105,7 @@ public partial class TokenizerPage : InterfacePage
 
     private Tokenizer Selected => Game.State.Tokenizers.Find(tokenizer => tokenizer.Id == _selectedId) ?? Game.State.Tokenizers[0];
 
-    private bool IsFull => Selected.Tokens.Count >= Game.TokenLimit;
+    private bool IsFull => Game.GetFreeSlots(Selected) <= 0;
 
     private bool IsSmallList => Selected.Tokens.Count < SmallListCount;
 
@@ -157,6 +157,8 @@ public partial class TokenizerPage : InterfacePage
 
     private static string CountTokens(int count) => $"{Ui.Number(count, "N0")} token{(count == 1 ? "" : "s")}";
 
+    private static string CountSlots(int count) => $"{Ui.Number(count, "N0")} slot{(count == 1 ? "" : "s")}";
+
     private string GetDatasetTip(Tokenizer tokenizer)
     {
         const int most = 12;
@@ -180,7 +182,7 @@ public partial class TokenizerPage : InterfacePage
     // ---------- tokenizers ----------
 
     private string GetListKey() => string.Join('|', Game.State.Tokenizers.Select(tokenizer =>
-        $"{tokenizer.Id} {tokenizer.Tokens.Count} {tokenizer.Tokens.LastOrDefault()} {string.Join(',', tokenizer.DatasetIds)}"));
+        $"{tokenizer.Id} {tokenizer.Tokens.Count} {Game.GetUsedSlots(tokenizer)} {tokenizer.Tokens.LastOrDefault()} {string.Join(',', tokenizer.DatasetIds)}"));
 
     private void BuildList(Section section)
     {
@@ -189,11 +191,12 @@ public partial class TokenizerPage : InterfacePage
         {
             UiButton card = Ui.AddButton(section, "", 0, y, ListWidth, CardHeight, () => Select(tokenizer), ButtonLook.Card, radius: 16);
             Ui.AddText(card, tokenizer.Name, 16, 9, 150, 19, null, 600);
-            Ui.AddText(card, CountTokens(tokenizer.Tokens.Count), 160, 11, 114, 16, UiStyle.SoftText, 400, HorizontalAlignment.Right);
+            int used = Game.GetUsedSlots(tokenizer);
+            Ui.AddText(card, CountSlots(used), 160, 11, 114, 16, UiStyle.SoftText, 400, HorizontalAlignment.Right);
             Ui.AddText(card, GetDatasetNames(Game, tokenizer), 16, 35, ListWidth - 32, 16, UiStyle.SoftText);
             double speed = Game.GetTokenizerSpeed(tokenizer);
             Ui.AddText(card, GetSpeedText(speed), 16, 57, ListWidth - 32, 16, speed > 1.005 ? UiStyle.Good : UiStyle.SoftText, 600);
-            Ui.SetTip(card, GetDatasetTip(tokenizer));
+            Ui.SetTip(card, $"{CountTokens(tokenizer.Tokens.Count)} ({CountSlots(used)} of {Ui.Number(Game.TokenLimit, "N0")}). {GetDatasetTip(tokenizer)}");
             section.Track(() => card.SetSelected(tokenizer == Selected));
             y += CardStep;
         }
@@ -373,27 +376,52 @@ public partial class TokenizerPage : InterfacePage
     private void BuildHead(Section section)
     {
         Label count = Ui.AddDisplay(section, "", Side, 11, 160, 44);
-        TipLabel limit = Ui.AddTipText(section, "of 10 tokens", "More VRAM and RAM in all your machines make room for more tokens: about twice as many for every tenfold of memory.", 100, 20, 19);
+        TipLabel limit = Ui.AddTipText(section, "of 8 slots", "More VRAM and RAM in all your machines add more tokenizer slots. Very common tokens take up to 20 slots; rare ones take 1.", 100, 20, 19);
+        Panel genBadge = Ui.AddPanel(section, 250, 16, 136, 26, new Color(UiStyle.Accent, 0.14f), 8);
+        Label genText = Ui.AddText(genBadge, "", 0, 2, 136, 14, UiStyle.Accent, 600, HorizontalAlignment.Center);
+        genBadge.MouseFilter = MouseFilterEnum.Pass;
         UiBar bar = Ui.AddBar(section, 100, 49, 100);
-        Label speed = Ui.AddDisplay(section, "", MainWidth - Side - 200, 12, 200, 26, UiStyle.Good, HorizontalAlignment.Right);
+        Label speed = Ui.AddDisplay(section, "", MainWidth - Side - 220, 12, 220, 26, UiStyle.Good, HorizontalAlignment.Right);
         speed.MouseFilter = MouseFilterEnum.Pass;
         Ui.SetTip(speed, "How much faster a model answers with this tokenizer, if it learns from the same texts.");
-        Label letters = Ui.AddText(section, "", MainWidth - Side - 200, 46, 200, 16, UiStyle.SoftText, 400, HorizontalAlignment.Right);
+        Label letters = Ui.AddText(section, "", MainWidth - Side - 220, 46, 220, 16, UiStyle.SoftText, 400, HorizontalAlignment.Right);
         section.Track(() =>
         {
-            int tokens = Selected.Tokens.Count;
-            Ui.Show(count, Ui.Number(tokens, "N0"));
-            Ui.Show(limit, $"of {CountTokens(Game.TokenLimit)}");
+            int used = Game.GetUsedSlots(Selected);
+            Ui.Show(count, Ui.Number(used, "N0"));
+            Ui.Show(limit, $"of {CountSlots(Game.TokenLimit)}");
             float x = Side + UiStyle.DisplayFont.GetStringSize(count.Text, HorizontalAlignment.Left, -1, 44).X + 13;
             limit.Position = new Vector2(x, limit.Position.Y);
             limit.Size = new Vector2(Ui.Measure(limit.Text, 19) + 2, limit.Size.Y);
+
+            TokenizerGen gen = Game.TokenizerGen;
+            Color genColor = gen switch
+            {
+                TokenizerGen.Macro => UiStyle.Violet,
+                TokenizerGen.Phrase => UiStyle.Teal,
+                _ => UiStyle.SoftText,
+            };
+            string genLabel = TokenizerRules.GetGenName(gen);
+            float badgeWidth = Ui.Measure(genLabel, 14, 600) + 18;
+            genBadge.Position = new Vector2(limit.Position.X + limit.Size.X + 10, 17);
+            genBadge.Size = new Vector2(badgeWidth, 26);
+            genBadge.AddThemeStyleboxOverride("panel", UiStyle.GetBox(new Color(genColor, 0.16f), 8));
+            genText.Size = new Vector2(badgeWidth, 22);
+            Ui.Show(genText, genLabel, genColor);
+            Ui.SetTip(genBadge, gen switch
+            {
+                TokenizerGen.Macro => "Gen 3 Macro BPE unlocked: tokens can merge up to 4 words across spaces.",
+                TokenizerGen.Phrase => $"Gen 2 Phrase BPE unlocked: tokens can merge up to 2 words across spaces. Gen 3 Macro unlocks at {Ui.Number(TokenizerRules.MacroGenLimit, "N0")} slots.",
+                _ => $"Gen 1 Subword BPE: letters, subwords and single words. Gen 2 Phrase BPE unlocks at {Ui.Number(TokenizerRules.PhraseGenLimit, "N0")} slots.",
+            });
+
             bar.Position = new Vector2(x, bar.Position.Y);
-            bar.Size = new Vector2(MainWidth - Side - 186 - x, bar.Size.Y);
-            bar.Value = (double)tokens / Game.TokenLimit;
+            bar.Size = new Vector2(Math.Max(60, MainWidth - Side - 210 - x), bar.Size.Y);
+            bar.Value = (double)used / Math.Max(1, Game.TokenLimit);
             bar.SetColor(IsFull ? UiStyle.Gold : UiStyle.Accent);
             double value = Game.GetTokenizerSpeed(Selected);
             Ui.Show(speed, GetSpeedText(value), value > 1.005 ? UiStyle.Good : UiStyle.SoftText);
-            Ui.Show(letters, $"{Ui.Number(value, "0.00")} letters per token");
+            Ui.Show(letters, $"{Ui.Number(value, "0.00")} l/tok - {CountTokens(Selected.Tokens.Count)}");
         });
     }
 
@@ -418,7 +446,7 @@ public partial class TokenizerPage : InterfacePage
         {
             word.Disabled = true;
             word.Modulate = new Color(1, 1, 1, 0.6f);
-            Ui.SetTip(word, $"From a limit of {Rules.WordMarkLimit} tokens on you can mark a whole word with one click.");
+            Ui.SetTip(word, $"From a limit of {Rules.WordMarkLimit} slots on you can mark a whole word with one click.");
         }
 
         float right = MainWidth - Side - 96;
@@ -469,11 +497,23 @@ public partial class TokenizerPage : InterfacePage
         if (page.Target != null || !_marksWords)
         {
             Game.ClickToken(place);
+            if (page.TooExpensive is var (tok, cost, free))
+            {
+                _note = $"\"{tok}\" costs {CountSlots(cost)}, only {Ui.Number(Math.Max(0, free), "N0")} free.";
+            }
         }
         else if (!Game.ClickWord(place))
         {
-            string word = string.Concat(page.Words[place.Word]);
-            _note = IsFull ? null : word.Length == 1 ? "A single letter is always known." : $"\"{word}\" is already one token.";
+            if (page.TooExpensive is var (tok, cost, free))
+            {
+                _note = $"\"{tok}\" costs {CountSlots(cost)}, only {Ui.Number(Math.Max(0, free), "N0")} free.";
+            }
+            else
+            {
+                string word = string.Concat(page.Words[place.Word]);
+                _note = IsFull ? null : word.Length == 1 ? "A single letter is always known." : $"\"{word}\" is already one token.";
+            }
+
             Host.PlaySound("denied");
         }
     }
@@ -498,8 +538,8 @@ public partial class TokenizerPage : InterfacePage
             return "";
         }
 
-        return _page.Target != null ? $"search {_page.Pair} {_page.MarkedWord}"
-            : $"free {_note} {_page.Selected != null} {IsFull} {_page.LastCompleted} {_marksWords} {Selected.Tokens.Count == 0}";
+        return _page.Target != null ? $"search {_page.Pair} {_page.IsPhrasePair} {_page.MarkedWord}"
+            : $"free {_note} {_page.Selected != null} {IsFull} {_page.LastCompleted} {_marksWords} {Selected.Tokens.Count == 0} {Game.TokenizerGen}";
     }
 
     private void BuildHunt(Section section)
@@ -533,21 +573,26 @@ public partial class TokenizerPage : InterfacePage
         if (IsFull)
         {
             return (Game.TokenLimit >= Game.Data.Balance.Tokens.MaxLimit
-                ? "No tokenizer can have more tokens. Delete one on the right to make room."
-                : "This tokenizer is full. Delete a token on the right, or get more VRAM and RAM.", UiStyle.Gold);
+                ? "No tokenizer can have more slots. Delete tokens on the right to make room."
+                : "This tokenizer is full. Delete tokens on the right, or get more VRAM and RAM.", UiStyle.Gold);
         }
 
-        string text = _note
-            ?? (page.Selected != null ? "Now click a neighbour to make a pair."
+        if (_note != null)
+        {
+            return (_note, UiStyle.Gold);
+        }
+
+        string text = page.Selected != null ? "Now click a neighbour to make a pair."
             : page.LastCompleted is { } done ? $"found {(done.Count == 1 ? "once" : $"{done.Count} times")}, it is a token now."
             : _marksWords ? "Click a word that you see often and that is not one piece yet."
-            : Selected.Tokens.Count == 0 ? "Click two neighbours that you see often in this text, for example t and h."
-            : "Click two neighbours that you see often in this text. Tokens can grow longer, too.");
+            : Game.TokenizerGen >= TokenizerGen.Phrase ? "Click two neighbours or two adjacent words to merge them into a phrase."
+            : Selected.Tokens.Count == 0 ? "Click two neighbours that you see often in this text."
+            : "Click two neighbours that you see often in this text. Tokens can grow longer, too.";
         return (text, UiStyle.SoftText);
     }
 
     /// <summary>What the player searches for and how many places are found.</summary>
-    private static void BuildProgress(Section section, TokenPage page, float side)
+    private void BuildProgress(Section section, TokenPage page, float side)
     {
         const float comboWidth = 90;
         const float cancelWidth = 124;
@@ -564,6 +609,8 @@ public partial class TokenizerPage : InterfacePage
             right += AddToken(section, page.Target!, right, 280);
         }
 
+        int cost = Game.GetTokenCost(Selected, page.Target!);
+        string costNote = cost > 1 ? $" ({CountSlots(cost)})" : "";
         right += 16;
         float barWidth = Inside - side - cancelWidth - comboWidth - 8 - right;
         Label progress = Ui.AddText(section, "", right, 14, barWidth + 40, 18);
@@ -576,7 +623,7 @@ public partial class TokenizerPage : InterfacePage
         {
             int all = page.Hits + page.OpenPlaces;
             int needed = (int)Math.Ceiling(all * 0.8 - 1e-9);
-            Ui.Show(progress, $"{(barWidth < 230 ? "Find it again." : "Find the other places.")} {page.Hits} of {needed}");
+            Ui.Show(progress, $"{(barWidth < 230 ? "Find it again." : "Find the other places.")} {page.Hits} of {needed}{costNote}");
             bar.Value = (double)page.Hits / Math.Max(1, needed);
             Ui.Show(combo, page.Combo > 1 ? $"Combo {page.Combo}" : "");
         });
@@ -683,17 +730,18 @@ public partial class TokenizerPage : InterfacePage
         _searchField.Visible = !isSmall;
         _tokens.Position = new Vector2(KnownSide, isSmall ? 50 : 143);
         _tokens.SetHeight(724 - _tokens.Position.Y);
-        _tokens.ShowTokens(SortTokens(tokenizer.Tokens, shares, search));
+        _tokens.ShowTokens(SortTokens(tokenizer, shares, search));
         _noTokens.Visible = tokenizer.Tokens.Count == 0;
         ShowFoot(search);
     }
 
-    private List<(string Token, double? Share)> SortTokens(List<string> tokens, IReadOnlyDictionary<string, double> shares, string search)
+    private List<(string Token, double? Share, int Cost)> SortTokens(Tokenizer tokenizer, IReadOnlyDictionary<string, double> shares, string search)
     {
+        List<string> tokens = tokenizer.Tokens;
         // Backwards, so the newest ones come first wherever nothing else decides.
-        IEnumerable<(string Token, double? Share)> found = Enumerable.Range(1, tokens.Count).Select(back => tokens[^back])
+        IEnumerable<(string Token, double? Share, int Cost)> found = Enumerable.Range(1, tokens.Count).Select(back => tokens[^back])
             .Where(token => token.Contains(search, StringComparison.OrdinalIgnoreCase))
-            .Select(token => (token, shares.TryGetValue(token, out double share) ? share : (double?)null));
+            .Select(token => (token, shares.TryGetValue(token, out double share) ? share : (double?)null, Game.GetTokenCost(tokenizer, token)));
         return
         [
             .. _sort switch
@@ -709,9 +757,9 @@ public partial class TokenizerPage : InterfacePage
     private void ShowFoot(string search)
     {
         int all = Selected.Tokens.Count;
-        int left = Game.TokenLimit - all;
+        int left = Game.GetFreeSlots(Selected);
         bool isFiltered = search.Length > 0 || _sort == TokenSort.NeverUsed;
-        Ui.Show(_foot, !isFiltered ? left > 0 ? $"Room for {Ui.Number(left, "N0")} more" : "Full"
+        Ui.Show(_foot, !isFiltered ? left > 0 ? $"Room for {CountSlots(left)} more" : "Full"
             : _tokens.Count > 0 ? $"{Ui.Number(_tokens.Count, "N0")} of {CountTokens(all)}"
             : search.Length > 0 ? "No token with these letters." : "Every token is used.");
     }

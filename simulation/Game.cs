@@ -43,7 +43,9 @@ public sealed partial class Game
     public static Game Load(GameData data, string json)
     {
         GameState state = JsonSerializer.Deserialize<GameState>(json) ?? throw new InvalidDataException("empty save game");
-        return new Game(data, state);
+        var game = new Game(data, state);
+        game.TrimTokenizersToLimit();
+        return game;
     }
 
     public string Save() => JsonSerializer.Serialize(State);
