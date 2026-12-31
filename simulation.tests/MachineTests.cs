@@ -297,13 +297,20 @@ public class MachineTests
         Pc second = TestGames.AddMachine(_game, 3);
         Tokenizer first = _game.State.Tokenizers[0];
         Tokenizer extra = _game.CreateTokenizer()!;
-        // Fill the first tokenizer with used tokens so only the second one has room.
-        first.Tokens.AddRange(_game.TokenizerRules.FindCandidates([], first.DatasetIds, _game.TokenLimit).Select(candidate => candidate.Token));
-        Assert.Equal(_game.TokenLimit, first.Tokens.Count);
+        // Fill the first tokenizer to its slot limit with used tokens so only the second one has room.
+        foreach (TokenCandidate candidate in _game.TokenizerRules.FindCandidates([], first.DatasetIds, 200))
+        {
+            if (_game.GetFreeSlots(first) >= candidate.Cost)
+            {
+                first.Tokens.Add(candidate.Token);
+            }
+        }
+
+        Assert.Equal(0, _game.GetFreeSlots(first));
         Assert.True(_game.StartTokenSearch(model, second));
         Assert.Same(extra, _game.GetSearchTokenizer(second));
 
-        for (int step = 0; step < 5000 && extra.Tokens.Count < _game.TokenLimit; step++)
+        for (int step = 0; step < 5000 && _game.GetFreeSlots(extra) > 0; step++)
         {
             _game.Step(0.1);
             if (step % 100 == 0)
@@ -312,7 +319,7 @@ public class MachineTests
             }
         }
 
-        Assert.Equal(_game.TokenLimit, extra.Tokens.Count);
+        Assert.Equal(0, _game.GetFreeSlots(extra));
 
         // Creating a new tokenizer automatically gives the running search new work.
         Tokenizer third = _game.CreateTokenizer()!;

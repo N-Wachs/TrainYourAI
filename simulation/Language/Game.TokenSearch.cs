@@ -50,7 +50,7 @@ public sealed partial class Game
         return Math.Max(chance, Balance.Tokens.WorstChance);
     }
 
-    /// <summary>Maximum tokens a single attempt can find at the current token limit (1 below 200, 2 from 200, 3 from 400, ...).</summary>
+    /// <summary>Maximum tokens a single attempt can find at the current token limit.</summary>
     public int GetMaxTokensPerAttempt()
     {
         int step = Balance.Tokens.MultiTokenStep;
@@ -58,8 +58,8 @@ public sealed partial class Game
     }
 
     /// <summary>
-    /// True if a search cannot find anything at the moment: the tokenizer is full and has no useless tokens that could be replaced,
-    /// or no new token would help. Right after a change it can take some milliseconds until the answer is up to date.
+    /// True if a search cannot find anything at the moment: the tokenizer has no room (even replacing useless tokens)
+    /// for any useful candidate, or no new token would help.
     /// </summary>
     public bool IsTokenSearchPaused(Tokenizer tokenizer) => GetAnalysis(tokenizer) is { } analysis && !CanFindToken(tokenizer, analysis);
 
@@ -169,12 +169,27 @@ public sealed partial class Game
     /// <summary>Returns what is left of the analysis for the next attempts.</summary>
     private TokenAnalysis AddFoundToken(MachineJob job, AiModel model, Tokenizer tokenizer, TokenAnalysis analysis)
     {
-        TokenCandidate[] choices = [.. GetFreeCandidates(tokenizer, analysis).Take(GetTokenChoices(model))];
-        string token = choices[_random.Next(choices.Length)].Token;
-        string[] replaced = [.. analysis.Useless.Take(1 - GetTokenRoom(tokenizer))];
-        foreach (string useless in replaced)
+        TokenCandidate[] choices = [.. GetFittingCandidates(tokenizer, analysis).Take(GetTokenChoices(model))];
+        TokenCandidate picked = choices[_random.Next(choices.Length)];
+        string token = picked.Token;
+
+        int room = GetTokenRoom(tokenizer);
+        var removed = new List<string>();
+        if (room < picked.Cost)
         {
-            tokenizer.Tokens.Remove(useless);
+            foreach (string useless in analysis.Useless.OrderByDescending(item => GetTokenCost(tokenizer, item)))
+            {
+                if (room >= picked.Cost)
+                {
+                    break;
+                }
+
+                if (tokenizer.Tokens.Remove(useless))
+                {
+                    removed.Add(useless);
+                    room += GetTokenCost(tokenizer, useless);
+                }
+            }
         }
 
         tokenizer.Tokens.Add(token);
@@ -184,15 +199,31 @@ public sealed partial class Game
         return analysis with
         {
             Candidates = [.. analysis.Candidates.Where(candidate => candidate.Token != token)],
-            Useless = [.. analysis.Useless.Skip(replaced.Length)],
+            Useless = [.. analysis.Useless.Where(item => !removed.Contains(item))],
         };
     }
 
     private bool CanFindToken(Tokenizer tokenizer, TokenAnalysis analysis) =>
-        GetTokenRoom(tokenizer) + analysis.Useless.Count > 0 && GetFreeCandidates(tokenizer, analysis).Any();
+        GetFittingCandidates(tokenizer, analysis).Any();
 
-    /// <summary>Free places, negative if the limit has become smaller. What the player is searching for keeps its place.</summary>
-    private int GetTokenRoom(Tokenizer tokenizer) => TokenLimit - tokenizer.Tokens.Count - (GetPlayerTarget(tokenizer) == null ? 0 : 1);
+    private IEnumerable<TokenCandidate> GetFittingCandidates(Tokenizer tokenizer, TokenAnalysis analysis)
+    {
+        int available = GetTokenRoom(tokenizer) + analysis.Useless.Sum(token => GetTokenCost(tokenizer, token));
+        if (available <= 0)
+        {
+            return [];
+        }
+
+        return GetFreeCandidates(tokenizer, analysis).Where(candidate => candidate.Cost <= available);
+    }
+
+    /// <summary>Free slots, negative if over limit. What the player is searching for keeps its required slots.</summary>
+    private int GetTokenRoom(Tokenizer tokenizer)
+    {
+        string? target = GetPlayerTarget(tokenizer);
+        int reserved = target == null ? 0 : GetTokenCost(tokenizer, target);
+        return GetFreeSlots(tokenizer) - reserved;
+    }
 
     /// <summary>A model never takes away what the player is just searching for.</summary>
     private IEnumerable<TokenCandidate> GetFreeCandidates(Tokenizer tokenizer, TokenAnalysis analysis)
@@ -210,33 +241,38 @@ public sealed partial class Game
         return knowledge.Analysis.IsCompletedSuccessfully ? knowledge.Analysis.Result : knowledge.Previous;
     }
 
-    /// <summary>Starts a new analysis if tokens or texts have changed since the last one.</summary>
+    /// <summary>Starts a new analysis if tokens, texts, or unlocked tokenizer generation have changed since the last one.</summary>
     private TokenKnowledge UpdateKnowledge(Tokenizer tokenizer)
     {
         TokenIndex index = TokenIndex.Get(tokenizer.Tokens);
-        if (_knowledge.TryGetValue(tokenizer, out TokenKnowledge? known) && known.Index == index && known.DatasetIds.SequenceEqual(tokenizer.DatasetIds))
+        TokenizerGen gen = TokenizerGen;
+        if (_knowledge.TryGetValue(tokenizer, out TokenKnowledge? known)
+            && known.Index == index
+            && known.Gen == gen
+            && known.DatasetIds.SequenceEqual(tokenizer.DatasetIds))
         {
             return known;
         }
 
         string[] datasetIds = [.. tokenizer.DatasetIds];
-        int count = Balance.Tokens.WorstChoices + GetMaxTokensPerAttempt();
+        int count = Math.Max(220, Balance.Tokens.WorstChoices + GetMaxTokensPerAttempt());
         TokenAnalysis? previous = known?.Analysis.IsCompletedSuccessfully == true ? known.Analysis.Result : known?.Previous;
-        var knowledge = new TokenKnowledge(index, datasetIds, Task.Run(() => TokenizerRules.Analyze(index, datasetIds, count)), previous);
+        var knowledge = new TokenKnowledge(index, datasetIds, gen, Task.Run(() => TokenizerRules.Analyze(index, datasetIds, count, gen)), previous);
         _knowledge.AddOrUpdate(tokenizer, knowledge);
         return knowledge;
     }
 
     /// <summary>What is known about a tokenizer. Not saved, it is simply measured again.</summary>
-    private sealed record TokenKnowledge(TokenIndex Index, string[] DatasetIds, Task<TokenAnalysis> Analysis, TokenAnalysis? Previous)
+    private sealed record TokenKnowledge(
+        TokenIndex Index, string[] DatasetIds, TokenizerGen Gen, Task<TokenAnalysis> Analysis, TokenAnalysis? Previous)
     {
         /// <summary>Seconds of searching since the last change.</summary>
         public double Age { get; set; }
 
         public bool IsReady => Age >= AnalysisSeconds;
 
-        /// <summary>Cached result of testing whether swapping the rarest token improves tokenizer speed.</summary>
-        public (string Removed, string Added)? SwapCheckKey { get; set; }
+        /// <summary>Cached result of testing whether swapping weak token(s) improves tokenizer speed.</summary>
+        public (string RemovedKey, string Added)? SwapCheckKey { get; set; }
 
         public bool SwapImproves { get; set; }
     }

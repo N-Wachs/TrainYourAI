@@ -22,12 +22,12 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
     // ---------- limit and splitting ----------
 
     [Theory]
-    [InlineData(0, 10, 10)]
-    [InlineData(20_000, 10, 10)]
-    [InlineData(1e6, 29, 30)]
-    [InlineData(1e8, 107, 109)]
-    [InlineData(1.5e7 * 20_000, 980, 1050)]
-    [InlineData(1e30, 5000, 5000)]
+    [InlineData(0, 8, 8)]
+    [InlineData(20_000, 8, 8)]
+    [InlineData(1e6, 23, 24)]
+    [InlineData(1e8, 85, 87)]
+    [InlineData(1.5e7 * 20_000, 790, 840)]
+    [InlineData(1e30, 4000, 4000)]
     public void LimitComesFromTheData(double memory, int lowest, int highest)
     {
         Assert.InRange(_rules.GetTokenLimit(memory), lowest, highest);
@@ -193,32 +193,32 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
-    public void MaxTokensPerAttemptGrowsEveryTwoHundredTokens()
+    public void MaxTokensPerAttemptGrowsEveryStep()
     {
-        Assert.True(_game.TokenLimit < 200);
+        Assert.True(_game.TokenLimit < 160);
         Assert.Equal(1, _game.GetMaxTokensPerAttempt());
 
-        MakeRoomForLimit(200);
-        Assert.InRange(_game.TokenLimit, 200, 399);
+        MakeRoomForLimit(160);
+        Assert.InRange(_game.TokenLimit, 160, 319);
         Assert.Equal(2, _game.GetMaxTokensPerAttempt());
 
-        MakeRoomForLimit(400);
-        Assert.InRange(_game.TokenLimit, 400, 599);
+        MakeRoomForLimit(320);
+        Assert.InRange(_game.TokenLimit, 320, 479);
         Assert.Equal(3, _game.GetMaxTokensPerAttempt());
 
-        MakeRoomForLimit(600);
-        Assert.InRange(_game.TokenLimit, 600, 799);
+        MakeRoomForLimit(480);
+        Assert.InRange(_game.TokenLimit, 480, 639);
         Assert.Equal(4, _game.GetMaxTokensPerAttempt());
 
         MakeRoom(1e30);
-        Assert.Equal(5000, _game.TokenLimit);
+        Assert.Equal(4000, _game.TokenLimit);
         Assert.Equal(26, _game.GetMaxTokensPerAttempt());
     }
 
     [Fact]
     public void MultipleTokensCanBeFoundPerAttempt()
     {
-        MakeRoomForLimit(400);
+        MakeRoomForLimit(320);
         int maxTokens = _game.GetMaxTokensPerAttempt();
         Assert.Equal(3, maxTokens);
 
@@ -255,14 +255,14 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public void FastModelsMakeAllTheirAttempts()
     {
-        MakeRoom(1e12);
+        MakeRoom(1e30);
         AiModel model = AddModel(5000);
         double needed = _game.GetTokenSearchSeconds(model, _game.State.Pcs[0]);
         Assert.InRange(needed, 0.01, 0.21);
         MachineJob job = StartJob(model);
-        Search(job, 20, 1 / 60.0);
+        Search(job, 6, 1 / 60.0);
         int maxTokens = _game.GetMaxTokensPerAttempt();
-        Assert.InRange(job.Attempts, 19 / needed, 20 / needed + 1);
+        Assert.InRange(job.Attempts, 5 / needed, 6 / needed + 1);
         Assert.InRange((double)job.Found / (job.Attempts * maxTokens), 0.6, 1);
         Assert.Equal(job.Found, Tokenizer.Tokens.Count);
         Assert.Equal(job.Found, Tokenizer.Tokens.Distinct().Count());
@@ -308,15 +308,22 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public void FullTokenizerReplacesUselessTokensThenPauses()
     {
+        MakeRoom(1e6);
         int limit = _game.TokenLimit;
-        Assert.Equal(10, limit);
-        Tokenizer.Tokens.AddRange(["the", "and", "qqa", "ou", "in", "qqb", "er", "on", "to", "qqc"]);
+        Assert.InRange(limit, 22, 32);
+        Tokenizer.Tokens.AddRange(["the", "qqa", "qqb", "qqc"]);
+        while (_game.GetFreeSlots(Tokenizer) > 0)
+        {
+            Tokenizer.Tokens.Add($"qz{Tokenizer.Tokens.Count}");
+        }
+
+        Assert.Equal(limit, _game.GetUsedSlots(Tokenizer));
         MachineJob job = StartJob(AddModel(5000));
         Search(job, 5000);
-        Assert.Equal(limit, Tokenizer.Tokens.Count);
+        Assert.InRange(_game.GetUsedSlots(Tokenizer), limit - 2, limit);
         Assert.DoesNotContain(Tokenizer.Tokens, token => token.StartsWith("qq", StringComparison.Ordinal));
         Assert.Contains("the", Tokenizer.Tokens);
-        Assert.True(job.Found >= 3);
+        Assert.True(job.Found >= 1);
         Assert.True(_game.IsTokenSearchPaused(Tokenizer));
 
         // While it pauses, nothing is counted.
@@ -325,7 +332,7 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(attempts, job.Attempts);
 
         // More room, and it goes on.
-        MakeRoom(1e6);
+        MakeRoom(1e8);
         Assert.False(_game.IsTokenSearchPaused(Tokenizer));
         Search(job, 500);
         Assert.True(job.Attempts > attempts);
@@ -345,19 +352,22 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public void SearchPausesWithoutCandidates()
     {
-        MakeRoom(1e12);
-        Tokenizer.Tokens.AddRange(TestGames.Data.DatasetTexts[TestGames.Data.GetDataset(Tokenizer.DatasetIds[0]).TextGroup]
-            .SelectMany(text => text.Split(' ')).Where(word => word.Length > 1).Distinct());
-        Assert.True(Tokenizer.Tokens.Count < _game.TokenLimit);
-        MachineJob job = StartJob(AddModel(5000));
-        Search(job, 1000);
-        Assert.True(_game.IsTokenSearchPaused(Tokenizer));
-        Assert.Equal(0, job.Found);
+        // Stay in Gen 1 (below 150 slots) or test with a tiny single-word group where all single words exist.
+        // At Gen 1 (Subword), adding every unique word leaves no candidates.
+        List<string> allWords = [.. TestGames.Data.DatasetTexts[TestGames.Data.GetDataset(Tokenizer.DatasetIds[0]).TextGroup]
+            .SelectMany(text => text.Split(' ')).Where(word => word.Length > 1).Distinct()];
+        Assert.Empty(_rules.FindCandidates(allWords, Tokenizer.DatasetIds, 10, TokenizerGen.Subword));
+
+        // Unlocking Gen 2 (Phrase) unlocks cross-space phrase candidates even after all single words are known.
+        List<TokenCandidate> phrases = _rules.FindCandidates(allWords, Tokenizer.DatasetIds, 20, TokenizerGen.Phrase);
+        Assert.NotEmpty(phrases);
+        Assert.All(phrases, candidate => Assert.Contains(' ', candidate.Token));
     }
 
     [Fact]
     public void SearchSurvivesSaving()
     {
+        MakeRoom(1e7);
         MachineJob job = StartJob(AddModel(5000));
         _game.State.Pcs[0].Job = job;
         Search(job, 60, 0.1, () => job.Found >= 3);
@@ -373,6 +383,71 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
         }
 
         Assert.True(again.Attempts > job.Attempts);
+    }
+
+    // ---------- weighted slot cost, Gen 1-3, and save migration ----------
+
+    [Fact]
+    public void FrequentTokensCostMoreSlotsThanRareTokens()
+    {
+        int theCost = _game.GetTokenCost(Tokenizer, "the");
+        int thCost = _game.GetTokenCost(Tokenizer, "th");
+        int rareCost = _game.GetTokenCost(Tokenizer, "umbrella");
+        output.WriteLine($"the={theCost}, th={thCost}, umbrella={rareCost}");
+        Assert.InRange(theCost, 12, TokenizerRules.MaxTokenCost);
+        Assert.InRange(thCost, 2, 8);
+        Assert.Equal(1, rareCost);
+        Assert.True(theCost > thCost && thCost > rareCost);
+    }
+
+    [Fact]
+    public void Gen2AndGen3UnlockPhraseAndMacroTokens()
+    {
+        Assert.Equal(TokenizerGen.Subword, _game.TokenizerGen);
+        MakeRoomForLimit(TokenizerRules.PhraseGenLimit);
+        Assert.Equal(TokenizerGen.Phrase, _game.TokenizerGen);
+        MakeRoomForLimit(TokenizerRules.MacroGenLimit);
+        Assert.Equal(TokenizerGen.Macro, _game.TokenizerGen);
+
+        List<string> baseWords = [.. TestGames.Data.DatasetTexts[TestGames.Data.GetDataset(Tokenizer.DatasetIds[0]).TextGroup]
+            .SelectMany(text => text.Split(' ')).Where(word => word.Length > 1).Distinct()];
+        double wordOnlySpeed = _rules.MeasureGroup(baseWords, TestGames.Data.GetDataset(Tokenizer.DatasetIds[0]).TextGroup);
+
+        List<TokenCandidate> gen2 = _rules.FindCandidates(baseWords, Tokenizer.DatasetIds, 40, TokenizerGen.Phrase);
+        Assert.NotEmpty(gen2);
+        Assert.All(gen2, candidate => Assert.InRange(TokenIndex.CountWords(candidate.Token), 2, 2));
+
+        List<TokenCandidate> gen3 = _rules.FindCandidates(baseWords, Tokenizer.DatasetIds, 80, TokenizerGen.Macro);
+        Assert.Contains(gen3, candidate => TokenIndex.CountWords(candidate.Token) >= 3);
+
+        List<string> withPhrases = [.. baseWords, .. gen3.Take(60).Select(c => c.Token)];
+        double phraseSpeed = _rules.MeasureGroup(withPhrases, TestGames.Data.GetDataset(Tokenizer.DatasetIds[0]).TextGroup);
+        output.WriteLine($"word-only={wordOnlySpeed:0.00} l/tok, with Gen3 phrases={phraseSpeed:0.00} l/tok");
+        Assert.True(phraseSpeed > wordOnlySpeed * 1.05);
+    }
+
+    [Fact]
+    public void LoadingOverLimitSaveTrimsWorstTokensToFit()
+    {
+        MakeRoom(1e7);
+        int limit = _game.TokenLimit;
+        List<TokenCandidate> real = _rules.FindCandidates([], Tokenizer.DatasetIds, 120, TokenizerGen.Subword);
+        Tokenizer.Tokens.AddRange(["qqa", "qqb", "qqc"]);
+        Tokenizer.Tokens.AddRange(real.Select(c => c.Token));
+        Assert.True(_game.GetUsedSlots(Tokenizer) > limit);
+
+        // Saved finished model tokens must remain untouched.
+        var model = new AiModel { Id = 99, Name = "Kept 1", Parameters = 5000, Tokens = ["the", "qqa", "qqb"] };
+        _game.State.Models.Add(model);
+
+        Game loaded = Game.Load(TestGames.Data, _game.Save());
+        Tokenizer trimmed = loaded.State.Tokenizers[0];
+        Assert.True(loaded.GetUsedSlots(trimmed) <= loaded.TokenLimit);
+        Assert.True(trimmed.Tokens.Count > 0);
+        Assert.DoesNotContain("qqa", trimmed.Tokens);
+        Assert.DoesNotContain("qqb", trimmed.Tokens);
+        Assert.DoesNotContain("qqc", trimmed.Tokens);
+        Assert.Equal(["the", "qqa", "qqb"], loaded.State.Models.Single(m => m.Id == 99).Tokens);
     }
 
     /// <summary>

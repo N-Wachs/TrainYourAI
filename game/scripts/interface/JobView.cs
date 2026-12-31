@@ -209,7 +209,7 @@ public partial class JobView : Control
         y += MachineLook.FactHeight + 14;
 
         Ui.AddText(section, "Last finds", 0, y, _width, 19, null, 600);
-        Section finds = section.AddSection(() => $"{job.Found} {tokenizer.Tokens.Count}", part => BuildFinds(part, job, tokenizer));
+        Section finds = section.AddSection(() => $"{job.Found} {tokenizer.Tokens.Count} {Game.GetUsedSlots(tokenizer)}", part => BuildFinds(part, job, tokenizer));
         finds.Position = new Vector2(0, y + 35);
         y += 113;
 
@@ -223,7 +223,7 @@ public partial class JobView : Control
             bool isFull = MachineTexts.IsFull(Game, tokenizer);
             Ui.Show(tokens, MachineLook.GetTokenCount(Game, tokenizer));
             Ui.Show(letters, $"{Ui.Number(Game.GetTokenizerSpeed(tokenizer), "0.00")} letters per token");
-            full.Value = (double)tokenizer.Tokens.Count / Game.TokenLimit;
+            full.Value = (double)Game.GetUsedSlots(tokenizer) / Math.Max(1, Game.TokenLimit);
             full.SetColor(isFull ? UiStyle.Gold : UiStyle.Accent);
             string replaces = isFull && pause == null ? $". Replaces unused tokens first, {MachineLook.CountUseless(Game, tokenizer)} are left." : "";
             Ui.Show(texts, MachineLook.GetTexts(Game, tokenizer) + replaces);
@@ -244,7 +244,7 @@ public partial class JobView : Control
             : single ? $"Paused, {Game.State.Tokenizers[0].Name} has all useful tokens" : "Paused, all tokenizers have all useful tokens";
         Ui.AddText(field, title, 18, 15, _width - 36, 19, UiStyle.Gold, 600);
         Ui.AddParagraph(field, allFull
-            ? FormattableString.Invariant($"All {Game.TokenLimit:N0} tokens are used. The search continues automatically when you delete tokens, create a new tokenizer or get more VRAM and RAM.")
+            ? FormattableString.Invariant($"All {Game.TokenLimit:N0} slots are used. The search continues automatically when you delete tokens, create a new tokenizer or get more VRAM and RAM.")
             : "No other token would help with the texts. The search continues automatically when a tokenizer gets more texts.", 18, 50, _width - 36, 17);
     }
 
@@ -346,7 +346,7 @@ public partial class JobView : Control
             bool isFull = MachineTexts.IsFull(Game, tokenizer);
             Ui.Show(tokens, MachineLook.GetTokenCount(Game, tokenizer));
             Ui.Show(letters, $"{Ui.Number(Game.GetTokenizerSpeed(tokenizer), "0.00")} letters per token");
-            full.Value = (double)tokenizer.Tokens.Count / Game.TokenLimit;
+            full.Value = (double)Game.GetUsedSlots(tokenizer) / Math.Max(1, Game.TokenLimit);
             full.SetColor(isFull ? UiStyle.Gold : UiStyle.Accent);
             Ui.Show(texts, $"{MachineLook.GetTexts(Game, tokenizer)} - rotates across all {Game.State.Tokenizers.Count} tokenizers");
         });

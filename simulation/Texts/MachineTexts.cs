@@ -156,9 +156,9 @@ public static class MachineTexts
         !game.IsTokenOptimizePaused() ? null
         : game.State.Tokenizers.Count == 1 ? "the tokenizer is optimized" : "all tokenizers are optimized";
 
-    /// <summary>What the player searches for by hand keeps its place.</summary>
+    /// <summary>What the player searches for by hand keeps its required slots.</summary>
     public static bool IsFull(Game game, Tokenizer tokenizer) =>
-        tokenizer.Tokens.Count + (game.TokenPage is { Target: not null } page && page.Tokenizer == tokenizer ? 1 : 0) >= game.TokenLimit;
+        game.GetUsedSlots(tokenizer) + (game.TokenPage is { Target: not null } page && page.Tokenizer == tokenizer ? game.GetTokenCost(tokenizer, page.Target) : 0) >= game.TokenLimit;
 
     /// <summary>Where a finished model works: "RSI on PC 1, hosting on PC 3". Empty if it has no job.</summary>
     public static string GetWorkplaces(Game game, AiModel model)

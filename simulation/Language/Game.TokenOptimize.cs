@@ -5,8 +5,8 @@ namespace TrainYourAI.Simulation;
 
 /// <summary>
 /// Passive CPU-based tokenizer optimization. Needs no finished model and no VRAM, runs slowly across all tokenizers,
-/// removes unused or rare low-impact tokens and replaces them with more efficient ones, and skips or pauses when
-/// no tokenizer can be improved further.
+/// removes unused or low-efficiency tokens and replaces them with more efficient ones (accounting for weighted slot costs),
+/// and skips or pauses when no tokenizer can be improved further.
 /// </summary>
 public sealed partial class Game
 {
@@ -16,6 +16,7 @@ public sealed partial class Game
     private const double RareTokenShareThreshold = 0.0005;
     private const int MaxRecentSwaps = 6;
     private const double MinOptimizeSpeedGain = 0.0005;
+    private const int MaxSwapEvictions = 20;
 
     /// <summary>Relative CPU optimization speed factor for this machine (>= 1).</summary>
     public double GetCpuOptimizeFactor(Pc pc)
@@ -228,43 +229,81 @@ public sealed partial class Game
             return false;
         }
 
-        if (GetTokenRoom(tokenizer) > 0 || analysis.Useless.Count > 0)
+        int free = GetTokenRoom(tokenizer);
+        int uselessSlots = analysis.Useless.Sum(token => GetTokenCost(tokenizer, token));
+        if (candidates.Any(candidate => candidate.Cost <= free + uselessSlots))
         {
             return true;
         }
 
-        return FindImprovingSwap(tokenizer, analysis, candidates[0].Token) != null;
+        return FindImprovingSwap(tokenizer, analysis, candidates) != null;
     }
 
-    private string? FindImprovingSwap(Tokenizer tokenizer, TokenAnalysis analysis, string bestToken)
+    private (List<string> Removed, TokenCandidate Added)? FindImprovingSwap(
+        Tokenizer tokenizer, TokenAnalysis analysis, List<TokenCandidate> candidates)
     {
         string? playerTarget = GetPlayerTarget(tokenizer);
-        string? rarest = tokenizer.Tokens
-            .Where(token => !token.Equals(playerTarget, StringComparison.OrdinalIgnoreCase))
-            .OrderBy(token => analysis.Shares.TryGetValue(token, out double share) ? share : double.MaxValue)
-            .ThenBy(token => token.Length)
+        int free = GetTokenRoom(tokenizer);
+
+        // Pick the best efficiency-per-slot candidate that could plausibly fit within the tokenizer's total limit.
+        TokenCandidate? bestCandidate = candidates
+            .Where(candidate => candidate.Cost <= TokenLimit)
+            .OrderByDescending(candidate => candidate.Saved / Math.Max(1, candidate.Cost))
+            .ThenByDescending(candidate => candidate.Saved)
+            .Cast<TokenCandidate?>()
             .FirstOrDefault();
-        if (rarest == null)
+        if (bestCandidate is not { } best)
         {
             return null;
         }
 
-        TokenKnowledge knowledge = UpdateKnowledge(tokenizer);
-        if (knowledge.SwapCheckKey == (rarest, bestToken))
+        // Gather the lowest efficiency-per-slot existing tokens until we free enough slots for best.Cost.
+        List<string> removable = [.. tokenizer.Tokens
+            .Where(token => !token.Equals(playerTarget, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(token => analysis.Shares.GetValueOrDefault(token, 1) / Math.Max(1, GetTokenCost(tokenizer, token)))
+            .ThenBy(token => analysis.Shares.GetValueOrDefault(token, 1))
+            .ThenByDescending(token => GetTokenCost(tokenizer, token))
+            .ThenBy(token => token.Length)];
+
+        var evict = new List<string>();
+        int freed = free;
+        foreach (string token in removable)
         {
-            return knowledge.SwapImproves ? rarest : null;
+            if (freed >= best.Cost || evict.Count >= MaxSwapEvictions)
+            {
+                break;
+            }
+
+            evict.Add(token);
+            freed += GetTokenCost(tokenizer, token);
+        }
+
+        if (evict.Count == 0 || freed < best.Cost)
+        {
+            return null;
+        }
+
+        string removedKey = string.Join('|', evict);
+        TokenKnowledge knowledge = UpdateKnowledge(tokenizer);
+        if (knowledge.SwapCheckKey == (removedKey, best.Token))
+        {
+            return knowledge.SwapImproves ? (evict, best) : null;
         }
 
         Dictionary<string, double> mix = tokenizer.DatasetIds.ToDictionary(id => id, _ => 1.0);
         double currentSpeed = TokenizerRules.MeasureMix(tokenizer.Tokens, mix);
         List<string> trial = [.. tokenizer.Tokens];
-        trial.Remove(rarest);
-        trial.Add(bestToken);
+        foreach (string token in evict)
+        {
+            trial.Remove(token);
+        }
+
+        trial.Add(best.Token);
         double trialSpeed = TokenizerRules.MeasureMix(trial, mix);
         bool improves = trialSpeed > currentSpeed + MinOptimizeSpeedGain;
-        knowledge.SwapCheckKey = (rarest, bestToken);
+        knowledge.SwapCheckKey = (removedKey, best.Token);
         knowledge.SwapImproves = improves;
-        return improves ? rarest : null;
+        return improves ? (evict, best) : null;
     }
 
     private bool TryOptimizeTokenizer(MachineJob job, Tokenizer tokenizer, TokenAnalysis analysis)
@@ -275,35 +314,71 @@ public sealed partial class Game
             return false;
         }
 
-        string bestToken = candidates[0].Token;
+        int free = GetTokenRoom(tokenizer);
 
-        // 1. Free slot available: add the best candidate directly.
-        if (GetTokenRoom(tokenizer) > 0)
+        // 1. Free slots available: add the best fitting candidate directly.
+        TokenCandidate? direct = candidates
+            .Where(candidate => candidate.Cost <= free)
+            .OrderByDescending(candidate => candidate.Saved / Math.Max(1, candidate.Cost))
+            .ThenByDescending(candidate => candidate.Saved)
+            .Cast<TokenCandidate?>()
+            .FirstOrDefault();
+        if (direct is { } directPick)
         {
-            tokenizer.Tokens.Add(bestToken);
-            RecordOptimizeSwap(job, "", bestToken);
+            tokenizer.Tokens.Add(directPick.Token);
+            RecordOptimizeSwap(job, "", directPick.Token);
             return true;
         }
 
-        // 2. Unused token available: replace it with the best candidate.
-        if (analysis.Useless.Count > 0)
+        // 2. Unused tokens available: replace enough unused tokens to fit the best candidate.
+        int uselessSlots = analysis.Useless.Sum(token => GetTokenCost(tokenizer, token));
+        if (uselessSlots > 0)
         {
-            string useless = analysis.Useless[0];
-            tokenizer.Tokens.Remove(useless);
-            tokenizer.Tokens.Add(bestToken);
-            RecordOptimizeSwap(job, useless, bestToken);
-            return true;
+            TokenCandidate? replacePick = candidates
+                .Where(candidate => candidate.Cost <= free + uselessSlots)
+                .OrderByDescending(candidate => candidate.Saved / Math.Max(1, candidate.Cost))
+                .ThenByDescending(candidate => candidate.Saved)
+                .Cast<TokenCandidate?>()
+                .FirstOrDefault();
+            if (replacePick is { } pick)
+            {
+                int room = free;
+                var removed = new List<string>();
+                foreach (string useless in analysis.Useless.OrderByDescending(item => GetTokenCost(tokenizer, item)))
+                {
+                    if (room >= pick.Cost)
+                    {
+                        break;
+                    }
+
+                    if (tokenizer.Tokens.Remove(useless))
+                    {
+                        removed.Add(useless);
+                        room += GetTokenCost(tokenizer, useless);
+                    }
+                }
+
+                tokenizer.Tokens.Add(pick.Token);
+                string removedLabel = removed.Count == 1 ? removed[0] : $"{removed[0]} +{removed.Count - 1}";
+                RecordOptimizeSwap(job, removedLabel, pick.Token);
+                return true;
+            }
         }
 
-        // 3. Full and all tokens used: swap the lowest-share token only if it genuinely improves speed.
-        if (FindImprovingSwap(tokenizer, analysis, bestToken) is not { } rarest)
+        // 3. Full and all tokens used: swap the lowest efficiency-per-slot token(s) only if it genuinely improves speed.
+        if (FindImprovingSwap(tokenizer, analysis, candidates) is not { } swap)
         {
             return false;
         }
 
-        tokenizer.Tokens.Remove(rarest);
-        tokenizer.Tokens.Add(bestToken);
-        RecordOptimizeSwap(job, rarest, bestToken);
+        foreach (string removed in swap.Removed)
+        {
+            tokenizer.Tokens.Remove(removed);
+        }
+
+        tokenizer.Tokens.Add(swap.Added.Token);
+        string label = swap.Removed.Count == 1 ? swap.Removed[0] : $"{swap.Removed[0]} +{swap.Removed.Count - 1}";
+        RecordOptimizeSwap(job, label, swap.Added.Token);
         return true;
     }
 

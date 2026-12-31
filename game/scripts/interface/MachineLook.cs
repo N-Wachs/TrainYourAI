@@ -65,9 +65,9 @@ public static class MachineLook
     /// <summary>"Everything Ever Written + 2"</summary>
     public static string GetTexts(Rules game, Tokenizer tokenizer) => TokenizerPage.GetDatasetNames(game, tokenizer);
 
-    /// <summary>"612 of 1,000 tokens"</summary>
+    /// <summary>"1,420 of 2,000 slots (812 tokens)"</summary>
     public static string GetTokenCount(Rules game, Tokenizer tokenizer) =>
-        FormattableString.Invariant($"{tokenizer.Tokens.Count:N0} of {game.TokenLimit:N0} tokens");
+        FormattableString.Invariant($"{game.GetUsedSlots(tokenizer):N0} of {game.TokenLimit:N0} slots ({tokenizer.Tokens.Count:N0} tokens)");
 
     /// <summary>Tokens that are never used any more, a full tokenizer replaces them first.</summary>
     public static int CountUseless(Rules game, Tokenizer tokenizer) => game.GetTokenShares(tokenizer).Count(token => token.Value <= 0);

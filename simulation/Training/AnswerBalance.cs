@@ -1,41 +1,13 @@
+using TrainYourAI.Simulation.Language;
+
 namespace TrainYourAI.Simulation.Training;
 
 /// <summary>Counts tokens like TokenizerRules.SplitText, but only the number, which is fast even with thousands of tokens.</summary>
 public sealed class TokenCounter(IEnumerable<string> tokens)
 {
-    private readonly HashSet<string> _tokens = new(tokens, StringComparer.OrdinalIgnoreCase);
-    private int _longest;
+    private readonly List<string> _tokens = [.. tokens];
 
-    public int Count(string text)
-    {
-        if (_longest == 0)
-        {
-            _longest = Math.Max(1, _tokens.Select(token => token.Length).DefaultIfEmpty(1).Max());
-        }
-
-        HashSet<string>.AlternateLookup<ReadOnlySpan<char>> known = _tokens.GetAlternateLookup<ReadOnlySpan<char>>();
-        int count = 0;
-        for (int position = 0; position < text.Length;)
-        {
-            if (text[position] == ' ')
-            {
-                position++;
-                continue;
-            }
-
-            int end = text.IndexOf(' ', position);
-            int length = Math.Min(_longest, (end < 0 ? text.Length : end) - position);
-            while (length > 1 && !known.Contains(text.AsSpan(position, length)))
-            {
-                length--;
-            }
-
-            position += length;
-            count++;
-        }
-
-        return count;
-    }
+    public int Count(string text) => TokenizerRules.CountTextParts(text, _tokens);
 
     public double GetLettersPerToken(string text) => text.Count(letter => letter != ' ') / (double)Math.Max(1, Count(text));
 
@@ -56,7 +28,9 @@ public sealed class AnswerBalance
 
     private readonly double[] _wins = new double[Measures * Tricks];
     private readonly double[] _singleWins = new double[Measures * Limits + 1];
+    private readonly List<double>[] _seen = [.. Enumerable.Range(0, Measures).Select(_ => new List<double>())];
     private double[][] _limits = [];
+    private bool _limitsFinalized;
     private double _count;
     private double _singleCount;
 
@@ -92,13 +66,34 @@ public sealed class AnswerBalance
     /// <param name="all">All tasks known of this focus. They show which values are usual.</param>
     public (int Choice, bool IsGood) ChooseSingle(IReadOnlyList<double[][]> choices, IReadOnlyList<double[][]> all, Random random)
     {
-        if (_limits.Length == 0)
+        if (!_limitsFinalized)
         {
-            _limits = [.. Enumerable.Range(0, Measures).Select(measure =>
+            if (all.Count >= 20)
             {
-                double[] values = [.. all.SelectMany(answers => new[] { answers[0][measure], answers[2][measure] }).Order()];
-                return Enumerable.Range(1, Limits).Select(part => values[values.Length * part / (Limits + 1)]).ToArray();
-            })];
+                _limits = BuildLimits(all);
+                _limitsFinalized = true;
+            }
+            else
+            {
+                foreach (double[][] answers in all)
+                {
+                    for (int measure = 0; measure < Measures; measure++)
+                    {
+                        _seen[measure].Add(answers[0][measure]);
+                        _seen[measure].Add(answers[2][measure]);
+                    }
+                }
+
+                _limits = [.. Enumerable.Range(0, Measures).Select(measure =>
+                {
+                    double[] values = [.. _seen[measure].Order()];
+                    return Enumerable.Range(1, Limits).Select(part => values[values.Length * part / (Limits + 1)]).ToArray();
+                })];
+                if (_seen[0].Count >= 60)
+                {
+                    _limitsFinalized = true;
+                }
+            }
         }
 
         (int Choice, bool IsGood) best = Enumerable.Range(0, choices.Count * 2).Select(number => (Choice: number / 2, IsGood: number % 2 == 0))
@@ -114,8 +109,26 @@ public sealed class AnswerBalance
         return best;
     }
 
+    private static double[][] BuildLimits(IReadOnlyList<double[][]> all) =>
+        [.. Enumerable.Range(0, Measures).Select(measure =>
+        {
+            double[] values = [.. all.SelectMany(answers => new[] { answers[0][measure], answers[2][measure] }).Order()];
+            return Enumerable.Range(1, Limits).Select(part => values[values.Length * part / (Limits + 1)]).ToArray();
+        })];
+
     private double GetSinglePenalty(double[] answer, bool isGood) =>
-        GetSingleTricks(answer, isGood).Select((trick, index) => Math.Pow((_singleWins[index] + trick) / (_singleCount + 1) - 0.5, 2)).Sum();
+        GetSingleTricks(answer, isGood).Select((trick, index) =>
+        {
+            double diff = (_singleWins[index] + trick) / (_singleCount + 1) - 0.5;
+            double weight = 1.0;
+            if (index < Measures * Limits)
+            {
+                int q = index % Limits;
+                weight = q == Limits / 2 ? 12.0 : q is >= 7 and <= 11 ? 4.0 : 1.0;
+            }
+
+            return weight * diff * diff;
+        }).Sum();
 
     /// <summary>Taking everything above a limit for good, with several limits, and always saying good.</summary>
     private double[] GetSingleTricks(double[] answer, bool isGood) =>

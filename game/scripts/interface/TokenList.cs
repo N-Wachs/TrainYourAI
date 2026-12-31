@@ -13,7 +13,7 @@ public partial class TokenList : ScrollContainer
     private readonly Control _content;
     private readonly List<TokenRow> _rows = [];
     private readonly Action<string> _deleted;
-    private IReadOnlyList<(string Token, double? Share)> _tokens = [];
+    private IReadOnlyList<(string Token, double? Share, int Cost)> _tokens = [];
     private string? _marked;
 
     /// <param name="deleted">The player has clicked "Delete" on a marked token.</param>
@@ -36,7 +36,7 @@ public partial class TokenList : ScrollContainer
 
     public int Count => _tokens.Count;
 
-    public void ShowTokens(IReadOnlyList<(string Token, double? Share)> tokens)
+    public void ShowTokens(IReadOnlyList<(string Token, double? Share, int Cost)> tokens)
     {
         _tokens = tokens;
         _content.CustomMinimumSize = new Vector2(Size.X - ScrollBarWidth, tokens.Count * TokenRow.Height);
@@ -78,9 +78,9 @@ public partial class TokenList : ScrollContainer
             row.Visible = index < _tokens.Count;
             if (row.Visible)
             {
-                (string token, double? share) = _tokens[index];
+                (string token, double? share, int cost) = _tokens[index];
                 row.Position = new Vector2(0, index * TokenRow.Height);
-                row.ShowToken(token, share, token == _marked);
+                row.ShowToken(token, share, cost, token == _marked);
             }
         }
     }

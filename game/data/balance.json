@@ -7,10 +7,10 @@
  "halfLife": 180,
  "floor": 0.4,
  "tokens": {
-  "startLimit": 10,
+  "startLimit": 8,
   "startMemory": 20000,
   "exponent": 0.28,
-  "maxLimit": 5000,
+  "maxLimit": 4000,
   "searchTimes": [
    { "speed": 100, "seconds": 2 },
    { "speed": 50, "seconds": 5 },
@@ -24,6 +24,6 @@
   "chancePerTenfold": 0.15,
   "bestChoices": 5,
   "worstChoices": 100,
-  "multiTokenStep": 200
+  "multiTokenStep": 160
  }
 }

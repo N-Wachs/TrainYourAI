@@ -153,7 +153,7 @@ public partial class TokenPaper : Control
     {
         bool isSelected = _page!.Selected == place || token.Equals(_page.Target, StringComparison.OrdinalIgnoreCase);
         bool isWrong = _page.Wrong == place && _wrongAge < 0.35;
-        bool isNeighbour = _page.Selected is { } selected && selected.Word == place.Word && Math.Abs(selected.Index - place.Index) == 1;
+        bool isNeighbour = _page.Selected is { } selected && _page.AreNeighbours(selected, place);
         bool isToken = token.Length > 1;
         Color color = isWrong ? UiStyle.Bad : isSelected ? UiStyle.Gold : isToken ? UiStyle.GetTokenColor(token) : UiStyle.Raised;
         if (token == _celebrated && _celebrationAge < 0.8)
@@ -189,7 +189,7 @@ public partial class TokenPaper : Control
     private void Arrange()
     {
         string text = string.Join(' ', _page!.Words.Select(word => string.Concat(word)));
-        if (text != _text)
+        if (text != _text || _places.Count != _page.Words.Count)
         {
             _text = text;
             _hovered = null;

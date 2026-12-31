@@ -11,24 +11,28 @@ internal sealed class TokenIndex
 
     private readonly string[] _tokens;
     private readonly HashSet<string>.AlternateLookup<ReadOnlySpan<char>> _lookup;
+    private readonly HashSet<string>.AlternateLookup<ReadOnlySpan<char>> _phraseLookup;
 
-    /// <summary>The lengths of the tokens that can start with an ASCII letter, longest first.</summary>
+    /// <summary>The lengths of the word tokens that can start with an ASCII letter, longest first.</summary>
     private readonly int[]?[] _lengths = new int[128][];
 
-    /// <summary>For all other first letters: the lengths of all tokens.</summary>
+    /// <summary>For all other first letters: the lengths of all word tokens.</summary>
     private readonly int[] _allLengths;
 
     private TokenIndex(string[] tokens)
     {
         _tokens = tokens;
-        string[] useful = [.. tokens.Where(token => token.Length > 1)];
-        _lookup = new HashSet<string>(useful, StringComparer.OrdinalIgnoreCase).GetAlternateLookup<ReadOnlySpan<char>>();
-        _allLengths = SortLengths(useful);
+        string[] wordTokens = [.. tokens.Where(token => token.Length > 1 && !token.Contains(' '))];
+        string[] phraseTokens = [.. tokens.Where(token => token.Length > 2 && token.Contains(' '))];
+        _lookup = new HashSet<string>(wordTokens, StringComparer.OrdinalIgnoreCase).GetAlternateLookup<ReadOnlySpan<char>>();
+        _phraseLookup = new HashSet<string>(phraseTokens, StringComparer.OrdinalIgnoreCase).GetAlternateLookup<ReadOnlySpan<char>>();
+        MaxPhraseWords = phraseTokens.Length == 0 ? 1 : phraseTokens.Max(CountWords);
+        _allLengths = SortLengths(wordTokens);
 
         // Some rare letters are the same as an ASCII letter without capitals, so their tokens count for every first letter.
-        string[] special = [.. useful.Where(token => !char.IsAscii(token[0]))];
+        string[] special = [.. wordTokens.Where(token => !char.IsAscii(token[0]))];
         var byLetter = new HashSet<int>?[_lengths.Length];
-        foreach (string token in useful)
+        foreach (string token in wordTokens)
         {
             if (char.IsAscii(token[0]))
             {
@@ -45,6 +49,10 @@ internal sealed class TokenIndex
     }
 
     public IReadOnlyList<string> Tokens => _tokens;
+
+    public bool HasPhrases => MaxPhraseWords > 1;
+
+    public int MaxPhraseWords { get; }
 
     /// <summary>
     /// The index of a list. Lists can change at any time, so the tokens are compared with the ones the index was made for.
@@ -67,7 +75,7 @@ internal sealed class TokenIndex
         return index;
     }
 
-    /// <summary>Length of the longest token that starts at the first letter, 1 if there is none.</summary>
+    /// <summary>Length of the longest word token that starts at the first letter, 1 if there is none.</summary>
     public int FindLength(ReadOnlySpan<char> text)
     {
         int[]? lengths = text[0] < _lengths.Length ? _lengths[text[0]] : _allLengths;
@@ -85,8 +93,13 @@ internal sealed class TokenIndex
         return 1;
     }
 
-    /// <summary>The token in the way it is written in the list.</summary>
+    /// <summary>The word token in the way it is written in the list.</summary>
     public bool TryGetToken(ReadOnlySpan<char> text, out string? token) => _lookup.TryGetValue(text, out token);
+
+    /// <summary>The multi-word phrase token in the way it is written in the list.</summary>
+    public bool TryGetPhrase(ReadOnlySpan<char> text, out string? token) => _phraseLookup.TryGetValue(text, out token);
+
+    public bool ContainsPhrase(ReadOnlySpan<char> text) => _phraseLookup.Contains(text);
 
     public int CountParts(ReadOnlySpan<char> word)
     {
@@ -97,6 +110,20 @@ internal sealed class TokenIndex
         }
 
         return count;
+    }
+
+    public static int CountWords(string token)
+    {
+        int words = 1;
+        for (int index = 0; index < token.Length; index++)
+        {
+            if (token[index] == ' ')
+            {
+                words++;
+            }
+        }
+
+        return words;
     }
 
     private static int[] SortLengths(IEnumerable<string> tokens) => [.. tokens.Select(token => token.Length).Distinct().OrderDescending()];

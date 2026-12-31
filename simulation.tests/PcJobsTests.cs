@@ -36,7 +36,7 @@ public class PcJobsTests
         }
 
         Assert.True(pc.Job.Found > 0);
-        Assert.Equal(limit, tokenizer.Tokens.Count);
+        Assert.InRange(game.GetUsedSlots(tokenizer), limit - 2, limit);
         Assert.NotEmpty(pc.Job.RecentSwaps);
         Assert.StartsWith("qz", pc.Job.RecentSwaps[0].Removed, StringComparison.Ordinal);
         Assert.False(string.IsNullOrEmpty(pc.Job.LastToken));
