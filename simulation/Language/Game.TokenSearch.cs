@@ -275,5 +275,8 @@ public sealed partial class Game
         public (string RemovedKey, string Added)? SwapCheckKey { get; set; }
 
         public bool SwapImproves { get; set; }
+
+        /// <summary>The last answer to whether the CPU optimizer can improve this tokenizer.</summary>
+        public OptimizeCheck? OptimizeCheck { get; set; }
     }
 }

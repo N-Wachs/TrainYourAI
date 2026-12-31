@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
 
@@ -11,6 +12,8 @@ public sealed partial class Game
     public const int WordMarkLimit = 80;
 
     private const double SearchPerTokenRate = 0.1;
+
+    private readonly ConditionalWeakTable<Tokenizer, UsedSlots> _usedSlots = [];
 
     /// <summary>The open page of the tokenizer app, null if the player has not started one.</summary>
     public TokenPage? TokenPage { get; private set; }
@@ -27,7 +30,21 @@ public sealed partial class Game
     public int GetTokenCost(Tokenizer tokenizer, string token) => TokenizerRules.GetTokenCost(token, tokenizer.DatasetIds);
 
     /// <summary>Total slots currently occupied by all tokens in this tokenizer.</summary>
-    public int GetUsedSlots(Tokenizer tokenizer) => TokenizerRules.GetUsedSlots(tokenizer.Tokens, tokenizer.DatasetIds);
+    public int GetUsedSlots(Tokenizer tokenizer)
+    {
+        // Asked many times per frame, so it is only added up again after a change of the tokens or the texts.
+        TokenIndex index = TokenIndex.Get(tokenizer.Tokens);
+        if (_usedSlots.TryGetValue(tokenizer, out UsedSlots? known)
+            && known.Index == index
+            && known.DatasetIds.SequenceEqual(tokenizer.DatasetIds))
+        {
+            return known.Count;
+        }
+
+        int count = TokenizerRules.GetUsedSlots(tokenizer.Tokens, tokenizer.DatasetIds);
+        _usedSlots.AddOrUpdate(tokenizer, new UsedSlots(index, [.. tokenizer.DatasetIds], count));
+        return count;
+    }
 
     /// <summary>Free slots left in this tokenizer (can be negative if memory dropped or datasets changed).</summary>
     public int GetFreeSlots(Tokenizer tokenizer) => TokenLimit - GetUsedSlots(tokenizer);
@@ -278,4 +295,7 @@ public sealed partial class Game
             _ => "General",
         };
     }
+
+    /// <summary>The occupied slots of a tokenizer and the tokens and texts they were added up for.</summary>
+    private sealed record UsedSlots(TokenIndex Index, string[] DatasetIds, int Count);
 }

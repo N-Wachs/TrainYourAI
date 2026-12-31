@@ -221,7 +221,29 @@ public sealed partial class Game
         job.TokenizerId = FindOptimizeTokenizer(nextId)?.Id;
     }
 
+    /// <summary>
+    /// Asked by every machine in every frame, so the answer is kept until something it depends on changes.
+    /// Changed tokens or texts always bring new knowledge without an answer.
+    /// </summary>
     private bool CanOptimizeTokenizer(Tokenizer tokenizer, TokenAnalysis analysis)
+    {
+        TokenKnowledge knowledge = UpdateKnowledge(tokenizer);
+        int limit = TokenLimit;
+        string? target = GetPlayerTarget(tokenizer);
+        if (knowledge.OptimizeCheck is { } check
+            && ReferenceEquals(check.Analysis, analysis)
+            && check.Limit == limit
+            && check.Target == target)
+        {
+            return check.CanOptimize;
+        }
+
+        bool canOptimize = CheckOptimizeTokenizer(tokenizer, analysis);
+        knowledge.OptimizeCheck = new OptimizeCheck(analysis, limit, target, canOptimize);
+        return canOptimize;
+    }
+
+    private bool CheckOptimizeTokenizer(Tokenizer tokenizer, TokenAnalysis analysis)
     {
         List<TokenCandidate> candidates = [.. GetFreeCandidates(tokenizer, analysis)];
         if (candidates.Count == 0)
@@ -394,4 +416,7 @@ public sealed partial class Game
 
         Report(GameEventType.TokenFound, added);
     }
+
+    /// <summary>Whether a tokenizer can be improved, and what this answer depends on besides its tokens and texts.</summary>
+    private sealed record OptimizeCheck(TokenAnalysis Analysis, int Limit, string? Target, bool CanOptimize);
 }
