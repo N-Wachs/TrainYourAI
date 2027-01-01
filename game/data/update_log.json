@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.5.0",
+    "date": "2027-01-01",
+    "title": "Multiplayer",
+    "features": [
+      { "name": "Play together", "text": "Up to 4 players share one garage, its money and its models. Open the menu and choose Multiplayer to create or join a lobby, open or with a password." },
+      { "name": "See what the others do", "text": "Everybody is a colourful figure with a name. You see where the others look, who carries the package and who works on a PC." },
+      { "name": "Work on the same PC", "text": "Several players can install parts at the same time. The PC closes and starts when the last one has finished." },
+      { "name": "Cursors on the monitor", "text": "The cursors of the others appear in their colour, and small symbols on the left show which page they have open. Answers can be sorted together." },
+      { "name": "Separate online saves", "text": "The host keeps several named online games, each with a backup from before the last lobby. Your solo game stays as it is and can be copied into an online game." },
+      { "name": "Outlines", "text": "The object you look at gets a thin white outline, also in solo." }
+    ]
+  },
+  {
     "version": "1.4.0",
     "date": "2026-12-31",
     "title": "Multi-tier tokenizers, slot weights and richer vocabularies",

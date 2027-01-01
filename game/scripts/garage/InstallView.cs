@@ -30,6 +30,7 @@ public partial class InstallView : CanvasLayer
     private PartView? _hovered;
     private PartView? _dragged;
     private PartId? _chosen;
+    private string _shownContent = "";
     private Vector2 _dragOrigin;
     private Vector2 _sway;
     private Vector2 _mouse;
@@ -57,6 +58,16 @@ public partial class InstallView : CanvasLayer
     public event Action? Changed;
 
     public bool IsActive => _view != null;
+
+    /// <summary>False again as soon as the player turns away, while the camera is still on its way back.</summary>
+    public bool IsWorking => _view != null && !_isLeaving;
+
+    public MachineView? View => _view;
+
+    public Camera3D Camera => _camera;
+
+    /// <summary>Key of the part or place under the mouse.</summary>
+    public string? Hovered => _hovered != null && IsInstanceValid(_hovered) ? _hovered.Key : null;
 
     /// <summary>The camera has arrived.</summary>
     public bool IsReady { get; private set; }
@@ -143,6 +154,23 @@ public partial class InstallView : CanvasLayer
 
         Leave();
         Finish();
+    }
+
+    /// <summary>Somebody else has changed something, or the host has answered. Only redraws if the open machine is different now.</summary>
+    public void Follow()
+    {
+        if (!IsReady)
+        {
+            return;
+        }
+
+        string content = string.Join('|', _view!.Pc.AllParts.Concat(_game.State.Inventory));
+        if (content != _shownContent)
+        {
+            _shownContent = content;
+            _view.Sync(true);
+            Refresh();
+        }
     }
 
     /// <summary>The state changed from outside, for example by a delivery.</summary>
@@ -475,9 +503,11 @@ public partial class InstallView : CanvasLayer
         }
 
         // Several of the same kind go one after the other into the free places.
-        bool hasMore = _game.State.Inventory.Contains(part) && (pc.IsServer
-            ? PartKinds.Modules.Contains(part.Kind) && pc.Bays.Contains(null)
-            : part.Kind == PartKinds.Gpu && pc.Gpus.Take(_game.CountGpuSlots(pc)).Any(gpu => gpu == null));
+        // For a guest the part only leaves the inventory with the next update.
+        int onTheWay = _game.IsCopy ? 1 : 0;
+        bool hasMore = _game.State.Inventory.Count(other => other == part) > onTheWay && (pc.IsServer
+            ? PartKinds.Modules.Contains(part.Kind) && pc.Bays.Count(bay => bay == null) > onTheWay
+            : part.Kind == PartKinds.Gpu && pc.Gpus.Take(_game.CountGpuSlots(pc)).Count(gpu => gpu == null) > onTheWay);
         _chosen = hasMore ? part : null;
         ShowChange();
         if (pc.IsComplete && _game.GetPowerProblem(pc) == null)

@@ -1,23 +1,29 @@
 using Godot;
+using TrainYourAI.Game.Online;
 using TrainYourAI.Game.Updates;
 using TrainYourAI.Simulation.Updates;
 
 namespace TrainYourAI.Game.Garage;
 
-/// <summary>The pause menu with its settings.</summary>
+/// <summary>The pause menu with its settings. In a lobby it is only a menu, the game continues behind it.</summary>
 public partial class PausePanel : ColorRect
 {
     private readonly GameSettings _settings;
     private readonly UpdateLog? _updateLog;
+    private readonly OnlineMode _mode;
+    private readonly string _lobbyName;
     private Control _menu = null!;
     private Control _settingsPage = null!;
     private Control _newGamePage = null!;
     private Control _newsPage = null!;
 
-    public PausePanel(GameSettings settings, UpdateLog? updateLog)
+    /// <param name="lobbyName">Only used in a lobby.</param>
+    public PausePanel(GameSettings settings, UpdateLog? updateLog, OnlineMode mode = OnlineMode.Solo, string lobbyName = "")
     {
         _settings = settings;
         _updateLog = updateLog;
+        _mode = mode;
+        _lobbyName = lobbyName;
     }
 
     public PausePanel() : this(new GameSettings(), null)
@@ -30,6 +36,13 @@ public partial class PausePanel : ColorRect
 
     public event Action? QuitPressed;
 
+    public event Action? MultiplayerPressed;
+
+    public event Action? PlayersPressed;
+
+    /// <summary>"Close lobby" or "Leave lobby".</summary>
+    public event Action? LeavePressed;
+
     public event Action? SettingsChanged;
 
     public override void _Ready()
@@ -37,13 +50,24 @@ public partial class PausePanel : ColorRect
         Color = HudParts.Shade;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Visible = false;
-        _menu = CreatePage("Paused", 400, column =>
+        bool isSolo = _mode == OnlineMode.Solo;
+        _menu = CreatePage(isSolo ? "Paused" : _lobbyName, 400, column =>
         {
+            if (!isSolo)
+            {
+                column.AddChild(HudParts.CreateText("The game continues.", 18, 400, UiStyle.SoftText));
+            }
+
             column.AddChild(HudParts.CreateButton("Continue", () => ContinuePressed?.Invoke(), true));
+            column.AddChild(isSolo
+                ? HudParts.CreateButton("Multiplayer", () => MultiplayerPressed?.Invoke())
+                : HudParts.CreateButton("Players", () => PlayersPressed?.Invoke()));
             column.AddChild(HudParts.CreateButton("Settings", () => ShowPage(_settingsPage)));
             column.AddChild(HudParts.CreateButton("What's new", () => ShowPage(_newsPage)));
-            column.AddChild(HudParts.CreateButton("New game", () => ShowPage(_newGamePage)));
-            column.AddChild(HudParts.CreateButton("Save and quit", () => QuitPressed?.Invoke()));
+            column.AddChild(isSolo
+                ? HudParts.CreateButton("New game", () => ShowPage(_newGamePage))
+                : HudParts.CreateButton(_mode == OnlineMode.Host ? "Close lobby" : "Leave lobby", () => LeavePressed?.Invoke()));
+            column.AddChild(HudParts.CreateButton(_mode == OnlineMode.Guest ? "Quit" : "Save and quit", () => QuitPressed?.Invoke()));
         });
         _settingsPage = CreatePage("Settings", 640, BuildSettings);
         _newsPage = CreatePage("What's new", UpdateLogView.WindowWidth, BuildNews);

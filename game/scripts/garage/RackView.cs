@@ -18,6 +18,11 @@ public partial class RackView : MachineView
         ("srv_cable_power_mains", [PartKinds.Psu]),
     ];
 
+    private static readonly SphereMesh ButtonShape = new() { Radius = 0.018f, Height = 0.036f };
+
+    /// <summary>The model has hundreds of small shapes, its outside is a simple box.</summary>
+    private static readonly BoxMesh BodyShape = new() { Size = new Vector3(0.60f, 1.88f, 0.87f) };
+
     private readonly Dictionary<string, Node3D> _slots = [];
     private readonly Dictionary<string, Node3D> _cables = [];
     private Node3D _model = null!;
@@ -36,6 +41,10 @@ public partial class RackView : MachineView
     }
 
     public override bool HasCase => true;
+
+    public override OutlineTarget BodyOutline => new(this, BodyShape, Vector3.Up * BodyShape.Size.Y / 2);
+
+    public override OutlineTarget ButtonOutline => new(this, ButtonShape, _buttonPosition);
 
     public override Basis WorkingBasis => GlobalBasis;
 

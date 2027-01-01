@@ -1,4 +1,5 @@
 using TrainYourAI.Simulation.Hardware;
+using TrainYourAI.Simulation.Online;
 using TrainYourAI.Simulation.Training;
 
 namespace TrainYourAI.Simulation;
@@ -63,6 +64,11 @@ public sealed partial class Game
     {
         if (CanRelease(model) && bits is 16 or 8 or 4)
         {
+            if (Send(new SetLayerBits(model.Id, layer, bits)))
+            {
+                return;
+            }
+
             model.LayerBits[layer] = bits;
         }
     }
@@ -98,6 +104,11 @@ public sealed partial class Game
         if (!CanRelease(model) || offer.Novelty <= 0)
         {
             return false;
+        }
+
+        if (Send(new ReleaseModel(model.Id)))
+        {
+            return true;
         }
 
         model.WasReleased = true;

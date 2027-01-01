@@ -18,6 +18,8 @@ public abstract partial class MachineView : Node3D
     private readonly List<ViewMotion> _motions = [];
     private PcBody _body = null!;
     private PowerButton _powerButton = null!;
+    private bool _isOpenHere;
+    private bool _isOpenElsewhere;
     private bool _isBuilt;
     private bool _hasNewParts;
     private AudioStreamPlayer3D? _fanSound;
@@ -48,7 +50,7 @@ public abstract partial class MachineView : Node3D
     /// <summary>False only for the empty place of a PC. A rack is always there.</summary>
     public abstract bool HasCase { get; }
 
-    /// <summary>The player works on it or is just coming.</summary>
+    /// <summary>This or another player works on it or is just coming.</summary>
     public bool IsOpen { get; private set; }
 
     /// <summary>The player has already been asked whether the running machine should be switched off.</summary>
@@ -111,7 +113,27 @@ public abstract partial class MachineView : Node3D
 
     public virtual void RequestPower() => PowerRequested?.Invoke(this);
 
-    public virtual void SetOpen(bool isOpen) => IsOpen = isOpen;
+    /// <summary>For this player.</summary>
+    public void SetOpen(bool isOpen)
+    {
+        _isOpenHere = isOpen;
+        ShowOpen();
+    }
+
+    /// <summary>For the other players of a lobby. It closes when nobody works on it any more.</summary>
+    public void SetOpenElsewhere(bool isOpen)
+    {
+        if (_isOpenElsewhere != isOpen)
+        {
+            _isOpenElsewhere = isOpen;
+            ShowOpen();
+        }
+    }
+
+    /// <summary>The whole machine, for its outline.</summary>
+    public abstract OutlineTarget BodyOutline { get; }
+
+    public abstract OutlineTarget ButtonOutline { get; }
 
     public bool IsMoving(PartView part) => _motions.Any(motion => motion.View == part);
 
@@ -197,6 +219,11 @@ public abstract partial class MachineView : Node3D
     /// <summary>In the coordinates of the machine.</summary>
     protected abstract Vector3 FindPowerButton();
 
+    /// <summary>It was closed and is open now, or the other way round.</summary>
+    protected virtual void ChangedOpen()
+    {
+    }
+
     /// <summary>Parts were added or taken away.</summary>
     protected virtual void ShowChange(bool isAnimated)
     {
@@ -212,6 +239,16 @@ public abstract partial class MachineView : Node3D
     }
 
     protected void AddMotion(PartView view, PartMotionType type, double delay = 0) => _motions.Add(CreateMotion(view, type, delay));
+
+    private void ShowOpen()
+    {
+        bool isOpen = _isOpenHere || _isOpenElsewhere;
+        if (IsOpen != isOpen)
+        {
+            IsOpen = isOpen;
+            ChangedOpen();
+        }
+    }
 
     private void ConnectCables()
     {

@@ -3,6 +3,7 @@ using System.Globalization;
 using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
+using TrainYourAI.Simulation.Online;
 using TrainYourAI.Simulation.Training;
 using Xunit.Abstractions;
 
@@ -88,6 +89,22 @@ public class PacingTests(ITestOutputHelper output)
         Assert.True(reports[1].Get("end") < reports[0].Get("end") * 0.95, "RSI saves no time");
         Assert.True(reports[3].LettersPerToken > reports[2].LettersPerToken * 1.15, "the token search finds nothing useful");
         Assert.InRange(reports[1].RsiAccuracy, 0.55, Normal.GoodShare - 0.05);
+    }
+
+    /// <summary>
+    /// The same player once alone and once as a guest who only sends commands and only sees a copy. Both games have to be the same
+    /// up to the last digit, and the copy has to be the same as the game of the host after every step.
+    /// </summary>
+    [Fact]
+    public void AGuestPlaysExactlyTheSameGame()
+    {
+        const double goal = 1e10;
+        var alone = new ScriptedPlayer(Normal, 1);
+        var guest = new ScriptedPlayer(Normal, 1, isGuest: true);
+        Parallel.Invoke(() => alone.Play(goal), () => guest.Play(goal));
+        Assert.Equal(alone.HostGame.Save(), guest.HostGame.Save());
+        Assert.Equal(guest.HostGame.GetSharedChecksum(), guest.SeenGame.GetSharedChecksum());
+        output.WriteLine($"{guest.Commands} commands, {guest.Updates} updates with {guest.SentBytes / guest.Updates} bytes on average");
     }
 
     // ---------- prices ----------
@@ -214,7 +231,7 @@ public class PacingTests(ITestOutputHelper output)
     private sealed record Wish(string Name, double Price, Func<bool> Buy);
 
     /// <summary>Plays like a sensible human: every action takes time, and there is only one pair of hands.</summary>
-    private sealed class ScriptedPlayer(Style style, int seed)
+    private sealed class ScriptedPlayer
     {
         private const double StepSeconds = 0.5;
         private const double LongestHours = 16;
@@ -226,9 +243,11 @@ public class PacingTests(ITestOutputHelper output)
         private const double Cheap = 0.12;
 
         private readonly HashSet<string> _kinds = [];
-        private readonly Game _game = TestGames.Create(seed);
-        private readonly Random _random = new(seed);
-        private readonly Report _report = new(style, seed);
+        private readonly Style style;
+        private readonly Game _game;
+        private readonly StateSender? _sender;
+        private readonly Random _random;
+        private readonly Report _report;
         private double _busyUntil;
         private Action? _work;
         private double _taskReady = -1;
@@ -238,6 +257,37 @@ public class PacingTests(ITestOutputHelper output)
         private double _lastNews;
         private double _knownBest = -1;
         private int _knownUnlocks;
+
+        /// <param name="isGuest">Plays in the game of a host, without any delay.</param>
+        public ScriptedPlayer(Style style, int seed, bool isGuest = false)
+        {
+            this.style = style;
+            _random = new Random(seed);
+            _report = new Report(style, seed);
+            HostGame = _game = TestGames.Create(seed);
+            if (isGuest)
+            {
+                _sender = new StateSender(HostGame);
+                _game = Game.CreateCopy(TestGames.Data, StateUpdate.Read(_sender.CreateFull().Write())!, command =>
+                {
+                    Commands++;
+                    Assert.True(HostGame.Execute(GameCommand.Read(command.Write())!, 1), $"refused: {command}");
+                    Synchronize();
+                });
+            }
+        }
+
+        /// <summary>The game with the real rules, for a guest the one of the host.</summary>
+        public Game HostGame { get; }
+
+        /// <summary>For a guest the copy, otherwise the same as the one of the host.</summary>
+        public Game SeenGame => _game;
+
+        public int Commands { get; private set; }
+
+        public int Updates { get; private set; }
+
+        public long SentBytes { get; private set; }
 
         private GameState State => _game.State;
 
@@ -249,7 +299,8 @@ public class PacingTests(ITestOutputHelper output)
             FindTokens(10);
             while (State.BestParameters < goal && Now < LongestHours * 3600)
             {
-                _game.Step(StepSeconds);
+                HostGame.Step(StepSeconds);
+                Synchronize();
                 Assert.False(State.IsFuseTripped, "the player never overloads the fuse");
                 WriteDiary();
                 if (Now >= _busyUntil)
@@ -268,6 +319,19 @@ public class PacingTests(ITestOutputHelper output)
             WriteDiary();
             Note("end");
             return _report;
+        }
+
+        private void Synchronize()
+        {
+            if (_sender == null)
+            {
+                return;
+            }
+
+            byte[] bytes = _sender.CreateUpdate(withChecksum: Updates % 50 == 0).Write();
+            Updates++;
+            SentBytes += bytes.Length;
+            Assert.True(_game.Apply(StateUpdate.Read(bytes)!), "the copy is different");
         }
 
         private void Act()
@@ -358,7 +422,8 @@ public class PacingTests(ITestOutputHelper output)
         private void FinishTraining()
         {
             _game.FinishTraining();
-            AiModel model = _game.KeepModel()!;
+            _game.KeepModel();
+            AiModel model = State.Models[^1];
             _report.Trainings++;
             _report.LettersPerToken = model.LettersPerToken;
             _isTested = false;
@@ -560,7 +625,9 @@ public class PacingTests(ITestOutputHelper output)
                 string[] good = [.. candidates.Where(candidate => candidate.Cost <= free && candidate.Token.Length <= (_game.CanMarkWords ? 12 : 3)).Take(6).Select(candidate => candidate.Token)];
                 if (good.Length > 0)
                 {
-                    tokenizer.Tokens.Add(good[_random.Next(good.Length)]);
+                    // Not a command, so it always happens in the real game.
+                    HostGame.State.Tokenizers[0].Tokens.Add(good[_random.Next(good.Length)]);
+                    Synchronize();
                     added++;
                 }
             }

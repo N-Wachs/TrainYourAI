@@ -112,18 +112,58 @@ jobs:
           key: imported-${{ env.GODOT_VERSION }}-${{ hashFiles('game/models/**', 'game/textures/**', 'game/sounds/**') }}
           restore-keys: imported-${{ env.GODOT_VERSION }}-
 
+      # The SDK of Epic must not be in the public repository. The editor needs the Linux files, the game the ones for Windows.
+      - name: Get the Epic plugin
+        run: python3 tools/epic/get_plugin.py linux windows
+
       - name: Export the game
         run: |
           godot=~/godot/Godot_v${GODOT_VERSION}_mono_linux.x86_64
           chmod +x "$godot"
           mkdir -p build/TrainYourAI
           dotnet build game/TrainYourAI.csproj
-          "$godot" --headless --path game --import
+          # The first import with a new plugin can crash at the end, the second one then finds everything ready.
+          "$godot" --headless --path game --import || "$godot" --headless --path game --import
           "$godot" --headless --path game --export-release "Windows Desktop" "$PWD/build/TrainYourAI/TrainYourAI.exe"
           cp -r LICENSE THIRD_PARTY_NOTICES.md CREDITS.md licenses build/TrainYourAI/
-          for file in TrainYourAI.exe TrainYourAI.pck data_TrainYourAI_windows_x86_64/coreclr.dll data_TrainYourAI_windows_x86_64/TrainYourAI.dll; do
+          for file in TrainYourAI.exe TrainYourAI.pck data_TrainYourAI_windows_x86_64/coreclr.dll data_TrainYourAI_windows_x86_64/TrainYourAI.dll EOSSDK-Win64-Shipping.dll libeosg.windows.template_release.x86_64.dll; do
             test -s "build/TrainYourAI/$file" || { echo "::error::$file is missing in the build"; exit 1; }
           done
+
+      # Written next to the finished game, never into the source code. Without the secrets the game works, only multiplayer is off.
+      - name: Add the access data of Epic
+        env:
+          EPIC_PRODUCT_ID: ${{ secrets.EPIC_PRODUCT_ID }}
+          EPIC_SANDBOX_ID: ${{ secrets.EPIC_SANDBOX_ID }}
+          EPIC_DEPLOYMENT_ID: ${{ secrets.EPIC_DEPLOYMENT_ID }}
+          EPIC_CLIENT_ID: ${{ secrets.EPIC_CLIENT_ID }}
+          EPIC_CLIENT_SECRET: ${{ secrets.EPIC_CLIENT_SECRET }}
+        run: |
+          if [ -n "$(git ls-files '*epic_credentials*')" ]; then
+            echo "::error::The access data of Epic must not be in the repository"
+            exit 1
+          fi
+          missing=0
+          for name in EPIC_PRODUCT_ID EPIC_SANDBOX_ID EPIC_DEPLOYMENT_ID EPIC_CLIENT_ID EPIC_CLIENT_SECRET; do
+            if [ -z "${!name}" ]; then
+              missing=$((missing + 1))
+            elif git grep -qF -e "${!name}"; then
+              echo "::error::The value of $name is in the repository"
+              exit 1
+            fi
+          done
+          if [ "$missing" = 5 ]; then
+            echo "::warning::There are no secrets for Epic, so multiplayer is switched off in this build."
+          elif [ "$missing" != 0 ]; then
+            echo "::error::$missing of the 5 secrets for Epic are missing"
+            exit 1
+          else
+            jq -n '{product_id: env.EPIC_PRODUCT_ID, sandbox_id: env.EPIC_SANDBOX_ID, deployment_id: env.EPIC_DEPLOYMENT_ID,
+              client_id: env.EPIC_CLIENT_ID, client_secret: env.EPIC_CLIENT_SECRET}' > build/TrainYourAI/epic_credentials.json
+          fi
+
+      - name: Pack the game
+        run: |
           cd build
           zip -qr "TrainYourAI-$VERSION-windows.zip" TrainYourAI
           ls -l

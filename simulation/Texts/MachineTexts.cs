@@ -158,7 +158,7 @@ public static class MachineTexts
 
     /// <summary>What the player searches for by hand keeps its required slots.</summary>
     public static bool IsFull(Game game, Tokenizer tokenizer) =>
-        game.GetUsedSlots(tokenizer) + (game.TokenPage is { Target: not null } page && page.Tokenizer == tokenizer ? game.GetTokenCost(tokenizer, page.Target) : 0) >= game.TokenLimit;
+        game.GetUsedSlots(tokenizer) + (game.GetTokenPage(tokenizer) is { Target: not null } page ? game.GetTokenCost(tokenizer, page.Target) : 0) >= game.TokenLimit;
 
     /// <summary>Where a finished model works: "RSI on PC 1, hosting on PC 3". Empty if it has no job.</summary>
     public static string GetWorkplaces(Game game, AiModel model)

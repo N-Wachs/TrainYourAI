@@ -63,6 +63,9 @@ public sealed class RatingTask
     /// <summary>Each answer in the real tokens of the tokenizer of this model, set when the prompt is sent.</summary>
     public List<List<string>> AnswerTokens { get; set; } = [];
 
+    /// <summary>For SortAnswers: the indexes of the answers that already have a place, the best one first.</summary>
+    public List<int> Order { get; set; } = [];
+
     /// <summary>All answers are written at the same time, token by token.</summary>
     public double WrittenTokens { get; set; }
 
@@ -87,6 +90,8 @@ public sealed class TestResult
 
 public sealed class TrainingRun
 {
+    public int Id { get; set; }
+
     public string Kind { get; set; } = "general";
 
     public double Parameters { get; set; }
@@ -136,6 +141,10 @@ public sealed class TrainingRun
     public double HelperReading { get; set; }
 
     public bool IsTesting => TestSecondsLeft > 0;
+
+    /// <summary>Goes up when the focus, the prompts or the task change. So a click that comes too late is noticed.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int Turn { get; set; }
 
     // Not saved: after loading there are simply new suggestions.
     [System.Text.Json.Serialization.JsonIgnore]

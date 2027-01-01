@@ -12,4 +12,9 @@
     <ProjectReference Include="..\simulation\TrainYourAI.Simulation.csproj" />
   </ItemGroup>
 
+  <!-- The plugin is not in the repository, see .gitignore. -->
+  <Target Name="CheckEpicPlugin" BeforeTargets="BeforeBuild" Condition="!Exists('addons/epic-online-services-godot/eosg.gdextension')">
+    <Error Text="The Epic plugin is missing. Run once: python tools/epic/get_plugin.py" />
+  </Target>
+
 </Project>

@@ -2,6 +2,10 @@
 .godot/
 game/android/
 
+# Epic Online Services: the plugin contains the SDK of Epic (tools/epic/get_plugin.py loads it), the access data is private
+/game/addons/epic-online-services-godot/
+*epic_credentials*
+
 # .NET
 bin/
 obj/

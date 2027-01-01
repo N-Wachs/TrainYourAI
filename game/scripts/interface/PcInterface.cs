@@ -1,4 +1,5 @@
 using Godot;
+using TrainYourAI.Game.Online;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
 using TrainYourAI.Simulation.Texts;
@@ -26,6 +27,8 @@ public partial class PcInterface : Control
     private readonly Dictionary<InterfacePageId, UiButton> _dockButtons = [];
     private readonly Dictionary<InterfacePageId, UiDot> _badges = [];
     private readonly List<Action> _updates = [];
+    private readonly Dictionary<InterfacePageId, DockArrows> _dockArrows = [];
+    private readonly Dictionary<int, PlayerCursor> _cursors = [];
     private Section _orders = null!;
     private Section _dialog = null!;
     private Control _dialogLayer = null!;
@@ -38,6 +41,9 @@ public partial class PcInterface : Control
     private bool _isRefreshNeeded = true;
     private double _sinceRefresh;
     private int _testCount;
+
+    /// <summary>A guest has kept this model, but the answer of the host is not there yet.</summary>
+    private int? _keptModelId;
 
     public PcInterface(Rules game)
     {
@@ -57,6 +63,9 @@ public partial class PcInterface : Control
 
     public InterfacePageId CurrentPage { get; private set; }
 
+    /// <summary>See <see cref="InterfacePage.Selection"/>.</summary>
+    public string Selection => _pages.TryGetValue(CurrentPage, out InterfacePage? page) ? page.Selection : "";
+
     /// <summary>The player wants to see the tokens in the answers of the AI. Kept while the game runs.</summary>
     public bool ShowsTokens { get; set; }
 
@@ -74,6 +83,34 @@ public partial class PcInterface : Control
         }
 
         return null;
+    }
+
+    /// <summary>The cursors of the other players who sit at the PC. Every frame in a lobby.</summary>
+    public void ShowOthers(IReadOnlyList<OtherCursor> others)
+    {
+        foreach ((InterfacePageId id, DockArrows arrows) in _dockArrows)
+        {
+            arrows.Show([.. others.Where(other => other.Page == id.ToString()).Select(other => other.Color)]);
+            arrows.Position = new Vector2(84 - 16, _badges[id].Visible ? 27 : 9);
+        }
+
+        OtherCursor[] here = [.. others.Where(other => other.Page == CurrentPage.ToString())];
+        foreach (int number in _cursors.Keys.Where(number => here.All(other => other.Number != number)).ToArray())
+        {
+            _cursors[number].QueueFree();
+            _cursors.Remove(number);
+        }
+
+        foreach (OtherCursor other in here)
+        {
+            if (!_cursors.TryGetValue(other.Number, out PlayerCursor? cursor))
+            {
+                _cursors[other.Number] = cursor = new PlayerCursor(other.Color, other.Name);
+                AddChild(cursor);
+            }
+
+            cursor.Show(other.Position, other.Selection == Selection);
+        }
     }
 
     /// <summary>A small message at the top right.</summary>
@@ -118,6 +155,9 @@ public partial class PcInterface : Control
         ((MarketPage)_pages[InterfacePageId.Market]).ChooseModel(model);
         OpenPage(InterfacePageId.Market);
     }
+
+    /// <summary>For a guest: as soon as the host has put the finished model to the others.</summary>
+    public void OpenMarketWhenKept(int modelId) => _keptModelId = modelId;
 
     public void OpenContracts()
     {
@@ -199,6 +239,15 @@ public partial class PcInterface : Control
         }
 
         _testCount = Game.State.Run?.TestHistory.Count ?? 0;
+        if (_keptModelId is { } keptId && Game.State.FinishedModel?.Id != keptId)
+        {
+            _keptModelId = null;
+            if (Game.State.Models.Find(model => model.Id == keptId) is { } kept)
+            {
+                OpenMarket(kept);
+            }
+        }
+
         foreach (Action update in _updates)
         {
             update();
@@ -348,6 +397,9 @@ public partial class PcInterface : Control
             UiDot badge = Ui.AddDot(button, 69, 9, 13, UiStyle.Gold);
             _dockButtons[id] = button;
             _badges[id] = badge;
+            var arrows = new DockArrows { MouseFilter = MouseFilterEnum.Ignore };
+            button.AddChild(arrows);
+            _dockArrows[id] = arrows;
             y += 88;
             _updates.Add(() =>
             {

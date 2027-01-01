@@ -28,7 +28,12 @@ public partial class RatingView : Control
     private readonly Section _content;
     private readonly List<AnswerCard> _cards = [];
     private readonly List<UiButton> _verdicts = [];
-    private readonly List<int> _order = [];
+
+    /// <summary>The places that the cards show right now. The real order is in the task, in a lobby all players share it.</summary>
+    private readonly List<int> _shownOrder = [];
+
+    /// <summary>So long a rating may take to arrive at the host, then the question is shown again.</summary>
+    private const double AnswerSeconds = 2;
 
     private RatingDots _dots = null!;
     private UiButton? _undo;
@@ -39,6 +44,12 @@ public partial class RatingView : Control
     private string? _rater;
     private bool _isChoosingFocus;
     private double _leaving;
+    private double _sinceLeft;
+
+    /// <summary>A guest sees his place only after the answer of the host. A click before that is kept for afterwards.</summary>
+    private double _waitsForPlace;
+    private int _nextClick = -1;
+    private int _attempt;
     private double _sampleAge;
     private float _answersTop;
     private float _answersY;
@@ -50,7 +61,7 @@ public partial class RatingView : Control
         Size = new Vector2(ViewWidth, InterfacePage.PageHeight);
         MouseFilter = MouseFilterEnum.Ignore;
         _header = new Section(GetHeaderKey, BuildHeader);
-        _content = new Section(GetContentKey, BuildContent);
+        _content = new Section(() => $"{GetContentKey()} {_attempt}", BuildContent);
     }
 
     private Rules Game => _host.Game;
@@ -88,6 +99,7 @@ public partial class RatingView : Control
         if (_leaving > 0)
         {
             _leaving -= delta;
+            _sinceLeft = 0;
             if (_leaving <= 0)
             {
                 _content.Refresh();
@@ -96,8 +108,23 @@ public partial class RatingView : Control
             return;
         }
 
+        _waitsForPlace -= delta;
+        if (_waitsForPlace <= 0)
+        {
+            _nextClick = -1;
+        }
+
+        if (_sinceLeft >= 0 && (_sinceLeft += delta) > AnswerSeconds)
+        {
+            // In a lobby somebody else was faster, for example with taking back an answer.
+            _sinceLeft = -1;
+            _attempt++;
+            _content.Refresh();
+        }
+
         if (Task is { } task)
         {
+            ShowOrder(task);
             foreach (AnswerCard card in _cards)
             {
                 card.ShowTokens(task.WrittenTokens, task.IsWritten);
@@ -193,7 +220,10 @@ public partial class RatingView : Control
     {
         _cards.Clear();
         _verdicts.Clear();
-        _order.Clear();
+        _shownOrder.Clear();
+        _sinceLeft = -1;
+        _waitsForPlace = 0;
+        _nextClick = -1;
         _undo = null;
         _instruction = null;
         _speed = null;
@@ -453,33 +483,59 @@ public partial class RatingView : Control
             return;
         }
 
-        if (_order.Contains(index))
+        if (task.Order.Contains(index))
         {
             return;
         }
 
-        _order.Add(index);
-        _cards[index].ShowPlace(_order.Count);
-        _undo!.Visible = true;
-        if (_order.Count < task.Answers.Count)
+        if (_waitsForPlace > 0)
         {
+            _nextClick = index;
+            return;
+        }
+
+        if (task.Order.Count < task.Answers.Count - 1)
+        {
+            _waitsForPlace = Game.IsCopy ? AnswerSeconds : 0;
             _host.PlaySound("click");
+            Game.PlaceAnswer(index);
             return;
         }
 
-        int[] order = [.. _order];
-        LeaveAfter(null, () => Game.RateOrder(order));
+        LeaveAfter(null, () => Game.PlaceAnswer(index));
+    }
+
+    /// <summary>In a lobby also the clicks of the others.</summary>
+    private void ShowOrder(RatingTask task)
+    {
+        if (_undo == null || _shownOrder.SequenceEqual(task.Order))
+        {
+            return;
+        }
+
+        _shownOrder.Clear();
+        _shownOrder.AddRange(task.Order);
+        for (int index = 0; index < _cards.Count; index++)
+        {
+            _cards[index].ShowPlace(_shownOrder.IndexOf(index) + 1);
+        }
+
+        _undo.Visible = _shownOrder.Count > 0;
+        _waitsForPlace = 0;
+        if (_nextClick >= 0)
+        {
+            int next = _nextClick;
+            _nextClick = -1;
+            ChooseAnswer(task, next);
+        }
     }
 
     private void UndoOrder()
     {
-        if (_order.Count > 0)
+        if (_leaving <= 0)
         {
-            _cards[_order[^1]].ShowPlace(0);
-            _order.RemoveAt(_order.Count - 1);
+            Game.TakeAnswerBack();
         }
-
-        _undo!.Visible = _order.Count > 0;
     }
 
     /// <summary>The same movement for every rating, so it does not tell whether it was right.</summary>
@@ -551,7 +607,7 @@ public partial class RatingView : Control
             Ui.Show(_instruction, task.Type switch
             {
                 TaskType.PickBest => "Which answer is the best?",
-                TaskType.SortAnswers => _order.Count == 0 ? "Sort them: click the best answer first" : _order.Count == 1 ? "Now the second best" : "And the last one",
+                TaskType.SortAnswers => task.Order.Count == 0 ? "Sort them: click the best answer first" : task.Order.Count == 1 ? "Now the second best" : "And the last one",
                 TaskType.GoodOrBad => "Is this answer good or bad?",
                 _ => "One word is wrong. Click it.",
             }, UiStyle.Text);

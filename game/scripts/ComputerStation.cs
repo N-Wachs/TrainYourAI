@@ -51,6 +51,9 @@ public partial class ComputerStation : StaticBody3D, IUsable
 
     public string NoPictureHint { get; set; } = "No picture, switch on a PC first";
 
+    /// <summary>Where the mouse was last, in the coordinates of the interface.</summary>
+    public Vector2 Mouse { get; private set; } = (Vector2)InterfaceSize / 2;
+
     public void Use() => Used?.Invoke(this);
 
     public override void _Ready()
@@ -85,6 +88,11 @@ public partial class ComputerStation : StaticBody3D, IUsable
     /// <summary>Passes an event to the interface. Mouse positions have to be in its coordinates.</summary>
     public void PushInput(InputEvent inputEvent)
     {
+        if (inputEvent is InputEventMouse mouse)
+        {
+            Mouse = mouse.Position;
+        }
+
         _viewport.SetMouseInside(true);
         _viewport.PushInput(inputEvent, true);
     }

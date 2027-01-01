@@ -1,4 +1,5 @@
 using TrainYourAI.Simulation.Hardware;
+using TrainYourAI.Simulation.Online;
 using TrainYourAI.Simulation.Training;
 
 namespace TrainYourAI.Simulation;
@@ -91,6 +92,11 @@ public sealed partial class Game
         if (GetContractProblem(contract, pc) != null)
         {
             return false;
+        }
+
+        if (Send(new StartContract(contract.Id, State.Pcs.IndexOf(pc))))
+        {
+            return true;
         }
 
         State.Contracts.Remove(contract);

@@ -1,6 +1,7 @@
 using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
+using TrainYourAI.Simulation.Online;
 using TrainYourAI.Simulation.Texts;
 using TrainYourAI.Simulation.Training;
 
@@ -144,6 +145,11 @@ public sealed partial class Game
             return false;
         }
 
+        if (Send(new StartRsi(model.Id, State.Pcs.IndexOf(pc), [.. focusIds], testEvery, targetIndex)))
+        {
+            return true;
+        }
+
         pc.Job = new MachineJob
         {
             Type = MachineJobType.Rsi,
@@ -167,6 +173,11 @@ public sealed partial class Game
             return false;
         }
 
+        if (Send(new StartTokenSearch(model.Id, State.Pcs.IndexOf(pc))))
+        {
+            return true;
+        }
+
         pc.Job = new MachineJob { Type = MachineJobType.TokenSearch, ModelId = model.Id, TokenizerId = FindSearchTokenizer()?.Id };
         return true;
     }
@@ -176,6 +187,11 @@ public sealed partial class Game
     {
         if (pc.Job.Type is MachineJobType.Rsi or MachineJobType.TokenSearch or MachineJobType.TokenOptimize or MachineJobType.Contract)
         {
+            if (Send(new StopJob(State.Pcs.IndexOf(pc), pc.Job.Type, pc.Job.ModelId, pc.Job.ContractId)))
+            {
+                return;
+            }
+
             pc.Job = new MachineJob();
             TidyJobs();
         }
@@ -206,9 +222,14 @@ public sealed partial class Game
     /// <summary>All machines keep running and keep their jobs. The racks for servers come with the garage, empty.</summary>
     public bool BuyGarage()
     {
-        if (GetGarageProblem() != null || NextGarage is not { } next || !Pay(next.Price, next.Name))
+        if (GetGarageProblem() != null || NextGarage is not { } next || !Pay(next.Price, next.Name, new BuyGarage(State.GarageLevel)))
         {
             return false;
+        }
+
+        if (IsCopy)
+        {
+            return true;
         }
 
         State.GarageLevel++;

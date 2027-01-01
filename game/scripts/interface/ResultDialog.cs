@@ -48,6 +48,10 @@ public partial class ResultDialog : Control
             {
                 _host.OpenMarket(kept);
             }
+            else if (_host.Game.IsCopy)
+            {
+                _host.OpenMarketWhenKept(_model.Id);
+            }
         }, ButtonLook.Main, 21);
     }
 

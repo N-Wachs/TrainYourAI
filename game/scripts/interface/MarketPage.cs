@@ -70,6 +70,8 @@ public partial class MarketPage : InterfacePage
 
     public void ShowContracts() => _showsContracts = true;
 
+    public override string Selection => _showsContracts ? "contracts" : $"{Selected?.Id}";
+
     public override void Refresh()
     {
         _topBar.Refresh();

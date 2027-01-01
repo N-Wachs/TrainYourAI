@@ -1,5 +1,6 @@
 using Godot;
 using TrainYourAI.Game.Garage;
+using TrainYourAI.Game.Online;
 using TrainYourAI.Game.Updates;
 using TrainYourAI.Simulation.Texts;
 using TrainYourAI.Simulation.Updates;
@@ -20,6 +21,8 @@ public partial class Hud : CanvasLayer
     private readonly Simulation.Game _game;
     private readonly GameSettings _settings;
     private readonly UpdateLog? _updateLog;
+    private readonly OnlineMode _mode;
+    private readonly string _lobbyName;
     private Control _walking = null!;
     private Control _line = null!;
     private RichTextLabel _lineText = null!;
@@ -38,8 +41,10 @@ public partial class Hud : CanvasLayer
     private double _darkSeconds;
     private Action? _whenDark;
 
-    public Hud(Simulation.Game game, GameSettings settings, UpdateLog? updateLog)
+    public Hud(Simulation.Game game, GameSettings settings, UpdateLog? updateLog, OnlineMode mode = OnlineMode.Solo, string lobbyName = "")
     {
+        _mode = mode;
+        _lobbyName = lobbyName;
         _game = game;
         _settings = settings;
         _updateLog = updateLog;
@@ -53,6 +58,11 @@ public partial class Hud : CanvasLayer
 
     public UpdateWindow Updates { get; private set; } = null!;
 
+    public OnlineWindow Online { get; private set; } = null!;
+
+    /// <summary>Names of the other players in the room.</summary>
+    public PlayerTags Tags { get; private set; } = null!;
+
     public bool IsPhoneShown => _phone.IsShown;
 
     public string LastToast => _toasts.LastText;
@@ -62,6 +72,8 @@ public partial class Hud : CanvasLayer
         Layer = 2;
         ProcessMode = ProcessModeEnum.Always;
         Theme theme = UiStyle.CreateTheme();
+        Tags = new PlayerTags { Theme = theme };
+        AddChild(Tags);
         BuildWalking(theme);
 
         _toasts = HudParts.WithSeparation(new Toasts { Theme = theme }, 10);
@@ -76,8 +88,11 @@ public partial class Hud : CanvasLayer
         _fade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(_fade);
 
-        Pause = new PausePanel(_settings, _updateLog) { Theme = theme };
+        Pause = new PausePanel(_settings, _updateLog, _mode, _lobbyName) { Theme = theme };
         AddChild(Pause);
+
+        Online = new OnlineWindow { Theme = theme };
+        AddChild(Online);
 
         Updates = new UpdateWindow { Theme = theme };
         AddChild(Updates);
@@ -108,6 +123,7 @@ public partial class Hud : CanvasLayer
     public void ShowWalking(bool isVisible)
     {
         _walking.Visible = isVisible;
+        Tags.IsOwnVisible = isVisible;
         if (!isVisible)
         {
             _phone.IsShown = false;
@@ -123,6 +139,7 @@ public partial class Hud : CanvasLayer
         else
         {
             Pause.Visible = false;
+            Online.Close();
         }
     }
 

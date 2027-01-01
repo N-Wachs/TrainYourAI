@@ -1,5 +1,6 @@
 using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
+using TrainYourAI.Simulation.Online;
 
 namespace TrainYourAI.Simulation;
 
@@ -111,7 +112,7 @@ public sealed partial class Game
     public bool Buy(PartId part)
     {
         PartInfo info = Parts.Get(part);
-        return part.Tier <= GetHighestTier(part.Kind, part.Form) && Pay(info.Price, info.Name)
+        return part.Tier <= GetHighestTier(part.Kind, part.Form) && Pay(info.Price, info.Name, new BuyPart(part))
             && AddOrder(new Order { Name = info.Name, Part = part }, Balance.DeliverySeconds);
     }
 
@@ -128,7 +129,7 @@ public sealed partial class Game
             return false;
         }
 
-        return Pay(dataset.Price, dataset.Name) && AddOrder(new Order { Name = dataset.Name, DatasetId = id }, Balance.DownloadSeconds);
+        return Pay(dataset.Price, dataset.Name, new BuyDataset(id)) && AddOrder(new Order { Name = dataset.Name, DatasetId = id }, Balance.DownloadSeconds);
     }
 
     /// <summary>There is always a next one.</summary>
@@ -137,9 +138,9 @@ public sealed partial class Game
     /// <summary>There is always a next one.</summary>
     public GarageLevel? NextCooling => GetLevel(Balance.Coolings, State.CoolingLevel + 1);
 
-    public bool BuyFuse() => BuyUpgrade(NextFuse, "fuse");
+    public bool BuyFuse() => BuyUpgrade(NextFuse, "fuse", new BuyFuse(State.FuseLevel));
 
-    public bool BuyCooling() => BuyUpgrade(NextCooling, "cooling");
+    public bool BuyCooling() => BuyUpgrade(NextCooling, "cooling", new BuyCooling(State.CoolingLevel));
 
     /// <summary>The next place for a PC in this garage, null if it is full.</summary>
     public PcPlace? NextPlace =>
@@ -149,9 +150,14 @@ public sealed partial class Game
 
     public bool BuyPlace()
     {
-        if (!CanBuyPlace || !Pay(NextPlace!.Price, "Place for another PC"))
+        if (!CanBuyPlace || !Pay(NextPlace!.Price, "Place for another PC", new BuyPlace(State.Pcs.Count)))
         {
             return false;
+        }
+
+        if (IsCopy)
+        {
+            return true;
         }
 
         State.Pcs.Add(new Pc());
@@ -163,6 +169,11 @@ public sealed partial class Game
     /// <summary>Opens the package at the hatch.</summary>
     public void Unpack()
     {
+        if (Send(new Unpack()))
+        {
+            return;
+        }
+
         State.Inventory.AddRange(State.Package);
         State.Package.Clear();
     }
@@ -229,6 +240,11 @@ public sealed partial class Game
             return false;
         }
 
+        if (Send(new InstallPart(State.Pcs.IndexOf(pc), part, gpuSlot, FindPart(pc, part.Kind, gpuSlot))))
+        {
+            return true;
+        }
+
         PartId? old;
         if (pc.IsServer && PartKinds.Modules.Contains(part.Kind))
         {
@@ -272,6 +288,11 @@ public sealed partial class Game
                 return false;
             }
 
+            if (Send(new RemovePart(State.Pcs.IndexOf(pc), gpuSlot, module)))
+            {
+                return true;
+            }
+
             pc.Bays[gpuSlot] = null;
             State.Inventory.Add(module);
             return true;
@@ -284,6 +305,11 @@ public sealed partial class Game
         if (part == null || pc.IsOn || isNeeded)
         {
             return false;
+        }
+
+        if (Send(new RemovePart(State.Pcs.IndexOf(pc), gpuSlot, part)))
+        {
+            return true;
         }
 
         if (kind == PartKinds.Gpu)
@@ -326,11 +352,17 @@ public sealed partial class Game
 
     public bool Sell(PartId part)
     {
-        if (!State.Inventory.Remove(part))
+        if (!State.Inventory.Contains(part))
         {
             return false;
         }
 
+        if (Send(new SellPart(part)))
+        {
+            return true;
+        }
+
+        State.Inventory.Remove(part);
         State.Money += GetSellPrice(part);
         return true;
     }
@@ -354,11 +386,19 @@ public sealed partial class Game
         return State.IsFuseTripped ? "No power, the fuse has tripped" : null;
     }
 
+    /// <summary>Numbers of the machines on which a player works right now. Only set in a lobby, and never saved.</summary>
+    public IReadOnlySet<int> OpenMachines { get; set; } = new HashSet<int>();
+
     public bool SwitchPc(Pc pc, bool isOn)
     {
-        if (isOn && GetPowerProblem(pc) != null)
+        if (isOn && (GetPowerProblem(pc) != null || OpenMachines.Contains(State.Pcs.IndexOf(pc))))
         {
             return false;
+        }
+
+        if (Send(new SwitchPc(State.Pcs.IndexOf(pc), isOn)))
+        {
+            return true;
         }
 
         pc.IsOn = isOn;
@@ -368,6 +408,11 @@ public sealed partial class Game
     /// <summary>Flips the switch at the fuse box. If the PCs still need too much, the last ones stay off.</summary>
     public void ResetFuse()
     {
+        if (Send(new ResetFuse()))
+        {
+            return;
+        }
+
         State.IsFuseTripped = false;
         for (int index = State.Pcs.Count - 1; index >= 0 && UsedWatts > FuseWatts; index--)
         {
@@ -453,6 +498,17 @@ public sealed partial class Game
         return slots * GetWatts(PartKinds.Gpu, gpuTier) + GetWatts(PartKinds.Cpu, Data.GetKind(PartKinds.Cpu, form).Tiers.Count - 1);
     }
 
+    /// <summary>What is installed in this place, null if it is empty, does not exist or is not chosen yet.</summary>
+    private static PartId? FindPart(Pc pc, string kind, int slot)
+    {
+        if (pc.IsServer ? PartKinds.Modules.Contains(kind) : kind == PartKinds.Gpu)
+        {
+            return (pc.IsServer ? pc.Bays : pc.Gpus).ElementAtOrDefault(slot);
+        }
+
+        return pc.Parts.GetValueOrDefault(kind);
+    }
+
     /// <summary>The first empty bay, otherwise the one with the weakest module of this kind, -1 if there is none.</summary>
     private static int FindBay(Pc pc, string kind)
     {
@@ -462,24 +518,36 @@ public sealed partial class Game
 
     private int FindGpuSlot(Pc pc) => Enumerable.Range(0, CountGpuSlots(pc)).Where(index => pc.Gpus[index] == null).DefaultIfEmpty(-1).First();
 
-    private bool BuyUpgrade(GarageLevel? level, string upgrade)
+    private bool BuyUpgrade(GarageLevel? level, string upgrade, GameCommand command)
     {
-        return level != null && State.Orders.All(order => order.Upgrade != upgrade) && Pay(level.Price, level.Name)
+        return level != null && State.Orders.All(order => order.Upgrade != upgrade) && Pay(level.Price, level.Name, command)
             && AddOrder(new Order { Name = level.Name, Upgrade = upgrade }, Balance.DeliverySeconds);
     }
 
     private bool AddOrder(Order order, double seconds)
     {
+        if (IsCopy)
+        {
+            return true;
+        }
+
+        order.Id = NextId();
         order.SecondsLeft = order.SecondsTotal = seconds;
         State.Orders.Add(order);
         return true;
     }
 
-    private bool Pay(double price, string name)
+    /// <param name="command">What is bought. A copy only sends it to the host, who then takes the money.</param>
+    private bool Pay(double price, string name, GameCommand command)
     {
         if (State.Money < price)
         {
             return false;
+        }
+
+        if (Send(command))
+        {
+            return true;
         }
 
         State.Money -= price;

@@ -151,10 +151,7 @@ public sealed partial class Game
         if (job.Found > foundBefore)
         {
             UpdateKnowledge(tokenizer);
-            if (TokenPage?.Tokenizer == tokenizer)
-            {
-                TokenPage.ShowFoundToken();
-            }
+            GetTokenPage(tokenizer)?.ShowFoundToken();
         }
     }
 
@@ -232,7 +229,7 @@ public sealed partial class Game
         return analysis.Candidates.Where(candidate => !candidate.Token.Equals(target, StringComparison.OrdinalIgnoreCase));
     }
 
-    private string? GetPlayerTarget(Tokenizer tokenizer) => TokenPage?.Tokenizer == tokenizer ? TokenPage.Target : null;
+    private string? GetPlayerTarget(Tokenizer tokenizer) => GetTokenPage(tokenizer)?.Target;
 
     /// <summary>The newest finished analysis, null if there is none yet.</summary>
     private TokenAnalysis? GetAnalysis(Tokenizer tokenizer)

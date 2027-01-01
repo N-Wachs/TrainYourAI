@@ -318,6 +318,7 @@ public partial class GarageRoom : Node3D
             AmbientMode = ReflectionProbe.AmbientModeEnum.Disabled,
             UpdateMode = ReflectionProbe.UpdateModeEnum.Always,
             MaxDistance = reflections.MaxDistance,
+            CullMask = 0xFFFFF & ~Outlines.Layer,
         };
         AddChild(_reflections);
 

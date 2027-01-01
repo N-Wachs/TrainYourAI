@@ -21,6 +21,8 @@ public partial class MonitorView : CanvasLayer
     /// <summary>The player has the control again.</summary>
     public event Action? Left;
 
+    public Camera3D Camera => _camera;
+
     public bool IsActive => _station != null;
 
     /// <summary>The camera has arrived and the interface can be used.</summary>

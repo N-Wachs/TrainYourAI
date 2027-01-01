@@ -1,5 +1,6 @@
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
+using TrainYourAI.Simulation.Online;
 
 namespace TrainYourAI.Simulation;
 
@@ -124,6 +125,11 @@ public sealed partial class Game
             return false;
         }
 
+        if (Send(new StartTokenOptimize(State.Pcs.IndexOf(pc))))
+        {
+            return true;
+        }
+
         pc.Job = new MachineJob
         {
             Type = MachineJobType.TokenOptimize,
@@ -193,10 +199,7 @@ public sealed partial class Game
         if (changed)
         {
             UpdateKnowledge(tokenizer);
-            if (TokenPage?.Tokenizer == tokenizer)
-            {
-                TokenPage.ShowFoundToken();
-            }
+            GetTokenPage(tokenizer)?.ShowFoundToken();
         }
 
         AdvanceOptimizeTokenizer(job, tokenizer);
