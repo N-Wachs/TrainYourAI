@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using TrainYourAI.Simulation.Training;
 
 namespace TrainYourAI.Simulation.Online;
 
@@ -26,6 +27,8 @@ public enum RefusalReason
 [JsonDerivedType(typeof(PutPackage), "put")]
 [JsonDerivedType(typeof(PackageMessage), "package")]
 [JsonDerivedType(typeof(PowerAfterwards), "powerAfterwards")]
+[JsonDerivedType(typeof(EditMessage), "edit")]
+[JsonDerivedType(typeof(PlanMessage), "plan")]
 [JsonDerivedType(typeof(Refused), "refused")]
 [JsonDerivedType(typeof(Welcome), "welcome")]
 [JsonDerivedType(typeof(PlayersChanged), "players")]
@@ -134,12 +137,19 @@ public sealed record PutPackage(Spot Place) : OnlineMessage;
 /// <summary>The player is ready, but others still work on this machine. It starts when the last one has left.</summary>
 public sealed record PowerAfterwards(int Machine) : OnlineMessage;
 
+/// <summary>A change of the plan for the next training.</summary>
+/// <param name="Number">Counts up, so the guest knows which of its changes the host has seen.</param>
+public sealed record EditMessage(int Number, PlanEdit Edit) : OnlineMessage;
+
 // ---------- from the host ----------
 
 /// <summary>Only the players who have moved, by their numbers.</summary>
 public sealed record PresencesMessage([property: JsonPropertyName("v")] Dictionary<int, Presence> Presences) : OnlineMessage;
 
 public sealed record PackageMessage(PackageState Package) : OnlineMessage;
+
+/// <param name="Seen">Number of the last change of this guest that the host has seen, whether it was possible or not.</param>
+public sealed record PlanMessage(PlanState Plan, int Seen) : OnlineMessage;
 
 /// <param name="AttemptsLeft">Only for a wrong password.</param>
 public sealed record Refused(RefusalReason Reason, int AttemptsLeft) : OnlineMessage;

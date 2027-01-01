@@ -2,6 +2,7 @@ using Godot;
 using TrainYourAI.Game.Garage;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Online;
+using TrainYourAI.Simulation.Training;
 
 namespace TrainYourAI.Game.Online;
 
@@ -56,6 +57,7 @@ public partial class PlayersInRoom : Node3D
         }
 
         _tags.ShowOwn(_hub.Self);
+        _garage.Interface.SharePlan(_hub.Host?.Plan ?? _hub.Guest!.Plan!, EditPlan, _hub.Self!.Number, GetColor);
         _garage.Package.TakeWanted += TakePackage;
         _garage.Package.WasPutDown += PutPackage;
         if (_hub.Host is { } host)
@@ -152,6 +154,19 @@ public partial class PlayersInRoom : Node3D
         _hub.Host?.StartAfterwards(machine, HostSession.HostNumber);
         _hub.Guest?.StartAfterwards(machine);
     }
+
+    private bool EditPlan(PlanEdit edit)
+    {
+        // The host lets go of the sliders of everybody who is not at this page, so it has to know the page first.
+        if (edit is GrabSlider)
+        {
+            SendNow();
+        }
+
+        return _hub.Host?.Plan.Apply(edit, HostSession.HostNumber) ?? _hub.Guest!.EditPlan(edit);
+    }
+
+    private Color GetColor(int number) => _hub.Players.FirstOrDefault(player => player.Number == number) is { } player ? OnlineParts.GetColor(player.Color) : Colors.White;
 
     // ---------- this player ----------
 

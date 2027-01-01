@@ -13,6 +13,8 @@ public partial class UiButton : Button
     private double _confirmLeft;
     private bool? _isSelected;
     private Color? _accentColor;
+    private PlayerFrame? _frame;
+    private int _edgeWidth;
 
     public UiButton(string text, Action action, ButtonLook look = ButtonLook.Normal, int fontSize = 19)
     {
@@ -34,6 +36,12 @@ public partial class UiButton : Button
 
     /// <summary>If set, the first click only shows this text and the second one does it.</summary>
     public string? ConfirmText { get; set; }
+
+    /// <summary>
+    /// Name of what this button chooses, as in <see cref="InterfacePage.Selection"/>. In a lobby it then gets a line in the colour
+    /// of every other player who has chosen it.
+    /// </summary>
+    public string? PlaceName { get; set; }
 
     public int Radius { get; init; } = 10;
 
@@ -62,6 +70,37 @@ public partial class UiButton : Button
         _isSelected = isSelected;
         ApplyLook();
     }
+
+    /// <summary>At least one other player has chosen this, and the line goes around the whole button.</summary>
+    public bool IsMarked => _frame is { IsEmpty: false } && _frame.Size.IsEqualApprox(Size) && _frame.GetIndex() == GetChildCount() - 1;
+
+    /// <param name="colors">Of the other players who have chosen this.</param>
+    public void ShowPlayers(Color[] colors)
+    {
+        if (_frame == null)
+        {
+            if (colors.Length == 0)
+            {
+                return;
+            }
+
+            _frame = new PlayerFrame { MouseFilter = MouseFilterEnum.Ignore };
+            AddChild(_frame);
+            _frame.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        }
+
+        _frame.Show(colors, _edgeWidth, GetRadius());
+    }
+
+    public override void _EnterTree()
+    {
+        if (PlaceName != null)
+        {
+            PcInterface.Find(this)?.AddPlace(this);
+        }
+    }
+
+    public override void _ExitTree() => PcInterface.Find(this)?.RemovePlace(this);
 
     public override void _Ready()
     {
@@ -106,9 +145,13 @@ public partial class UiButton : Button
         }
     }
 
+    private bool IsCard => _look is ButtonLook.Card or ButtonLook.RaisedCard or ButtonLook.FieldCard;
+
+    private int GetRadius() => IsCard ? Math.Max(Radius, 14) : Radius;
+
     private void ApplyLook()
     {
-        bool isCard = _look is ButtonLook.Card or ButtonLook.RaisedCard or ButtonLook.FieldCard;
+        bool isCard = IsCard;
         bool isOn = _isSelected == true;
         Color accent = _accentColor ?? UiStyle.Accent;
         bool isColoredQuiet = _look == ButtonLook.Quiet && isOn && _accentColor != null;
@@ -125,9 +168,10 @@ public partial class UiButton : Button
             _ when isOn && !isCard => (accent, accent.Lightened(0.12f), UiStyle.AccentText),
             _ => (UiStyle.Raised, UiStyle.RaisedHover, UiStyle.Text),
         };
-        int radius = isCard ? Math.Max(Radius, 14) : Radius;
+        int radius = GetRadius();
         Color? edge = (isCard && isOn) || isColoredQuiet ? accent : null;
         int borderWidth = isColoredQuiet ? 2 : 3;
+        _edgeWidth = edge == null ? 0 : borderWidth;
         SetBox("normal", normal, radius, edge, borderWidth);
         SetBox("hover", hover, radius, edge, borderWidth);
         SetBox("pressed", hover, radius, edge, borderWidth);

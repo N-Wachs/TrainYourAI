@@ -42,7 +42,9 @@ public partial class MachinesPage : InterfacePage
         }
     }
 
-    public override string Selection => $"{Game.State.Pcs.IndexOf(Chosen)}";
+    public override string Selection => $"{GetPlaceName(Chosen)}{(Game.IsFree(Chosen) ? _choice.GetPlaceNames() : "")}";
+
+    private string GetPlaceName(Pc pc) => $"pc:{Game.State.Pcs.IndexOf(pc)}";
 
     public override void Refresh()
     {
@@ -103,7 +105,7 @@ public partial class MachinesPage : InterfacePage
 
     private void AddCard(Section section, Pc pc, float x, float y, float width, float height)
     {
-        var card = new MachineCard(Game, pc, width, height, () => ChooseMachine(pc)) { Position = new Vector2(x, y) };
+        var card = new MachineCard(Game, pc, width, height, () => ChooseMachine(pc)) { Position = new Vector2(x, y), PlaceName = GetPlaceName(pc) };
         section.AddChild(card);
         section.Track(() => card.Refresh(pc == Chosen));
     }

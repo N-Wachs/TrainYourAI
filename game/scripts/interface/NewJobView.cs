@@ -161,7 +161,7 @@ public partial class NewJobView : Control
         for (int index = 0; index < tabs.Length; index++)
         {
             (MachineJobType type, string name) = tabs[index];
-            UiButton button = Ui.AddButton(bar, name, pad + index * (tabWidth + gap), pad, tabWidth, 36, () => _choice.Type = type, ButtonLook.Quiet, 16);
+            UiButton button = Ui.AddButton(bar, name, pad + index * (tabWidth + gap), pad, tabWidth, 36, () => _choice.Type = type, ButtonLook.Quiet, 16, place: JobChoice.GetPlaceName(type));
             button.AccentColor = MachineLook.GetJobColor(type);
             button.SetSelected(SelectedType == type);
             if (type == MachineJobType.Contract && !Game.AreContractsUnlocked)
@@ -217,7 +217,7 @@ public partial class NewJobView : Control
         Section section, float x, float y, float width, float height, bool isSpeed,
         string title, string subtitle, AiModel model, Color accent)
     {
-        UiButton card = Ui.AddButton(section, "", x, y, width, height, () => _choice.PreferSpeed = isSpeed, ButtonLook.FieldCard);
+        UiButton card = Ui.AddButton(section, "", x, y, width, height, () => _choice.PreferSpeed = isSpeed, ButtonLook.FieldCard, place: JobChoice.GetPresetName(isSpeed));
         card.AccentColor = accent;
 
         Ui.AddText(card, title, 16, 12, width - 32, 19, null, 600);
@@ -388,7 +388,7 @@ public partial class NewJobView : Control
             return;
         }
 
-        UiButton card = Ui.AddButton(section, "", 0, y, _width, height, () => _choice.ContractId = contract.Id, ButtonLook.FieldCard);
+        UiButton card = Ui.AddButton(section, "", 0, y, _width, height, () => _choice.ContractId = contract.Id, ButtonLook.FieldCard, place: JobChoice.GetContractName(contract.Id));
         card.AccentColor = UiStyle.Orange;
         Ui.AddText(card, contract.Company, 14, 10, 260, 18, null, 600);
         Ui.AddText(card, contract.Task, 14, 33, 350, 15, UiStyle.SoftText);

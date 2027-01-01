@@ -24,6 +24,21 @@ public sealed class JobChoice
     /// <summary>RSI: pause once a test reaches at least this index, 0 for off.</summary>
     public double TargetIndex { get; set; }
 
+    /// <summary>For <see cref="InterfacePage.Selection"/>, each name with a space in front of it.</summary>
+    public string GetPlaceNames() => Type switch
+    {
+        null => "",
+        MachineJobType.Rsi or MachineJobType.TokenSearch => $" {GetPlaceName(Type.Value)} {GetPresetName(PreferSpeed)}",
+        MachineJobType.Contract when ContractId != 0 => $" {GetPlaceName(Type.Value)} {GetContractName(ContractId)}",
+        _ => $" {GetPlaceName(Type.Value)}",
+    };
+
+    public static string GetPlaceName(MachineJobType type) => $"job:{type}";
+
+    public static string GetPresetName(bool prefersSpeed) => prefersSpeed ? "~preset:fast" : "~preset:quality";
+
+    public static string GetContractName(int id) => $"~contract:{id}";
+
     /// <summary>Another machine: what fits there is different. The tokenizer stays.</summary>
     public void Reset()
     {

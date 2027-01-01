@@ -1,4 +1,5 @@
 using TrainYourAI.Simulation.Data;
+using TrainYourAI.Simulation.Training;
 
 namespace TrainYourAI.Simulation.Online;
 
@@ -26,6 +27,9 @@ public sealed class GuestSession
     private const double LongestSilence = 12;
     private const double SignOfLifeSeconds = 3;
 
+    /// <summary>A moved slider is not sent more often.</summary>
+    private const double EditSeconds = 1 / 15d;
+
     /// <summary>If this game itself has stood still, for example while loading, that is not the silence of the host.</summary>
     private const double LongestStep = 0.25;
 
@@ -33,6 +37,12 @@ public sealed class GuestSession
     private readonly IOnlineLink _link;
     private readonly long _host;
     private readonly Dictionary<int, Presence> _presences = [];
+
+    /// <summary>Own changes of the plan that the host has not answered yet, the oldest first.</summary>
+    private readonly List<(int Number, PlanEdit Edit)> _openEdits = [];
+    private int _lastEdit;
+    private int _sentEdit;
+    private double _sinceEdit;
     private Presence? _own;
     private bool _waitsForState;
     private int _number = -1;
@@ -94,6 +104,32 @@ public sealed class GuestSession
         }
     }
 
+    /// <summary>What all players choose together for the next training. Null while joining.</summary>
+    public TrainingPlan? Plan { get; private set; }
+
+    /// <summary>Shows the change at once. If somebody else was faster, the answer of the host takes it back.</summary>
+    public bool EditPlan(PlanEdit edit)
+    {
+        if (Plan?.Apply(edit, _number) != true)
+        {
+            return false;
+        }
+
+        if (edit is MoveSlider move && _lastEdit > _sentEdit && _openEdits is [.., { Edit: MoveSlider last }] && last.Slider == move.Slider)
+        {
+            _openEdits[^1] = (_lastEdit, edit);
+            return true;
+        }
+
+        _openEdits.Add((++_lastEdit, edit));
+        if (edit is not MoveSlider)
+        {
+            SendEdits();
+        }
+
+        return true;
+    }
+
     public void TakePackage() => Send(new TakePackage());
 
     public void PutPackage(Spot place) => Send(new PutPackage(place));
@@ -112,6 +148,12 @@ public sealed class GuestSession
         {
             _sinceSign = 0;
             Send(new SignOfLife());
+        }
+
+        _sinceEdit += seconds;
+        if (_sinceEdit >= EditSeconds)
+        {
+            SendEdits();
         }
 
         _silence += Math.Min(seconds, LongestStep);
@@ -153,6 +195,9 @@ public sealed class GuestSession
                 Package = message.Package;
                 PackageChanged?.Invoke();
                 break;
+            case PlanMessage message when Game != null:
+                FollowPlan(message);
+                break;
             case PlayersChanged changed when Game != null:
                 ChangePlayers(Clean(changed.Players));
                 break;
@@ -174,6 +219,7 @@ public sealed class GuestSession
         {
             Players = Clean(welcome.Players);
             Game = Game.CreateCopy(_data, welcome.State, command => Send(new CommandMessage(command)));
+            Plan = new TrainingPlan(Game);
         }
         catch (Exception error) when (IsBadData(error))
         {
@@ -184,6 +230,37 @@ public sealed class GuestSession
         _number = welcome.Number;
         LobbyName = OnlineRules.Clean(welcome.LobbyName, OnlineRules.LongestLobbyName);
         State = GuestState.Playing;
+    }
+
+    private void SendEdits()
+    {
+        _sinceEdit = 0;
+        foreach ((int number, PlanEdit edit) in _openEdits.Where(open => open.Number > _sentEdit))
+        {
+            Send(new EditMessage(number, edit));
+        }
+
+        _sentEdit = _lastEdit;
+    }
+
+    /// <summary>The plan of the host, and on top of it the own changes that it does not know yet.</summary>
+    private void FollowPlan(PlanMessage message)
+    {
+        try
+        {
+            Plan!.Load(message.Plan);
+        }
+        catch (Exception error) when (IsBadData(error))
+        {
+            State = GuestState.Failed;
+            return;
+        }
+
+        _openEdits.RemoveAll(open => open.Number <= message.Seen);
+        foreach ((_, PlanEdit edit) in _openEdits)
+        {
+            Plan.Apply(edit, _number);
+        }
     }
 
     private void Apply(StateUpdate update)

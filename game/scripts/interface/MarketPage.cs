@@ -70,7 +70,7 @@ public partial class MarketPage : InterfacePage
 
     public void ShowContracts() => _showsContracts = true;
 
-    public override string Selection => _showsContracts ? "contracts" : $"{Selected?.Id}";
+    public override string Selection => _showsContracts ? "view:contracts" : $"view:releases {ModelTabs.GetPlaceName(Selected)}";
 
     public override void Refresh()
     {
@@ -101,8 +101,8 @@ public partial class MarketPage : InterfacePage
         float conW = Ui.Measure(contractLabel, 17, 600) + 34;
 
         Panel sw = Ui.AddPanel(section, 14, 7, relW + conW + 12, 40, UiStyle.Field, 11, UiStyle.Line);
-        UiButton relBtn = Ui.AddButton(sw, "Releases & Quantizing", pad, pad, relW, 32, () => _showsContracts = false, ButtonLook.Quiet, 17);
-        UiButton conBtn = Ui.AddButton(sw, contractLabel, pad + relW + 4, pad, conW, 32, () => _showsContracts = true, ButtonLook.Quiet, 17);
+        UiButton relBtn = Ui.AddButton(sw, "Releases & Quantizing", pad, pad, relW, 32, () => _showsContracts = false, ButtonLook.Quiet, 17, place: "view:releases");
+        UiButton conBtn = Ui.AddButton(sw, contractLabel, pad + relW + 4, pad, conW, 32, () => _showsContracts = true, ButtonLook.Quiet, 17, place: "view:contracts");
         relBtn.SetSelected(!_showsContracts);
         conBtn.SetSelected(_showsContracts);
 

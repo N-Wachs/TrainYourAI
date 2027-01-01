@@ -128,7 +128,10 @@ public partial class ShopPage : InterfacePage
         Host.RefreshSoon();
     }
 
-    public override string Selection => $"{_form} {Category} {_scroll.ScrollVertical / 40}";
+    public override string Selection => $"form:{_form} category:{Category} scroll:{_scroll.ScrollVertical / 40} {GetPlaceName(Machine)}";
+
+    /// <summary>Of the machine at the side, for <see cref="InterfacePage.Selection"/>.</summary>
+    public string GetPlaceName(Pc pc) => $"~pc:{Game.State.Pcs.IndexOf(pc)}";
 
     public override void Refresh()
     {
@@ -174,8 +177,8 @@ public partial class ShopPage : InterfacePage
     {
         Ui.AddPanel(section, 0, 0, FilterWidth, 45, UiStyle.Field, 12);
         const float formWidth = (FilterWidth - 12) / 2;
-        Ui.AddButton(section, "PC", 4, 4, formWidth, 37, () => ChooseForm(PartForms.Pc), ButtonLook.Quiet, 18).SetSelected(_form == PartForms.Pc);
-        UiButton server = Ui.AddButton(section, "Server", 8 + formWidth, 4, formWidth, 37, () => ChooseForm(PartForms.Server), ButtonLook.Quiet, 18);
+        Ui.AddButton(section, "PC", 4, 4, formWidth, 37, () => ChooseForm(PartForms.Pc), ButtonLook.Quiet, 18, place: $"form:{PartForms.Pc}").SetSelected(_form == PartForms.Pc);
+        UiButton server = Ui.AddButton(section, "Server", 8 + formWidth, 4, formWidth, 37, () => ChooseForm(PartForms.Server), ButtonLook.Quiet, 18, place: $"form:{PartForms.Server}");
         server.SetSelected(_form == PartForms.Server);
         if (!HasServers)
         {
@@ -207,7 +210,7 @@ public partial class ShopPage : InterfacePage
     /// <param name="getMark">Null for no mark, an empty text for a dot, or a number.</param>
     private void AddFilter(Section section, string id, string name, ref float y, Func<string?> getMark)
     {
-        UiButton button = Ui.AddButton(section, "", 0, y, FilterWidth, 41, () => ShowPage(id), ButtonLook.Quiet);
+        UiButton button = Ui.AddButton(section, "", 0, y, FilterWidth, 41, () => ShowPage(id), ButtonLook.Quiet, place: $"category:{id}");
         Label label = Ui.AddText(button, name, 18, 7, FilterWidth - 18 - 25, 19, UiStyle.SoftText);
         UiDot dot = Ui.AddDot(button, FilterWidth - 25, 15, 11, UiStyle.Gold);
         Label number = Ui.AddText(button, "", FilterWidth - 60, 8, 46, 17, UiStyle.Gold, 600, HorizontalAlignment.Right);

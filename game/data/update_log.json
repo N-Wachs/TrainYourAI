@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.5.2",
+    "date": "2027-01-01",
+    "title": "Plan a training together",
+    "features": [
+      { "name": "Plan a training together", "text": "In a lobby all players see the same machine, size, training data and tokenizer, and every change at once." },
+      { "name": "One player per slider", "text": "Whoever grabs a slider first moves it. The others see it move and can use it again as soon as it is released." },
+      { "name": "See where the others are", "text": "Machines, jobs, tokenizers and the tabs of shop and market get a thin line in the colour of every player who has them open." }
+    ]
+  },
+  {
     "version": "1.5.1",
     "date": "2027-01-01",
     "title": "Your own save folder",

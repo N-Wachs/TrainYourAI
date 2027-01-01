@@ -23,7 +23,7 @@ public static class ModelTabs
         for (; next < models.Count && left + widths[next] <= end; next++)
         {
             AiModel model = models[next];
-            UiButton button = Ui.AddButton(parent, GetName(model), left, y, widths[next], Height, () => choose(model), ButtonLook.Normal, TextSize);
+            UiButton button = Ui.AddButton(parent, GetName(model), left, y, widths[next], Height, () => choose(model), ButtonLook.Normal, TextSize, place: GetPlaceName(model));
             button.SetSelected(model == selected);
             left += widths[next] + Space;
         }
@@ -34,6 +34,9 @@ public static class ModelTabs
             Ui.AddButton(parent, ">", x + width - Height, y, Height, Height, () => scroll(Math.Min(models.Count - 1, first + 3))).Disabled = next >= models.Count;
         }
     }
+
+    /// <summary>For <see cref="InterfacePage.Selection"/>.</summary>
+    public static string GetPlaceName(AiModel? model) => $"model:{model?.Id}";
 
     private static string GetName(AiModel model) => $"{model.Name}, {MachineTexts.Parameters(model.Parameters)}";
 }

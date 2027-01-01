@@ -2,6 +2,7 @@ using Godot;
 using TrainYourAI.Game.Online;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
+using TrainYourAI.Simulation.Online;
 using TrainYourAI.Simulation.Texts;
 using TrainYourAI.Simulation.Training;
 using Rules = TrainYourAI.Simulation.Game;
@@ -45,9 +46,17 @@ public partial class PcInterface : Control
     /// <summary>A guest has kept this model, but the answer of the host is not there yet.</summary>
     private int? _keptModelId;
 
+    private readonly HashSet<UiButton> _places = [];
+    private IReadOnlyList<OtherCursor> _here = [];
+    private Func<PlanEdit, bool>? _editPlan;
+    private Func<int, Color>? _getPlayerColor;
+    private TrainingPlan? _plan;
+    private int _shownPlan;
+
     public PcInterface(Rules game)
     {
         _game = game;
+        _plan = new TrainingPlan(game);
     }
 
     public PcInterface()
@@ -65,6 +74,12 @@ public partial class PcInterface : Control
 
     /// <summary>See <see cref="InterfacePage.Selection"/>.</summary>
     public string Selection => _pages.TryGetValue(CurrentPage, out InterfacePage? page) ? page.Selection : "";
+
+    /// <summary>What is chosen for the next training, in a lobby by all players together.</summary>
+    public TrainingPlan Plan => _plan ?? throw new InvalidOperationException("The interface was created without a game");
+
+    /// <summary>The own number in the lobby, 0 in a solo game.</summary>
+    public int PlayerNumber { get; private set; }
 
     /// <summary>The player wants to see the tokens in the answers of the AI. Kept while the game runs.</summary>
     public bool ShowsTokens { get; set; }
@@ -84,6 +99,28 @@ public partial class PcInterface : Control
 
         return null;
     }
+
+    /// <summary>In a lobby the plan belongs to the session, which also carries out the changes. Before the first page is shown.</summary>
+    public void SharePlan(TrainingPlan plan, Func<PlanEdit, bool> edit, int playerNumber, Func<int, Color> getPlayerColor)
+    {
+        _plan = plan;
+        _editPlan = edit;
+        PlayerNumber = playerNumber;
+        _getPlayerColor = getPlayerColor;
+    }
+
+    /// <returns>False if it is not possible, for example because another player holds this slider.</returns>
+    public bool EditPlan(PlanEdit edit) => _editPlan?.Invoke(edit) ?? Plan.Apply(edit, PlayerNumber);
+
+    public Color GetPlayerColor(int number) => _getPlayerColor?.Invoke(number) ?? UiStyle.Accent;
+
+    /// <summary>A button with a <see cref="UiButton.PlaceName"/> shows who has chosen it.</summary>
+    public void AddPlace(UiButton button) => _places.Add(button);
+
+    public void RemovePlace(UiButton button) => _places.Remove(button);
+
+    private void ShowPlace(UiButton button) =>
+        button.ShowPlayers([.. _here.Where(other => Choices.GetNames(other.Selection).Contains(button.PlaceName)).Select(other => other.Color)]);
 
     /// <summary>The cursors of the other players who sit at the PC. Every frame in a lobby.</summary>
     public void ShowOthers(IReadOnlyList<OtherCursor> others)
@@ -109,7 +146,13 @@ public partial class PcInterface : Control
                 AddChild(cursor);
             }
 
-            cursor.Show(other.Position, other.Selection == Selection);
+            cursor.Show(other.Position, Choices.ShowTheSame(other.Selection, Selection));
+        }
+
+        _here = here;
+        foreach (UiButton button in _places)
+        {
+            ShowPlace(button);
         }
     }
 
@@ -219,6 +262,12 @@ public partial class PcInterface : Control
     public override void _Process(double delta)
     {
         _sinceRefresh += delta;
+        if (_shownPlan != Plan.Changes)
+        {
+            _shownPlan = Plan.Changes;
+            _isRefreshNeeded = true;
+        }
+
         if (_isRefreshNeeded || _sinceRefresh >= RefreshSeconds)
         {
             _isRefreshNeeded = false;
