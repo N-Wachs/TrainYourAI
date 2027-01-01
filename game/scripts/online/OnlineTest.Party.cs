@@ -50,6 +50,7 @@ public partial class OnlineTest
         await TestPackage();
         await TestOpenMachine();
         await TestCursors();
+        await TestPlan();
         await TestSorting();
         await MeetAt("end");
         await Wait(Number == 0 ? 2 : 0);
@@ -243,8 +244,8 @@ public partial class OnlineTest
 
         await Wait(1);
         await MeetAt("cursors");
-        int seen = Garage.Interface.FindChildren("*", "", true, false).OfType<PlayerCursor>().Count();
-        Check(seen == (Number is 1 or 2 ? 1 : Number == 3 ? 0 : seen), $"only cursors of the same page are visible: {seen}");
+        static int CountCursors() => Garage.Interface.FindChildren("*", "", true, false).OfType<PlayerCursor>().Count();
+        await WaitFor(() => Number == 0 || CountCursors() == (Number == 3 ? 0 : 1), "only cursors of the same page are visible");
         await TakePicture("cursors");
         await MeetAt("cursors_done");
         if (Number == 2)
@@ -252,11 +253,135 @@ public partial class OnlineTest
             Garage.Interface.OpenPage(InterfacePageId.Shop);
             Garage.Interface.OpenShop(PartKinds.Gpu);
         }
+        else if (Number == 3)
+        {
+            Garage.Interface.OpenShop(PartKinds.Ram);
+        }
 
         await Wait(1);
         await MeetAt("other_category");
+        if (Number is 2 or 3)
+        {
+            await WaitFor(() => FindPlace($"category:{(Number == 2 ? PartKinds.Ram : PartKinds.Gpu)}").IsMarked && !FindPlace($"category:{PartKinds.Ssd}").IsMarked, "the category of the other one has a line");
+        }
+
         await TakePicture("other_category");
         await MeetAt("other_category_done");
+
+        // Toni has another tab than the others at the same places.
+        foreach ((InterfacePageId page, string own, string other) in new[]
+        {
+            (InterfacePageId.Machines, $"job:{MachineJobType.TokenOptimize}", $"job:{MachineJobType.Contract}"),
+            (InterfacePageId.Market, "view:releases", "view:contracts"),
+            (InterfacePageId.Tokenizer, "tokenizer:", "tokenizer:"),
+        })
+        {
+            Garage.Interface.OpenPage(page);
+            await Wait(0.5);
+            if (page == InterfacePageId.Tokenizer && Number == 0)
+            {
+                Check(Rules.CreateTokenizer() != null, "a second tokenizer");
+            }
+
+            await WaitFor(() => page != InterfacePageId.Tokenizer || FindPlaces(own).Count() == 2, "the page is ready");
+            UiButton[] places = [.. FindPlaces(own).Concat(FindPlaces(other)).Distinct()];
+            places[Number == 1 ? 0 : 1]._Pressed();
+            await Wait(1);
+            await MeetAt($"place_{page}");
+            if (Number is 1 or 2)
+            {
+                string name = places[Number == 1 ? 1 : 0].PlaceName!;
+                await WaitFor(() => FindPlace(name).IsMarked, $"{name} has a line");
+                await WaitFor(() => page != InterfacePageId.Machines || FindPlace("pc:0").IsMarked, "the PC has one too");
+            }
+
+            await TakePicture($"place_{page}");
+            await MeetAt($"place_{page}_done");
+        }
+    }
+
+    private static IEnumerable<UiButton> FindPlaces(string start) => Garage.Interface.FindChildren("*", "", true, false).OfType<UiButton>()
+        .Where(button => button.IsVisibleInTree() && button.PlaceName?.StartsWith(start, StringComparison.Ordinal) == true);
+
+    private static UiButton FindPlace(string name) => FindPlaces(name).First(button => button.PlaceName == name);
+
+    /// <summary>All have the same plan, and only one can move a slider.</summary>
+    private async Task TestPlan()
+    {
+        string[] ids = [.. Rules.Data.Balance.Datasets.Where(dataset => dataset.Kind != "general").Take(1).Select(dataset => dataset.Id)];
+        if (Number == 0)
+        {
+            Rules.State.DatasetIds.AddRange(ids.Where(id => !Rules.State.DatasetIds.Contains(id)));
+        }
+
+        Garage.Interface.OpenPage(InterfacePageId.Training);
+        await WaitFor(() => Rules.State.DatasetIds.Contains(ids[0]), "everybody has the new texts");
+        await Wait(0.5);
+        await MeetAt("plan");
+        TrainingPlan plan = Garage.Interface.Plan;
+        if (Number == 2)
+        {
+            Check(Garage.Interface.EditPlan(new UseDataset(ids[0], true)), "Kim adds the texts");
+        }
+
+        await WaitFor(() => plan.Mix.Count == 2, "everybody sees them in the mix");
+        await Wait(0.5);
+        await MeetAt("plan_mix");
+        UiSlider slider = GetSliders().Last();
+        if (Number == 1)
+        {
+            Move(slider, 0.5f, true);
+            for (int step = 0; step <= 30; step++)
+            {
+                Move(slider, 0.5f + step * 0.01f, null);
+                await Wait(0.02);
+            }
+        }
+
+        double wanted = ((0.8 * slider.Size.X) - slider.KnobSize / 2) / (slider.Size.X - slider.KnobSize) * 100;
+        await WaitFor(() => Math.Abs(plan.Mix[1].Share - wanted) < 1, $"the share is {wanted:0} for everybody");
+        await Wait(0.5);
+        await MeetAt("plan_moved");
+        Check(Math.Abs(slider.Value * 100 - wanted) < 1, "the slider stands there too");
+        if (Number != 1)
+        {
+            await WaitFor(() => slider.IsBlocked && plan.GetHolder(ids[0]) == 1, "Toni holds it");
+            Move(slider, 0.2f, true);
+            Move(slider, 0.3f, null);
+            Move(slider, 0.3f, false);
+            await Wait(0.5);
+            Check(!slider.IsDragged && Math.Abs(plan.Mix[1].Share - wanted) < 1, "nobody else can move it");
+        }
+
+        await TakePicture("plan");
+        await MeetAt("plan_held");
+        if (Number == 1)
+        {
+            Move(slider, 0.8f, false);
+        }
+
+        await WaitFor(() => plan.GetHolder(ids[0]) == null, "the slider is free again");
+        await Wait(0.3);
+        await MeetAt("plan_free");
+        if (Number == 2)
+        {
+            Move(slider, 0.3f, true);
+            Move(slider, 0.3f, false);
+        }
+
+        await WaitFor(() => plan.Mix[1].Share is > 20 and < 40, "now Kim has moved it");
+        await MeetAt("plan_done");
+    }
+
+    private static List<UiSlider> GetSliders() => [.. Garage.Interface.FindChildren("*", "", true, false).OfType<UiSlider>().Where(slider => slider.IsVisibleInTree())];
+
+    /// <param name="isPressed">Null if the mouse only moves.</param>
+    private static void Move(UiSlider slider, float share, bool? isPressed)
+    {
+        var place = new Vector2(slider.Size.X * share, slider.Size.Y / 2);
+        slider._GuiInput(isPressed is { } pressed
+            ? new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = pressed, Position = place }
+            : new InputEventMouseMotion { Position = place });
     }
 
     /// <summary>Each of the guests places one answer.</summary>

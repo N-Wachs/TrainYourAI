@@ -17,6 +17,9 @@ public enum Activity
 /// </summary>
 public sealed record Presence
 {
+    /// <summary>The page with the plan for the next training.</summary>
+    public const string TrainingPage = "Training";
+
     private const float Farthest = 100;
     private const int LongestText = 80;
 
@@ -51,7 +54,7 @@ public sealed record Presence
     [JsonPropertyName("g"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public string? Page { get; init; }
 
-    /// <summary>What is chosen on this page. Only with the same selection a cursor points at the same thing.</summary>
+    /// <summary>What is chosen on this page, see <see cref="Choices"/>.</summary>
     [JsonPropertyName("s"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public string? Selection { get; init; }
 
@@ -81,6 +84,23 @@ public sealed record Presence
     private static float Limit(float value, int digits) => float.IsFinite(value) ? MathF.Round(Math.Clamp(value, -Farthest, Farthest), digits) : 0;
 
     private static string? Shorten(string? text) => text is { Length: > LongestText } ? text[..LongestText] : text;
+}
+
+/// <summary>
+/// What a player has chosen on a page, as names with a space between them, for example "pc:2 job:Rsi ~preset:fast".
+/// A name with the mark changes nothing at the place of the other things.
+/// </summary>
+public static class Choices
+{
+    public const char Mark = '~';
+
+    /// <summary>Only then a cursor points at the same thing for both players.</summary>
+    public static bool ShowTheSame(string first, string second) =>
+        first == second || GetNames(first).Where(IsImportant).SequenceEqual(GetNames(second).Where(IsImportant));
+
+    public static IReadOnlyList<string> GetNames(string selection) => selection.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+    private static bool IsImportant(string name) => name[0] != Mark;
 }
 
 /// <summary>A place on the floor.</summary>

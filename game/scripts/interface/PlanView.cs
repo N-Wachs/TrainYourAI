@@ -3,6 +3,7 @@ using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
 using TrainYourAI.Simulation.Texts;
+using TrainYourAI.Simulation.Training;
 using Rules = TrainYourAI.Simulation.Game;
 
 namespace TrainYourAI.Game;
@@ -21,6 +22,7 @@ public partial class PlanView : Control
     private const int MostMachines = 6;
 
     private readonly PcInterface _host;
+    private readonly TrainingPage _page;
     private readonly TrainingPlan _plan;
     private readonly List<Section> _sections = [];
     private readonly List<Action> _updates = [];
@@ -30,10 +32,11 @@ public partial class PlanView : Control
     private MemoryZones _zones = null!;
     private UiButton? _limitButton;
 
-    public PlanView(PcInterface host, TrainingPlan plan)
+    public PlanView(PcInterface host, TrainingPage page)
     {
         _host = host;
-        _plan = plan;
+        _page = page;
+        _plan = host.Plan;
         MouseFilter = MouseFilterEnum.Ignore;
     }
 
@@ -41,14 +44,6 @@ public partial class PlanView : Control
 
     public override void _Ready()
     {
-        if (_plan.Mix.Count == 0)
-        {
-            Dataset best = Game.State.DatasetIds.Select(Game.Data.GetDataset).Where(dataset => dataset.Kind == "general").MaxBy(dataset => dataset.Supports)!;
-            _plan.Toggle(best.Id);
-            _plan.ShownKind = best.Kind;
-        }
-
-        ChooseFreeMachine();
         BuildSize(Ui.AddPanel(this, 0, 0, LeftWidth, SizeHeight));
         BuildMix(Ui.AddPanel(this, 0, SizeHeight + InterfacePage.Gap, LeftWidth, InterfacePage.PageHeight - SizeHeight - InterfacePage.Gap));
         BuildFacts(Ui.AddPanel(this, LeftWidth + InterfacePage.Gap, 0, RightWidth, InterfacePage.PageHeight));
@@ -56,7 +51,7 @@ public partial class PlanView : Control
 
     public void Refresh()
     {
-        ChooseFreeMachine();
+        _plan.Update();
         foreach (Section section in _sections)
         {
             section.Refresh();
@@ -65,33 +60,44 @@ public partial class PlanView : Control
         UpdateNumbers();
     }
 
+    // ---------- changes ----------
+
+    private bool Edit(PlanEdit edit)
+    {
+        bool isDone = _host.EditPlan(edit);
+        if (!isDone)
+        {
+            _host.PlaySound("denied");
+        }
+
+        return isDone;
+    }
+
+    private void Connect(UiSlider slider, string name)
+    {
+        slider.Grabbed += () =>
+        {
+            if (!Edit(new GrabSlider(name)))
+            {
+                slider.LetGo();
+            }
+        };
+        slider.Moved += share =>
+        {
+            _host.EditPlan(new MoveSlider(name, share));
+            _host.RefreshSoon();
+        };
+        slider.Released += () => _host.EditPlan(new ReleaseSlider(name));
+    }
+
+    /// <summary>The slider of somebody else cannot be moved and has an edge in the colour of this player.</summary>
+    private void ShowHolder(UiSlider slider, string name)
+    {
+        slider.IsBlocked = _plan.IsBlocked(name, _host.PlayerNumber);
+        slider.HolderColor = slider.IsBlocked && _plan.GetHolder(name) is { } holder ? _host.GetPlayerColor(holder) : null;
+    }
+
     // ---------- machine ----------
-
-    /// <summary>Keeps the chosen machine as long as it is free, otherwise takes the free one with the most VRAM.</summary>
-    private void ChooseFreeMachine()
-    {
-        if (_plan.Machine is { } chosen && Game.State.Pcs.Contains(chosen) && Game.IsFree(chosen))
-        {
-            return;
-        }
-
-        ChooseMachine(Game.State.Pcs.Where(Game.IsFree).MaxBy(pc => Game.GetVram([pc])));
-        if (_plan.SizeShare < 0 && _plan.Machine != null)
-        {
-            _plan.SizeShare = Game.State.Models.Count == 0 ? 0.5 : GetShareOf(GetVram());
-        }
-    }
-
-    /// <summary>The size stays the same if the new machine is big enough for it.</summary>
-    private void ChooseMachine(Pc? pc)
-    {
-        double size = GetChosenSize();
-        _plan.Machine = pc;
-        if (size > 0 && pc != null)
-        {
-            _plan.SizeShare = GetShareOf(size);
-        }
-    }
 
     private void BuildMachines(Section section)
     {
@@ -101,7 +107,7 @@ public partial class PlanView : Control
         foreach (Pc pc in Game.State.Pcs)
         {
             bool isFree = Game.IsFree(pc);
-            UiButton button = Ui.AddButton(section, "", x, 54, width, 62, () => ChooseMachine(pc), ButtonLook.FieldCard);
+            UiButton button = Ui.AddButton(section, "", x, 54, width, 62, () => Edit(new UseMachine(Game.State.Pcs.IndexOf(pc))), ButtonLook.FieldCard);
             if (!isFree)
             {
                 button.Disabled = true;
@@ -136,11 +142,8 @@ public partial class PlanView : Control
         _zones = new MemoryZones { Position = new Vector2(Side, 243), Size = new Vector2(Inside, 28) };
         panel.AddChild(_zones);
         _slider = new UiSlider { Position = new Vector2(Side, 273), Size = new Vector2(Inside, 38), KnobSize = KnobSize };
-        _slider.Moved += share =>
-        {
-            _plan.SizeShare = share;
-            UpdateNumbers();
-        };
+        Connect(_slider, TrainingPlan.SizeSlider);
+        _slider.Moved += _ => UpdateNumbers();
         panel.AddChild(_slider);
 
         var more = new Section(() => $"{GetLimitReason()} {_plan.Machine?.Form}", BuildLimit);
@@ -166,16 +169,12 @@ public partial class PlanView : Control
         }
     }
 
-    private double GetMemoryLimit() => _plan.Machine is { } pc ? Game.GetMemoryLimit(pc) : 0;
-
-    private double GetLimit() => Math.Min(Math.Min(GetMemoryLimit(), Game.GetDataLimit(_plan.CreateMix())), Game.StorageFree);
-
-    private bool IsAtLimit() => _plan.Machine != null && (_plan.SizeShare >= 0.999 || GetLimit() < Rules.SmallestModel);
+    private bool IsAtLimit() => _plan.Machine != null && (_plan.SizeShare >= 0.999 || _plan.GetLimit() < Rules.SmallestModel);
 
     private string GetLimitReason()
     {
-        double limit = GetLimit();
-        return limit >= GetMemoryLimit() ? "memory" : limit >= Game.GetDataLimit(_plan.CreateMix()) ? "data" : "storage";
+        double limit = _plan.GetLimit();
+        return limit >= _plan.GetMemoryLimit() ? "memory" : limit >= Game.GetDataLimit(_plan.CreateMix()) ? "data" : "storage";
     }
 
     /// <summary>Only show the shop shortcut under the slider when the slider hits 100 %.</summary>
@@ -185,31 +184,6 @@ public partial class PlanView : Control
         {
             _limitButton.Visible = IsAtLimit();
         }
-    }
-
-    /// <summary>The slider works in equal steps of growth. Sizes are rounded to two digits, like 5,000 or 140,000.</summary>
-    private double GetChosenSize()
-    {
-        double limit = GetLimit();
-        if (limit < Rules.SmallestModel)
-        {
-            return 0;
-        }
-
-        if (_plan.SizeShare >= 0.999)
-        {
-            return limit;
-        }
-
-        double size = Rules.SmallestModel * Math.Pow(limit / Rules.SmallestModel, _plan.SizeShare);
-        double step = Math.Pow(10, Math.Floor(Math.Log10(size)) - 1);
-        return Math.Min(limit, Math.Round(size / step) * step);
-    }
-
-    private double GetShareOf(double size)
-    {
-        double limit = GetLimit();
-        return limit <= Rules.SmallestModel ? 1 : Math.Clamp(Math.Log(Math.Max(size, Rules.SmallestModel) / Rules.SmallestModel) / Math.Log(limit / Rules.SmallestModel), 0, 1);
     }
 
     // ---------- texts ----------
@@ -230,7 +204,7 @@ public partial class PlanView : Control
         panel.AddChild(kinds);
         _sections.Add(kinds);
 
-        var chips = new Section(() => $"{_plan.ShownKind}|{string.Join(',', Game.State.DatasetIds)}|{string.Join(',', _plan.Mix.Select(entry => entry.Id))}", BuildChips);
+        var chips = new Section(() => $"{_page.ShownKind}|{string.Join(',', Game.State.DatasetIds)}|{string.Join(',', _plan.Mix.Select(entry => entry.Id))}", BuildChips);
         Ui.AddScroll(panel, Side, 262, Inside + 14, 122, chips);
         _sections.Add(chips);
     }
@@ -302,19 +276,17 @@ public partial class PlanView : Control
                 Position = new Vector2(sliderX, y), Size = new Vector2(percentRight - (isWide ? 58 : 66) - sliderX, rowHeight), KnobSize = 26, TrackHeight = 10,
                 FillColor = UiStyle.GetKindColor(dataset.Kind), IsLocked = _plan.Mix.Count == 1,
             };
-            slider.Moved += share =>
-            {
-                _plan.SetShare(id, share * 100);
-                _host.RefreshSoon();
-            };
+            Connect(slider, id);
             section.AddChild(slider);
             Label percent = Ui.AddText(section, "", percentRight - 56, y + (isWide ? 8 : 7), 56, textSize, null, 600, HorizontalAlignment.Right);
             Label? enough = isWide ? null : Ui.AddText(section, "", right - 232, y + 8, 190, 17, UiStyle.SoftText, 400, HorizontalAlignment.Right);
-            UiButton remove = Ui.AddButton(section, "\u00d7", right - 32, y + 4, 32, 32, () => _plan.Toggle(id), ButtonLook.Quiet, 22);
+            UiButton remove = Ui.AddButton(section, "\u00d7", right - 32, y + 4, 32, 32, () => Edit(new UseDataset(id, false)), ButtonLook.Quiet, 22);
             remove.Visible = _plan.Mix.Count > 1;
             Ui.SetTip(remove, $"Learn without {dataset.Name}");
             section.Track(() =>
             {
+                ShowHolder(slider, id);
+                remove.Disabled = _plan.IsBlocked(id, _host.PlayerNumber);
                 double share = _plan.Mix[index].Share;
                 if (!slider.IsDragged)
                 {
@@ -357,14 +329,14 @@ public partial class PlanView : Control
         {
             float width = GetTabWidth(kind, size);
             float nameWidth = Ui.Measure(kind.Name, size) + 2;
-            UiButton tab = Ui.AddButton(section, "", x, 0, width, 32, () => _plan.ShownKind = kind.Id, ButtonLook.Quiet);
+            UiButton tab = Ui.AddButton(section, "", x, 0, width, 32, () => _page.ShownKind = kind.Id, ButtonLook.Quiet, place: $"~kind:{kind.Id}");
             Ui.AddDot(tab, 8, 10, 11, UiStyle.GetKindColor(kind.Id));
             float top = (32 - Ui.GetLineHeight(size)) / 2;
             Label name = Ui.AddText(tab, kind.Name, 26, top, nameWidth, size, UiStyle.SoftText);
             Label number = Ui.AddText(tab, counts[kind.Id].ToString(), 26 + nameWidth + 5, top, width - 31 - nameWidth, size, UiStyle.SoftText, 600);
             section.Track(() =>
             {
-                bool isShown = _plan.ShownKind == kind.Id;
+                bool isShown = _page.ShownKind == kind.Id;
                 tab.SetSelected(isShown);
                 Ui.Show(name, name.Text, isShown ? UiStyle.Text : UiStyle.SoftText);
                 Ui.Show(number, number.Text, isShown ? UiStyle.Text : UiStyle.SoftText);
@@ -381,14 +353,14 @@ public partial class PlanView : Control
         const float height = 36;
         bool isFull = _plan.Mix.Count >= TrainingPlan.MaxDatasets;
         var chips = new List<Control>();
-        foreach (Dataset dataset in Game.State.DatasetIds.Select(Game.Data.GetDataset).Where(dataset => dataset.Kind == _plan.ShownKind).OrderByDescending(dataset => dataset.Supports))
+        foreach (Dataset dataset in Game.State.DatasetIds.Select(Game.Data.GetDataset).Where(dataset => dataset.Kind == _page.ShownKind).OrderByDescending(dataset => dataset.Supports))
         {
             bool isUsed = _plan.Contains(dataset.Id);
             bool isLocked = !isUsed && isFull;
             string supports = MachineTexts.Parameters(dataset.Supports);
             float nameWidth = Ui.Measure(dataset.Name, 17) + 3;
             float supportsWidth = Ui.Measure(supports, 16) + 3;
-            UiButton chip = Ui.AddButton(section, "", 0, 0, 13 + nameWidth + 6 + supportsWidth + 10, height, () => _plan.Toggle(dataset.Id), ButtonLook.FieldCard);
+            UiButton chip = Ui.AddButton(section, "", 0, 0, 13 + nameWidth + 6 + supportsWidth + 10, height, () => Edit(new UseDataset(dataset.Id, !_plan.Contains(dataset.Id))), ButtonLook.FieldCard);
             chip.SetSelected(isUsed);
             chip.Disabled = isLocked;
             Ui.AddText(chip, dataset.Name, 13, 6, nameWidth, 17, isLocked ? UiStyle.SoftText : UiStyle.Text);
@@ -415,7 +387,7 @@ public partial class PlanView : Control
             GetMemoryText, () => IsAtLimit() && GetLimitReason() == "memory" ? UiStyle.Bad : UiStyle.Text);
         AddFact(panel, 1, "Speed", "", () =>
         {
-            if (_plan.Machine is not { } pc || GetChosenSize() is not (> 0 and var size))
+            if (_plan.Machine is not { } pc || _plan.GetSize() is not (> 0 and var size))
             {
                 return "nothing";
             }
@@ -431,12 +403,12 @@ public partial class PlanView : Control
             return letters <= 0 ? "no answers" : $"{Ui.Number(GetAnswerLetters() / letters, GetAnswerLetters() / letters < 10 ? "0.0" : "0")} s per answer";
         });
         AddFact(panel, 4, "Can reach", "How well a model of this size can speak at best.", () =>
-            GetChosenSize() > 0 ? Speech.Stages[(int)Speech.GetStage(GetChosenSize()) - 1].Name : "nothing");
+            _plan.GetSize() > 0 ? Speech.Stages[(int)Speech.GetStage(_plan.GetSize()) - 1].Name : "nothing");
         AddFact(panel, 5, "Data", "Biggest model that your chosen dataset mix supports.",
             () => $"max {MachineTexts.Parameters(Game.GetDataLimit(_plan.CreateMix()))}",
             () => IsAtLimit() && GetLimitReason() == "data" ? UiStyle.Bad : UiStyle.Text);
         AddFact(panel, 6, "Storage", "A finished model needs as much storage as memory: 1 KB for each parameter.", () =>
-            $"{(GetChosenSize() > 0 ? $"{MachineTexts.Memory(GetChosenSize())} of " : "")}{MachineTexts.Memory(Math.Max(0, Game.StorageFree))} free",
+            $"{(_plan.GetSize() > 0 ? $"{MachineTexts.Memory(_plan.GetSize())} of " : "")}{MachineTexts.Memory(Math.Max(0, Game.StorageFree))} free",
             () => IsAtLimit() && GetLimitReason() == "storage" ? UiStyle.Bad : UiStyle.Text);
 
         Ui.AddTipText(panel, "Tokenizer", "The model gets its own copy. A tokenizer helps most with the texts it was made for.", FactsSide, 217, 19, UiStyle.Text, 600);
@@ -464,7 +436,7 @@ public partial class PlanView : Control
         {
             _host.OpenPage(InterfacePageId.Machines);
         }
-        else if (!Game.StartTraining(GetChosenSize(), _plan.CreateMix(), GetTokenizer(), pc))
+        else if (!Game.StartTraining(_plan.GetSize(), _plan.CreateMix(), GetTokenizer(), pc))
         {
             _host.PlaySound("denied");
         }
@@ -492,7 +464,7 @@ public partial class PlanView : Control
         float y = 0;
         foreach (Tokenizer tokenizer in Game.State.Tokenizers)
         {
-            UiButton card = Ui.AddButton(section, "", 0, y, FactsInside, height, () => _plan.TokenizerId = tokenizer.Id, ButtonLook.FieldCard);
+            UiButton card = Ui.AddButton(section, "", 0, y, FactsInside, height, () => Edit(new UseTokenizer(tokenizer.Id)), ButtonLook.FieldCard);
             Ui.AddText(card, tokenizer.Name, 16, 7, 250, 18, null, 600);
             Ui.AddText(card, tokenizer.Tokens.Count == 0 ? "No tokens yet" : MachineLook.GetTexts(Game, tokenizer), 16, 35, 270, 16, UiStyle.SoftText);
             Label speed = Ui.AddText(card, "", FactsInside - 16 - 80, 19, 80, 20, null, 600, HorizontalAlignment.Right);
@@ -513,14 +485,14 @@ public partial class PlanView : Control
 
     private double GetLettersPerToken(Tokenizer tokenizer) => Game.TokenizerRules.MeasureMix(tokenizer.Tokens, _plan.CreateMix());
 
-    private double GetSpeed() => GetChosenSize() > 0 && _plan.Machine is { } pc ? Game.GetTokensPerSecond(GetChosenSize(), pc) : 0;
+    private double GetSpeed() => _plan.GetSize() > 0 && _plan.Machine is { } pc ? Game.GetTokensPerSecond(_plan.GetSize(), pc) : 0;
 
     /// <summary>Usual length of an answer: small models say less.</summary>
-    private double GetAnswerLetters() => Speech.GetStage(Math.Max(Rules.SmallestModel, GetChosenSize())) < 3 ? 160 : 380;
+    private double GetAnswerLetters() => Speech.GetStage(Math.Max(Rules.SmallestModel, _plan.GetSize())) < 3 ? 160 : 380;
 
     private string GetMemoryText()
     {
-        double size = GetChosenSize();
+        double size = _plan.GetSize();
         if (size <= 0)
         {
             return "nothing";
@@ -543,7 +515,7 @@ public partial class PlanView : Control
         }
 
         return Game.StorageFree < Rules.SmallestModel ? "The storage is full. Delete a model or get a bigger SSD."
-            : Game.GetStartProblem(Math.Max(Rules.SmallestModel, GetChosenSize()), _plan.CreateMix(), pc);
+            : Game.GetStartProblem(Math.Max(Rules.SmallestModel, _plan.GetSize()), _plan.CreateMix(), pc);
     }
 
     private string GetHint()
@@ -561,9 +533,10 @@ public partial class PlanView : Control
 
     private void UpdateNumbers()
     {
-        double limit = GetLimit();
+        double limit = _plan.GetLimit();
         double vram = GetVram();
-        _digits.ShowNumber(GetChosenSize());
+        _digits.ShowNumber(_plan.GetSize());
+        ShowHolder(_slider, TrainingPlan.SizeSlider);
         _slider.IsLocked = limit < Rules.SmallestModel;
         if (!_slider.IsDragged)
         {
@@ -572,7 +545,7 @@ public partial class PlanView : Control
 
         if (_plan.Machine is { } pc)
         {
-            _zones.ShowBorder(limit <= vram * 1.001 ? 1 : GetShareOf(vram), KnobSize, MachineTexts.Memory(vram), MachineTexts.Memory(Game.GetRam([pc])));
+            _zones.ShowBorder(limit <= vram * 1.001 ? 1 : _plan.GetShareOf(vram), KnobSize, MachineTexts.Memory(vram), MachineTexts.Memory(Game.GetRam([pc])));
         }
         else
         {

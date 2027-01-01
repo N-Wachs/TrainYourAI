@@ -8,6 +8,8 @@ public partial class UiSlider : Control
     private double _value;
     private bool _isHovered;
     private bool _isLocked;
+    private bool _isBlocked;
+    private Color? _holderColor;
 
     public UiSlider()
     {
@@ -15,6 +17,9 @@ public partial class UiSlider : Control
         MouseEntered += () => SetHovered(true);
         MouseExited += () => SetHovered(false);
     }
+
+    /// <summary>The mouse button went down, before the first <see cref="Moved"/>.</summary>
+    public event Action? Grabbed;
 
     public event Action<double>? Moved;
 
@@ -40,6 +45,40 @@ public partial class UiSlider : Control
         }
     }
 
+    /// <summary>Another player moves it or a slider that belongs to it. Stops the own movement.</summary>
+    public bool IsBlocked
+    {
+        get => _isBlocked;
+        set
+        {
+            if (_isBlocked != value)
+            {
+                _isBlocked = value;
+                MouseDefaultCursorShape = value ? CursorShape.Forbidden : CursorShape.PointingHand;
+                if (value)
+                {
+                    LetGo();
+                }
+
+                QueueRedraw();
+            }
+        }
+    }
+
+    /// <summary>The colour of the other player who moves exactly this slider.</summary>
+    public Color? HolderColor
+    {
+        get => _holderColor;
+        set
+        {
+            if (_holderColor != value)
+            {
+                _holderColor = value;
+                QueueRedraw();
+            }
+        }
+    }
+
     public bool IsDragged { get; private set; }
 
     /// <summary>0 to 1.</summary>
@@ -59,21 +98,25 @@ public partial class UiSlider : Control
 
     public override void _GuiInput(InputEvent @event)
     {
-        if (IsLocked)
+        if (IsLocked || IsBlocked)
         {
             return;
         }
 
         if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left } button)
         {
-            IsDragged = button.Pressed;
             if (button.Pressed)
             {
-                MoveTo(button.Position.X);
+                IsDragged = true;
+                Grabbed?.Invoke();
+                if (IsDragged)
+                {
+                    MoveTo(button.Position.X);
+                }
             }
             else
             {
-                Released?.Invoke();
+                LetGo();
             }
 
             QueueRedraw();
@@ -83,6 +126,26 @@ public partial class UiSlider : Control
         {
             MoveTo(motion.Position.X);
             AcceptEvent();
+        }
+    }
+
+    /// <summary>Ends the movement, even if the mouse button is still down.</summary>
+    public void LetGo()
+    {
+        if (IsDragged)
+        {
+            IsDragged = false;
+            Released?.Invoke();
+            QueueRedraw();
+        }
+    }
+
+    public override void _Notification(int what)
+    {
+        // Another page, or the plan is gone because the training has started.
+        if (what == NotificationExitTree || (what == NotificationVisibilityChanged && !IsVisibleInTree()))
+        {
+            LetGo();
         }
     }
 
@@ -103,6 +166,17 @@ public partial class UiSlider : Control
 
         float size = KnobSize * (IsDragged ? 1.08f : 1);
         Color normal = FillColor.A > 0 ? FillColor : UiStyle.Accent;
+        if (IsBlocked)
+        {
+            if (HolderColor is { } holder)
+            {
+                DrawCircle(new Vector2(knobX, middle), size / 2 + 3, holder, true, -1, true);
+            }
+
+            DrawCircle(new Vector2(knobX, middle), size / 2, HolderColor == null ? normal.Darkened(0.4f) : normal, true, -1, true);
+            return;
+        }
+
         Color color = _isHovered || IsDragged ? normal.Lightened(0.15f) : normal;
         DrawCircle(new Vector2(knobX, middle), size / 2, color, true, -1, true);
     }

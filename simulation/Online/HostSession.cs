@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using TrainYourAI.Simulation.Hardware;
+using TrainYourAI.Simulation.Training;
 
 namespace TrainYourAI.Simulation.Online;
 
@@ -47,6 +48,7 @@ public sealed class HostSession
     /// <summary>Machines that start as soon as nobody works on them any more, and the player who wants it.</summary>
     private readonly Dictionary<int, int> _powerAfterwards = [];
     private double _sincePresence;
+    private int _sentPlan;
     private int _packageLevel;
     private double _sinceUpdate;
     private double _sinceChecksum;
@@ -67,6 +69,7 @@ public sealed class HostSession
         _self = new OnlinePlayer(HostNumber, hostName, ChooseColor());
         Players = [_self];
         _packageLevel = game.State.GarageLevel;
+        Plan = new TrainingPlan(game);
     }
 
     /// <summary>The package was taken, put down or has come back to the garage door.</summary>
@@ -88,6 +91,9 @@ public sealed class HostSession
 
     public PackageState Package { get; private set; } = PackageState.AtDoor;
 
+    /// <summary>What all players choose together for the next training.</summary>
+    public TrainingPlan Plan { get; }
+
     /// <summary>Nobody may put the package where the others cannot reach it. The garage knows its walls.</summary>
     public Func<Spot, bool> IsInRoom { get; set; } = spot => Math.Abs(spot.X) < 6 && Math.Abs(spot.Z) < 6;
 
@@ -106,6 +112,7 @@ public sealed class HostSession
             DropPackage(player.Number);
             _presences.Remove(player.Number);
             _moved.Remove(player.Number);
+            Plan.ReleaseAll(player.Number);
             UpdateOpenMachines();
             TellPlayers();
             PlayerLeft?.Invoke(player);
@@ -133,7 +140,7 @@ public sealed class HostSession
                 }
 
                 break;
-            case TakePackage or PutPackage or PowerAfterwards when guest is { Player: not null, Commands: < 1 }:
+            case TakePackage or PutPackage or PowerAfterwards or EditMessage { Edit: not ReleaseSlider } when guest is { Player: not null, Commands: < 1 }:
                 break;
             case TakePackage when guest.Player is { } player:
                 guest.Commands--;
@@ -151,6 +158,12 @@ public sealed class HostSession
                 guest.Commands--;
                 ShowLatest(guest, player);
                 StartAfterwards(power.Machine, player.Number);
+                break;
+            case EditMessage message when guest.Player is { } player:
+                guest.Commands -= message.Edit is ReleaseSlider ? 0 : 1;
+                ShowLatest(guest, player);
+                guest.SeenEdit = message.Number;
+                Plan.Apply(message.Edit, player.Number);
                 break;
             case Hello hello when guest.Player == null:
                 LetIn(peer, guest, hello);
@@ -205,6 +218,7 @@ public sealed class HostSession
         }
 
         _packageLevel = _game.State.GarageLevel;
+        Plan.Update();
         if (Players.Count == 1)
         {
             // Nobody is there to hear about it.
@@ -216,6 +230,7 @@ public sealed class HostSession
         if (_sincePresence >= PresenceSeconds)
         {
             SendPresences();
+            SendPlan();
         }
 
         _sinceUpdate += seconds;
@@ -234,6 +249,12 @@ public sealed class HostSession
         {
             _presences[number] = presence;
             _moved.Add(number);
+            if (presence.Page != Presence.TrainingPage)
+            {
+                // Otherwise a slider would stay locked if the player leaves in the middle of a movement.
+                Plan.ReleaseAll(number);
+            }
+
             if (presence.Activity == Activity.AtMachine && _powerAfterwards.GetValueOrDefault(presence.Machine, -1) == number)
             {
                 // Back again, so the old wish does not count any more.
@@ -332,6 +353,7 @@ public sealed class HostSession
         Send(peer, new Welcome(player.Number, LobbyName, [.. Players], _sender.CreateFull()));
         Send(peer, new PresencesMessage(new Dictionary<int, Presence>(_presences)));
         Send(peer, new PackageMessage(Package));
+        Send(peer, new PlanMessage(Plan.CreateState(), 0));
         PlayerJoined?.Invoke(player);
     }
 
@@ -390,6 +412,22 @@ public sealed class HostSession
         }
 
         _moved.Clear();
+    }
+
+    /// <summary>To everybody after a change, and to a guest whose own change was not possible.</summary>
+    private void SendPlan()
+    {
+        PlanState? plan = null;
+        foreach ((long peer, Guest guest) in _guests)
+        {
+            if (guest is { Player: not null, IsLeaving: false } && (Plan.Changes != _sentPlan || guest.SeenEdit != guest.ToldEdit))
+            {
+                guest.ToldEdit = guest.SeenEdit;
+                Send(peer, new PlanMessage(plan ??= Plan.CreateState(), guest.SeenEdit));
+            }
+        }
+
+        _sentPlan = Plan.Changes;
     }
 
     private void SetPackage(PackageState package)
@@ -521,6 +559,12 @@ public sealed class HostSession
 
         /// <summary>Not shown yet, because there were too many.</summary>
         public Presence? Latest { get; set; }
+
+        /// <summary>Number of the last change of the plan that came from this guest.</summary>
+        public int SeenEdit { get; set; }
+
+        /// <summary>Up to which change the guest has an answer.</summary>
+        public int ToldEdit { get; set; }
 
         public bool NeedsState { get; set; }
 

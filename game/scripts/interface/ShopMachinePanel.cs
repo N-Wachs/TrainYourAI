@@ -66,7 +66,7 @@ public partial class ShopMachinePanel : Panel
         int index = 0;
         foreach (Pc pc in _game.State.Pcs.Where(pc => pc.Form == Machine.Form))
         {
-            UiButton tab = Ui.AddButton(section, _game.GetMachineName(pc), Side + index * (width + gap), 14, width, 34, () => _shop.ChooseMachine(pc), ButtonLook.Normal, 16);
+            UiButton tab = Ui.AddButton(section, _game.GetMachineName(pc), Side + index * (width + gap), 14, width, 34, () => _shop.ChooseMachine(pc), ButtonLook.Normal, 16, place: _shop.GetPlaceName(pc));
             tab.SetSelected(pc == Machine);
             index++;
         }

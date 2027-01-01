@@ -469,7 +469,7 @@ public class SessionTests
     public void NamesHaveRules(string name, bool isRight) => Assert.Equal(isRight, OnlineRules.IsName(name));
 
     /// <summary>Carries the messages between one host and several guests, always as packets.</summary>
-    private sealed class Network : IOnlineLink
+    internal sealed class Network : IOnlineLink
     {
         private const double StepSeconds = 1 / 60d;
 

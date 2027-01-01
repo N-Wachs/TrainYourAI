@@ -123,7 +123,11 @@ public partial class TokenizerPage : InterfacePage
 
     public override void Open() => _searchField.ReleaseFocus();
 
-    public override string Selection => $"{Selected.Id} {_isChoosingTexts}";
+    public override string Selection => $"{GetPlaceName(Selected)} {(_isChoosingTexts ? "view:texts" : GetModeName(_marksWords))}";
+
+    private static string GetPlaceName(Tokenizer tokenizer) => $"tokenizer:{tokenizer.Id}";
+
+    private static string GetModeName(bool marksWords) => marksWords ? "~mode:word" : "~mode:pair";
 
     public override void Refresh()
     {
@@ -200,7 +204,7 @@ public partial class TokenizerPage : InterfacePage
         float y = 0;
         foreach (Tokenizer tokenizer in Game.State.Tokenizers)
         {
-            UiButton card = Ui.AddButton(section, "", 0, y, ListWidth, CardHeight, () => Select(tokenizer), ButtonLook.Card, radius: 16);
+            UiButton card = Ui.AddButton(section, "", 0, y, ListWidth, CardHeight, () => Select(tokenizer), ButtonLook.Card, radius: 16, place: GetPlaceName(tokenizer));
             Ui.AddText(card, tokenizer.Name, 16, 9, 150, 19, null, 600);
             int used = Game.GetUsedSlots(tokenizer);
             Ui.AddText(card, CountSlots(used), 160, 11, 114, 16, UiStyle.SoftText, 400, HorizontalAlignment.Right);
@@ -456,8 +460,8 @@ public partial class TokenizerPage : InterfacePage
         const float pairWidth = 60;
         const float wordWidth = 122;
         Panel modes = Ui.AddPanel(section, Side, y, pairWidth + wordWidth + 12, 39, UiStyle.Field, 12);
-        UiButton pair = Ui.AddButton(modes, "Pair", 4, 4, pairWidth, 31, () => ChooseMode(false), ButtonLook.Quiet, 17);
-        UiButton word = Ui.AddButton(modes, "Whole word", 8 + pairWidth, 4, wordWidth, 31, () => ChooseMode(true), ButtonLook.Quiet, 17);
+        UiButton pair = Ui.AddButton(modes, "Pair", 4, 4, pairWidth, 31, () => ChooseMode(false), ButtonLook.Quiet, 17, place: GetModeName(false));
+        UiButton word = Ui.AddButton(modes, "Whole word", 8 + pairWidth, 4, wordWidth, 31, () => ChooseMode(true), ButtonLook.Quiet, 17, place: GetModeName(true));
         pair.SetSelected(!_marksWords);
         word.SetSelected(_marksWords);
         if (!Game.CanMarkWords)

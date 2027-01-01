@@ -59,9 +59,9 @@ public static class Ui
 
     public static UiButton AddButton(
         Control parent, string text, float x, float y, float width, float height, Action action,
-        ButtonLook look = ButtonLook.Normal, int size = 19, string sound = "click", int radius = 10)
+        ButtonLook look = ButtonLook.Normal, int size = 19, string sound = "click", int radius = 10, string? place = null)
     {
-        var button = new UiButton(text, action, look, size) { Position = new Vector2(x, y), Sound = sound, Radius = radius };
+        var button = new UiButton(text, action, look, size) { Position = new Vector2(x, y), Sound = sound, Radius = radius, PlaceName = place };
         parent.AddChild(button);
         button.Size = new Vector2(width > 0 ? width : GetButtonWidth(text, size), height);
         return button;
