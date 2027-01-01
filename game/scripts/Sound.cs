@@ -19,7 +19,7 @@ public partial class Sound : Node
     private const float SilentDb = -60;
     private const ulong RepeatMilliseconds = 50;
 
-    private static readonly string[] MusicNames = ["music_1", "music_2", "music_3", "music_4"];
+    private static readonly string[] MusicNames = ["music_1", "music_2", "music_3", "music_4", "music_5", "music_6", "music_7"];
 
     /// <summary>Sounds that repeat often get a slightly different pitch every time.</summary>
     private static readonly Dictionary<string, float> PitchVariations = new()

@@ -1,6 +1,6 @@
 # Credits
 
-Recordings and music from [Freesound](https://freesound.org), all Creative Commons 0. They were cut, cleaned and levelled with `tools/sound/cut_recordings.py`. All other sounds are made by `tools/sound/make_sounds.py`.
+Recordings and music from [Freesound](https://freesound.org), all Creative Commons 0. They were cut, cleaned and levelled with `tools/sound/cut_recordings.py`. All other sound effects are made by `tools/sound/make_sounds.py`.
 
 | Files in `game/sounds/` | Source | Author |
 |---|---|---|
@@ -24,3 +24,11 @@ Recordings and music from [Freesound](https://freesound.org), all Creative Commo
 | `music_2` | [Synth Background Music](https://freesound.org/people/Seth_Makes_Sounds/sounds/676858/) | Seth_Makes_Sounds |
 | `music_3` | [Real Chill Beat](https://freesound.org/people/Seth_Makes_Sounds/sounds/685302/) | Seth_Makes_Sounds |
 | `music_4` | [Lo-fi Piano Loop A - Becoming Light](https://freesound.org/people/holizna/sounds/866734/) | holizna |
+
+## AI-generated music
+
+Additional background music tracks were generated with Google DeepMind's Lyria 4 and levelled to match the rest of the soundtrack.
+
+| Files in `game/sounds/` | Model |
+|---|---|
+| `music_5`, `music_6`, `music_7` | Google DeepMind Lyria 4 |
