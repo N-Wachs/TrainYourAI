@@ -8,6 +8,7 @@ namespace TrainYourAI.Game.Online;
 /// <summary>
 /// Two games on one PC play together without Epic, through the real windows. Each needs its own APPDATA and both the same folder:
 /// --path game -- onlinetest host folder, and the same with guest. Pictures are put into that folder.
+/// With party0 (the host) to party3 instead, four games check what the players see of each other.
 /// With epic instead of host one game alone opens and finds a real lobby, this needs the access data.
 /// </summary>
 public partial class OnlineTest : Node
@@ -18,6 +19,9 @@ public partial class OnlineTest : Node
     private const string Argument = "onlinetest";
     private const string Password = "garage";
     private const double LongestWait = 25;
+
+    /// <summary>So the other games do not wait for one that has given up.</summary>
+    private const string FailedFile = "failed";
 
     private static OnlineTest? _instance;
 
@@ -79,11 +83,12 @@ public partial class OnlineTest : Node
         try
         {
             await Wait(1);
-            await (UsesEpic ? RunEpic() : IsHost ? RunHost() : RunGuest());
+            await (UsesEpic ? RunEpic() : _role.StartsWith(PartyRole) ? RunParty() : IsHost ? RunHost() : RunGuest());
         }
         catch (Exception exception)
         {
             Check(false, exception.ToString());
+            File.WriteAllText(Path.Combine(_folder, FailedFile), _role);
         }
 
         GD.Print(_failureCount == 0 ? "ONLINETEST PASSED" : $"ONLINETEST FAILED: {_failureCount}");
@@ -420,7 +425,7 @@ public partial class OnlineTest : Node
         ulong end = Time.GetTicksMsec() + (ulong)(LongestWait * 1000);
         while (!isDone())
         {
-            if (Time.GetTicksMsec() > end)
+            if (Time.GetTicksMsec() > end || File.Exists(Path.Combine(_folder, FailedFile)))
             {
                 throw new TimeoutException(what);
             }

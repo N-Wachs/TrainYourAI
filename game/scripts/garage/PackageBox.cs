@@ -14,6 +14,7 @@ public partial class PackageBox : StaticBody3D, IUsable
         Arriving,
         Lying,
         Carried,
+        CarriedByOther,
         Opening,
     }
 
@@ -41,6 +42,9 @@ public partial class PackageBox : StaticBody3D, IUsable
     private Vector3 _dropFrom;
     private double _dropTime = 1;
 
+    /// <summary>Where the hands of the other player are who carries it.</summary>
+    private Func<Transform3D?>? _hands;
+
     public PackageBox(Simulation.Game game, Player player)
     {
         _game = game;
@@ -54,6 +58,12 @@ public partial class PackageBox : StaticBody3D, IUsable
     /// <summary>The parts go to the inventory. With the machine at which it happens, or null.</summary>
     public event Action<MachineView?>? Unpacked;
 
+    /// <summary>In a lobby the host has to agree, until then the package is already shown in the hands.</summary>
+    public event Action? TakeWanted;
+
+    /// <summary>It lies here now.</summary>
+    public event Action<Transform3D>? WasPutDown;
+
     /// <summary>0 closed, 1 open: the flap in the garage door.</summary>
     public event Action<float>? HatchMoved;
 
@@ -61,6 +71,8 @@ public partial class PackageBox : StaticBody3D, IUsable
     public IUsable? AimedAt { get; set; }
 
     public bool IsCarried => _state == BoxState.Carried;
+
+    public OutlineTarget Outline => new(_closed);
 
     public bool IsLying => _state == BoxState.Lying;
 
@@ -109,6 +121,54 @@ public partial class PackageBox : StaticBody3D, IUsable
         SetState(_game.State.Package.Count > 0 ? BoxState.Lying : BoxState.Hidden);
     }
 
+    /// <summary>For a lobby: what the host says about the only package.</summary>
+    /// <param name="place">Null if it lies at the garage door.</param>
+    /// <param name="hands">Null if nobody else carries it.</param>
+    /// <returns>True if somebody else took it out of the hands of this player.</returns>
+    public bool Follow(Transform3D? place, bool isMine, Func<Transform3D?>? hands)
+    {
+        _hands = hands;
+
+        // If it lies for the host but is carried here, the host does not know it yet.
+        if (isMine || _game.State.Package.Count == 0 || (IsCarried && hands == null) || _state == BoxState.Opening)
+        {
+            return false;
+        }
+
+        if (hands != null)
+        {
+            bool wasCarried = IsCarried;
+            LeaveHands();
+            HatchMoved?.Invoke(0);
+            _dropTime = 1;
+            _closed.Position = _opened.Position = Vector3.Zero;
+            SetState(BoxState.CarriedByOther);
+            return wasCarried;
+        }
+
+        if (place is { } wanted)
+        {
+            if (_state == BoxState.CarriedByOther)
+            {
+                _dropFrom = GlobalPosition;
+                _dropTime = 0;
+            }
+
+            if (_state != BoxState.Lying || GlobalPosition.DistanceTo(wanted.Origin) > 0.05f)
+            {
+                SetState(BoxState.Lying);
+                GlobalTransform = wanted;
+                CollisionLayer = new Vector2(wanted.Origin.X - _player.GlobalPosition.X, wanted.Origin.Z - _player.GlobalPosition.Z).Length() < 0.7f ? Layers.Usable : Layers.Solid;
+            }
+        }
+        else if (_state == BoxState.CarriedByOther || (_state == BoxState.Lying && GlobalPosition.DistanceTo(GetLyingTransform().Origin) > 0.05f))
+        {
+            PlaceInRoom();
+        }
+
+        return false;
+    }
+
     /// <summary>A new delivery. If a package is still there, the parts are simply in the same one.</summary>
     public void Arrive()
     {
@@ -127,6 +187,7 @@ public partial class PackageBox : StaticBody3D, IUsable
             SetState(BoxState.Carried);
             _player.Carried = this;
             GarageSounds.Play("part_pick", this);
+            TakeWanted?.Invoke();
         }
         else if (_state == BoxState.Carried)
         {
@@ -160,6 +221,9 @@ public partial class PackageBox : StaticBody3D, IUsable
             case BoxState.Carried:
                 Follow((float)delta);
                 break;
+            case BoxState.CarriedByOther when _hands?.Invoke() is { } hands:
+                GlobalTransform = hands;
+                break;
             case BoxState.Lying or BoxState.Opening:
                 StepDrop(delta);
                 break;
@@ -180,14 +244,9 @@ public partial class PackageBox : StaticBody3D, IUsable
     private void FollowState()
     {
         bool isEmpty = _game.State.Package.Count == 0;
-        if (isEmpty && _state is (BoxState.Lying or BoxState.Carried))
+        if (isEmpty && _state is (BoxState.Lying or BoxState.Carried or BoxState.CarriedByOther))
         {
-            if (IsCarried)
-            {
-                _player.Carried = null;
-                AimedAt = null;
-            }
-
+            LeaveHands();
             SetState(BoxState.Hidden);
         }
         else if (!isEmpty && _game.IsCopy && _state == BoxState.Hidden && _time > AnswerSeconds)
@@ -197,12 +256,21 @@ public partial class PackageBox : StaticBody3D, IUsable
         }
     }
 
+    private void LeaveHands()
+    {
+        if (IsCarried)
+        {
+            _player.Carried = null;
+            AimedAt = null;
+        }
+    }
+
     private void SetState(BoxState state)
     {
         _state = state;
         _time = 0;
         _wasSliding = _wasLanded = _wasOpened = _wasClosed = false;
-        _closed.Visible = state is BoxState.Lying or BoxState.Carried;
+        _closed.Visible = state is BoxState.Lying or BoxState.Carried or BoxState.CarriedByOther;
         _opened.Visible = state == BoxState.Opening;
         _opened.Scale = Vector3.One;
         CollisionLayer = state == BoxState.Lying ? Layers.Solid : 0;
@@ -295,6 +363,7 @@ public partial class PackageBox : StaticBody3D, IUsable
 
         // Too close to the player for a solid box, otherwise it would push the player away.
         CollisionLayer = distance < 0.45f ? Layers.Usable : Layers.Solid;
+        WasPutDown?.Invoke(GlobalTransform);
     }
 
     /// <summary>From the hands to the floor. The box itself is already there, only the picture is on its way.</summary>

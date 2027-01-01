@@ -123,6 +123,8 @@ public partial class TokenizerPage : InterfacePage
 
     public override void Open() => _searchField.ReleaseFocus();
 
+    public override string Selection => $"{Selected.Id} {_isChoosingTexts}";
+
     public override void Refresh()
     {
         if (_newestId is { } newestId && Game.State.Tokenizers.Find(tokenizer => tokenizer.Id > newestId) is { } created)

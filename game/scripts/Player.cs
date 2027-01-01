@@ -35,6 +35,11 @@ public partial class Player : CharacterBody3D
     /// <summary>The package in the hands. It is then the target, whatever the player looks at.</summary>
     public PackageBox? Carried { get; set; }
 
+    /// <summary>View direction in radians.</summary>
+    public float Yaw => _yaw;
+
+    public float Pitch => _pitch;
+
     public float MouseSpeed { get; set; } = 1;
 
     public bool HasHeadMovement { get; set; } = true;

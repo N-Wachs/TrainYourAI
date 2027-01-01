@@ -22,8 +22,10 @@ public sealed class LocalLobbies(string folder) : Lobbies
 
     public override Task<IReadOnlyList<LobbyEntry>?> Search()
     {
+        // A test with a bad connection puts itself in between and writes its own port into this file.
+        string detour = Path.Combine(folder, "detour.txt");
         List<LobbyEntry> found = File.Exists(_path) ? [JsonSerializer.Deserialize<LobbyEntry>(File.ReadAllText(_path))!] : [];
-        return Task.FromResult<IReadOnlyList<LobbyEntry>?>(found);
+        return Task.FromResult<IReadOnlyList<LobbyEntry>?>(File.Exists(detour) ? found.ConvertAll(entry => entry with { Id = $"127.0.0.1:{File.ReadAllText(detour).Trim()}" }) : found);
     }
 
     public override async Task<bool> Open(LobbyEntry entry)

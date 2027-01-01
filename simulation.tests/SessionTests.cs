@@ -223,6 +223,200 @@ public class SessionTests
         Assert.InRange(_game.State.Orders.Count, 1, 200);
     }
 
+    // ---------- what the players see of each other ----------
+
+    [Fact]
+    public void TheOthersSeeWhereSomebodyIs()
+    {
+        var network = new Network(_game);
+        GuestSession toni = network.Join("Toni");
+        GuestSession kim = network.Join("Kim");
+        toni.SendPresence(new Presence { X = 1.23456f, Yaw = 7, LooksAt = "pc|0" });
+        network.Host.SetPresence(HostSession.HostNumber, new Presence { Z = -2 });
+        network.Run(0.2);
+        Presence seen = kim.Presences[toni.Self!.Number];
+        Assert.Equal((1.235f, "pc|0"), (seen.X, seen.LooksAt));
+        Assert.Equal(7 - MathF.Tau, seen.Yaw, 0.01f);
+        Assert.Equal(seen, network.Host.Presences[toni.Self.Number]);
+        Assert.Equal(-2, kim.Presences[HostSession.HostNumber].Z);
+
+        // Whoever comes later also knows it at once, and whoever is gone disappears.
+        Assert.Equal(seen, network.Join("Pat").Presences[toni.Self.Number]);
+        network.Leave(toni);
+        network.Run(0.2);
+        Assert.DoesNotContain(toni.Self.Number, kim.Presences.Keys);
+    }
+
+    [Fact]
+    public void SenselessPlacesAreCorrected()
+    {
+        Presence clean = new Presence { X = float.NaN, Y = 1e30f, Yaw = float.PositiveInfinity, Pitch = 50, Activity = (Activity)77, LooksAt = new string('a', 5000), CursorX = -5 }.Clean();
+        Assert.Equal((0, 100, 0, 1.6f, Activity.Walking, 80, 0), (clean.X, clean.Y, clean.Yaw, clean.Pitch, clean.Activity, clean.LooksAt!.Length, clean.CursorX));
+    }
+
+    [Fact]
+    public void OnlyOneCarriesThePackage()
+    {
+        var network = new Network(_game);
+        GuestSession toni = network.Join("Toni");
+        GuestSession kim = network.Join("Kim");
+        toni.TakePackage();
+        network.Run(0.1);
+        Assert.Equal(PackageState.AtDoor, toni.Package);
+
+        _game.State.Package.Add(new PartId(PartKinds.Ram, 0, 0));
+        network.Run(0.3);
+        toni.TakePackage();
+        kim.TakePackage();
+        network.Run(0.1);
+        Assert.Equal(toni.Self!.Number, kim.Package.Carrier);
+
+        // Only the carrier can put it down.
+        kim.PutPackage(new Spot(9, 0, 9, 0));
+        network.Run(0.1);
+        Assert.Equal(toni.Self.Number, network.Host.Package.Carrier);
+        toni.PutPackage(new Spot(1, 0, 2, 0.5f));
+        network.Run(0.1);
+        Assert.Equal(new PackageState(null, new Spot(1, 0, 2, 0.5f)), kim.Package);
+        Assert.Equal(kim.Package, network.Join("Pat").Package);
+
+        // It stays where the carrier was last.
+        kim.TakePackage();
+        kim.SendPresence(new Presence { X = 3, Z = 4 });
+        network.Run(0.1);
+        network.Leave(kim);
+        Assert.Equal(new PackageState(null, new Spot(3, 0, 4, 0)), toni.Package);
+
+        // The next one comes at the door again.
+        _game.Unpack();
+        network.Run(0.2);
+        Assert.Equal(PackageState.AtDoor, toni.Package);
+    }
+
+    [Fact]
+    public void AMachineStartsWhenTheLastOneHasFinished()
+    {
+        var network = new Network(_game);
+        GuestSession toni = network.Join("Toni");
+        GuestSession kim = network.Join("Kim");
+        Pc pc = _game.State.Pcs[0];
+        var working = new Presence { Activity = Activity.AtMachine };
+        _game.SwitchPc(pc, false);
+        toni.SendPresence(working);
+        kim.SendPresence(working);
+        network.Run(0.3);
+        Assert.False(_game.SwitchPc(pc, true));
+        Assert.False(toni.Game!.SwitchPc(toni.Game.State.Pcs[0], true));
+
+        toni.SendPresence(new Presence());
+        toni.StartAfterwards(0);
+        toni.StartAfterwards(99);
+        network.Run(0.3);
+        Assert.False(pc.IsOn);
+
+        // Also if the last one simply disappears.
+        network.Leave(kim);
+        network.Run(0.3);
+        Assert.True(pc.IsOn);
+        Assert.True(toni.Game.State.Pcs[0].IsOn);
+    }
+
+    [Fact]
+    public void AnOldWishDoesNotStartAMachine()
+    {
+        var network = new Network(_game);
+        GuestSession toni = network.Join("Toni");
+        GuestSession kim = network.Join("Kim");
+        List<string> refusals = [];
+        kim.CommandRefused += refusals.Add;
+        Pc pc = _game.State.Pcs[0];
+        var working = new Presence { Activity = Activity.AtMachine };
+
+        // It was still running when the first one opened it.
+        toni.SendPresence(working);
+        kim.SendPresence(working);
+        network.Run(0.2);
+        Assert.False(pc.IsOn);
+
+        // Toni wants it on, but comes back.
+        toni.SendPresence(new Presence());
+        toni.StartAfterwards(0);
+        network.Run(0.2);
+        toni.SendPresence(working);
+        network.Run(0.2);
+        toni.SendPresence(new Presence());
+        kim.SendPresence(new Presence());
+        network.Run(0.2);
+        Assert.False(pc.IsOn);
+
+        // Without power it cannot start, and the player hears why.
+        toni.SendPresence(working);
+        network.Run(0.2);
+        kim.StartAfterwards(0);
+        _game.State.IsFuseTripped = true;
+        toni.SendPresence(new Presence());
+        network.Run(0.2);
+        Assert.False(pc.IsOn);
+        Assert.Equal(["No power, the fuse has tripped"], refusals);
+    }
+
+    [Fact]
+    public void ThePackageStaysInTheRoom()
+    {
+        var network = new Network(_game);
+        GuestSession toni = network.Join("Toni");
+        _game.State.Package.Add(new PartId(PartKinds.Ram, 0, 0));
+        foreach (Spot place in new[] { new Spot(50, 0, 0, 0), new Spot(1e30f, 0, 0, 0), new Spot(0, 0, -7, 0) })
+        {
+            toni.TakePackage();
+            toni.PutPackage(place);
+            network.Run(0.1);
+            Assert.Equal(PackageState.AtDoor, network.Host.Package);
+        }
+
+        toni.TakePackage();
+        toni.PutPackage(new Spot(1, 90, 1, 0));
+        Assert.Equal(new Spot(1, 0, 1, 0), network.Host.Package.Place);
+        toni.TakePackage();
+        toni.SendPresence(new Presence { X = 99 });
+        network.Leave(toni);
+        Assert.Equal(PackageState.AtDoor, network.Host.Package);
+    }
+
+    [Fact]
+    public void AFloodOfOtherMessagesIsLimited()
+    {
+        var network = new Network(_game);
+        GuestSession toni = network.Join("Toni");
+        _game.State.Package.Add(new PartId(PartKinds.Ram, 0, 0));
+        int changes = 0;
+        network.Host.PackageChanged += () => changes++;
+        for (int i = 1; i <= 1000; i++)
+        {
+            toni.TakePackage();
+            toni.PutPackage(new Spot(1, 0, 1, i));
+            toni.SendPresence(new Presence { X = i / 100f });
+        }
+
+        Assert.InRange(changes, 1, 200);
+        Assert.True(network.Host.Presences[toni.Self!.Number].X < 1);
+
+        // But the newest place always arrives.
+        network.Run(0.2);
+        Assert.Equal(10, network.Host.Presences[toni.Self.Number].X);
+    }
+
+    [Fact]
+    public void APartThatDoesNotExistIsRefused()
+    {
+        foreach (string kind in PartKinds.All)
+        {
+            var command = new BuyPart(new PartId(kind, 99, 0));
+            Assert.False(_game.Execute(command, 1));
+            Assert.Null(_game.GetRefusal(command));
+        }
+    }
+
     // ---------- messages and packets ----------
 
     [Fact]

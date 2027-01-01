@@ -32,6 +32,8 @@ public sealed class GuestSession
     private readonly GameData _data;
     private readonly IOnlineLink _link;
     private readonly long _host;
+    private readonly Dictionary<int, Presence> _presences = [];
+    private Presence? _own;
     private bool _waitsForState;
     private int _number = -1;
     private double _silence;
@@ -71,6 +73,32 @@ public sealed class GuestSession
     public OnlinePlayer? Self => Players.FirstOrDefault(player => player.Number == _number);
 
     public OnlinePlayer? Host => Players.FirstOrDefault(player => player.IsHost);
+
+    /// <summary>Of all other players, by their numbers.</summary>
+    public IReadOnlyDictionary<int, Presence> Presences => _presences;
+
+    public PackageState Package { get; private set; } = PackageState.AtDoor;
+
+    /// <summary>Also as the answer if somebody else was faster.</summary>
+    public event Action? PackageChanged;
+
+    /// <summary>Where this player is now. The caller decides how often.</summary>
+    public void SendPresence(Presence presence)
+    {
+        presence = presence.Clean();
+        if (presence != _own)
+        {
+            _own = presence;
+            Send(new PresenceMessage(presence));
+            UpdateOpenMachines();
+        }
+    }
+
+    public void TakePackage() => Send(new TakePackage());
+
+    public void PutPackage(Spot place) => Send(new PutPackage(place));
+
+    public void StartAfterwards(int machine) => Send(new PowerAfterwards(machine));
 
     public void Step(double seconds)
     {
@@ -113,6 +141,18 @@ public sealed class GuestSession
             case StateMessage message when Game != null:
                 Apply(message.Update);
                 break;
+            case PresencesMessage message when Game != null:
+                foreach ((int number, Presence presence) in message.Presences.Where(entry => entry.Value != null && Players.Any(player => player.Number == entry.Key)))
+                {
+                    _presences[number] = presence.Clean();
+                }
+
+                UpdateOpenMachines();
+                break;
+            case PackageMessage message when Game != null:
+                Package = message.Package;
+                PackageChanged?.Invoke();
+                break;
             case PlayersChanged changed when Game != null:
                 ChangePlayers(Clean(changed.Players));
                 break;
@@ -132,6 +172,7 @@ public sealed class GuestSession
     {
         try
         {
+            Players = Clean(welcome.Players);
             Game = Game.CreateCopy(_data, welcome.State, command => Send(new CommandMessage(command)));
         }
         catch (Exception error) when (IsBadData(error))
@@ -142,7 +183,6 @@ public sealed class GuestSession
 
         _number = welcome.Number;
         LobbyName = OnlineRules.Clean(welcome.LobbyName, OnlineRules.LongestLobbyName);
-        Players = Clean(welcome.Players);
         State = GuestState.Playing;
     }
 
@@ -181,14 +221,24 @@ public sealed class GuestSession
 
         foreach (OnlinePlayer player in before.Where(player => players.All(other => other.Number != player.Number)))
         {
+            _presences.Remove(player.Number);
+            UpdateOpenMachines();
             PlayerLeft?.Invoke(player);
+        }
+    }
+
+    private void UpdateOpenMachines()
+    {
+        if (Game != null)
+        {
+            Game.OpenMachines = Online.OpenMachines.Find(_own == null ? _presences.Values : _presences.Values.Append(_own));
         }
     }
 
     private void Send(OnlineMessage message) => _link.Send(_host, message.Write());
 
     private static List<OnlinePlayer> Clean(List<OnlinePlayer> players) =>
-        [.. players.Take(OnlineRules.MostPlayers).Select(player => player with { Name = OnlineRules.Clean(player.Name, OnlineRules.LongestName) })];
+        [.. players.Where(player => player != null).Take(OnlineRules.MostPlayers).Select(player => player with { Name = OnlineRules.Clean(player.Name, OnlineRules.LongestName) })];
 
     private static bool IsBadData(Exception error) =>
         error is InvalidDataException or System.Text.Json.JsonException or InvalidOperationException or FormatException or KeyNotFoundException

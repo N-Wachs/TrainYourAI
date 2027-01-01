@@ -51,6 +51,7 @@ public partial class GarageGame : Node3D
     /// <summary>A change between solo and a lobby builds a new garage, so this never changes here.</summary>
     private OnlineMode _mode;
     private OnlineFlow _online = null!;
+    private PlayersInRoom _players = null!;
 
     /// <summary>A guest has flipped the switch: these machines were on, the host decides which of them start again.</summary>
     private MachineView[]? _afterFuse;
@@ -82,6 +83,15 @@ public partial class GarageGame : Node3D
     public IReadOnlyList<PcView> PcViews => [.. _machines.OfType<PcView>()];
 
     public GarageRoom Room => _room;
+
+    public ComputerStation Station => _station;
+
+    public FuseBox Fuse => _fuseBox;
+
+    public PlayersInRoom Players => _players;
+
+    /// <summary>A new garage is already on its way.</summary>
+    public bool IsRebuilding { get; private set; }
 
     /// <summary>The player has bought a garage, the picture is dark or on its way there.</summary>
     public bool IsMoving => _isMoving;
@@ -160,6 +170,8 @@ public partial class GarageGame : Node3D
         _hud.Pause.MultiplayerPressed += () => ShowOnline(_online.Start);
         _hud.Pause.PlayersPressed += () => ShowOnline(_online.ShowPlayers);
         _hud.Pause.LeavePressed += () => ShowOnline(_mode == OnlineMode.Host ? _online.AskClosing : _online.Leave);
+        _players = new PlayersInRoom(this, hub, _hud.Tags);
+        AddPausable(_players);
         if (hub.Host is { } host)
         {
             host.PlayerJoined += TellJoined;
@@ -472,6 +484,7 @@ public partial class GarageGame : Node3D
 
         AddMissingMachines();
         Package.PlaceInRoom();
+        _players.FollowAfterMoving();
         Player.PlaceAt(GaragePlaces.Player.Position, GaragePlaces.Player.LookAt);
         _hud.StayDark(DarkSeconds);
         _isMoving = false;
@@ -678,6 +691,13 @@ public partial class GarageGame : Node3D
             return;
         }
 
+        if (_players.GetWorkers(view) is { } workers)
+        {
+            GarageSounds.Play("denied", view);
+            _hud.ShowToast($"{view.Title} stays off", $"{workers} still works on it", HudParts.Warning);
+            return;
+        }
+
         if (Game.GetPowerProblem(pc) is { } problem)
         {
             GarageSounds.Play("denied", view);
@@ -685,7 +705,12 @@ public partial class GarageGame : Node3D
             return;
         }
 
-        Game.SwitchPc(pc, true);
+        if (!Game.SwitchPc(pc, true))
+        {
+            GarageSounds.Play("denied", view);
+            return;
+        }
+
         GarageSounds.Play("power_on", view);
         _savesSoon = true;
     }
@@ -782,13 +807,24 @@ public partial class GarageGame : Node3D
         Player.HasControl = false;
         _hud.ShowWalking(false);
         InstallView.Enter(view, Player.Camera);
+
+        // So nobody can switch it on meanwhile.
+        _players.SendNow();
     }
 
     private void LeaveMachine(MachineView view, bool switchesOn)
     {
         StandUp();
         _room.RefreshReflections();
-        if (switchesOn && !view.Pc.IsOn)
+
+        // The host must know that this player is gone before the machine can start.
+        _players.SendNow();
+        if (switchesOn && _players.GetWorkers(view) is { } workers)
+        {
+            _players.StartAfterwards(view);
+            _hud.ShowToast($"{view.Title} starts later", $"{workers} still works on it", HudParts.Good);
+        }
+        else if (switchesOn && !view.Pc.IsOn)
         {
             SwitchPower(view);
         }
@@ -840,6 +876,7 @@ public partial class GarageGame : Node3D
     /// <summary>Everything new from the start, also for the way into a lobby and back.</summary>
     public void Rebuild()
     {
+        IsRebuilding = true;
         SetProcess(false);
         GetTree().Paused = false;
         GetTree().ReloadCurrentScene();

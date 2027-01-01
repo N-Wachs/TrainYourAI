@@ -20,6 +20,12 @@ public enum RefusalReason
 [JsonDerivedType(typeof(CommandMessage), "command")]
 [JsonDerivedType(typeof(StateRequest), "stateRequest")]
 [JsonDerivedType(typeof(SignOfLife), "alive")]
+[JsonDerivedType(typeof(PresenceMessage), "me")]
+[JsonDerivedType(typeof(PresencesMessage), "others")]
+[JsonDerivedType(typeof(TakePackage), "take")]
+[JsonDerivedType(typeof(PutPackage), "put")]
+[JsonDerivedType(typeof(PackageMessage), "package")]
+[JsonDerivedType(typeof(PowerAfterwards), "powerAfterwards")]
 [JsonDerivedType(typeof(Refused), "refused")]
 [JsonDerivedType(typeof(Welcome), "welcome")]
 [JsonDerivedType(typeof(PlayersChanged), "players")]
@@ -118,7 +124,22 @@ public sealed record StateRequest : OnlineMessage;
 /// <summary>The guest is still there, even if it does nothing. The host sends changes all the time and does not need this.</summary>
 public sealed record SignOfLife : OnlineMessage;
 
+public sealed record PresenceMessage([property: JsonPropertyName("v")] Presence Presence) : OnlineMessage;
+
+/// <summary>Wants to carry the package. The host always answers with a <see cref="PackageMessage"/>.</summary>
+public sealed record TakePackage : OnlineMessage;
+
+public sealed record PutPackage(Spot Place) : OnlineMessage;
+
+/// <summary>The player is ready, but others still work on this machine. It starts when the last one has left.</summary>
+public sealed record PowerAfterwards(int Machine) : OnlineMessage;
+
 // ---------- from the host ----------
+
+/// <summary>Only the players who have moved, by their numbers.</summary>
+public sealed record PresencesMessage([property: JsonPropertyName("v")] Dictionary<int, Presence> Presences) : OnlineMessage;
+
+public sealed record PackageMessage(PackageState Package) : OnlineMessage;
 
 /// <param name="AttemptsLeft">Only for a wrong password.</param>
 public sealed record Refused(RefusalReason Reason, int AttemptsLeft) : OnlineMessage;

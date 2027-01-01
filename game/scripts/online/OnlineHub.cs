@@ -297,8 +297,9 @@ public partial class OnlineHub : Node, IOnlineLink
                 CheckGuest();
             }
         }
-        catch (InvalidDataException exception)
+        catch (Exception exception) when (exception is InvalidDataException || Host != null)
         {
+            // For the host no mistake in the message of a guest may be worse than losing this guest.
             GD.PushWarning($"Player {peer} sends wrong data: {exception.Message}");
             _network.DisconnectPeer((int)peer);
         }

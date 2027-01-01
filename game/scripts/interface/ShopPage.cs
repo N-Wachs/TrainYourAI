@@ -128,6 +128,8 @@ public partial class ShopPage : InterfacePage
         Host.RefreshSoon();
     }
 
+    public override string Selection => $"{_form} {Category} {_scroll.ScrollVertical / 40}";
+
     public override void Refresh()
     {
         _filters.Refresh();

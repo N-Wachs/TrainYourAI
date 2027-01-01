@@ -9,7 +9,11 @@ public partial class FuseBox(Simulation.Game game) : StaticBody3D, IUsable
     {
     }
 
+    private static readonly BoxMesh Shape = new() { Size = new Vector3(0.40f, 0.56f, 0.16f) };
+
     public event Action? Flipped;
+
+    public OutlineTarget Outline => new(this, Shape);
 
     public string? UseHint => game.State.IsFuseTripped ? "Flip the switch" : null;
 

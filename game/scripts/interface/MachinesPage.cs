@@ -42,6 +42,8 @@ public partial class MachinesPage : InterfacePage
         }
     }
 
+    public override string Selection => $"{Game.State.Pcs.IndexOf(Chosen)}";
+
     public override void Refresh()
     {
         _list.Refresh();

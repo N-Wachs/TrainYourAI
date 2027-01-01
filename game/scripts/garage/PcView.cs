@@ -6,6 +6,8 @@ namespace TrainYourAI.Game.Garage;
 /// <summary>One PC. Turns its open side to the room while the player works on it.</summary>
 public partial class PcView : MachineView
 {
+    private static readonly SphereMesh ButtonShape = new() { Radius = 0.014f, Height = 0.028f };
+
     private Node3D _turner = null!;
     private Node3D _emptyPlace = null!;
     private PcCables _cables = null!;
@@ -67,14 +69,16 @@ public partial class PcView : MachineView
         _emptyPlace.GlobalBasis = WorkingBasis;
     }
 
-    public override void SetOpen(bool isOpen)
-    {
-        if (IsOpen != isOpen && HasCase)
-        {
-            GarageSounds.Play(isOpen ? "panel_open" : "panel_close", this);
-        }
+    public override OutlineTarget BodyOutline => GetPart(PartKinds.Case) is { } pcCase ? new OutlineTarget(pcCase.Model) : new OutlineTarget(_emptyPlace);
 
-        base.SetOpen(isOpen);
+    public override OutlineTarget ButtonOutline => new(this, ButtonShape, FindPowerButton());
+
+    protected override void ChangedOpen()
+    {
+        if (HasCase)
+        {
+            GarageSounds.Play(IsOpen ? "panel_open" : "panel_close", this);
+        }
     }
 
     public override IEnumerable<string> GetKeysFor(PartId part) => part.Kind == PartKinds.Gpu

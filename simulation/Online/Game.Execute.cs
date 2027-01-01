@@ -85,6 +85,7 @@ public sealed partial class Game
         BuyPlace { Machines: var machines } when machines == State.Pcs.Count => "Not enough money",
         BuyGarage { Level: var level } when level == State.GarageLevel => "Not enough money",
         InstallPart or RemovePart or SellPart => "Somebody else was faster",
+        SwitchPc { IsOn: true, Pc: var machine } when OpenMachines.Contains(machine) => "Somebody still works on it",
         StartRsi _ or StartTokenSearch _ or StartTokenOptimize _ or StartContract _ or StartTraining _ => "The machine or the model is not free any more",
         _ => null,
     };
@@ -138,7 +139,7 @@ public sealed partial class Game
 
     private bool IsKnown(PartId part) =>
         (part.Form == PartForms.Server ? Balance.ServerParts : part.Form == PartForms.Pc ? Balance.Parts : []).Find(kind => kind.Id == part.Kind) is { } known
-        && part.Tier >= 0 && part.Brand >= 0 && part.Brand < known.Brands.Count;
+        && part.Tier >= 0 && part.Tier <= GetHighestTier(part.Kind, part.Form) && part.Brand >= 0 && part.Brand < known.Brands.Count;
 
     private static bool Do(Action action)
     {

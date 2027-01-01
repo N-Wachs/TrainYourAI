@@ -60,6 +60,9 @@ public partial class Hud : CanvasLayer
 
     public OnlineWindow Online { get; private set; } = null!;
 
+    /// <summary>Names of the other players in the room.</summary>
+    public PlayerTags Tags { get; private set; } = null!;
+
     public bool IsPhoneShown => _phone.IsShown;
 
     public string LastToast => _toasts.LastText;
@@ -69,6 +72,8 @@ public partial class Hud : CanvasLayer
         Layer = 2;
         ProcessMode = ProcessModeEnum.Always;
         Theme theme = UiStyle.CreateTheme();
+        Tags = new PlayerTags { Theme = theme };
+        AddChild(Tags);
         BuildWalking(theme);
 
         _toasts = HudParts.WithSeparation(new Toasts { Theme = theme }, 10);
@@ -118,6 +123,7 @@ public partial class Hud : CanvasLayer
     public void ShowWalking(bool isVisible)
     {
         _walking.Visible = isVisible;
+        Tags.IsOwnVisible = isVisible;
         if (!isVisible)
         {
             _phone.IsShown = false;

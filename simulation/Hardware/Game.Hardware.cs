@@ -386,9 +386,12 @@ public sealed partial class Game
         return State.IsFuseTripped ? "No power, the fuse has tripped" : null;
     }
 
+    /// <summary>Numbers of the machines on which a player works right now. Only set in a lobby, and never saved.</summary>
+    public IReadOnlySet<int> OpenMachines { get; set; } = new HashSet<int>();
+
     public bool SwitchPc(Pc pc, bool isOn)
     {
-        if (isOn && GetPowerProblem(pc) != null)
+        if (isOn && (GetPowerProblem(pc) != null || OpenMachines.Contains(State.Pcs.IndexOf(pc))))
         {
             return false;
         }

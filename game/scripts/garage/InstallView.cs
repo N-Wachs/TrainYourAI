@@ -59,6 +59,16 @@ public partial class InstallView : CanvasLayer
 
     public bool IsActive => _view != null;
 
+    /// <summary>False again as soon as the player turns away, while the camera is still on its way back.</summary>
+    public bool IsWorking => _view != null && !_isLeaving;
+
+    public MachineView? View => _view;
+
+    public Camera3D Camera => _camera;
+
+    /// <summary>Key of the part or place under the mouse.</summary>
+    public string? Hovered => _hovered != null && IsInstanceValid(_hovered) ? _hovered.Key : null;
+
     /// <summary>The camera has arrived.</summary>
     public bool IsReady { get; private set; }
 

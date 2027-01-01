@@ -25,6 +25,9 @@ public abstract partial class InterfacePage : Control
     /// <summary>Brings the page up to date, several times per second and after every command.</summary>
     public abstract void Refresh();
 
+    /// <summary>What the player has chosen here. Players with the same selection see the same thing at the same place.</summary>
+    public virtual string Selection => "";
+
     /// <summary>The player has just opened the page.</summary>
     public virtual void Open()
     {

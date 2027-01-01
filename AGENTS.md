@@ -19,6 +19,9 @@ Incremental game in first person: train an AI in a garage, earn money, upgrade P
 - `simulation/Online/HostSession.cs` and `GuestSession.cs` - joining, password, colours, limits and updates, tested in `SessionTests`. All messages are in `OnlineMessage.cs`, `PacketStream` cuts them into packets because Epic only takes about 1,100 bytes.
 - `game/scripts/online/` - `OnlineHub` (autoload) holds the connection. Every change between solo and a lobby builds the scene anew, the new `GarageGame` takes its game from the hub. `EpicLobbies` is the real service, `LocalLobbies` only for the online test. `OnlineFlow` decides which window comes next, `OnlineWindow` shows it. Nothing may contact Epic before the player has agreed.
 - In a lobby Esc only opens the menu, the tree is never paused. A guest never saves (`GarageGame.Save`). Commands of a guest give no result at once, what is created comes with the next update.
+- What players see of each other is no part of `GameState`: `Presence.cs` (place, view, activity, page, cursor, about 15 times per second) and the one `PackageState`, both in the sessions. `PlayersInRoom.cs` shows it and sends the own one. `Game.OpenMachines` is not saved and keeps a machine off while somebody works on it.
+- `garage/Outlines.cs` - lines around objects, also in solo: copies of the shapes on render layer 20 are drawn into a mask, a shader draws the lines. New usable objects need an `OutlineTarget` and a name in `PlayersInRoom.GetName` and `FindTarget`.
+- A page of the PC interface on which something can be chosen gives it in `InterfacePage.Selection`, otherwise cursors of others point at the wrong thing.
 - Online saves are in `user://online/<id>/` with `info.json` and a `backup/` from before the last lobby.
 - `game/addons/epic-online-services-godot/` - plugin for Epic Online Services, not in the repository because it contains the SDK of Epic. `tools/epic/get_plugin.py` loads it.
 - `game/` - Godot project. Displays the state and sends commands to the simulation. Numbers are in `game/data/`: `hardware.json` (parts, servers, garages, power), `datasets.json` (datasets, kinds, focuses, tests), `balance.json` (the rest). Texts in `game/data/content/`.
@@ -51,6 +54,7 @@ Incremental game in first person: train an AI in a garage, earn money, upgrade P
 - Self test in the game (about 3 minutes, can save pictures): `--path game -- selftest [folder]`. It ignores real keys and mouse. Also try other window formats with `--resolution 1680x720`.
 
 - Online test with two games on one PC (about 1 minute): start both at the same time with an own `APPDATA` each and the same empty folder: `--path game -- onlinetest host <folder>` and `... guest <folder>`. `onlinetest epic <folder>` opens a real lobby at Epic for a moment, needs the access data. A real guest through Epic needs a second PC.
+- Test with four games (figures, package, working together, cursors, sorting, about 1 minute): the same with `onlinetest party0 <folder>` (host) to `party3`. For a bad connection put a UDP relay with delay and loss in front of port 47815 and write its port into `<folder>/detour.txt`.
 
 ## Publishing an update
 
