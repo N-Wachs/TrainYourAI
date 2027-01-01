@@ -28,6 +28,7 @@ public sealed class EpicLobbies(string version) : Lobbies
     private const int MostResults = 200;
 
     private readonly Dictionary<string, HLobby> _found = [];
+    private IReadOnlyList<LobbyEntry>? _lastResult;
     private HCredentials? _credentials;
     private bool _wasSearched;
     private Task<bool>? _connecting;
@@ -49,6 +50,12 @@ public sealed class EpicLobbies(string version) : Lobbies
     {
         HLobbies.MaxSearchResults = MostResults;
         IReadOnlyList<HLobby> lobbies = await HLobbies.SearchByBucketIdAsync(Bucket);
+        if (HLobbies.LastResult == Result.TooManyRequests)
+        {
+            // Epic allows about 30 searches per minute. Until then the last list is better than an error.
+            return _lastResult;
+        }
+
         if (HLobbies.LastResult is not (Result.Success or Result.NotFound))
         {
             return null;
@@ -71,7 +78,7 @@ public sealed class EpicLobbies(string version) : Lobbies
                 Read(lobby, LockedKey, 5) == "yes", Read(lobby, VersionKey, 12)));
         }
 
-        return entries;
+        return _lastResult = entries;
     }
 
     public override async Task<bool> Open(LobbyEntry entry)

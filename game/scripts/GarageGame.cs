@@ -6,6 +6,7 @@ using TrainYourAI.Simulation;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Online;
 using TrainYourAI.Simulation.Texts;
+using TrainYourAI.Simulation.Saves;
 using TrainYourAI.Simulation.Updates;
 
 namespace TrainYourAI.Game;
@@ -52,6 +53,8 @@ public partial class GarageGame : Node3D
     private OnlineMode _mode;
     private OnlineFlow _online = null!;
     private PlayersInRoom _players = null!;
+    private bool _hasNoSaveFolder;
+    private bool _wasSaved = true;
 
     /// <summary>A guest has flipped the switch: these machines were on, the host decides which of them start again.</summary>
     private MachineView[]? _afterFuse;
@@ -90,6 +93,11 @@ public partial class GarageGame : Node3D
 
     public PlayersInRoom Players => _players;
 
+    public SaveFolderFlow SaveFolder { get; private set; } = null!;
+
+    /// <summary>For the garage that is built next.</summary>
+    public static (string Title, string Text)? NextToast { get; set; }
+
     /// <summary>A new garage is already on its way.</summary>
     public bool IsRebuilding { get; private set; }
 
@@ -118,16 +126,20 @@ public partial class GarageGame : Node3D
         string folder = onlineTest != null ? OnlineTest.UserFolder : _isSelfTest ? "user://selftest/" : "user://";
         OnlineHub hub = OnlineHub.Instance;
         _mode = hub.Mode;
-        _store = hub.Save?.Store ?? new SaveStore(folder);
+        _settings = _isSelfTest && onlineTest == null ? new GameSettings() : GameSettings.Load(folder + "settings.json");
+        string standardFolder = ProjectSettings.GlobalizePath(folder);
+        Directory.CreateDirectory(standardFolder);
+        string saveFolder = _settings.GetSaveFolder(standardFolder);
+        _hasNoSaveFolder = _mode == OnlineMode.Solo && _settings.SaveFolder != "" && !SaveFolders.CanRead(saveFolder);
+        _store = hub.Save?.Store ?? new SaveStore(saveFolder);
         if (_isSelfTest && onlineTest == null)
         {
             _store.Delete();
         }
 
         _updateLog = SaveStore.LoadUpdateLog();
-        _visits = _isSelfTest || _mode != OnlineMode.Solo ? null : new VisitStore(folder, _store.SavePath);
+        _visits = _isSelfTest || _mode != OnlineMode.Solo || _hasNoSaveFolder ? null : new VisitStore(folder, _store.SavePath);
         Game = hub.Game ?? _store.LoadOrCreate(SaveStore.LoadData());
-        _settings = _isSelfTest && onlineTest == null ? new GameSettings() : GameSettings.Load(folder + "settings.json");
         hub.Garage = this;
         hub.Lobbies ??= onlineTest != null && !OnlineTest.UsesEpic ? new LocalLobbies(onlineTest) : new EpicLobbies(_updateLog.Current.ToString());
         GetTree().AutoAcceptQuit = false;
@@ -136,7 +148,8 @@ public partial class GarageGame : Node3D
         GetViewport().PositionalShadowAtlasSize = 4096;
         BuildGarage();
         BuildViews();
-        BuildOnline(hub, folder);
+        BuildOnline(hub, saveFolder);
+        BuildSaveFolder(standardFolder);
         _settings.Apply(GetViewport(), Player, !_isSelfTest);
         MouseCapture.Set(true);
         if (_store.Problem != null)
@@ -164,7 +177,7 @@ public partial class GarageGame : Node3D
     /// <summary>What connects this garage with the other players. The connection itself is in the hub and outlives the garage.</summary>
     private void BuildOnline(OnlineHub hub, string folder)
     {
-        _online = new OnlineFlow(this, _hud.Online, _settings, new OnlineSaves(folder + "online/"), _updateLog.Current.ToString());
+        _online = new OnlineFlow(this, _hud.Online, _settings, new OnlineSaves(Path.Combine(folder, "online")), _updateLog.Current.ToString());
         _online.Closed += () => _hud.Pause.Open();
         _online.SettingsChanged += SaveSettings;
         _hud.Pause.MultiplayerPressed += () => ShowOnline(_online.Start);
@@ -190,7 +203,7 @@ public partial class GarageGame : Node3D
             };
         }
 
-        if (hub.Notice is { } notice)
+        if (hub.Notice is { } notice && !_hasNoSaveFolder)
         {
             // Not before the garage is complete.
             hub.Notice = null;
@@ -200,6 +213,27 @@ public partial class GarageGame : Node3D
                 ShowOnline(() => _online.ShowNotice(notice));
             }).CallDeferred();
         }
+    }
+
+    private void BuildSaveFolder(string standardFolder)
+    {
+        SaveFolder = new SaveFolderFlow(this, _hud.Online, _settings, standardFolder);
+        SaveFolder.Closed += () => _hud.Pause.OpenSettings();
+        _hud.Pause.SaveFolderPressed += () => ShowOnline(SaveFolder.Start);
+        if (_hasNoSaveFolder)
+        {
+            Callable.From(() =>
+            {
+                SetPaused(true);
+                ShowOnline(SaveFolder.ShowMissing);
+            }).CallDeferred();
+        }
+        else if (NextToast is { } toast)
+        {
+            _hud.ShowToast(toast.Title, toast.Text, HudParts.Good);
+        }
+
+        NextToast = null;
     }
 
     private void ShowOnline(Action show)
@@ -368,12 +402,20 @@ public partial class GarageGame : Node3D
         _savesSoon = false;
 
         // The game of a lobby belongs to the host.
-        return _mode switch
+        bool isSaved = _mode switch
         {
             OnlineMode.Guest => true,
+            _ when _hasNoSaveFolder => true,
             OnlineMode.Host => OnlineHub.Instance.Save?.Save(Game) ?? true,
             _ => _store.Save(Game),
         };
+        if (!isSaved && _wasSaved)
+        {
+            _hud.ShowToast("The game cannot be saved", "Check the save folder and its drive", HudParts.Bad);
+        }
+
+        _wasSaved = isSaved;
+        return isSaved;
     }
 
     // ---------- building ----------
@@ -900,7 +942,7 @@ public partial class GarageGame : Node3D
         }
     }
 
-    private async void Quit()
+    public async void Quit()
     {
         if (_isQuitting)
         {

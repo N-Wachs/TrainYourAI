@@ -211,7 +211,7 @@ public partial class Outlines : Node3D
     private Rect2 FindArea(Camera3D camera, Vector2 size)
     {
         Rect2? area = null;
-        foreach (MeshInstance3D copy in _shown.Values.SelectMany(shown => shown.Copies).Where(copy => copy.IsVisibleInTree()))
+        foreach (MeshInstance3D copy in _shown.Values.SelectMany(shown => shown.Copies).Where(copy => copy.IsInsideTree() && copy.IsVisibleInTree()))
         {
             Aabb box = copy.GetAabb();
             for (int corner = 0; corner < 8; corner++)

@@ -12,6 +12,11 @@ public sealed class OnlineFlow
     private readonly OnlineHub _hub;
     private readonly OnlineWindow _window;
     private readonly GameSettings _settings;
+    private const double FirstRefreshSeconds = 2;
+
+    /// <summary>Half of what Epic allows, the rest is for the button.</summary>
+    private const double RefreshSeconds = 4;
+
     private readonly OnlineSaves _saves;
     private readonly string _version;
     private readonly LobbyChoice _choice = new();
@@ -113,7 +118,7 @@ public sealed class OnlineFlow
             return;
         }
 
-        _window.ShowLobbies(_settings.UserName, lobbies, _version, search, new LobbyListActions(
+        Action<IReadOnlyList<LobbyEntry>> update = _window.ShowLobbies(_settings.UserName, lobbies, _version, search, new LobbyListActions(
             Close,
             () => AskName(() => ShowList()),
             text => ShowList(text),
@@ -129,6 +134,34 @@ public sealed class OnlineFlow
                 }
             },
             StartCreating));
+        KeepListFresh(update);
+    }
+
+    /// <summary>Epic shows a new lobby only after some seconds, so one search is not enough. Ends when another page is shown.</summary>
+    private async void KeepListFresh(Action<IReadOnlyList<LobbyEntry>> update)
+    {
+        int page = _window.PageNumber;
+        double wait = FirstRefreshSeconds;
+        while (true)
+        {
+            await _window.ToSignal(_window.GetTree().CreateTimer(wait), SceneTreeTimer.SignalName.Timeout);
+            wait = RefreshSeconds;
+            if (!IsShown(page))
+            {
+                return;
+            }
+
+            IReadOnlyList<LobbyEntry>? lobbies = await _hub.Lobbies.Search();
+            if (!IsShown(page))
+            {
+                return;
+            }
+
+            if (lobbies != null)
+            {
+                update(lobbies);
+            }
+        }
     }
 
     private void AskPassword(LobbyEntry lobby, string? problem = null, string typed = "") => _window.ShowQuestion(

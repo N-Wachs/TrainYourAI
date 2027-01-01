@@ -84,7 +84,7 @@ public sealed class OnlineSave
     /// <summary>A new save whose lobby could not be opened has nothing in it.</summary>
     public void DeleteIfEmpty()
     {
-        if (!Directory.EnumerateFileSystemEntries(_folder).Any())
+        if (Directory.Exists(_folder) && !Directory.EnumerateFileSystemEntries(_folder).Any())
         {
             Directory.Delete(_folder);
         }

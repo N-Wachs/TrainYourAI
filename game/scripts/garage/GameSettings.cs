@@ -30,6 +30,9 @@ public sealed class GameSettings
 
     public bool ShowsGoal { get; set; } = true;
 
+    /// <summary>Where the solo game and the online saves are. Empty for the standard folder, in which these settings always stay.</summary>
+    public string SaveFolder { get; set; } = "";
+
     /// <summary>The name for the other players. Empty until the player has chosen one.</summary>
     public string UserName { get; set; } = "";
 
@@ -57,15 +60,19 @@ public sealed class GameSettings
         return settings;
     }
 
-    public void Save()
+    public string GetSaveFolder(string standard) => SaveFolder == "" ? standard : SaveFolder;
+
+    public bool Save()
     {
         try
         {
             File.WriteAllText(_path!, JsonSerializer.Serialize(this));
+            return true;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             GD.PushWarning($"Settings cannot be saved: {exception.Message}");
+            return false;
         }
     }
 
@@ -99,6 +106,7 @@ public sealed class GameSettings
         MouseSpeed = Math.Clamp(MouseSpeed, 0.2, 3);
         FieldOfView = Math.Clamp(FieldOfView, 60, 100);
         ResolutionScale = Math.Clamp(ResolutionScale, 0.5, 1);
+        SaveFolder ??= "";
         UserName = OnlineRules.Clean(UserName ?? "", OnlineRules.LongestName);
     }
 }
