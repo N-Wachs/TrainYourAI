@@ -1,6 +1,7 @@
 using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
+using TrainYourAI.Simulation.Online;
 using TrainYourAI.Simulation.Training;
 
 namespace TrainYourAI.Simulation;
@@ -174,11 +175,17 @@ public sealed partial class Game
             return false;
         }
 
+        if (Send(new StartTraining(parameters, new Dictionary<string, double>(mix), tokenizer.Id, State.Pcs.IndexOf(machine))))
+        {
+            return true;
+        }
+
         double total = mix.Values.Sum();
         var shares = mix.Where(entry => entry.Value > 0).ToDictionary(entry => entry.Key, entry => entry.Value / total);
         string kind = GetKindOfMix(shares);
         State.Run = new TrainingRun
         {
+            Id = NextId(),
             Kind = kind,
             Parameters = parameters,
             Mix = shares,
@@ -216,6 +223,12 @@ public sealed partial class Game
             return;
         }
 
+        if (Send(new ChooseFocus(run.Id, run.Turn, focusId)))
+        {
+            return;
+        }
+
+        run.Turn++;
         run.FocusId = focusId;
         run.RatingsLeft = RatingsPerFocus;
         run.Suggestions = _tasks.CreateSuggestions(focusId, Speech.GetStage(run.Parameters), run.Mix, run.Tokens);
@@ -225,6 +238,12 @@ public sealed partial class Game
     {
         if (State.Run is { Task: null, IsTesting: false } run && index >= 0 && index < run.Suggestions.Count)
         {
+            if (Send(new SendPrompt(run.Id, run.Turn, index)))
+            {
+                return;
+            }
+
+            run.Turn++;
             run.Task = run.Suggestions[index];
             run.Task.AnswerTokens = run.Task.Answers.ConvertAll(answer => TokenizerRules.SplitText(answer.Text, run.Tokens));
             run.Suggestions = [];
@@ -236,6 +255,11 @@ public sealed partial class Game
     {
         if (GetWrittenTask(TaskType.PickBest) is { } task && index >= 0 && index < task.Answers.Count)
         {
+            if (Send(new RatePick(State.Run!.Id, State.Run.Turn, index)))
+            {
+                return;
+            }
+
             FinishTask(task.Answers[index].Grade, 1);
         }
     }
@@ -248,15 +272,53 @@ public sealed partial class Game
             return;
         }
 
+        if (Send(new RateOrder(State.Run!.Id, State.Run.Turn, [.. order])))
+        {
+            return;
+        }
+
         int[] grades = [.. order.Select(index => task.Answers[index].Grade)];
         int wrongPairs = (grades[0] < grades[1] ? 1 : 0) + (grades[1] < grades[2] ? 1 : 0) + (grades[0] < grades[2] ? 1 : 0);
         FinishTask(wrongPairs == 0 ? 2 : wrongPairs == 1 ? 1 : 0, 1);
+    }
+
+    /// <summary>
+    /// SortAnswers, one answer after the other from best to worst, so that all players see the order. The last one rates the task.
+    /// </summary>
+    public void PlaceAnswer(int index)
+    {
+        if (GetWrittenTask(TaskType.SortAnswers) is not { } task || index < 0 || index >= task.Answers.Count || task.Order.Contains(index)
+            || Send(new PlaceAnswer(State.Run!.Id, State.Run.Turn, index, task.Order.Count)))
+        {
+            return;
+        }
+
+        task.Order.Add(index);
+        if (task.Order.Count == task.Answers.Count)
+        {
+            RateOrder(task.Order);
+        }
+    }
+
+    /// <summary>SortAnswers: the answer that was placed last has no place again.</summary>
+    public void TakeAnswerBack()
+    {
+        if (GetWrittenTask(TaskType.SortAnswers) is { Order.Count: > 0 } task
+            && !Send(new TakeAnswerBack(State.Run!.Id, State.Run.Turn, task.Order.Count)))
+        {
+            task.Order.RemoveAt(task.Order.Count - 1);
+        }
     }
 
     public void RateGoodOrBad(bool isGood)
     {
         if (GetWrittenTask(TaskType.GoodOrBad) is { } task)
         {
+            if (Send(new RateGoodOrBad(State.Run!.Id, State.Run.Turn, isGood)))
+            {
+                return;
+            }
+
             FinishTask(isGood == (task.Answers[0].Grade == 2) ? 2 : 0, QuickTaskWeight);
         }
     }
@@ -265,6 +327,11 @@ public sealed partial class Game
     {
         if (GetWrittenTask(TaskType.FindMistake) is { } task)
         {
+            if (Send(new RateMistake(State.Run!.Id, State.Run.Turn, word)))
+            {
+                return;
+            }
+
             FinishTask(word == task.MistakeWord ? 2 : 0, 1);
         }
     }
@@ -290,6 +357,11 @@ public sealed partial class Game
         if (State.Run is not { IsTesting: false } run || GetTokensPerSecond(run.Parameters, TrainingPcs(run)) <= 0)
         {
             return false;
+        }
+
+        if (Send(new StartTest(run.Id)))
+        {
+            return true;
         }
 
         run.TestSecondsTotal = run.TestSecondsLeft = GetTestSeconds(run);
@@ -318,6 +390,11 @@ public sealed partial class Game
             return false;
         }
 
+        if (Send(new FinishTraining(run.Id)))
+        {
+            return true;
+        }
+
         int number = State.ModelNumbers.GetValueOrDefault(run.Kind) + 1;
         State.FinishedModel = new AiModel
         {
@@ -340,9 +417,15 @@ public sealed partial class Game
         return true;
     }
 
+    /// <returns>The model, null if there is none. Also null for a copy, there it comes with the next update.</returns>
     public AiModel? KeepModel()
     {
         if (State.FinishedModel is not { } model)
+        {
+            return null;
+        }
+
+        if (Send(new KeepModel(model.Id)))
         {
             return null;
         }
@@ -364,16 +447,28 @@ public sealed partial class Game
         return model;
     }
 
-    public void DiscardFinishedModel() => State.FinishedModel = null;
+    public void DiscardFinishedModel()
+    {
+        if (State.FinishedModel is { } model && !Send(new DiscardModel(model.Id)))
+        {
+            State.FinishedModel = null;
+        }
+    }
 
     /// <summary>Frees its storage. What is on sale runs from this storage, so its release ends as well.</summary>
     public bool DeleteModel(AiModel model)
     {
-        if (!State.Models.Remove(model))
+        if (!State.Models.Contains(model))
         {
             return false;
         }
 
+        if (Send(new DeleteModel(model.Id)))
+        {
+            return true;
+        }
+
+        State.Models.Remove(model);
         foreach (string kind in State.Releases.Where(release => release.Value.ModelId == model.Id).Select(release => release.Key).ToArray())
         {
             State.Releases.Remove(kind);
@@ -458,6 +553,7 @@ public sealed partial class Game
         // After loading there is a focus but no prompts.
         if (run is { FocusId: not null, Task: null, Suggestions.Count: 0 })
         {
+            run.Turn++;
             run.Suggestions = _tasks.CreateSuggestions(run.FocusId, Speech.GetStage(run.Parameters), run.Mix, run.Tokens);
         }
 
@@ -495,6 +591,7 @@ public sealed partial class Game
         // A medium rating neither continues nor ends the streak.
         run.Streak = grade == 2 ? run.Streak + 1 : grade == 1 ? run.Streak : 0;
         run.RatingCount++;
+        run.Turn++;
         run.Task = null;
         run.HelperReading = 0;
         run.RatingsLeft--;

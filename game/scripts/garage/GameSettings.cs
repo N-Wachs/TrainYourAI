@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Godot;
+using TrainYourAI.Simulation.Online;
 
 namespace TrainYourAI.Game.Garage;
 
@@ -28,6 +29,12 @@ public sealed class GameSettings
     public bool HasHeadMovement { get; set; } = true;
 
     public bool ShowsGoal { get; set; } = true;
+
+    /// <summary>The name for the other players. Empty until the player has chosen one.</summary>
+    public string UserName { get; set; } = "";
+
+    /// <summary>The player knows what Epic receives and agrees. Before that nothing is sent there.</summary>
+    public bool HasAcceptedOnline { get; set; }
 
     public static GameSettings Load(string path)
     {
@@ -92,5 +99,6 @@ public sealed class GameSettings
         MouseSpeed = Math.Clamp(MouseSpeed, 0.2, 3);
         FieldOfView = Math.Clamp(FieldOfView, 60, 100);
         ResolutionScale = Math.Clamp(ResolutionScale, 0.5, 1);
+        UserName = OnlineRules.Clean(UserName ?? "", OnlineRules.LongestName);
     }
 }

@@ -39,6 +39,9 @@ public partial class PcInterface : Control
     private double _sinceRefresh;
     private int _testCount;
 
+    /// <summary>A guest has kept this model, but the answer of the host is not there yet.</summary>
+    private int? _keptModelId;
+
     public PcInterface(Rules game)
     {
         _game = game;
@@ -118,6 +121,9 @@ public partial class PcInterface : Control
         ((MarketPage)_pages[InterfacePageId.Market]).ChooseModel(model);
         OpenPage(InterfacePageId.Market);
     }
+
+    /// <summary>For a guest: as soon as the host has put the finished model to the others.</summary>
+    public void OpenMarketWhenKept(int modelId) => _keptModelId = modelId;
 
     public void OpenContracts()
     {
@@ -199,6 +205,15 @@ public partial class PcInterface : Control
         }
 
         _testCount = Game.State.Run?.TestHistory.Count ?? 0;
+        if (_keptModelId is { } keptId && Game.State.FinishedModel?.Id != keptId)
+        {
+            _keptModelId = null;
+            if (Game.State.Models.Find(model => model.Id == keptId) is { } kept)
+            {
+                OpenMarket(kept);
+            }
+        }
+
         foreach (Action update in _updates)
         {
             update();

@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
+using TrainYourAI.Simulation.Online;
 
 namespace TrainYourAI.Simulation;
 
@@ -15,8 +16,19 @@ public sealed partial class Game
 
     private readonly ConditionalWeakTable<Tokenizer, UsedSlots> _usedSlots = [];
 
-    /// <summary>The open page of the tokenizer app, null if the player has not started one.</summary>
-    public TokenPage? TokenPage { get; private set; }
+    /// <summary>The number of the player who sits at this computer. Guests have other numbers at the host.</summary>
+    private const int OwnPlayer = 0;
+
+    /// <summary>One page for every tokenizer somebody looks at, by the id of the tokenizer. Players with the same one share it.</summary>
+    private readonly Dictionary<int, TokenPage> _pages = [];
+
+    /// <summary>For every player who has opened a page the id of the tokenizer.</summary>
+    private readonly Dictionary<int, int> _viewedTokenizers = [];
+
+    private TokenPage? OwnPage => _viewedTokenizers.TryGetValue(OwnPlayer, out int id) ? _pages.GetValueOrDefault(id) : null;
+
+    /// <summary>The open page of this tokenizer, null if nobody looks at it.</summary>
+    public TokenPage? GetTokenPage(Tokenizer tokenizer) => _pages.GetValueOrDefault(tokenizer.Id);
 
     /// <summary>All memory of the PCs decides how many token slots fit into a tokenizer.</summary>
     public int TokenLimit => TokenizerRules.GetTokenLimit(GetVram(State.Pcs) + GetRam(State.Pcs));
@@ -59,9 +71,15 @@ public sealed partial class Game
         }
     }
 
+    /// <returns>The new one, null if there is no room. Also null for a copy, there it comes with the next update.</returns>
     public Tokenizer? CreateTokenizer()
     {
         if (State.Tokenizers.Count >= MaxTokenizers)
+        {
+            return null;
+        }
+
+        if (Send(new CreateTokenizer()))
         {
             return null;
         }
@@ -75,7 +93,7 @@ public sealed partial class Game
 
     public Tokenizer? CopyTokenizer(Tokenizer original)
     {
-        if (CreateTokenizer() is not { } copy)
+        if (State.Tokenizers.Count >= MaxTokenizers || Send(new CopyTokenizer(original.Id)) || CreateTokenizer() is not { } copy)
         {
             return null;
         }
@@ -89,16 +107,18 @@ public sealed partial class Game
     /// <summary>Models that were made with it keep their own copy.</summary>
     public bool DeleteTokenizer(Tokenizer tokenizer)
     {
-        if (State.Tokenizers.Count <= 1 || !State.Tokenizers.Remove(tokenizer))
+        if (State.Tokenizers.Count <= 1 || !State.Tokenizers.Contains(tokenizer))
         {
             return false;
         }
 
-        if (TokenPage?.Tokenizer == tokenizer)
+        if (Send(new DeleteTokenizer(tokenizer.Id)))
         {
-            TokenPage = null;
+            return true;
         }
 
+        State.Tokenizers.Remove(tokenizer);
+        _pages.Remove(tokenizer.Id);
         RenameTokenizers();
         return true;
     }
@@ -106,6 +126,11 @@ public sealed partial class Game
     /// <summary>Adds or removes a dataset the texts come from. At least one stays.</summary>
     public void ToggleTokenizerDataset(Tokenizer tokenizer, string datasetId)
     {
+        if (Send(new ToggleDataset(tokenizer.Id, datasetId, !tokenizer.DatasetIds.Contains(datasetId))))
+        {
+            return;
+        }
+
         if (tokenizer.DatasetIds.Contains(datasetId))
         {
             if (tokenizer.DatasetIds.Count > 1)
@@ -119,40 +144,90 @@ public sealed partial class Game
         }
 
         RenameTokenizers();
-        if (TokenPage?.Tokenizer == tokenizer)
-        {
-            TokenPage.ShowNewText();
-        }
+        GetTokenPage(tokenizer)?.ShowNewText();
     }
 
     public TokenPage OpenTokenPage(Tokenizer tokenizer)
     {
-        if (TokenPage?.Tokenizer != tokenizer)
+        if (!IsCopy)
         {
-            TokenPage = new TokenPage(
-                Data,
-                tokenizer,
-                _random,
-                () => TokenizerGen,
-                token => GetTokenCost(tokenizer, token),
-                () => GetFreeSlots(tokenizer));
-            TokenPage.Completed += token => Report(GameEventType.TokenCompleted, token);
+            return OpenTokenPage(OwnPlayer, tokenizer);
         }
 
-        return TokenPage;
+        if (_viewedTokenizers.GetValueOrDefault(OwnPlayer) != tokenizer.Id)
+        {
+            _viewedTokenizers[OwnPlayer] = tokenizer.Id;
+            Send(new OpenPage(tokenizer.Id));
+        }
+
+        return GetCopiedPage(tokenizer);
     }
 
-    public void ClickToken(TokenPlace place) => TokenPage?.Click(place, GetFreeSlots(TokenPage.Tokenizer) > 0);
+    /// <summary>The host calls this when a guest has left.</summary>
+    public void RemovePlayer(int player)
+    {
+        _viewedTokenizers.Remove(player);
+        CloseUnusedPages();
+    }
+
+    private TokenPage OpenTokenPage(int player, Tokenizer tokenizer)
+    {
+        _viewedTokenizers[player] = tokenizer.Id;
+        CloseUnusedPages();
+        if (GetTokenPage(tokenizer) is { } open)
+        {
+            return open;
+        }
+
+        var page = new TokenPage(
+            Data,
+            tokenizer,
+            _random,
+            () => TokenizerGen,
+            token => GetTokenCost(tokenizer, token),
+            () => GetFreeSlots(tokenizer));
+        page.Completed += token => Report(GameEventType.TokenCompleted, token);
+        _pages[tokenizer.Id] = page;
+        return page;
+    }
+
+    /// <summary>For a copy: the page is empty until its text comes from the host.</summary>
+    private TokenPage GetCopiedPage(Tokenizer tokenizer)
+    {
+        if (GetTokenPage(tokenizer) is not { } page)
+        {
+            page = TokenPage.CreateCopy(
+                Data, tokenizer, _random, () => TokenizerGen, token => GetTokenCost(tokenizer, token), () => GetFreeSlots(tokenizer), _send!);
+            _pages[tokenizer.Id] = page;
+        }
+
+        return page;
+    }
+
+    private void CloseUnusedPages()
+    {
+        foreach (int id in _pages.Keys.Where(id => !_viewedTokenizers.ContainsValue(id)).ToArray())
+        {
+            _pages.Remove(id);
+        }
+    }
+
+    public void ClickToken(TokenPlace place) => OwnPage?.Click(place, GetFreeSlots(OwnPage.Tokenizer) > 0);
 
     /// <summary>Marks the whole word at this place. False if that is not possible, then nothing changes.</summary>
     public bool ClickWord(TokenPlace place) =>
-        CanMarkWords && TokenPage != null && GetFreeSlots(TokenPage.Tokenizer) > 0 && TokenPage.ChooseWord(place.Word);
+        CanMarkWords && OwnPage is { } page && GetFreeSlots(page.Tokenizer) > 0 && page.ChooseWord(place.Word);
 
     public void DeleteToken(Tokenizer tokenizer, string token)
     {
-        if (tokenizer.Tokens.Remove(token) && TokenPage?.Tokenizer == tokenizer)
+        if (Send(new DeleteToken(tokenizer.Id, token)))
         {
-            TokenPage.Refresh();
+            return;
+        }
+
+        if (tokenizer.Tokens.Remove(token))
+        {
+            GetTokenPage(tokenizer)?.Refresh();
         }
     }
 
@@ -234,7 +309,13 @@ public sealed partial class Game
         }
     }
 
-    private void StepTokenizer(double seconds) => TokenPage?.Step(seconds, SearchSpeed);
+    private void StepTokenizer(double seconds)
+    {
+        foreach (TokenPage page in _pages.Values)
+        {
+            page.Step(seconds, SearchSpeed);
+        }
+    }
 
     private void RenameTokenizers()
     {

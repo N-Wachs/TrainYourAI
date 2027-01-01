@@ -2,7 +2,7 @@
 
 Sync rule: `CLAUDE.md`, `AGENTS.md` and `GEMINI.md` in this folder are identical. After changing one, copy it to the other two.
 
-Incremental game in first person: train an AI in a garage, earn money, upgrade PCs. Hobby project. The full design is in `PLAN.md`. Read it before working on a feature. `PLAN_UPDATE_1.md` explains the changes of update 1.
+Incremental game in first person: train an AI in a garage, earn money, upgrade PCs. Hobby project. The full design is in `PLAN.md`. Read it before working on a feature. `PLAN_UPDATE_1.md` explains the changes of update 1, `PLAN_UPDATE_1_5.md` the multiplayer of 1.5.0.
 
 ## Working rules
 
@@ -14,6 +14,13 @@ Incremental game in first person: train an AI in a garage, earn money, upgrade P
 ## Structure
 
 - `simulation/` - game rules as plain C#. Must never reference Godot. All commands go through `Game` (partial class: hardware, machines, tokenizer, token search, training, RSI, market), everything that is saved is in `GameState`. `simulation.tests/` - xUnit tests, `PacingTests` plays the whole game with a scripted player.
+- `simulation/Online/` - several players in one game, without any network code. Only the host has the real game and calls `Step`. A guest has a copy (`Game.CreateCopy`): each command method first does its checks, then `if (Send(new ...)) return ...;`, and only then changes something. The host runs it in `Game.Execute`, which trusts nothing. `StateSender` finds the changes for the guests, `Game.Apply` writes them into the existing objects.
+- A new command needs: the record in `GameCommand.cs`, `Send` in the method, a case in `Game.Execute.cs` and a use in `OnlineTests.AGuestCanDoEverything`. A new list or object in `GameState` that changes often should become a thing of its own in `SharedState.GetThings`, everything else is sent by itself. Models and tokenizers are only sent after a change that `SharedState.GetStamp` notices.
+- `simulation/Online/HostSession.cs` and `GuestSession.cs` - joining, password, colours, limits and updates, tested in `SessionTests`. All messages are in `OnlineMessage.cs`, `PacketStream` cuts them into packets because Epic only takes about 1,100 bytes.
+- `game/scripts/online/` - `OnlineHub` (autoload) holds the connection. Every change between solo and a lobby builds the scene anew, the new `GarageGame` takes its game from the hub. `EpicLobbies` is the real service, `LocalLobbies` only for the online test. `OnlineFlow` decides which window comes next, `OnlineWindow` shows it. Nothing may contact Epic before the player has agreed.
+- In a lobby Esc only opens the menu, the tree is never paused. A guest never saves (`GarageGame.Save`). Commands of a guest give no result at once, what is created comes with the next update.
+- Online saves are in `user://online/<id>/` with `info.json` and a `backup/` from before the last lobby.
+- `game/addons/epic-online-services-godot/` - plugin for Epic Online Services, not in the repository because it contains the SDK of Epic. `tools/epic/get_plugin.py` loads it.
 - `game/` - Godot project. Displays the state and sends commands to the simulation. Numbers are in `game/data/`: `hardware.json` (parts, servers, garages, power), `datasets.json` (datasets, kinds, focuses, tests), `balance.json` (the rest). Texts in `game/data/content/`.
 - `game/scripts/interface/` - the PC interface. `game/scripts/garage/` - PCs in the room, packages, installing. `game/scripts/models/` - materials for the models.
 - `Pc` is every machine, also a server (`Form`). A model has to fit into one machine, never add up the memory of several. `MachineJob` is its job. All texts about machines come from `simulation/Texts/MachineTexts.cs`.
@@ -37,10 +44,13 @@ Incremental game in first person: train an AI in a garage, earn money, upgrade P
 
 - Engine: `../Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe`, Godot 4.8 .NET, net10.0.
 - Blender without a window: `E:/Programme/Blender/blender.exe --background --factory-startup --python <script>`.
+- Once after cloning or in a new worktree: `python tools/epic/get_plugin.py`, otherwise the build stops with a hint.
 - Run `dotnet build` before starting from the command line.
 - Export: `--headless --path game --export-release "Windows Desktop" <folder>/TrainYourAI.exe`, needs the export templates. `LICENSE`, `THIRD_PARTY_NOTICES.md`, `CREDITS.md` and `licenses/` belong into every published build.
 - Tests: `dotnet test simulation.tests`. Faster in parts at the same time after one build: `--no-build --filter "FullyQualifiedName~PacingTests"` and `!~`.
 - Self test in the game (about 3 minutes, can save pictures): `--path game -- selftest [folder]`. It ignores real keys and mouse. Also try other window formats with `--resolution 1680x720`.
+
+- Online test with two games on one PC (about 1 minute): start both at the same time with an own `APPDATA` each and the same empty folder: `--path game -- onlinetest host <folder>` and `... guest <folder>`. `onlinetest epic <folder>` opens a real lobby at Epic for a moment, needs the access data. A real guest through Epic needs a second PC.
 
 ## Publishing an update
 
@@ -52,6 +62,7 @@ Incremental game in first person: train an AI in a garage, earn money, upgrade P
 - A push without a new entry only creates a "Test build" draft. Never publish it.
 - A broken updater cannot repair itself, players would have to download the next version by hand. So keep the name of the ZIP, the form of the tag, `TrainYourAI.exe` and the feature lines in the release text (`- **Name**: text`), published versions rely on them.
 - The new version installs itself, so `install-update <process> <folder>` has to keep working for the calls of all older versions.
+- The access data of Epic is never in the repository, not even in an ignored file. The workflow writes it next to the finished game from the GitHub secrets `EPIC_PRODUCT_ID`, `EPIC_SANDBOX_ID`, `EPIC_DEPLOYMENT_ID`, `EPIC_CLIENT_ID` and `EPIC_CLIENT_SECRET`. Without them multiplayer is off in that build.
 - The repository is public: no passwords, keys, private data or files with an unclear licence. New sounds, pictures or libraries go into `CREDITS.md` or `THIRD_PARTY_NOTICES.md`.
 
 ## Pitfalls

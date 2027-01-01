@@ -140,6 +140,8 @@ public sealed class Pc
 /// <summary>Something on its way to the garage, or a download.</summary>
 public sealed class Order
 {
+    public int Id { get; set; }
+
     public required string Name { get; set; }
 
     public PartId? Part { get; set; }

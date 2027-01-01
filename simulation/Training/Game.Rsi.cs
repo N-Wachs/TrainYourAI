@@ -62,6 +62,7 @@ public sealed partial class Game
         if (run.FocusId != null && focuses.All(focus => focus.Id != run.FocusId))
         {
             // The player has left something open that this model shall not practise.
+            run.Turn++;
             run.FocusId = null;
             run.Task = null;
             run.HelperReading = 0;

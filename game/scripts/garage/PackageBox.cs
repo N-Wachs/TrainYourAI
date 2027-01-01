@@ -20,6 +20,9 @@ public partial class PackageBox : StaticBody3D, IUsable
     private const double KnockSeconds = 0.9;
     private const double ArriveSeconds = 2.0;
     private const double OpenSeconds = 1.5;
+
+    /// <summary>So long the host may take to answer before the package is shown again.</summary>
+    private const double AnswerSeconds = 2;
     private const float PutDownDistance = 0.62f;
 
     private static readonly Vector3 BoxSize = new(0.45f, 0.25f, 0.35f);
@@ -148,6 +151,7 @@ public partial class PackageBox : StaticBody3D, IUsable
     public override void _Process(double delta)
     {
         _time += delta;
+        FollowState();
         switch (_state)
         {
             case BoxState.Arriving:
@@ -169,6 +173,27 @@ public partial class PackageBox : StaticBody3D, IUsable
             {
                 SetState(BoxState.Hidden);
             }
+        }
+    }
+
+    /// <summary>In a lobby somebody else can unpack it, also while it is carried here.</summary>
+    private void FollowState()
+    {
+        bool isEmpty = _game.State.Package.Count == 0;
+        if (isEmpty && _state is (BoxState.Lying or BoxState.Carried))
+        {
+            if (IsCarried)
+            {
+                _player.Carried = null;
+                AimedAt = null;
+            }
+
+            SetState(BoxState.Hidden);
+        }
+        else if (!isEmpty && _game.IsCopy && _state == BoxState.Hidden && _time > AnswerSeconds)
+        {
+            // The host did not unpack it after all.
+            PlaceInRoom();
         }
     }
 

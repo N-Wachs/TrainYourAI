@@ -1,8 +1,10 @@
 using Godot;
 using TrainYourAI.Game.Garage;
+using TrainYourAI.Game.Online;
 using TrainYourAI.Game.Updates;
 using TrainYourAI.Simulation;
 using TrainYourAI.Simulation.Hardware;
+using TrainYourAI.Simulation.Online;
 using TrainYourAI.Simulation.Texts;
 using TrainYourAI.Simulation.Updates;
 
@@ -44,6 +46,14 @@ public partial class GarageGame : Node3D
     /// <summary>The garage in which the player stands. The state is already ahead when a new one was bought.</summary>
     private int _shownLevel;
     private bool _isSelfTest;
+    private bool _isQuitting;
+
+    /// <summary>A change between solo and a lobby builds a new garage, so this never changes here.</summary>
+    private OnlineMode _mode;
+    private OnlineFlow _online = null!;
+
+    /// <summary>A guest has flipped the switch: these machines were on, the host decides which of them start again.</summary>
+    private MachineView[]? _afterFuse;
 
     public Simulation.Game Game { get; private set; } = null!;
 
@@ -76,6 +86,7 @@ public partial class GarageGame : Node3D
     /// <summary>The player has bought a garage, the picture is dark or on its way there.</summary>
     public bool IsMoving => _isMoving;
 
+    /// <summary>The menu is open. In a lobby the game continues meanwhile.</summary>
     public bool IsPaused { get; private set; }
 
     public override void _Ready()
@@ -89,27 +100,33 @@ public partial class GarageGame : Node3D
         }
 
         InputActions.Register();
-        _isSelfTest = OS.GetCmdlineUserArgs().Contains("selftest");
+        string? onlineTest = OnlineTest.GetFolder();
+        _isSelfTest = OS.GetCmdlineUserArgs().Contains("selftest") || onlineTest != null;
         MouseCapture.IsAllowed = !_isSelfTest;
 
         // Self tests have their own folder and never touch the real save game.
-        string folder = _isSelfTest ? "user://selftest/" : "user://";
-        _store = new SaveStore(folder);
-        if (_isSelfTest)
+        string folder = onlineTest != null ? OnlineTest.UserFolder : _isSelfTest ? "user://selftest/" : "user://";
+        OnlineHub hub = OnlineHub.Instance;
+        _mode = hub.Mode;
+        _store = hub.Save?.Store ?? new SaveStore(folder);
+        if (_isSelfTest && onlineTest == null)
         {
             _store.Delete();
         }
 
         _updateLog = SaveStore.LoadUpdateLog();
-        _visits = _isSelfTest ? null : new VisitStore(folder, _store.SavePath);
-        Game = _store.LoadOrCreate(SaveStore.LoadData());
-        _settings = _isSelfTest ? new GameSettings() : GameSettings.Load(folder + "settings.json");
+        _visits = _isSelfTest || _mode != OnlineMode.Solo ? null : new VisitStore(folder, _store.SavePath);
+        Game = hub.Game ?? _store.LoadOrCreate(SaveStore.LoadData());
+        _settings = _isSelfTest && onlineTest == null ? new GameSettings() : GameSettings.Load(folder + "settings.json");
+        hub.Garage = this;
+        hub.Lobbies ??= onlineTest != null && !OnlineTest.UsesEpic ? new LocalLobbies(onlineTest) : new EpicLobbies(_updateLog.Current.ToString());
         GetTree().AutoAcceptQuit = false;
 
         // Sharper shadows inside the open PCs.
         GetViewport().PositionalShadowAtlasSize = 4096;
         BuildGarage();
         BuildViews();
+        BuildOnline(hub, folder);
         _settings.Apply(GetViewport(), Player, !_isSelfTest);
         MouseCapture.Set(true);
         if (_store.Problem != null)
@@ -117,16 +134,93 @@ public partial class GarageGame : Node3D
             _hud.ShowToast(_store.Problem, null, HudParts.Warning);
         }
 
-        if (_isSelfTest)
+        if (onlineTest != null)
+        {
+            OnlineTest.Start(this);
+        }
+        else if (_isSelfTest)
         {
             AddChild(new SelfTest(this));
         }
 
         if (_visits != null)
         {
-            var updates = new UpdateFlow(_updateLog, _visits, _hud.Updates, () => !IsPaused && !_isMoving && Player.HasControl);
+            var updates = new UpdateFlow(_updateLog, _visits, _hud.Updates, () => !IsPaused && !_isMoving && Player.HasControl && _mode == OnlineMode.Solo);
             updates.QuitRequested += Quit;
             AddChild(updates);
+        }
+    }
+
+    /// <summary>What connects this garage with the other players. The connection itself is in the hub and outlives the garage.</summary>
+    private void BuildOnline(OnlineHub hub, string folder)
+    {
+        _online = new OnlineFlow(this, _hud.Online, _settings, new OnlineSaves(folder + "online/"), _updateLog.Current.ToString());
+        _online.Closed += () => _hud.Pause.Open();
+        _online.SettingsChanged += SaveSettings;
+        _hud.Pause.MultiplayerPressed += () => ShowOnline(_online.Start);
+        _hud.Pause.PlayersPressed += () => ShowOnline(_online.ShowPlayers);
+        _hud.Pause.LeavePressed += () => ShowOnline(_mode == OnlineMode.Host ? _online.AskClosing : _online.Leave);
+        if (hub.Host is { } host)
+        {
+            host.PlayerJoined += TellJoined;
+            host.PlayerLeft += TellLeft;
+        }
+
+        if (hub.Guest is { } guest)
+        {
+            guest.PlayerJoined += TellJoined;
+            guest.PlayerLeft += TellLeft;
+            guest.Updated += FollowHost;
+            guest.CommandRefused += reason =>
+            {
+                GarageSounds.Play("denied");
+                Tell(reason, "", HudParts.Warning);
+            };
+        }
+
+        if (hub.Notice is { } notice)
+        {
+            // Not before the garage is complete.
+            hub.Notice = null;
+            Callable.From(() =>
+            {
+                SetPaused(true);
+                ShowOnline(() => _online.ShowNotice(notice));
+            }).CallDeferred();
+        }
+    }
+
+    private void ShowOnline(Action show)
+    {
+        _hud.Pause.Visible = false;
+        show();
+    }
+
+    private void TellJoined(OnlinePlayer player) => TellPlayer(player, "joined");
+
+    private void TellLeft(OnlinePlayer player) => TellPlayer(player, "left");
+
+    private void TellPlayer(OnlinePlayer player, string what)
+    {
+        Tell($"{player.Name} {what}", "", OnlineParts.GetColor(player.Color));
+        _online.RefreshPlayers();
+    }
+
+    /// <summary>For a guest, after every message with changes.</summary>
+    private void FollowHost()
+    {
+        if (_afterFuse is { } wereOn && !Game.State.IsFuseTripped)
+        {
+            _afterFuse = null;
+            TellPowerBack(wereOn);
+        }
+    }
+
+    private void SaveSettings()
+    {
+        if (!_isSelfTest || OnlineTest.GetFolder() != null)
+        {
+            _settings.Save();
         }
     }
 
@@ -149,9 +243,19 @@ public partial class GarageGame : Node3D
 
     public override void _Process(double delta)
     {
-        if (!IsPaused)
+        if (!IsPaused || _mode != OnlineMode.Solo)
         {
             Game.Step(Math.Min(delta, LongestStep));
+            if (_mode == OnlineMode.Host)
+            {
+                OnlineHub.Instance.Step(delta);
+            }
+
+            if (_mode != OnlineMode.Solo)
+            {
+                InstallView.Follow();
+            }
+
             HandleEvents();
             StepMoving();
             ShowState(delta);
@@ -193,6 +297,15 @@ public partial class GarageGame : Node3D
 
             GetViewport().SetInputAsHandled();
         }
+        else if (_hud.Online.Visible)
+        {
+            if (inputEvent is InputEventKey)
+            {
+                _hud.Online.GoBack();
+            }
+
+            GetViewport().SetInputAsHandled();
+        }
         else if (IsPaused)
         {
             if (!_hud.Pause.GoBack() && inputEvent is InputEventKey)
@@ -226,6 +339,11 @@ public partial class GarageGame : Node3D
 
     public override void _Notification(int what)
     {
+        if (what == NotificationExitTree && OnlineHub.Instance?.Garage == this)
+        {
+            OnlineHub.Instance.Garage = null;
+        }
+
         if (what == NotificationWMCloseRequest && !_isInstaller)
         {
             Quit();
@@ -236,7 +354,14 @@ public partial class GarageGame : Node3D
     {
         _sinceSave = 0;
         _savesSoon = false;
-        return _store.Save(Game);
+
+        // The game of a lobby belongs to the host.
+        return _mode switch
+        {
+            OnlineMode.Guest => true,
+            OnlineMode.Host => OnlineHub.Instance.Save?.Save(Game) ?? true,
+            _ => _store.Save(Game),
+        };
     }
 
     // ---------- building ----------
@@ -290,7 +415,7 @@ public partial class GarageGame : Node3D
         InstallView.Changed += () => _savesSoon = true;
         AddPausable(InstallView);
 
-        _hud = new Hud(Game, _settings, _updateLog);
+        _hud = new Hud(Game, _settings, _updateLog, _mode, OnlineHub.Instance.LobbyName);
         AddChild(_hud);
         _hud.Updates.OpenChanged += SetStopped;
         _hud.Pause.ContinuePressed += () => SetPaused(false);
@@ -299,10 +424,7 @@ public partial class GarageGame : Node3D
         _hud.Pause.SettingsChanged += () =>
         {
             _settings.Apply(GetViewport(), Player, !_isSelfTest);
-            if (!_isSelfTest)
-            {
-                _settings.Save();
-            }
+            SaveSettings();
         };
     }
 
@@ -356,6 +478,7 @@ public partial class GarageGame : Node3D
         StandUp();
         GarageSounds.Play("hatch_close");
         _hud.ShowToast("You have moved", Game.Garage.Name, HudParts.Good);
+        OnlineHub.Instance.ShowGarage(Game.Garage.Name);
         _savesSoon = true;
     }
 
@@ -580,6 +703,18 @@ public partial class GarageGame : Node3D
         MachineView[] wereOn = [.. _machines.Where(view => view.Pc.IsOn)];
         Game.ResetFuse();
         Sound.Instance?.PlayAt("fuse_switch", GaragePlaces.FuseBox);
+        _savesSoon = true;
+        if (Game.IsCopy)
+        {
+            _afterFuse = wereOn;
+            return;
+        }
+
+        TellPowerBack(wereOn);
+    }
+
+    private void TellPowerBack(MachineView[] wereOn)
+    {
         string[] stayedOff = [.. wereOn.Where(view => !view.Pc.IsOn).Select(view => view.Title)];
         if (stayedOff.Length > 0)
         {
@@ -589,8 +724,6 @@ public partial class GarageGame : Node3D
         {
             _hud.ShowToast("The power is back", null, HudParts.Good);
         }
-
-        _savesSoon = true;
     }
 
     // ---------- views ----------
@@ -612,7 +745,8 @@ public partial class GarageGame : Node3D
 
     private void StandUp()
     {
-        Player.HasControl = true;
+        // In a lobby everybody can be sent here, also with an open menu.
+        Player.HasControl = !IsPaused;
         _hud.ShowWalking(true);
         _hud.ShowToasts(true);
     }
@@ -679,13 +813,17 @@ public partial class GarageGame : Node3D
     {
         _hud.ShowPause(isPaused);
         SetStopped(isPaused);
+        if (_mode != OnlineMode.Solo)
+        {
+            Player.HasControl = !isPaused;
+        }
     }
 
     /// <summary>Everything in the garage stands still, for the pause menu and for the windows about updates.</summary>
     private void SetStopped(bool isPaused)
     {
         IsPaused = isPaused;
-        GetTree().Paused = isPaused;
+        GetTree().Paused = isPaused && _mode == OnlineMode.Solo;
         MouseCapture.Set(!isPaused);
         if (isPaused)
         {
@@ -696,6 +834,13 @@ public partial class GarageGame : Node3D
     private void StartNewGame()
     {
         _store.Delete();
+        Rebuild();
+    }
+
+    /// <summary>Everything new from the start, also for the way into a lobby and back.</summary>
+    public void Rebuild()
+    {
+        SetProcess(false);
         GetTree().Paused = false;
         GetTree().ReloadCurrentScene();
     }
@@ -718,9 +863,16 @@ public partial class GarageGame : Node3D
         }
     }
 
-    private void Quit()
+    private async void Quit()
     {
+        if (_isQuitting)
+        {
+            return;
+        }
+
+        _isQuitting = true;
         Save();
+        await OnlineHub.Instance.Disconnect();
         StopSounds(this);
         GetTree().Quit();
     }

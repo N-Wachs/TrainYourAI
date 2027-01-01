@@ -47,6 +47,9 @@ public partial class TokenizerPage : InterfacePage
     private readonly Label _foot;
 
     private int _selectedId;
+
+    /// <summary>A guest waits for a new tokenizer with a higher number than this one.</summary>
+    private int? _newestId;
     private bool _isChoosingTexts;
     private bool _marksWords;
     private string? _note;
@@ -122,6 +125,12 @@ public partial class TokenizerPage : InterfacePage
 
     public override void Refresh()
     {
+        if (_newestId is { } newestId && Game.State.Tokenizers.Find(tokenizer => tokenizer.Id > newestId) is { } created)
+        {
+            _newestId = null;
+            SelectNew(created);
+        }
+
         TokenPage page = Game.OpenTokenPage(Selected);
         if (page != _page)
         {
@@ -267,6 +276,13 @@ public partial class TokenizerPage : InterfacePage
 
     private void SelectNew(Tokenizer? tokenizer)
     {
+        if (tokenizer == null && Game.IsCopy)
+        {
+            // The host creates it, it comes with one of the next updates.
+            _newestId = Game.State.Tokenizers.Max(other => other.Id);
+            return;
+        }
+
         if (tokenizer == null)
         {
             Host.PlaySound("denied");

@@ -2,6 +2,7 @@ using System.Text.Json;
 using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
+using TrainYourAI.Simulation.Online;
 using TrainYourAI.Simulation.Training;
 
 namespace TrainYourAI.Simulation;
@@ -24,6 +25,7 @@ public sealed partial class Game
         _random = seed == null ? new Random() : new Random(seed.Value);
         _tasks = new Training.TaskMaker(data, Speech, _random);
         State = state ?? CreateStart();
+        AddMissingIds();
         RenameTokenizers();
         TidyJobs();
     }
@@ -53,8 +55,14 @@ public sealed partial class Game
     /// <summary>The next thing that happened since the last call, null if there is nothing.</summary>
     public GameEvent? TakeEvent() => _events.TryDequeue(out GameEvent? gameEvent) ? gameEvent : null;
 
+    /// <summary>Only the host lets the time pass, a copy gets everything from there.</summary>
     public void Step(double seconds)
     {
+        if (IsCopy)
+        {
+            return;
+        }
+
         State.PlaySeconds += seconds;
         StepOrders(seconds);
         StepPower();
@@ -197,7 +205,26 @@ public sealed partial class Game
 
     private int NextId() => ++State.LastId;
 
-    private void Report(GameEventType type, string text, double value = 0) => _events.Enqueue(new GameEvent(type, text, value));
+    /// <summary>Older save games have no ids for these.</summary>
+    private void AddMissingIds()
+    {
+        foreach (Order order in State.Orders.Where(order => order.Id == 0))
+        {
+            order.Id = NextId();
+        }
+
+        if (State.Run is { Id: 0 } run)
+        {
+            run.Id = NextId();
+        }
+    }
+
+    private void Report(GameEventType type, string text, double value = 0)
+    {
+        var gameEvent = new GameEvent(type, text, value);
+        _events.Enqueue(gameEvent);
+        _sharedEvents?.Add(gameEvent);
+    }
 
     private GameState CreateStart()
     {

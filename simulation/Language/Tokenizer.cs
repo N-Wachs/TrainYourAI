@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using TrainYourAI.Simulation.Data;
+using TrainYourAI.Simulation.Online;
 
 namespace TrainYourAI.Simulation.Language;
 
@@ -570,7 +571,7 @@ public readonly record struct TokenPlace(int Word, int Index);
 /// When most of them are found, the pair becomes a token of the tokenizer. Big tokenizers can also search for whole words
 /// and multi-word phrases across spaces (Gen 2 / Gen 3).
 /// </summary>
-public sealed class TokenPage
+public sealed partial class TokenPage
 {
     private const int TextLetters = 250;
     private const double SnapShare = 0.8;
@@ -595,6 +596,19 @@ public sealed class TokenPage
         Func<TokenizerGen>? getGen = null,
         Func<string, int>? getTokenCost = null,
         Func<int>? getFreeSlots = null)
+        : this(data, tokenizer, random, getGen, getTokenCost, getFreeSlots, null)
+    {
+        ShowNewText();
+    }
+
+    private TokenPage(
+        GameData data,
+        Tokenizer tokenizer,
+        Random random,
+        Func<TokenizerGen>? getGen,
+        Func<string, int>? getTokenCost,
+        Func<int>? getFreeSlots,
+        Action<GameCommand>? send)
     {
         _data = data;
         _random = random;
@@ -602,7 +616,7 @@ public sealed class TokenPage
         _getTokenCost = getTokenCost ?? (_ => 1);
         _getFreeSlots = getFreeSlots ?? (() => int.MaxValue);
         Tokenizer = tokenizer;
-        ShowNewText();
+        _send = send;
     }
 
     public Tokenizer Tokenizer { get; }
@@ -670,6 +684,12 @@ public sealed class TokenPage
 
     public void ShowNewText()
     {
+        if (_send != null)
+        {
+            _send(new ShowNewText(Tokenizer.Id, TextNumber));
+            return;
+        }
+
         Cancel();
         LastCompleted = null;
         TooExpensive = null;
@@ -697,6 +717,7 @@ public sealed class TokenPage
         }
 
         _isOutdated = false;
+        TextNumber++;
         Version++;
     }
 
@@ -732,18 +753,20 @@ public sealed class TokenPage
                 Combo = 0;
                 Wrong = place;
                 Clicked?.Invoke(false);
+                _send?.Invoke(new ClickPlace(Tokenizer.Id, place, Target, false));
                 return;
             }
 
-            Combo = _sinceHit < ComboSeconds ? Combo + 1 : 1;
-            _sinceHit = 0;
-            Newest.Clear();
-            Clicked?.Invoke(true);
-            Join(hit);
-            if (Target != null && Combo % ComboGift == 0)
+            if (_send != null)
             {
-                FindOne();
+                Clicked?.Invoke(true);
+                _send(new ClickPlace(Tokenizer.Id, place, Target, true));
+                return;
             }
+
+            CountCombo();
+            Clicked?.Invoke(true);
+            JoinWithGift(hit);
         }
         else if (!hasRoom)
         {
@@ -761,6 +784,22 @@ public sealed class TokenPage
         {
             bool canSelect = word.Count >= 2 || CanStartPhraseFrom(place);
             Selected = !canSelect || Selected == place ? null : place;
+        }
+    }
+
+    private void CountCombo()
+    {
+        Combo = _sinceHit < ComboSeconds ? Combo + 1 : 1;
+        _sinceHit = 0;
+        Newest.Clear();
+    }
+
+    private void JoinWithGift(TokenPlace hit)
+    {
+        Join(hit);
+        if (Target != null && Combo % ComboGift == 0)
+        {
+            FindOne();
         }
     }
 
@@ -787,6 +826,14 @@ public sealed class TokenPage
 
         Version++;
         Wrong = null;
+        if (_send != null)
+        {
+            Selected = null;
+            Clicked?.Invoke(true);
+            _send(new ChooseWord(Tokenizer.Id, wordIndex, candidate));
+            return true;
+        }
+
         IsPhrasePair = false;
         MarkedWord = candidate;
         StartSearch(new TokenPlace(wordIndex, 0));
@@ -796,6 +843,19 @@ public sealed class TokenPage
     /// <summary>Gives the pair or the word up. Without all places it does not become a token.</summary>
     public void Cancel()
     {
+        if (_send != null)
+        {
+            Selected = null;
+            TooExpensive = null;
+            Version++;
+            if (Target != null)
+            {
+                _send(new CancelToken(Tokenizer.Id, Target));
+            }
+
+            return;
+        }
+
         bool hadPair = Target != null;
         Pair = null;
         IsPhrasePair = false;
@@ -987,9 +1047,10 @@ public sealed class TokenPage
             return;
         }
 
-        IsPhrasePair = false;
-        Pair = (word[place.Index], word[place.Index + 1]);
-        StartSearch(place);
+        if (!SendPair(place, word[place.Index], word[place.Index + 1], false))
+        {
+            StartPair(place, word[place.Index], word[place.Index + 1], false);
+        }
     }
 
     private void ChoosePhrasePair(int firstWord)
@@ -1007,9 +1068,17 @@ public sealed class TokenPage
             return;
         }
 
-        IsPhrasePair = true;
+        if (!SendPair(new TokenPlace(firstWord, 0), first, second, true))
+        {
+            StartPair(new TokenPlace(firstWord, 0), first, second, true);
+        }
+    }
+
+    private void StartPair(TokenPlace place, string first, string second, bool isPhrase)
+    {
+        IsPhrasePair = isPhrase;
         Pair = (first, second);
-        StartSearch(new TokenPlace(firstWord, 0));
+        StartSearch(place);
     }
 
     private void StartSearch(TokenPlace place)
@@ -1020,7 +1089,7 @@ public sealed class TokenPage
         LastCompleted = null;
         TooExpensive = null;
         Newest.Clear();
-        Clicked?.Invoke(true);
+        ReportClick(true);
         Join(place);
     }
 
@@ -1052,6 +1121,7 @@ public sealed class TokenPage
             Tokenizer.Tokens.Add(token);
         }
 
+        CompletedCount++;
         UpdateText();
         Completed?.Invoke(token);
     }
