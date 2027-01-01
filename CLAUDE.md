@@ -53,7 +53,7 @@ Incremental game in first person: train an AI in a garage, earn money, upgrade P
 - Tests: `dotnet test simulation.tests`. Faster in parts at the same time after one build: `--no-build --filter "FullyQualifiedName~PacingTests"` and `!~`.
 - Self test in the game (about 3 minutes, can save pictures): `--path game -- selftest [folder]`. It ignores real keys and mouse. Also try other window formats with `--resolution 1680x720`.
 
-- Online test with two games on one PC (about 1 minute): start both at the same time with an own `APPDATA` each and the same empty folder: `--path game -- onlinetest host <folder>` and `... guest <folder>`. `onlinetest epic <folder>` opens a real lobby at Epic for a moment, needs the access data. A real guest through Epic needs a second PC.
+- Online test with two games on one PC (about 1 minute): start both at the same time with an own `APPDATA` each and the same empty folder: `--path game -- onlinetest host <folder>` and `... guest <folder>`. `onlinetest epic <folder>` opens a real lobby at Epic for a moment, needs the access data. A real guest through Epic needs a second PC or a second Windows account on the same PC (start the game with `runas`), Epic counts each account as its own player.
 - Test with four games (figures, package, working together, cursors, sorting, about 1 minute): the same with `onlinetest party0 <folder>` (host) to `party3`. For a bad connection put a UDP relay with delay and loss in front of port 47815 and write its port into `<folder>/detour.txt`.
 
 ## Publishing an update

@@ -1,6 +1,6 @@
 # TrainYourAI - Plan for update 1.5.0: Multiplayer
 
-Status: approved by the user on 2026-12-31, including the recommendations in chapter 11. Step 1 is finished: the user approved the look in `ui_drafts/update_1_5/` on 2026-12-31 without changes. The code is made on the branch `update-1.5.0`, steps 0 and 2 to 5 are finished, of step 6 only the test with a friend is missing. `PLAN.md` stays valid for everything that is not mentioned here.
+Status: approved by the user on 2026-12-31, including the recommendations in chapter 11. Step 1 is finished: the user approved the look in `ui_drafts/update_1_5/` on 2026-12-31 without changes. The code is made on the branch `update-1.5.0`, steps 0 and 2 to 5 are finished, in step 6 the user tested a guest through Epic with a second Windows account on the same PC on 2027-01-01, everything worked. Two different internet connections are not tested. `PLAN.md` stays valid for everything that is not mentioned here.
 
 Contents: 1 Goal, 2 Rules, 3 In the garage, 4 On the PC, 5 Lobby and menus, 6 Special cases, 7 Technology, 8 Steps, 9 Tests, 10 Risks, 11 Decided suggestions, 12 Not in 1.5.0
 
