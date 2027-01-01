@@ -157,6 +157,7 @@ public partial class OnlineTest : Node
     private async Task RunHost()
     {
         TestSaves();
+        await TestSaveFolder();
         Rules.State.Money = 1234;
         await OpenMultiplayer("Mika");
         Check(Window.HasText("No lobby found"), "the list is empty at the start");
@@ -234,6 +235,8 @@ public partial class OnlineTest : Node
         await WaitFor(() => Hub.Mode == OnlineMode.Solo && Hub.Garage != null, "the host is back in the own garage");
         await Wait(1);
         Check(Math.Abs(Rules.State.Money - 1234) < 1 && Rules.State.GarageLevel == 0, "the solo game of the host is unchanged");
+        Check(Directory.GetDirectories(Path.Combine(ChosenFolder, "online")).Length == 1, "the online save is in the chosen folder");
+        Check(!Directory.Exists(Path.Combine(StandardFolder, "online")), "and not in the standard folder");
         Tell("closed");
 
         await OpenMultiplayer(null);
@@ -277,10 +280,89 @@ public partial class OnlineTest : Node
         Check(saves.Load().Count == 0, "a deleted save is gone");
     }
 
+    private string ChosenFolder => Path.Combine(_folder, "my saves");
+
+    private static string StandardFolder => ProjectSettings.GlobalizePath(UserFolder);
+
+    /// <summary>At the end the chosen folder is in use, so the lobbies are tested with it.</summary>
+    private async Task TestSaveFolder()
+    {
+        Directory.CreateDirectory(ChosenFolder);
+        Rules.State.Money = 4321;
+        PressMenu();
+        await PressMenuButton("Settings");
+        await TakePicture("settings");
+        await PressMenuButton("Change");
+        Check(Window.HasText("all online games are saved here"), "the window shows where the saves are");
+        Check(Window.FindButton("Use the standard folder") == null, "the standard folder is already in use");
+        await TakePicture("save_folder");
+        await ChangeSaveFolder(ChosenFolder, "Move the saves", 4321, "save_folder_move");
+        Check(File.Exists(Path.Combine(ChosenFolder, "savegame.json")) && Directory.GetFiles(StandardFolder, "savegame*").Length == 0, "the save game has moved");
+        Check(File.Exists(Path.Combine(StandardFolder, "settings.json")), "the settings stay");
+        Check(Garage.Hud.LastToast == "Your saves have moved", "a message says so");
+
+        // Like a drive that is not connected.
+        string away = ChosenFolder + " away";
+        Directory.Move(ChosenFolder, away);
+        Garage.Rebuild();
+        await WaitFor(() => Hub.Garage is { IsRebuilding: false } && Window.HasText("is not there"), "a missing folder is noticed");
+        PressMenu();
+        await TakePicture("save_folder_missing");
+        Check(Window.HasText("is not there") && Garage.IsPaused, "the question needs an answer");
+        Garage.Save();
+        Check(!Directory.Exists(ChosenFolder) && Directory.GetFiles(StandardFolder, "savegame*").Length == 0, "nothing is saved meanwhile");
+        Directory.Move(away, ChosenFolder);
+        await Press("Try again");
+        await WaitForMoney(4321);
+
+        // Other saves are never overwritten.
+        string other = Path.Combine(_folder, "other saves");
+        Directory.CreateDirectory(other);
+        var otherGame = new Simulation.Game(Rules.Data);
+        otherGame.State.Money = 99;
+        new SaveStore(other).Save(otherGame);
+        await ChangeSaveFolder(other, "Use these saves", 99, "save_folder_used");
+        Check(File.Exists(Path.Combine(ChosenFolder, "savegame.json")), "the other saves stay where they are");
+        await ChangeSaveFolder(ChosenFolder, "Use these saves", 4321);
+
+        // Back to the standard folder and here again.
+        await ChangeSaveFolder(StandardFolder, "Move the saves", 4321);
+        Check(Garage.Settings.SaveFolder == "" && Directory.GetFiles(ChosenFolder, "savegame*").Length == 0, "the standard folder is in use again");
+        await ChangeSaveFolder(ChosenFolder, "Move the saves", 4321);
+    }
+
+    private async Task ChangeSaveFolder(string folder, string button, double money, string? picture = null)
+    {
+        if (!Garage.IsPaused)
+        {
+            PressMenu();
+        }
+
+        Garage.Hud.Pause.Visible = false;
+
+        // The window of Windows for choosing a folder cannot be tested.
+        Garage.SaveFolder.TryChange(folder);
+        if (picture != null)
+        {
+            await TakePicture(picture);
+        }
+
+        await Press(button);
+        await WaitForMoney(money);
+    }
+
+    private async Task WaitForMoney(double money)
+    {
+        await WaitFor(() => Hub.Garage is { IsRebuilding: false, IsPaused: false } && Math.Abs(Rules.State.Money - money) < 1, $"the game with ${money} is loaded");
+        await Wait(0.5);
+    }
+
     private async Task RunGuest()
     {
         Rules.State.Money = 777;
-        await WaitForOther("open");
+
+        // The host tests its saves before.
+        await WaitForOther("open", 90);
         PressMenu();
         await TakePicture("menu_solo");
         await PressMenuButton("Multiplayer");
@@ -346,8 +428,11 @@ public partial class OnlineTest : Node
         PressMenu();
         await WaitForSolo();
 
-        await WaitForOther("again");
+        // The list is already open when the lobby comes.
         await OpenMultiplayer(null);
+        Check(Window.FindButton("Join") == null, "there is no lobby yet");
+        await WaitFor(() => Window.FindButton("Join") != null, "a new lobby appears in the open list without a click");
+        await WaitForOther("again");
         await Press("Join");
         await WaitFor(() => Hub.Mode == OnlineMode.Guest && Hub.Garage is { IsPaused: false }, "an open lobby needs no password");
         await Wait(1);
@@ -418,11 +503,11 @@ public partial class OnlineTest : Node
 
     private void Tell(string step) => File.WriteAllText(Path.Combine(_folder, $"{_role}_{step}"), "");
 
-    private Task WaitForOther(string step) => WaitFor(() => File.Exists(Path.Combine(_folder, $"{(IsHost ? "guest" : "host")}_{step}")), $"the other game is at \"{step}\"");
+    private Task WaitForOther(string step, double longest = LongestWait) => WaitFor(() => File.Exists(Path.Combine(_folder, $"{(IsHost ? "guest" : "host")}_{step}")), $"the other game is at \"{step}\"", longest);
 
-    private async Task WaitFor(Func<bool> isDone, string what)
+    private async Task WaitFor(Func<bool> isDone, string what, double longest = LongestWait)
     {
-        ulong end = Time.GetTicksMsec() + (ulong)(LongestWait * 1000);
+        ulong end = Time.GetTicksMsec() + (ulong)(longest * 1000);
         while (!isDone())
         {
             if (Time.GetTicksMsec() > end || File.Exists(Path.Combine(_folder, FailedFile)))

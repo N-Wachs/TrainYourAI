@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.5.1",
+    "date": "2027-01-01",
+    "title": "Your own save folder",
+    "features": [
+      { "name": "Your own save folder", "text": "Choose in the settings where your solo game and all online games are saved, for example on another drive. Your saves move there." },
+      { "name": "Lobbies appear by themselves", "text": "The list of lobbies refreshes while it is open, so a new lobby shows up after a few seconds without a click." },
+      { "name": "A message when saving fails", "text": "The game tells you if it cannot save, for example because a drive is full or not connected." }
+    ]
+  },
+  {
     "version": "1.5.0",
     "date": "2027-01-01",
     "title": "Multiplayer",

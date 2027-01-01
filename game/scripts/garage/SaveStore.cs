@@ -9,6 +9,7 @@ namespace TrainYourAI.Game.Garage;
 /// <summary>Reads the data of the game and keeps the save game, the one before it as a backup.</summary>
 public sealed class SaveStore
 {
+    private readonly string _folder;
     private readonly string _path;
     private readonly string _backupPath;
     private bool _hasOldVersion;
@@ -17,7 +18,7 @@ public sealed class SaveStore
     public SaveStore(string folder)
     {
         string realFolder = ProjectSettings.GlobalizePath(folder);
-        Directory.CreateDirectory(realFolder);
+        _folder = realFolder;
         _path = Path.Combine(realFolder, "savegame.json");
         _backupPath = Path.Combine(realFolder, "savegame_backup.json");
     }
@@ -82,6 +83,7 @@ public sealed class SaveStore
         {
             // Written completely before the old one is touched, so a crash in between never loses the game.
             string newPath = _path + ".new";
+            Directory.CreateDirectory(_folder);
             File.WriteAllText(newPath, game.Save());
             if (File.Exists(_path))
             {
@@ -100,6 +102,11 @@ public sealed class SaveStore
 
     public void Delete()
     {
+        if (!Directory.Exists(_folder))
+        {
+            return;
+        }
+
         File.Delete(_path);
         File.Delete(_backupPath);
     }

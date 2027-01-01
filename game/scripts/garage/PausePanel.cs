@@ -40,6 +40,8 @@ public partial class PausePanel : ColorRect
 
     public event Action? PlayersPressed;
 
+    public event Action? SaveFolderPressed;
+
     /// <summary>"Close lobby" or "Leave lobby".</summary>
     public event Action? LeavePressed;
 
@@ -86,6 +88,12 @@ public partial class PausePanel : ColorRect
     {
         Visible = true;
         ShowPage(_menu);
+    }
+
+    public void OpenSettings()
+    {
+        Visible = true;
+        ShowPage(_settingsPage);
     }
 
     /// <summary>One page back. False if the menu itself is shown.</summary>
@@ -146,8 +154,32 @@ public partial class PausePanel : ColorRect
         AddSwitch(column, "Vertical sync", _settings.HasVsync, value => _settings.HasVsync = value);
         AddSwitch(column, "Head movement while walking", _settings.HasHeadMovement, value => _settings.HasHeadMovement = value);
         AddSwitch(column, "Show the next goal", _settings.ShowsGoal, value => _settings.ShowsGoal = value);
+        AddSaveFolder(column);
         column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 2) });
         column.AddChild(HudParts.CreateButton("Back", () => ShowPage(_menu), true));
+    }
+
+    private void AddSaveFolder(VBoxContainer column)
+    {
+        HBoxContainer row = AddRow(column, "Save folder");
+        bool isSolo = _mode == OnlineMode.Solo;
+        string folder = _settings.SaveFolder == "" ? "Standard" : _settings.SaveFolder;
+        Label text = HudParts.CreateText(isSolo ? folder : "Only outside of a lobby", 16, 400, UiStyle.SoftText);
+        text.CustomMinimumSize = new Vector2(270, 0);
+        text.HorizontalAlignment = HorizontalAlignment.Right;
+        text.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        row.AddChild(text);
+        if (isSolo)
+        {
+            Button button = HudParts.CreateButton("Change", () => SaveFolderPressed?.Invoke());
+            button.CustomMinimumSize = new Vector2(84, 34);
+            foreach (string state in new[] { "normal", "hover", "pressed" })
+            {
+                button.AddThemeStyleboxOverride(state, UiStyle.CreateBox(state == "hover" ? UiStyle.RaisedHover : UiStyle.Raised, 10, 12, 3));
+            }
+
+            row.AddChild(button);
+        }
     }
 
     private static string ToPercent(double value) => $"{value * 100:0} %";

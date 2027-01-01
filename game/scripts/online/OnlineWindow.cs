@@ -54,6 +54,9 @@ public partial class OnlineWindow : ColorRect
 
     public void GoBack() => _goBack?.Invoke();
 
+    /// <summary>For a question that needs an answer.</summary>
+    public void BlockGoingBack() => _goBack = null;
+
     public void Close()
     {
         ClearPage();
@@ -119,7 +122,8 @@ public partial class OnlineWindow : ColorRect
 
     // ---------- list of lobbies ----------
 
-    public void ShowLobbies(string userName, IReadOnlyList<LobbyEntry> lobbies, string version, string search, LobbyListActions actions)
+    /// <returns>Shows a newer list without touching the search field.</returns>
+    public Action<IReadOnlyList<LobbyEntry>> ShowLobbies(string userName, IReadOnlyList<LobbyEntry> lobbies, string version, string search, LobbyListActions actions)
     {
         VBoxContainer column = OpenPage(null, ListWidth, actions.GoBack);
         HBoxContainer top = HudParts.WithSeparation(new HBoxContainer(), 14);
@@ -147,7 +151,21 @@ public partial class OnlineWindow : ColorRect
         field.TextChanged += text => ShowTable(table, lobbies, version, text, actions.Join);
         AddSpace(column);
         AddRow(column, ("Back", actions.GoBack), ("Create lobby", actions.Create));
+        return newer =>
+        {
+            // Without a change nothing is built anew, so no click gets lost.
+            if (!newer.ToHashSet().SetEquals(lobbies))
+            {
+                lobbies = newer;
+                int place = FindScroll(table)?.ScrollVertical ?? 0;
+                ShowTable(table, lobbies, version, field.Text, actions.Join);
+                FindScroll(table)?.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, place);
+            }
+        };
     }
+
+    private static ScrollContainer? FindScroll(Node table) =>
+        table.FindChildren("*", nameof(ScrollContainer), true, false).OfType<ScrollContainer>().FirstOrDefault(scroll => !scroll.IsQueuedForDeletion());
 
     private static void ShowTable(PanelContainer table, IReadOnlyList<LobbyEntry> lobbies, string version, string search, Action<LobbyEntry> join)
     {
@@ -156,7 +174,7 @@ public partial class OnlineWindow : ColorRect
         if (found.Length == 0)
         {
             VBoxContainer empty = HudParts.WithSeparation(new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }, 4);
-            foreach (Label label in new[] { HudParts.CreateText("No lobby found", 22, 600), HudParts.CreateText("Try another name or create your own lobby.", 18, 400, UiStyle.SoftText) })
+            foreach (Label label in new[] { HudParts.CreateText("No lobby found", 22, 600), HudParts.CreateText("New lobbies appear here after a few seconds. You can also create your own.", 18, 400, UiStyle.SoftText) })
             {
                 label.HorizontalAlignment = HorizontalAlignment.Center;
                 empty.AddChild(label);
