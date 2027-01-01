@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
@@ -10,7 +9,7 @@ namespace TrainYourAI.Simulation.Tests;
 public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     /// <summary>One dataset for every group of texts.</summary>
-    private static readonly string[] AllDatasets = [.. TestGames.Data.Balance.Datasets.DistinctBy(dataset => dataset.TextGroup).Select(dataset => dataset.Id)];
+    internal static readonly string[] AllDatasets = [.. TestGames.Data.Balance.Datasets.DistinctBy(dataset => dataset.TextGroup).Select(dataset => dataset.Id)];
 
     private static readonly string[] AllWords = [.. TestGames.Data.DatasetTexts.Values.SelectMany(texts => texts).SelectMany(text => text.Split(' '))];
 
@@ -61,29 +60,6 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(["the"], TokenizerRules.Split("the", tokens));
         tokens.Clear();
         Assert.Equal(["t", "h", "e"], TokenizerRules.Split("the", tokens));
-    }
-
-    [Fact]
-    public void ThousandsOfTokensAreMeasuredQuickly()
-    {
-        List<string> tokens = CreateTokens(new Random(4), 5000);
-        Assert.Equal(5000, tokens.Count);
-        var mix = AllDatasets.ToDictionary(id => id, _ => 1.0);
-        _rules.MeasureMix(tokens, mix);
-        double best = double.PositiveInfinity;
-        for (int round = 0; round < 10; round++)
-        {
-            // A changed list has to be prepared and measured again.
-            tokens.RemoveAt(tokens.Count - 1);
-            var watch = Stopwatch.StartNew();
-            _rules.MeasureMix(tokens, mix);
-            best = Math.Min(best, watch.Elapsed.TotalMilliseconds);
-        }
-
-        var known = Stopwatch.StartNew();
-        _rules.MeasureMix(tokens, mix);
-        output.WriteLine($"measured in {best:0.00} ms, known in {known.Elapsed.TotalMilliseconds:0.000} ms");
-        Assert.True(best < 50, $"{best} ms");
     }
 
     // ---------- candidates ----------
@@ -480,23 +456,6 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
         }
     }
 
-    [Fact]
-    public void AnalysisIsQuick()
-    {
-        List<string> tokens = CreateTokens(new Random(6), 1000);
-        double best = double.PositiveInfinity;
-        for (int round = 0; round < 10; round++)
-        {
-            tokens.RemoveAt(tokens.Count - 1);
-            var watch = Stopwatch.StartNew();
-            _rules.Analyze(tokens, AllDatasets, 100);
-            best = Math.Min(best, watch.Elapsed.TotalMilliseconds);
-        }
-
-        output.WriteLine($"analysed in {best:0.00} ms");
-        Assert.True(best < 200, $"{best} ms");
-    }
-
     // ---------- by hand ----------
 
     [Fact]
@@ -683,7 +642,7 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     /// <summary>Random parts of real words.</summary>
-    private static List<string> CreateTokens(Random random, int count)
+    internal static List<string> CreateTokens(Random random, int count)
     {
         string[] words = [.. AllWords.Where(word => word.Length > 1)];
         var tokens = new HashSet<string>();
