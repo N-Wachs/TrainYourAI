@@ -268,10 +268,10 @@ public class PacingTests(ITestOutputHelper output)
             if (isGuest)
             {
                 _sender = new StateSender(HostGame);
-                _game = Game.CreateCopy(TestGames.Data, StateUpdate.Read(_sender.CreateFull().Write())!, command =>
+                _game = Game.CreateCopy(TestGames.Data, TestGames.Transfer(new StateMessage(_sender.CreateFull())).Update, command =>
                 {
                     Commands++;
-                    Assert.True(HostGame.Execute(GameCommand.Read(command.Write())!, 1), $"refused: {command}");
+                    Assert.True(HostGame.Execute(TestGames.Transfer(new CommandMessage(command)).Command, 1), $"refused: {command}");
                     Synchronize();
                 });
             }
@@ -328,10 +328,10 @@ public class PacingTests(ITestOutputHelper output)
                 return;
             }
 
-            byte[] bytes = _sender.CreateUpdate(withChecksum: Updates % 50 == 0).Write();
+            byte[] bytes = new StateMessage(_sender.CreateUpdate(withChecksum: Updates % 50 == 0)).Write();
             Updates++;
             SentBytes += bytes.Length;
-            Assert.True(_game.Apply(StateUpdate.Read(bytes)!), "the copy is different");
+            Assert.True(_game.Apply(((StateMessage)OnlineMessage.Read(bytes, OnlineMessage.LongestFromHost)!).Update), "the copy is different");
         }
 
         private void Act()

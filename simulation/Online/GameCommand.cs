@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
@@ -55,30 +54,7 @@ namespace TrainYourAI.Simulation.Online;
 [JsonDerivedType(typeof(ClickPlace), "clickPlace")]
 [JsonDerivedType(typeof(ChoosePair), "choosePair")]
 [JsonDerivedType(typeof(ChooseWord), "chooseWord")]
-public abstract record GameCommand
-{
-    private static readonly JsonSerializerOptions Options = new()
-    {
-        RespectNullableAnnotations = true,
-        RespectRequiredConstructorParameters = true,
-        MaxDepth = 16,
-    };
-
-    public byte[] Write() => JsonSerializer.SerializeToUtf8Bytes(this, Options);
-
-    /// <summary>Null if somebody has sent something that is no command.</summary>
-    public static GameCommand? Read(ReadOnlySpan<byte> bytes)
-    {
-        try
-        {
-            return JsonSerializer.Deserialize<GameCommand>(bytes, Options);
-        }
-        catch (Exception error) when (error is JsonException or NotSupportedException)
-        {
-            return null;
-        }
-    }
-}
+public abstract record GameCommand;
 
 // ---------- shop and garage ----------
 

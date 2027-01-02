@@ -1,5 +1,6 @@
 using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
+using TrainYourAI.Simulation.Online;
 using TrainYourAI.Simulation.Training;
 
 namespace TrainYourAI.Simulation.Tests;
@@ -9,15 +10,12 @@ public static class TestGames
 {
     private static readonly Lazy<GameData> LoadedData = new(() =>
     {
-        string? folder = AppContext.BaseDirectory;
-        while (folder != null && !File.Exists(Path.Combine(folder, "game", "data", "balance.json")))
-        {
-            folder = Path.GetDirectoryName(folder);
-        }
-
-        string dataFolder = Path.Combine(folder!, "game", "data");
+        string dataFolder = Path.Combine(ProjectFolder, "game", "data");
         return GameData.Load(file => File.Exists(Path.Combine(dataFolder, file)) ? File.ReadAllText(Path.Combine(dataFolder, file)) : null);
     });
+
+    /// <summary>The folder of the repository.</summary>
+    public static string ProjectFolder { get; } = FindProjectFolder();
 
     public static GameData Data => LoadedData.Value;
 
@@ -109,6 +107,11 @@ public static class TestGames
         return pc;
     }
 
+    /// <summary>The same message after its way through the network.</summary>
+    public static T Transfer<T>(T message)
+        where T : OnlineMessage =>
+        Assert.IsType<T>(OnlineMessage.Read(message.Write(), OnlineMessage.LongestFromHost));
+
     public static void Wait(Game game, double seconds)
     {
         for (double passed = 0; passed < seconds; passed += 0.1)
@@ -136,5 +139,16 @@ public static class TestGames
         }
 
         game.SwitchPc(pc, wasOn || pc.IsComplete);
+    }
+
+    private static string FindProjectFolder()
+    {
+        string folder = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(folder, "game", "data", "balance.json")))
+        {
+            folder = Path.GetDirectoryName(folder) ?? throw new DirectoryNotFoundException("the data of the game is missing");
+        }
+
+        return folder;
     }
 }
