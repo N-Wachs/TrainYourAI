@@ -62,17 +62,22 @@ public sealed partial class Game
 
     /// <summary>True if the CPU optimizer cannot improve this tokenizer any further right now.</summary>
     public bool IsTokenOptimizePaused(Tokenizer tokenizer) =>
-        GetAnalysis(tokenizer) is { } analysis && !CanOptimizeTokenizer(tokenizer, analysis);
+        IsTokenOptimizePaused(tokenizer, TokenLimit);
 
     /// <summary>True if no tokenizer can be improved by the CPU optimizer right now.</summary>
     public bool IsTokenOptimizePaused() => FindOptimizeTokenizer() == null;
+
+    private bool IsTokenOptimizePaused(Tokenizer tokenizer, int limit) =>
+        GetAnalysis(tokenizer, limit) is { } analysis && !CanOptimizeTokenizer(tokenizer, analysis, limit);
 
     /// <summary>The tokenizer this machine is currently optimizing, or null if all tokenizers are already optimized.</summary>
     public Tokenizer? GetOptimizeTokenizer(Pc pc) =>
         pc.Job.Type == MachineJobType.TokenOptimize ? FindOptimizeTokenizer(pc.Job.TokenizerId) : null;
 
     /// <summary>Picks a tokenizer that can still be improved, keeping the preferred one while it qualifies.</summary>
-    internal Tokenizer? FindOptimizeTokenizer(int? preferredId = null)
+    internal Tokenizer? FindOptimizeTokenizer(int? preferredId = null) => FindOptimizeTokenizer(preferredId, TokenLimit);
+
+    private Tokenizer? FindOptimizeTokenizer(int? preferredId, int limit)
     {
         if (State.Tokenizers.Count == 0)
         {
@@ -88,7 +93,7 @@ public sealed partial class Game
         for (int offset = 0; offset < State.Tokenizers.Count; offset++)
         {
             Tokenizer candidate = State.Tokenizers[(start + offset) % State.Tokenizers.Count];
-            if (!IsTokenOptimizePaused(candidate))
+            if (!IsTokenOptimizePaused(candidate, limit))
             {
                 return candidate;
             }
@@ -145,6 +150,7 @@ public sealed partial class Game
             return;
         }
 
+        int limit = TokenLimit;
         foreach (Pc pc in State.Pcs)
         {
             if (pc.Job.Type != MachineJobType.TokenOptimize || !IsRunning(pc))
@@ -152,24 +158,24 @@ public sealed partial class Game
                 continue;
             }
 
-            Tokenizer? tokenizer = FindOptimizeTokenizer(pc.Job.TokenizerId);
+            Tokenizer? tokenizer = FindOptimizeTokenizer(pc.Job.TokenizerId, limit);
             if (tokenizer == null)
             {
                 continue;
             }
 
             pc.Job.TokenizerId = tokenizer.Id;
-            StepTokenOptimize(pc, pc.Job, tokenizer, seconds);
+            StepTokenOptimize(pc, pc.Job, tokenizer, seconds, limit);
         }
     }
 
-    private void StepTokenOptimize(Pc pc, MachineJob job, Tokenizer tokenizer, double seconds)
+    private void StepTokenOptimize(Pc pc, MachineJob job, Tokenizer tokenizer, double seconds, int limit)
     {
-        TokenKnowledge knowledge = UpdateKnowledge(tokenizer);
+        TokenKnowledge knowledge = UpdateKnowledge(tokenizer, limit);
         knowledge.Age += seconds;
-        if (knowledge.IsReady && !CanOptimizeTokenizer(tokenizer, knowledge.Analysis.Result))
+        if (knowledge.IsReady && !CanOptimizeTokenizer(tokenizer, knowledge.Analysis.Result, limit))
         {
-            AdvanceOptimizeTokenizer(job, tokenizer);
+            AdvanceOptimizeTokenizer(job, tokenizer, limit);
             return;
         }
 
@@ -181,10 +187,10 @@ public sealed partial class Game
         }
 
         TokenAnalysis analysis = knowledge.Analysis.Result;
-        if (!CanOptimizeTokenizer(tokenizer, analysis))
+        if (!CanOptimizeTokenizer(tokenizer, analysis, limit))
         {
             job.Seconds = needed;
-            AdvanceOptimizeTokenizer(job, tokenizer);
+            AdvanceOptimizeTokenizer(job, tokenizer, limit);
             return;
         }
 
@@ -196,19 +202,19 @@ public sealed partial class Game
 
         job.Attempts++;
         double speedBefore = GetTokenizerSpeed(tokenizer);
-        bool changed = TryOptimizeTokenizer(job, tokenizer, analysis);
+        bool changed = TryOptimizeTokenizer(job, tokenizer, analysis, limit);
         if (changed)
         {
             // Only the own swaps count, the player and other machines can change the same tokenizer meanwhile.
             job.SpeedGains[tokenizer.Id] = job.SpeedGains.GetValueOrDefault(tokenizer.Id, 1) * GetTokenizerSpeed(tokenizer) / speedBefore;
-            UpdateKnowledge(tokenizer);
+            UpdateKnowledge(tokenizer, limit);
             GetTokenPage(tokenizer)?.ShowFoundToken();
         }
 
-        AdvanceOptimizeTokenizer(job, tokenizer);
+        AdvanceOptimizeTokenizer(job, tokenizer, limit);
     }
 
-    private void AdvanceOptimizeTokenizer(MachineJob job, Tokenizer current)
+    private void AdvanceOptimizeTokenizer(MachineJob job, Tokenizer current, int limit)
     {
         if (State.Tokenizers.Count <= 1)
         {
@@ -218,23 +224,22 @@ public sealed partial class Game
         int currentIndex = State.Tokenizers.IndexOf(current);
         if (currentIndex < 0)
         {
-            job.TokenizerId = FindOptimizeTokenizer()?.Id;
+            job.TokenizerId = FindOptimizeTokenizer(null, limit)?.Id;
             return;
         }
 
         // Move to the next tokenizer that still has useful improvements.
         int nextId = State.Tokenizers[(currentIndex + 1) % State.Tokenizers.Count].Id;
-        job.TokenizerId = FindOptimizeTokenizer(nextId)?.Id;
+        job.TokenizerId = FindOptimizeTokenizer(nextId, limit)?.Id;
     }
 
     /// <summary>
     /// Asked by every machine in every frame, so the answer is kept until something it depends on changes.
     /// Changed tokens or texts always bring new knowledge without an answer.
     /// </summary>
-    private bool CanOptimizeTokenizer(Tokenizer tokenizer, TokenAnalysis analysis)
+    private bool CanOptimizeTokenizer(Tokenizer tokenizer, TokenAnalysis analysis, int limit)
     {
-        TokenKnowledge knowledge = UpdateKnowledge(tokenizer);
-        int limit = TokenLimit;
+        TokenKnowledge knowledge = UpdateKnowledge(tokenizer, limit);
         string? target = GetPlayerTarget(tokenizer);
         if (knowledge.OptimizeCheck is { } check
             && ReferenceEquals(check.Analysis, analysis)
@@ -244,12 +249,12 @@ public sealed partial class Game
             return check.CanOptimize;
         }
 
-        bool canOptimize = CheckOptimizeTokenizer(tokenizer, analysis);
+        bool canOptimize = CheckOptimizeTokenizer(tokenizer, analysis, limit);
         knowledge.OptimizeCheck = new OptimizeCheck(analysis, limit, target, canOptimize);
         return canOptimize;
     }
 
-    private bool CheckOptimizeTokenizer(Tokenizer tokenizer, TokenAnalysis analysis)
+    private bool CheckOptimizeTokenizer(Tokenizer tokenizer, TokenAnalysis analysis, int limit)
     {
         List<TokenCandidate> candidates = [.. GetFreeCandidates(tokenizer, analysis)];
         if (candidates.Count == 0)
@@ -257,25 +262,25 @@ public sealed partial class Game
             return false;
         }
 
-        int free = GetTokenRoom(tokenizer);
-        int uselessSlots = analysis.Useless.Sum(token => GetTokenCost(tokenizer, token));
+        int free = GetTokenRoom(tokenizer, limit);
+        int uselessSlots = GetUselessSlots(tokenizer, analysis);
         if (candidates.Any(candidate => candidate.Cost <= free + uselessSlots))
         {
             return true;
         }
 
-        return FindImprovingSwap(tokenizer, analysis, candidates) != null;
+        return FindImprovingSwap(tokenizer, analysis, candidates, limit) != null;
     }
 
     private (List<string> Removed, TokenCandidate Added)? FindImprovingSwap(
-        Tokenizer tokenizer, TokenAnalysis analysis, List<TokenCandidate> candidates)
+        Tokenizer tokenizer, TokenAnalysis analysis, List<TokenCandidate> candidates, int limit)
     {
         string? playerTarget = GetPlayerTarget(tokenizer);
-        int free = GetTokenRoom(tokenizer);
+        int free = GetTokenRoom(tokenizer, limit);
 
         // Pick the best efficiency-per-slot candidate that could plausibly fit within the tokenizer's total limit.
         TokenCandidate? bestCandidate = candidates
-            .Where(candidate => candidate.Cost <= TokenLimit)
+            .Where(candidate => candidate.Cost <= limit)
             .OrderByDescending(candidate => candidate.Saved / Math.Max(1, candidate.Cost))
             .ThenByDescending(candidate => candidate.Saved)
             .Cast<TokenCandidate?>()
@@ -312,7 +317,7 @@ public sealed partial class Game
         }
 
         string removedKey = string.Join('|', evict);
-        TokenKnowledge knowledge = UpdateKnowledge(tokenizer);
+        TokenKnowledge knowledge = UpdateKnowledge(tokenizer, limit);
         if (knowledge.SwapCheckKey == (removedKey, best.Token))
         {
             return knowledge.SwapImproves ? (evict, best) : null;
@@ -334,7 +339,7 @@ public sealed partial class Game
         return improves ? (evict, best) : null;
     }
 
-    private bool TryOptimizeTokenizer(MachineJob job, Tokenizer tokenizer, TokenAnalysis analysis)
+    private bool TryOptimizeTokenizer(MachineJob job, Tokenizer tokenizer, TokenAnalysis analysis, int limit)
     {
         List<TokenCandidate> candidates = [.. GetFreeCandidates(tokenizer, analysis)];
         if (candidates.Count == 0)
@@ -342,7 +347,7 @@ public sealed partial class Game
             return false;
         }
 
-        int free = GetTokenRoom(tokenizer);
+        int free = GetTokenRoom(tokenizer, limit);
 
         // 1. Free slots available: add the best fitting candidate directly.
         TokenCandidate? direct = candidates
@@ -359,7 +364,7 @@ public sealed partial class Game
         }
 
         // 2. Unused tokens available: replace enough unused tokens to fit the best candidate.
-        int uselessSlots = analysis.Useless.Sum(token => GetTokenCost(tokenizer, token));
+        int uselessSlots = GetUselessSlots(tokenizer, analysis);
         if (uselessSlots > 0)
         {
             TokenCandidate? replacePick = candidates
@@ -394,7 +399,7 @@ public sealed partial class Game
         }
 
         // 3. Full and all tokens used: swap the lowest efficiency-per-slot token(s) only if it genuinely improves speed.
-        if (FindImprovingSwap(tokenizer, analysis, candidates) is not { } swap)
+        if (FindImprovingSwap(tokenizer, analysis, candidates, limit) is not { } swap)
         {
             return false;
         }

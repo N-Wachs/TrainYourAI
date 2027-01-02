@@ -340,14 +340,22 @@ public sealed partial class Game
 
     private void StepTokenSearches(double seconds)
     {
+        int limit = TokenLimit;
         foreach (Pc pc in State.Pcs)
         {
-            if (pc.Job.Type == MachineJobType.TokenSearch && GetJobModel(pc) is { } model && GetMachineProblem(pc, model.Parameters) == null
-                && FindSearchTokenizer(pc.Job.TokenizerId) is { } tokenizer)
+            if (pc.Job.Type != MachineJobType.TokenSearch || GetJobModel(pc) is not { } model || GetMachineProblem(pc, model.Parameters) != null)
             {
-                pc.Job.TokenizerId = tokenizer.Id;
-                StepTokenSearch(pc, pc.Job, model, tokenizer, seconds);
+                continue;
             }
+
+            if (FindSearchTokenizer(pc.Job.TokenizerId, limit) is not { } tokenizer)
+            {
+                // If one machine has nothing to search for, the others have nothing either.
+                return;
+            }
+
+            pc.Job.TokenizerId = tokenizer.Id;
+            StepTokenSearch(pc, pc.Job, model, tokenizer, seconds);
         }
     }
 }
