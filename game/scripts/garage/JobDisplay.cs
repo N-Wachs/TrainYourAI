@@ -17,7 +17,7 @@ public partial class JobDisplay : Label3D
         _size = size;
         _letterHeight = letterHeight;
         Text = "";
-        Font = UiStyle.CreateFont(700);
+        Font = UiStyle.GetFont(700);
         FontSize = LetterPixels;
         LineSpacing = -10;
         OutlineSize = 0;

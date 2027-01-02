@@ -201,7 +201,7 @@ public partial class Hud : CanvasLayer
         string state = MachineTexts.GetState(_game, machine.Pc);
         string[] middle = line[name.Length..^state.Length].Split(" - ");
         _lineText.Clear();
-        _lineText.PushFont(UiStyle.CreateFont(600), LineSize);
+        _lineText.PushFont(UiStyle.GetFont(600), LineSize);
         _lineText.AddText(name);
         _lineText.Pop();
         for (int index = 0; index < middle.Length; index++)
@@ -313,7 +313,7 @@ public partial class Hud : CanvasLayer
             AutowrapMode = TextServer.AutowrapMode.Off,
             MouseFilter = Control.MouseFilterEnum.Ignore,
         };
-        _lineText.AddThemeFontOverride("normal_font", UiStyle.CreateFont(400));
+        _lineText.AddThemeFontOverride("normal_font", UiStyle.GetFont(400));
         _lineText.AddThemeFontSizeOverride("normal_font_size", LineSize);
         _lineText.AddThemeColorOverride("default_color", UiStyle.Text);
         _line.AddChild(_lineText);

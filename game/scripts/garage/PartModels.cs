@@ -53,8 +53,9 @@ public static class PartModels
             (PartKinds.Gpu, _) => "obsidra",
             (PartKinds.Ssd, 0) => "attik",
             (PartKinds.Ssd, _) => "hoardr",
-            (_, 0) => "ohmage",
-            _ => "steadfast",
+            (PartKinds.Psu, 0) => "ohmage",
+            (PartKinds.Psu, _) => "steadfast",
+            _ => throw new ArgumentException($"No model is known for a {part.Kind}"),
         };
 
         if (isFirstPc && part is { Kind: PartKinds.Case, Tier: 0, Brand: 0 })

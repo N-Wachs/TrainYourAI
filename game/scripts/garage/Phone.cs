@@ -119,8 +119,8 @@ public partial class Phone : Control
         _powerBar.Value = share;
         _powerBar.AddThemeStyleboxOverride("fill", UiStyle.CreateBox(share > 0.9 ? HudParts.Warning : UiStyle.Accent, 4));
         _temperature.Text = $"{_game.Temperature:0} °C{(_game.HeatFactor < 0.99 ? $", too hot: {_game.HeatFactor * 100:0} % speed" : "")}";
-        _goal.Text = _game.GetNextGoal().Replace("Next: ", "");
-        _goal.Text = _goal.Text[..1].ToUpperInvariant() + _goal.Text[1..];
+        string goal = _game.GetNextGoal().Replace("Next: ", "");
+        _goal.Text = goal[..1].ToUpperInvariant() + goal[1..];
         RefreshOrders();
         // The wrapped goal first asks for many lines, the phone would stay that long.
         _body.ResetSize();

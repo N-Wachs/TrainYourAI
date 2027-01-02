@@ -2,18 +2,21 @@ using Godot;
 
 namespace TrainYourAI.Game;
 
-/// <summary>All keys of the game. Movement uses physical keys, so it also fits other keyboard layouts.</summary>
+/// <summary>
+/// All keys of the game. Movement uses physical keys, so it also fits other keyboard layouts.
+/// The names are StringName and no texts, otherwise every question for a key would make a new one.
+/// </summary>
 public static class InputActions
 {
-    public const string Forward = "walk_forward";
-    public const string Backward = "walk_backward";
-    public const string Left = "walk_left";
-    public const string Right = "walk_right";
-    public const string Use = "use";
-    public const string UseSecond = "use_second";
-    public const string InstallAll = "install_all";
-    public const string Phone = "phone";
-    public const string Back = "back";
+    public static readonly StringName Forward = "walk_forward";
+    public static readonly StringName Backward = "walk_backward";
+    public static readonly StringName Left = "walk_left";
+    public static readonly StringName Right = "walk_right";
+    public static readonly StringName Use = "use";
+    public static readonly StringName UseSecond = "use_second";
+    public static readonly StringName InstallAll = "install_all";
+    public static readonly StringName Phone = "phone";
+    public static readonly StringName Back = "back";
 
     /// <summary>Device number for "every device", otherwise only the first one works.</summary>
     private const int EveryDevice = -1;
@@ -38,7 +41,7 @@ public static class InputActions
         InputMap.ActionAddEvent(Back, new InputEventMouseButton { ButtonIndex = MouseButton.Right, Device = EveryDevice });
     }
 
-    private static void AddKey(string action, Key key)
+    private static void AddKey(StringName action, Key key)
     {
         if (!InputMap.HasAction(action))
         {

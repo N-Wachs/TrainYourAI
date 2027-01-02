@@ -92,7 +92,12 @@ public sealed class GameSettings
             return;
         }
 
-        DisplayServer.WindowSetVsyncMode(HasVsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
+        DisplayServer.VSyncMode wantedVsync = HasVsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled;
+        if (DisplayServer.WindowGetVsyncMode() != wantedVsync)
+        {
+            DisplayServer.WindowSetVsyncMode(wantedVsync);
+        }
+
         DisplayServer.WindowMode wanted = IsFullScreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed;
         DisplayServer.WindowMode current = DisplayServer.WindowGetMode();
         bool isFullScreen = current is DisplayServer.WindowMode.Fullscreen or DisplayServer.WindowMode.ExclusiveFullscreen;

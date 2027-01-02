@@ -12,10 +12,13 @@ public partial class PausePanel : ColorRect
     private readonly UpdateLog? _updateLog;
     private readonly OnlineMode _mode;
     private readonly string _lobbyName;
+    private readonly List<Control> _pages = [];
     private Control _menu = null!;
     private Control _settingsPage = null!;
     private Control _newGamePage = null!;
     private Control _newsPage = null!;
+    private bool _isDragging;
+    private bool _hasUnsavedSettings;
 
     /// <param name="lobbyName">Only used in a lobby.</param>
     public PausePanel(GameSettings settings, UpdateLog? updateLog, OnlineMode mode = OnlineMode.Solo, string lobbyName = "")
@@ -45,7 +48,11 @@ public partial class PausePanel : ColorRect
     /// <summary>"Close lobby" or "Leave lobby".</summary>
     public event Action? LeavePressed;
 
+    /// <summary>Has to be visible at once. A dragged slider sends this many times per second.</summary>
     public event Action? SettingsChanged;
+
+    /// <summary>The player has finished a change, so the file can be written.</summary>
+    public event Action? SettingsDecided;
 
     public override void _Ready()
     {
@@ -84,6 +91,15 @@ public partial class PausePanel : ColorRect
         });
     }
 
+    /// <summary>A slider that is still held says nothing when the menu closes or the game ends, its value has to be saved anyway.</summary>
+    public override void _Notification(int what)
+    {
+        if (what == NotificationExitTree || (what == NotificationVisibilityChanged && !IsVisibleInTree()))
+        {
+            DecideSettings();
+        }
+    }
+
     public void Open()
     {
         Visible = true;
@@ -117,7 +133,8 @@ public partial class PausePanel : ColorRect
 
     private void ShowPage(Control page)
     {
-        foreach (Control other in new[] { _menu, _settingsPage, _newsPage, _newGamePage })
+        DecideSettings();
+        foreach (Control other in _pages)
         {
             other.Visible = other == page;
         }
@@ -127,6 +144,7 @@ public partial class PausePanel : ColorRect
     {
         CenterContainer center = HudParts.CreateWindow(title, width, out VBoxContainer column);
         AddChild(center);
+        _pages.Add(center);
         build(column);
         return center;
     }
@@ -157,6 +175,26 @@ public partial class PausePanel : ColorRect
         AddSaveFolder(column);
         column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 2) });
         column.AddChild(HudParts.CreateButton("Back", () => ShowPage(_menu), true));
+    }
+
+    private void ChangeSettings()
+    {
+        _hasUnsavedSettings = true;
+        SettingsChanged?.Invoke();
+        if (!_isDragging)
+        {
+            DecideSettings();
+        }
+    }
+
+    private void DecideSettings()
+    {
+        _isDragging = false;
+        if (_hasUnsavedSettings)
+        {
+            _hasUnsavedSettings = false;
+            SettingsDecided?.Invoke();
+        }
     }
 
     private void AddSaveFolder(VBoxContainer column)
@@ -219,8 +257,12 @@ public partial class PausePanel : ColorRect
         {
             changed(newValue);
             number.Text = toText(newValue);
-            SettingsChanged?.Invoke();
+            ChangeSettings();
         };
+
+        // A click on the track is also a short drag, the mouse wheel is none.
+        slider.DragStarted += () => _isDragging = true;
+        slider.DragEnded += _ => DecideSettings();
     }
 
     private void AddSwitch(VBoxContainer column, string text, bool value, Action<bool> changed)
@@ -234,7 +276,7 @@ public partial class PausePanel : ColorRect
             value = !value;
             changed(value);
             ShowValue();
-            SettingsChanged?.Invoke();
+            ChangeSettings();
         };
 
         void ShowValue()

@@ -58,6 +58,9 @@ public partial class OnlineHub : Node, IOnlineLink
 
     public GuestSession? Guest { get; private set; }
 
+    /// <summary>One of the two, for everything that is the same for a host and a guest. Null outside of a lobby.</summary>
+    public ILobbySession? Session => (ILobbySession?)Host ?? Guest;
+
     /// <summary>The game of the lobby, for the next garage.</summary>
     public Simulation.Game? Game { get; private set; }
 
@@ -69,11 +72,11 @@ public partial class OnlineHub : Node, IOnlineLink
 
     public GarageGame? Garage { get; set; }
 
-    public string LobbyName => Host?.LobbyName ?? Guest?.LobbyName ?? "";
+    public string LobbyName => Session?.LobbyName ?? "";
 
-    public IReadOnlyList<OnlinePlayer> Players => Host?.Players ?? Guest?.Players ?? [];
+    public IReadOnlyList<OnlinePlayer> Players => Session?.Players ?? [];
 
-    public OnlinePlayer? Self => Host != null ? Host.Players[0] : Guest?.Self;
+    public OnlinePlayer? Self => Session?.Self;
 
     public override void _Ready()
     {

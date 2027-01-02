@@ -5,7 +5,8 @@ namespace TrainYourAI.Game.Garage;
 
 /// <summary>
 /// Takes one picture of every model of a part or server module, for the shop and the cards of the installation view.
-/// The models are loaded in the background and photographed one after the other, only the finished pictures stay in memory.
+/// The models are loaded in the background and photographed one after the other. The pictures stay in memory, and so do the
+/// loaded models, because PartModels and ServerMaterials keep every scene for the next part of this kind.
 /// Has to be in the tree, otherwise no picture is taken.
 /// </summary>
 public partial class PartPictures : Node
