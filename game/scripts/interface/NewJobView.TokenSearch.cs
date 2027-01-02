@@ -1,5 +1,6 @@
 using Godot;
 using TrainYourAI.Simulation.Texts;
+using TrainYourAI.Simulation.Training;
 
 namespace TrainYourAI.Game;
 
@@ -49,6 +50,13 @@ public partial class NewJobView
             warning.Position = new Vector2(0, Math.Min(WarningY, y + multiHeight + hintHeight));
         });
     }
+
+    /// <summary>Short, because it stands on the button.</summary>
+    private string? GetSearchProblem(AiModel model) =>
+        MachineTexts.GetSearchPause(Game) == null ? Game.GetTokenSearchProblem(model, _pc)
+        : Game.State.Tokenizers.All(tokenizer => MachineTexts.IsFull(Game, tokenizer))
+            ? Game.State.Tokenizers.Count == 1 ? "The tokenizer is full" : "All tokenizers are full"
+            : "No useful tokens are left";
 
     private (string Text, Color Color) GetSearchHint()
     {

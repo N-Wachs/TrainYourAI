@@ -9,6 +9,11 @@ public partial class JobView
 {
     private void BuildRsi(Section section, float y, AiModel model)
     {
+        Ui.AddText(section, model.Name, 0, y + 4, _width, 21, null, 600);
+        float left = Ui.Measure(model.Name, 21, 600) + 14;
+        Ui.AddText(section, $"{MachineTexts.Parameters(model.Parameters)} parameters", left, y + 7, _width - left, 19, UiStyle.SoftText);
+        y += 44;
+
         Label accuracy = MachineLook.AddFact(section, 0, y, FactWidth, "Finds the best answer", NewJobView.AccuracyTip);
         Panel field = Ui.AddPanel(section, FactWidth + Space, y, _width - FactWidth - Space, MachineLook.FactHeight, UiStyle.Field, 12);
         Label works = Ui.AddText(field, "", 14, 9, field.Size.X - 24, 16, UiStyle.SoftText);

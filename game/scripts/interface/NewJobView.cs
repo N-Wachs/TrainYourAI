@@ -1,6 +1,5 @@
 using Godot;
 using TrainYourAI.Simulation.Hardware;
-using TrainYourAI.Simulation.Texts;
 using Rules = TrainYourAI.Simulation.Game;
 
 namespace TrainYourAI.Game;
@@ -36,8 +35,6 @@ public partial class NewJobView : Control
 
     private MachineJobType SelectedType => _choice.Type ?? MachineJobType.TokenOptimize;
 
-    private bool IsRsi => SelectedType == MachineJobType.Rsi;
-
     public void Refresh()
     {
         if (_choice.Type == null)
@@ -67,41 +64,23 @@ public partial class NewJobView : Control
     {
         _goals = null;
         float y = BuildTabs(section);
-        if (SelectedType == MachineJobType.TokenOptimize)
+        switch (SelectedType)
         {
-            BuildOptimize(section, y);
-            return;
+            case MachineJobType.Rsi:
+                BuildModelJob(section, y, BuildRsi, "Start RSI", model => Game.GetRsiProblem(model, _pc));
+                break;
+            case MachineJobType.TokenSearch:
+                BuildModelJob(section, y, BuildSearch, "Start token search", GetSearchProblem);
+                break;
+            case MachineJobType.TokenOptimize:
+                BuildOptimize(section, y);
+                break;
+            case MachineJobType.Contract:
+                BuildContract(section, y);
+                break;
+            default:
+                throw MachineLook.CreateUnknownJob(SelectedType);
         }
-
-        if (SelectedType == MachineJobType.Contract)
-        {
-            BuildContract(section, y);
-            return;
-        }
-
-        if (Game.State.Models.Count == 0)
-        {
-            BuildNoModel(section, y);
-            return;
-        }
-
-        float afterPresets = BuildModelPresets(section, y);
-        if (IsRsi)
-        {
-            BuildRsi(section, afterPresets);
-        }
-        else
-        {
-            BuildSearch(section, afterPresets);
-        }
-
-        UiButton start = Ui.AddButton(section, "", 0, ButtonY, _width, 54, Start, ButtonLook.Main, 20);
-        section.Track(() =>
-        {
-            string? problem = GetProblem();
-            start.Disabled = problem != null;
-            Ui.Show(start, problem ?? (IsRsi ? "Start RSI" : "Start token search"));
-        });
     }
 
     private float BuildTabs(Section section)
@@ -134,7 +113,8 @@ public partial class NewJobView : Control
             MachineJobType.Rsi => "A finished model rates answers for your active training.",
             MachineJobType.TokenSearch => "A finished model uses VRAM to find new tokens quickly.",
             MachineJobType.TokenOptimize => "Passively replaces rare tokens with better ones across all tokenizers.",
-            _ => "Host a published model for 5-10 min. Needs enough memory and tok/s.",
+            MachineJobType.Contract => "Host a published model for 5-10 min. Needs enough memory and tok/s.",
+            _ => throw MachineLook.CreateUnknownJob(SelectedType),
         };
         Ui.AddText(section, desc, 0, 108, _width, 16, UiStyle.SoftText);
         return 140;
@@ -153,25 +133,6 @@ public partial class NewJobView : Control
         return $"{Game.GetMachineName(_pc)} {only}. While it has this job, you cannot train on it.";
     }
 
-    /// <summary>Short, because it stands on the button.</summary>
-    private string? GetProblem()
-    {
-        if (ChosenModel is not { } model)
-        {
-            return "No model fits";
-        }
-
-        if (IsRsi)
-        {
-            return Game.GetRsiProblem(model, _pc);
-        }
-
-        return MachineTexts.GetSearchPause(Game) == null ? Game.GetTokenSearchProblem(model, _pc)
-            : Game.State.Tokenizers.All(tokenizer => MachineTexts.IsFull(Game, tokenizer))
-                ? Game.State.Tokenizers.Count == 1 ? "The tokenizer is full" : "All tokenizers are full"
-                : "No useful tokens are left";
-    }
-
     private void Start()
     {
         // The number in the field counts even without Enter.
@@ -183,7 +144,8 @@ public partial class NewJobView : Control
             MachineJobType.TokenOptimize => Game.StartTokenOptimize(_pc),
             MachineJobType.Contract => ChosenContract != null && Game.StartContract(ChosenContract, _pc),
             MachineJobType.Rsi => ChosenModel != null && Game.StartRsi(ChosenModel, _pc, _choice.FocusIds, _choice.TestEvery, _choice.TargetIndex),
-            _ => ChosenModel != null && Game.StartTokenSearch(ChosenModel, _pc),
+            MachineJobType.TokenSearch => ChosenModel != null && Game.StartTokenSearch(ChosenModel, _pc),
+            _ => throw MachineLook.CreateUnknownJob(SelectedType),
         };
         if (!isStarted)
         {

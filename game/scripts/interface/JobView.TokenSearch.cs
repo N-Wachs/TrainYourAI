@@ -11,11 +11,15 @@ public partial class JobView
 {
     private const int MostFinds = 10;
 
-    private void BuildSearch(Section section, float y, AiModel model, Tokenizer tokenizer)
+    private Tokenizer FindSearchTokenizer() =>
+        Game.GetSearchTokenizer(_pc) ?? Game.State.Tokenizers.Find(tokenizer => tokenizer.Id == _pc.Job.TokenizerId) ?? Game.State.Tokenizers[0];
+
+    private void BuildSearch(Section section, float y, AiModel model)
     {
         MachineJob job = _pc.Job;
+        Tokenizer tokenizer = FindSearchTokenizer();
         string? pause = MachineTexts.GetSearchPause(Game);
-        y -= 4;
+        y = BuildModel(section, y, model.Name, $"{MachineTexts.Parameters(model.Parameters)} parameters", model.Parameters) - 4;
         if (pause != null)
         {
             BuildPause(section, y);

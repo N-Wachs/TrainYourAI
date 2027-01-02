@@ -1,4 +1,5 @@
 using Godot;
+using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Texts;
 using TrainYourAI.Simulation.Training;
 
@@ -8,6 +9,8 @@ namespace TrainYourAI.Game;
 public partial class NewJobView
 {
     private const double TargetFastSpeed = 100;
+
+    private bool IsRsi => SelectedType == MachineJobType.Rsi;
 
     private AiModel? ChosenModel => _choice.PreferSpeed ? PickSpeedModel() : PickQualityModel();
 
@@ -42,6 +45,26 @@ public partial class NewJobView
             .OrderByDescending(model => Game.GetTokensPerSecond(model.Parameters, _pc))
             .ThenByDescending(model => model.Parameters)
             .First();
+    }
+
+    /// <summary>The same for every job that needs a model: choose it, then what belongs to the job, then the button.</summary>
+    /// <param name="getProblem">Short, because it stands on the button. Null if the job can start.</param>
+    private void BuildModelJob(Section section, float y, Action<Section, float> buildJob, string startText, Func<AiModel, string?> getProblem)
+    {
+        if (Game.State.Models.Count == 0)
+        {
+            BuildNoModel(section, y);
+            return;
+        }
+
+        buildJob(section, BuildModelPresets(section, y));
+        UiButton start = Ui.AddButton(section, "", 0, ButtonY, _width, 54, Start, ButtonLook.Main, 20);
+        section.Track(() =>
+        {
+            string? problem = ChosenModel is { } model ? getProblem(model) : "No model fits";
+            start.Disabled = problem != null;
+            Ui.Show(start, problem ?? startText);
+        });
     }
 
     private void BuildNoModel(Section section, float y)

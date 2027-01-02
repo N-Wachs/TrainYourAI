@@ -15,14 +15,18 @@ public static class MachineLook
 
     private const int BadgeSize = 16;
 
+    /// <summary>For the end of every switch: a new job shall be noticed there instead of looking like one of the others.</summary>
+    public static Exception CreateUnknownJob(MachineJobType job) => new InvalidOperationException($"The interface does not know the job {job}");
+
     public static Color GetJobColor(MachineJobType job) => job switch
     {
+        MachineJobType.Free => UiStyle.Good,
         MachineJobType.Training => UiStyle.Accent,
         MachineJobType.Rsi => UiStyle.Gold,
         MachineJobType.TokenSearch => UiStyle.Teal,
         MachineJobType.TokenOptimize => UiStyle.Violet,
         MachineJobType.Contract => UiStyle.Orange,
-        _ => UiStyle.Good,
+        _ => throw CreateUnknownJob(job),
     };
 
     /// <summary>Soft for machines that do not run.</summary>
@@ -72,6 +76,18 @@ public static class MachineLook
     /// <summary>Tokens that are never used any more, a full tokenizer replaces them first.</summary>
     public static int CountUseless(Rules game, Tokenizer tokenizer) => game.GetTokenShares(tokenizer).Count(token => token.Value <= 0);
 
+    /// <summary>The bar below a job, 0 to 1: how far the current step is, for a training the AI Index.</summary>
+    public static double GetJobShare(Rules game, Pc pc) => pc.Job.Type switch
+    {
+        MachineJobType.Free => 0,
+        MachineJobType.Training => (game.State.Run?.LastTest?.Index ?? 0) / 100,
+        MachineJobType.Rsi => GetRsiShare(game, pc),
+        MachineJobType.TokenSearch => GetSearchShare(game, pc),
+        MachineJobType.TokenOptimize => GetOptimizeShare(game, pc),
+        MachineJobType.Contract => GetContractShare(pc),
+        _ => throw CreateUnknownJob(pc.Job.Type),
+    };
+
     /// <summary>How much of the answers RSI has read, 0 to 1. It can only start when the trained model has written all of them.</summary>
     public static double GetRsiShare(Rules game, Pc pc)
     {
@@ -83,10 +99,10 @@ public static class MachineLook
         return Math.Min(1, run.HelperReading / game.GetRsiReadingSeconds(model, pc, task));
     }
 
-    public static double GetSearchShare(Rules game, Pc pc) =>
+    private static double GetSearchShare(Rules game, Pc pc) =>
         game.GetJobModel(pc) is { } model ? pc.Job.Seconds / game.GetTokenSearchSeconds(model, pc) : 0;
 
-    public static double GetOptimizeShare(Rules game, Pc pc) =>
+    private static double GetOptimizeShare(Rules game, Pc pc) =>
         Math.Clamp(pc.Job.Seconds / Math.Max(1, game.GetTokenOptimizeSeconds(pc)), 0, 1);
 
     public static double GetContractShare(Pc pc) =>

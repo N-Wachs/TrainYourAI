@@ -8,9 +8,12 @@ namespace TrainYourAI.Game;
 /// <summary>The CPU token optimizer.</summary>
 public partial class JobView
 {
-    private void BuildOptimize(Section section, float y, Tokenizer tokenizer)
+    private Tokenizer FindOptimizeTokenizer() => Game.GetOptimizeTokenizer(_pc) ?? Game.State.Tokenizers[0];
+
+    private void BuildOptimize(Section section, float y)
     {
         MachineJob job = _pc.Job;
+        Tokenizer tokenizer = FindOptimizeTokenizer();
         string? pause = MachineTexts.GetOptimizePause(Game);
         Ui.AddText(section, "CPU Tokenizer Optimizer", 0, y + 4, 280, 21, null, 600);
         Ui.AddText(section, $"{Game.GetCpuName(_pc)} - no model needed", 286, y + 7, _width - 286, 17, UiStyle.SoftText, 400, HorizontalAlignment.Right);

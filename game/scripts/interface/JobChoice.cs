@@ -30,7 +30,8 @@ public sealed class JobChoice
         null => "",
         MachineJobType.Rsi or MachineJobType.TokenSearch => $" {GetPlaceName(Type.Value)} {GetPresetName(PreferSpeed)}",
         MachineJobType.Contract when ContractId != 0 => $" {GetPlaceName(Type.Value)} {GetContractName(ContractId)}",
-        _ => $" {GetPlaceName(Type.Value)}",
+        MachineJobType.Contract or MachineJobType.TokenOptimize => $" {GetPlaceName(Type.Value)}",
+        _ => throw MachineLook.CreateUnknownJob(Type.Value),
     };
 
     public static string GetPlaceName(MachineJobType type) => $"job:{type}";

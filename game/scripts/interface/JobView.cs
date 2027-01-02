@@ -1,7 +1,7 @@
 using Godot;
 using TrainYourAI.Simulation.Hardware;
-using TrainYourAI.Simulation.Language;
 using TrainYourAI.Simulation.Texts;
+using TrainYourAI.Simulation.Training;
 using Rules = TrainYourAI.Simulation.Game;
 
 namespace TrainYourAI.Game;
@@ -34,18 +34,17 @@ public partial class JobView : Control
 
     public void Refresh() => _content.Refresh();
 
-    private Tokenizer FindTokenizer() =>
-        _pc.Job.Type == MachineJobType.TokenOptimize
-            ? Game.GetOptimizeTokenizer(_pc) ?? Game.State.Tokenizers[0]
-            : Game.GetSearchTokenizer(_pc) ?? Game.State.Tokenizers.Find(tokenizer => tokenizer.Id == _pc.Job.TokenizerId) ?? Game.State.Tokenizers[0];
-
     private string GetKey() => _pc.Job.Type switch
     {
         MachineJobType.Training => $"{MachineTexts.GetRunName(Game)} {Game.IsRunning(_pc)}",
-        MachineJobType.TokenSearch => $"search {MachineTexts.GetSearchPause(Game)} {FindTokenizer().Id} {Game.IsRunning(_pc)}",
-        MachineJobType.TokenOptimize => $"opt {MachineTexts.GetOptimizePause(Game)} {FindTokenizer().Id} {Game.IsRunning(_pc)}",
+        MachineJobType.Rsi => $"{Game.IsRunning(_pc)}",
+        MachineJobType.TokenSearch => $"search {MachineTexts.GetSearchPause(Game)} {FindSearchTokenizer().Id} {Game.IsRunning(_pc)}",
+        MachineJobType.TokenOptimize => $"opt {MachineTexts.GetOptimizePause(Game)} {FindOptimizeTokenizer().Id} {Game.IsRunning(_pc)}",
         MachineJobType.Contract => $"contract {_pc.Job.ContractId} {Game.IsRunning(_pc)}",
-        _ => $"{Game.IsRunning(_pc)}",
+
+        // The page replaces this view as soon as the job has ended.
+        MachineJobType.Free => "",
+        _ => throw MachineLook.CreateUnknownJob(_pc.Job.Type),
     };
 
     private void Build(Section section)
@@ -60,34 +59,36 @@ public partial class JobView : Control
             y += 33;
         }
 
-        if (_pc.Job.Type == MachineJobType.Training)
+        switch (_pc.Job.Type)
         {
-            BuildTraining(section, y);
+            case MachineJobType.Free:
+                break;
+            case MachineJobType.Training:
+                BuildTraining(section, y);
+                break;
+            case MachineJobType.Rsi:
+                BuildWithModel(section, y, BuildRsi);
+                break;
+            case MachineJobType.TokenSearch:
+                BuildWithModel(section, y, BuildSearch);
+                break;
+            case MachineJobType.TokenOptimize:
+                BuildOptimize(section, y);
+                break;
+            case MachineJobType.Contract:
+                BuildWithModel(section, y, BuildContract);
+                break;
+            default:
+                throw MachineLook.CreateUnknownJob(_pc.Job.Type);
         }
-        else if (_pc.Job.Type == MachineJobType.TokenOptimize)
-        {
-            BuildOptimize(section, y, FindTokenizer());
-        }
-        else if (Game.GetJobModel(_pc) is { } model)
-        {
-            if (_pc.Job.Type == MachineJobType.Contract)
-            {
-                BuildContract(section, y, model);
-                return;
-            }
+    }
 
-            if (_pc.Job.Type == MachineJobType.Rsi)
-            {
-                Ui.AddText(section, model.Name, 0, y + 4, _width, 21, null, 600);
-                float left = Ui.Measure(model.Name, 21, 600) + 14;
-                Ui.AddText(section, $"{MachineTexts.Parameters(model.Parameters)} parameters", left, y + 7, _width - left, 19, UiStyle.SoftText);
-                BuildRsi(section, y + 44, model);
-            }
-            else
-            {
-                y = BuildModel(section, y, model.Name, $"{MachineTexts.Parameters(model.Parameters)} parameters", model.Parameters);
-                BuildSearch(section, y, model, FindTokenizer());
-            }
+    /// <summary>A job ends when its model is gone. Until then there is nothing to show.</summary>
+    private void BuildWithModel(Section section, float y, Action<Section, float, AiModel> buildJob)
+    {
+        if (Game.GetJobModel(_pc) is { } model)
+        {
+            buildJob(section, y, model);
         }
     }
 
