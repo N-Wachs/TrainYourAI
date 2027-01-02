@@ -72,7 +72,9 @@ public sealed class GameData
 {
     public const string FutureId = "future";
 
-    private const string GeneralKind = "general";
+    /// <summary>The kind of all models and datasets without a special field.</summary>
+    public const string GeneralKind = "general";
+
     private const double FutureSize = 8;
     private const double FuturePrice = 3.95;
 
@@ -177,6 +179,8 @@ public sealed class GameData
     public ModelKind GetModelKind(string id) => Balance.Kinds.First(kind => kind.Id == id);
 
     public Focus GetFocus(string id) => Balance.Focuses.First(focus => focus.Id == id);
+
+    public AiTest GetTest(string name) => Balance.Tests.First(test => test.Name == name);
 
     /// <summary>
     /// The datasets also contain texts like the ones the models write later. Otherwise the tokens found in them would

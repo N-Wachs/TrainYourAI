@@ -81,6 +81,43 @@ public class MachineTextTests
         Assert.EndsWith("- No power", MachineTexts.GetLine(_game, pc), StringComparison.Ordinal);
     }
 
+    /// <summary>Together the pieces are exactly the text, and only what the player should notice has a kind.</summary>
+    [Fact]
+    public void StateComesInPieces()
+    {
+        AiModel model = TestGames.Train(_game, 9000);
+        Pc pc = TestGames.AddMachine(_game, 1);
+        void Check(params StatePiece[] expected)
+        {
+            Assert.Equal(expected, MachineTexts.GetStatePieces(_game, pc));
+            Assert.Equal(string.Concat(expected.Select(piece => piece.Text)), MachineTexts.GetState(_game, pc));
+        }
+
+        Check(new StatePiece("Free", StateKind.Good));
+        _game.SwitchPc(pc, false);
+        Check(new StatePiece("Switched off", StateKind.Bad));
+        _game.SwitchPc(pc, true);
+        Assert.True(_game.StartRsi(model, pc, []));
+        Check(new StatePiece("RSI: General 1", StateKind.Neutral));
+        _game.State.IsFuseTripped = true;
+        Check(new StatePiece("No power", StateKind.Bad), new StatePiece(", RSI: General 1 waits", StateKind.Neutral));
+        _game.State.IsFuseTripped = false;
+        _game.StopJob(pc);
+
+        Tokenizer tokenizer = _game.State.Tokenizers[0];
+        _game.State.Pcs.Remove(_game.State.Pcs[0]);
+        tokenizer.Tokens = [.. TestGames.Data.DatasetTexts.Values.First().SelectMany(line => line.Split(' ')).Where(word => word.Length > 1).Distinct().Take(200)];
+        Assert.True(_game.StartTokenSearch(model, pc));
+        while (!_game.IsTokenSearchPaused(tokenizer))
+        {
+            Thread.Sleep(10);
+        }
+
+        Check(new StatePiece("Token search: General 1, ", StateKind.Neutral), new StatePiece("paused, the tokenizer is full", StateKind.Warning));
+        pc.Parts.Remove(PartKinds.Case);
+        Check(new StatePiece("1 of 8 parts missing", StateKind.Neutral));
+    }
+
     [Fact]
     public void MissingPartsAreCountedForAPcAndNamedForAServer()
     {

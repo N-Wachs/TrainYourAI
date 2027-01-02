@@ -40,7 +40,7 @@ public sealed partial class Game
     }
 
     /// <summary>With the best use of all general datasets the player owns.</summary>
-    public double GetBestDataLimit() => State.DatasetIds.Select(Data.GetDataset).Where(dataset => dataset.Kind == "general").Max(dataset => dataset.Supports);
+    public double GetBestDataLimit() => State.DatasetIds.Select(Data.GetDataset).Where(dataset => dataset.Kind == GameData.GeneralKind).Max(dataset => dataset.Supports);
 
     /// <summary>The biggest model for a machine. Without one it is the training machine, or the biggest free one.</summary>
     public double GetMemoryLimit(Pc? pc = null)
@@ -52,29 +52,29 @@ public sealed partial class Game
     /// <summary>What a mix of datasets makes out of a model.</summary>
     public string GetKindOfMix(IReadOnlyDictionary<string, double> mix)
     {
-        double total = mix.Values.Sum();
-        var best = mix.GroupBy(entry => Data.GetDataset(entry.Key).Kind)
-            .Where(group => group.Key != "general")
-            .Select(group => (Kind: group.Key, Share: group.Sum(entry => entry.Value) / Math.Max(total, 1e-9)))
-            .OrderByDescending(group => group.Share)
+        (string kind, double share) = mix.Keys.Select(id => Data.GetDataset(id).Kind)
+            .Distinct()
+            .Where(kind => kind != GameData.GeneralKind)
+            .Select(kind => (Kind: kind, Share: GetShareOfKind(kind, mix)))
+            .OrderByDescending(entry => entry.Share)
             .FirstOrDefault();
-        return best.Share >= KindShare - 1e-9 ? best.Kind : "general";
+        return share >= KindShare - 1e-9 ? kind : GameData.GeneralKind;
     }
 
     /// <summary>Without some general texts a model never learns to speak properly.</summary>
     public double GetMixQuality(IReadOnlyDictionary<string, double> mix)
     {
-        double total = mix.Values.Sum();
-        double general = mix.Where(entry => Data.GetDataset(entry.Key).Kind == "general").Sum(entry => entry.Value) / Math.Max(total, 1e-9);
+        double general = GetShareOfKind(GameData.GeneralKind, mix);
         return 1 - 0.3 * Math.Max(0, GeneralShareNeeded - general) / GeneralShareNeeded;
     }
 
     /// <summary>The value factor of the kind. A specialist with more texts of its field is worth more.</summary>
-    public double GetKindValue(string kind, IReadOnlyDictionary<string, double> mix)
-    {
-        double share = mix.Where(entry => Data.GetDataset(entry.Key).Kind == kind).Sum(entry => entry.Value) / Math.Max(mix.Values.Sum(), 1e-9);
-        return kind == "general" ? 1 : 1 + (Data.GetModelKind(kind).Value - 1) * Math.Min(1, share / FullKindShare);
-    }
+    public double GetKindValue(string kind, IReadOnlyDictionary<string, double> mix) => kind == GameData.GeneralKind
+        ? 1 : 1 + (Data.GetModelKind(kind).Value - 1) * Math.Min(1, GetShareOfKind(kind, mix) / FullKindShare);
+
+    /// <summary>How much of a mix belongs to this kind, 0 to 1.</summary>
+    private double GetShareOfKind(string kind, IReadOnlyDictionary<string, double> mix) =>
+        mix.Where(entry => Data.GetDataset(entry.Key).Kind == kind).Sum(entry => entry.Value) / Math.Max(mix.Values.Sum(), 1e-9);
 
     /// <summary>1 if a model fits into the VRAM, up to 5 if all of it is in the RAM. Fast RAM makes it a bit better.</summary>
     public double GetSlowness(double parameters, Pc pc)
@@ -349,6 +349,19 @@ public sealed partial class Game
 
     // ---------- tests ----------
 
+    /// <summary>The names of the tests for a model: those of its field and the ones that suit its size, from easy to difficult.</summary>
+    public List<string> ChooseTests(string kind, double parameters)
+    {
+        double size = GetSizeScore(parameters);
+        List<string> own = GetOwnFocuses(kind, parameters);
+        string[] special = [.. Balance.Kinds.SelectMany(other => other.Focuses)];
+        List<AiTest> tests = [.. Balance.Tests.Where(test => own.Contains(test.Focus))];
+        tests.AddRange(Balance.Tests.Except(tests)
+            .OrderBy(test => Math.Abs(test.Difficulty - size) + (special.Contains(test.Focus) ? 0.05 : 0))
+            .Take(TestsPerRun - tests.Count));
+        return [.. tests.OrderBy(test => test.Difficulty).Select(test => test.Name)];
+    }
+
     public double GetTestSeconds(TrainingRun run) =>
         Math.Clamp(TestLetters / Math.Max(1, GetTokensPerSecond(run.Parameters, TrainingPcs(run)) * run.LettersPerToken), 3, 45);
 
@@ -620,18 +633,6 @@ public sealed partial class Game
 
     private static double GetSizeScore(double parameters) => Math.Max(0, Math.Log10(parameters) - 3) / 8.8;
 
-    private List<string> ChooseTests(string kind, double parameters)
-    {
-        double size = GetSizeScore(parameters);
-        List<string> own = GetOwnFocuses(kind, parameters);
-        string[] special = [.. Balance.Kinds.SelectMany(other => other.Focuses)];
-        List<AiTest> tests = [.. Balance.Tests.Where(test => own.Contains(test.Focus))];
-        tests.AddRange(Balance.Tests.Except(tests)
-            .OrderBy(test => Math.Abs(test.Difficulty - size) + (special.Contains(test.Focus) ? 0.05 : 0))
-            .Take(TestsPerRun - tests.Count));
-        return [.. tests.OrderBy(test => test.Difficulty).Select(test => test.Name)];
-    }
-
     private TestResult Measure(
         IReadOnlyList<string> tests, string kind, double parameters, double quality, IReadOnlyDictionary<string, double> skills, double lettersPerToken)
     {
@@ -639,11 +640,11 @@ public sealed partial class Game
         double ability = GetSizeScore(parameters) * (0.35 + 0.65 * quality) * (0.95 + 0.05 * tokenQuality);
         return new TestResult
         {
-            Index = 100 * (ability + (kind == "general" ? 0 : 0.03 * quality)),
+            Index = 100 * (ability + (kind == GameData.GeneralKind ? 0 : 0.03 * quality)),
             RatingCount = State.Run?.RatingCount ?? 0,
             Scores = [.. tests.Select(name =>
             {
-                AiTest test = Balance.Tests.First(other => other.Name == name);
+                AiTest test = Data.GetTest(name);
                 double skill = 0.12 * skills.GetValueOrDefault(test.Focus);
                 return 100 / (1 + Math.Exp(-15 * (ability + skill - test.Difficulty)));
             })],

@@ -102,6 +102,14 @@ public class PcJobsTests
         Assert.True(contract.MinTokensPerSecond >= 15);
     }
 
+    [Theory]
+    [InlineData(40, 40, true)]
+    [InlineData(39.995, 40, true)]
+    [InlineData(39.98, 40, false)]
+    [InlineData(0, 15, false)]
+    public void SpeedForAContractNeedsNotBeExact(double speed, double needed, bool expected) =>
+        Assert.Equal(expected, Game.IsFastEnough(speed, needed));
+
     [Fact]
     public void ContractEnforcesSpeedRequirementAndPaysOnCompletion()
     {

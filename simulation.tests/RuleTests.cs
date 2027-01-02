@@ -1,3 +1,4 @@
+using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Language;
 using TrainYourAI.Simulation.Training;
@@ -6,6 +7,22 @@ namespace TrainYourAI.Simulation.Tests;
 
 public class RuleTests(Xunit.Abstractions.ITestOutputHelper output)
 {
+    /// <summary>A result that is shown again after loading uses the same tests as the training before.</summary>
+    [Theory]
+    [InlineData("general", 9000, false)]
+    [InlineData("code", 9000, false)]
+    [InlineData("code", 1e9, true)]
+    public void TestsBelongToFieldAndSize(string kind, double parameters, bool isSpecialist)
+    {
+        Game game = TestGames.Create();
+        AiTest[] tests = [.. game.ChooseTests(kind, parameters).Select(TestGames.Data.GetTest)];
+        Assert.Equal(Game.TestsPerRun, tests.Distinct().Count());
+        Assert.Equal(tests.OrderBy(test => test.Difficulty), tests);
+        // A small specialist cannot build sentences yet, so it gets the usual tests.
+        AiTest[] own = [.. TestGames.Data.Balance.Tests.Where(test => TestGames.Data.GetModelKind(kind).Focuses.Contains(test.Focus))];
+        Assert.Equal(isSpecialist ? own : [], own.Intersect(tests));
+    }
+
     private readonly Game _game = TestGames.Create();
     private readonly Random _random = new(5);
 
