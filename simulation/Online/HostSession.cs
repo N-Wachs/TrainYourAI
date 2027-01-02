@@ -127,7 +127,19 @@ public sealed class HostSession
         }
 
         guest.Silence = 0;
-        switch (OnlineMessage.Read(bytes, OnlineMessage.LongestFromGuest))
+        OnlineMessage? received = OnlineMessage.Read(bytes, OnlineMessage.LongestFromGuest);
+        if (guest.Player != null && IsLimited(received))
+        {
+            if (guest.Commands < 1)
+            {
+                // Nobody clicks that fast.
+                return;
+            }
+
+            guest.Commands--;
+        }
+
+        switch (received)
         {
             case SignOfLife when guest.Player != null:
                 break;
@@ -140,10 +152,7 @@ public sealed class HostSession
                 }
 
                 break;
-            case TakePackage or PutPackage or PowerAfterwards or EditMessage { Edit: not ReleaseSlider } when guest is { Player: not null, Commands: < 1 }:
-                break;
             case TakePackage when guest.Player is { } player:
-                guest.Commands--;
                 if (!Take(player.Number))
                 {
                     Send(peer, new PackageMessage(Package));
@@ -151,16 +160,13 @@ public sealed class HostSession
 
                 break;
             case PutPackage put when guest.Player is { } player:
-                guest.Commands--;
                 Put(player.Number, put.Place);
                 break;
             case PowerAfterwards power when guest.Player is { } player:
-                guest.Commands--;
                 ShowLatest(guest, player);
                 StartAfterwards(power.Machine, player.Number);
                 break;
             case EditMessage message when guest.Player is { } player:
-                guest.Commands -= message.Edit is ReleaseSlider ? 0 : 1;
                 ShowLatest(guest, player);
                 guest.SeenEdit = message.Number;
                 Plan.Apply(message.Edit, player.Number);
@@ -321,6 +327,13 @@ public sealed class HostSession
         }
     }
 
+    /// <summary>
+    /// Only what is named here is free, so a new message always has the limit. Places and the whole state have their own one,
+    /// a slider has to become free in any case, and whoever sends rubbish has to go at once.
+    /// </summary>
+    private static bool IsLimited(OnlineMessage? message) =>
+        message is not (null or Hello or SignOfLife or PresenceMessage or StateRequest or EditMessage { Edit: ReleaseSlider });
+
     private void LetIn(long peer, Guest guest, Hello hello)
     {
         string name = OnlineRules.Clean(hello.Name, OnlineRules.LongestName);
@@ -359,13 +372,6 @@ public sealed class HostSession
 
     private void Execute(long peer, Guest guest, OnlinePlayer player, GameCommand command)
     {
-        if (guest.Commands < 1)
-        {
-            // Nobody clicks that fast.
-            return;
-        }
-
-        guest.Commands--;
         ShowLatest(guest, player);
         bool isDone = _game.Execute(command, player.Number);
         _isUpdateUrgent = true;
