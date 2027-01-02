@@ -168,9 +168,9 @@ public sealed partial class Game
     /// <summary>There is always a next one.</summary>
     public GarageLevel? NextCooling => GetLevel(Balance.Coolings, State.CoolingLevel + 1);
 
-    public bool BuyFuse() => BuyUpgrade(NextFuse, "fuse", new BuyFuse(State.FuseLevel));
+    public bool BuyFuse() => BuyUpgrade(NextFuse, Order.Fuse, new BuyFuse(State.FuseLevel));
 
-    public bool BuyCooling() => BuyUpgrade(NextCooling, "cooling", new BuyCooling(State.CoolingLevel));
+    public bool BuyCooling() => BuyUpgrade(NextCooling, Order.Cooling, new BuyCooling(State.CoolingLevel));
 
     /// <summary>The next place for a PC in this garage, null if it is full.</summary>
     public PcPlace? NextPlace =>
@@ -482,13 +482,16 @@ public sealed partial class Game
             }
             else
             {
-                if (order.Upgrade == "fuse")
+                switch (order.Upgrade)
                 {
-                    State.FuseLevel++;
-                }
-                else
-                {
-                    State.CoolingLevel++;
+                    case Order.Fuse:
+                        State.FuseLevel++;
+                        break;
+                    case Order.Cooling:
+                        State.CoolingLevel++;
+                        break;
+                    default:
+                        throw new InvalidOperationException($"unknown order {order.Name}");
                 }
 
                 Report(GameEventType.UpgradeInstalled, order.Name);

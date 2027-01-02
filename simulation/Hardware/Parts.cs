@@ -184,6 +184,9 @@ public sealed class Pc
 /// <summary>Something on its way to the garage, or a download.</summary>
 public sealed class Order
 {
+    public const string Fuse = "fuse";
+    public const string Cooling = "cooling";
+
     public int Id { get; set; }
 
     public required string Name { get; set; }
@@ -192,7 +195,7 @@ public sealed class Order
 
     public string? DatasetId { get; set; }
 
-    /// <summary>"fuse" or "cooling" for the next level of the garage technology.</summary>
+    /// <summary><see cref="Fuse"/> or <see cref="Cooling"/> for the next level of the garage technology.</summary>
     public string? Upgrade { get; set; }
 
     public double SecondsLeft { get; set; }

@@ -192,25 +192,7 @@ public sealed partial class Game
         TokenCandidate picked = choices[_random.Next(choices.Length)];
         string token = picked.Token;
 
-        int room = GetTokenRoom(tokenizer, limit);
-        var removed = new List<string>();
-        if (room < picked.Cost)
-        {
-            foreach (string useless in analysis.Useless.OrderByDescending(item => GetTokenCost(tokenizer, item)))
-            {
-                if (room >= picked.Cost)
-                {
-                    break;
-                }
-
-                if (tokenizer.Tokens.Remove(useless))
-                {
-                    removed.Add(useless);
-                    room += GetTokenCost(tokenizer, useless);
-                }
-            }
-        }
-
+        List<string> removed = RemoveUselessTokens(tokenizer, analysis, GetTokenRoom(tokenizer, limit), picked.Cost);
         tokenizer.Tokens.Add(token);
         job.Found++;
         job.LastToken = token;
@@ -220,6 +202,29 @@ public sealed partial class Game
             Candidates = [.. analysis.Candidates.Where(candidate => candidate.Token != token)],
             Useless = [.. analysis.Useless.Where(item => !removed.Contains(item))],
         };
+    }
+
+    /// <summary>Makes room for a new token, the most expensive useless ones go first. Does nothing if there is enough room already.</summary>
+    /// <param name="room">Free slots now.</param>
+    /// <param name="needed">Slots of the new token.</param>
+    private List<string> RemoveUselessTokens(Tokenizer tokenizer, TokenAnalysis analysis, int room, int needed)
+    {
+        var removed = new List<string>();
+        foreach (string useless in analysis.Useless.OrderByDescending(item => GetTokenCost(tokenizer, item)))
+        {
+            if (room >= needed)
+            {
+                break;
+            }
+
+            if (tokenizer.Tokens.Remove(useless))
+            {
+                removed.Add(useless);
+                room += GetTokenCost(tokenizer, useless);
+            }
+        }
+
+        return removed;
     }
 
     private bool CanFindToken(Tokenizer tokenizer, TokenAnalysis analysis, int limit) =>

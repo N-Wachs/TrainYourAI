@@ -279,13 +279,7 @@ public sealed partial class Game
         int free = GetTokenRoom(tokenizer, limit);
 
         // Pick the best efficiency-per-slot candidate that could plausibly fit within the tokenizer's total limit.
-        TokenCandidate? bestCandidate = candidates
-            .Where(candidate => candidate.Cost <= limit)
-            .OrderByDescending(candidate => candidate.Saved / Math.Max(1, candidate.Cost))
-            .ThenByDescending(candidate => candidate.Saved)
-            .Cast<TokenCandidate?>()
-            .FirstOrDefault();
-        if (bestCandidate is not { } best)
+        if (FindBestPerSlot(candidates, limit) is not { } best)
         {
             return null;
         }
@@ -350,13 +344,7 @@ public sealed partial class Game
         int free = GetTokenRoom(tokenizer, limit);
 
         // 1. Free slots available: add the best fitting candidate directly.
-        TokenCandidate? direct = candidates
-            .Where(candidate => candidate.Cost <= free)
-            .OrderByDescending(candidate => candidate.Saved / Math.Max(1, candidate.Cost))
-            .ThenByDescending(candidate => candidate.Saved)
-            .Cast<TokenCandidate?>()
-            .FirstOrDefault();
-        if (direct is { } directPick)
+        if (FindBestPerSlot(candidates, free) is { } directPick)
         {
             tokenizer.Tokens.Add(directPick.Token);
             RecordOptimizeSwap(job, "", directPick.Token);
@@ -365,37 +353,12 @@ public sealed partial class Game
 
         // 2. Unused tokens available: replace enough unused tokens to fit the best candidate.
         int uselessSlots = GetUselessSlots(tokenizer, analysis);
-        if (uselessSlots > 0)
+        if (uselessSlots > 0 && FindBestPerSlot(candidates, free + uselessSlots) is { } pick)
         {
-            TokenCandidate? replacePick = candidates
-                .Where(candidate => candidate.Cost <= free + uselessSlots)
-                .OrderByDescending(candidate => candidate.Saved / Math.Max(1, candidate.Cost))
-                .ThenByDescending(candidate => candidate.Saved)
-                .Cast<TokenCandidate?>()
-                .FirstOrDefault();
-            if (replacePick is { } pick)
-            {
-                int room = free;
-                var removed = new List<string>();
-                foreach (string useless in analysis.Useless.OrderByDescending(item => GetTokenCost(tokenizer, item)))
-                {
-                    if (room >= pick.Cost)
-                    {
-                        break;
-                    }
-
-                    if (tokenizer.Tokens.Remove(useless))
-                    {
-                        removed.Add(useless);
-                        room += GetTokenCost(tokenizer, useless);
-                    }
-                }
-
-                tokenizer.Tokens.Add(pick.Token);
-                string removedLabel = removed.Count == 1 ? removed[0] : $"{removed[0]} +{removed.Count - 1}";
-                RecordOptimizeSwap(job, removedLabel, pick.Token);
-                return true;
-            }
+            List<string> removed = RemoveUselessTokens(tokenizer, analysis, free, pick.Cost);
+            tokenizer.Tokens.Add(pick.Token);
+            RecordOptimizeSwap(job, GetSwapLabel(removed), pick.Token);
+            return true;
         }
 
         // 3. Full and all tokens used: swap the lowest efficiency-per-slot token(s) only if it genuinely improves speed.
@@ -410,10 +373,20 @@ public sealed partial class Game
         }
 
         tokenizer.Tokens.Add(swap.Added.Token);
-        string label = swap.Removed.Count == 1 ? swap.Removed[0] : $"{swap.Removed[0]} +{swap.Removed.Count - 1}";
-        RecordOptimizeSwap(job, label, swap.Added.Token);
+        RecordOptimizeSwap(job, GetSwapLabel(swap.Removed), swap.Added.Token);
         return true;
     }
+
+    /// <summary>The candidate that saves the most for each slot it needs, null if none fits into so many slots.</summary>
+    private static TokenCandidate? FindBestPerSlot(IEnumerable<TokenCandidate> candidates, int slots) => candidates
+        .Where(candidate => candidate.Cost <= slots)
+        .OrderByDescending(candidate => candidate.Saved / Math.Max(1, candidate.Cost))
+        .ThenByDescending(candidate => candidate.Saved)
+        .Cast<TokenCandidate?>()
+        .FirstOrDefault();
+
+    /// <summary>"th", or "th +2" if several tokens had to go for a new one.</summary>
+    private static string GetSwapLabel(List<string> removed) => removed.Count == 1 ? removed[0] : $"{removed[0]} +{removed.Count - 1}";
 
     private void RecordOptimizeSwap(MachineJob job, string removed, string added)
     {

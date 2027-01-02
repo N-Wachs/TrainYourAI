@@ -1,3 +1,4 @@
+using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
 
 namespace TrainYourAI.Simulation.Training;
@@ -185,7 +186,7 @@ public sealed class TrainingPlan
     {
         if (_mix.Count == 0)
         {
-            Toggle(_game.State.DatasetIds.Select(_game.Data.GetDataset).Where(dataset => dataset.Kind == "general").MaxBy(dataset => dataset.Supports)!.Id);
+            Toggle(_game.State.DatasetIds.Select(_game.Data.GetDataset).Where(dataset => dataset.Kind == GameData.GeneralKind).MaxBy(dataset => dataset.Supports)!.Id);
             Changes++;
         }
 

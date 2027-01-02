@@ -1,3 +1,5 @@
+using TrainYourAI.Simulation.Data;
+
 namespace TrainYourAI.Simulation.Training;
 
 /// <summary>A finished model. It belongs together with the copy of its tokenizer and never changes again.</summary>
@@ -7,7 +9,7 @@ public sealed class AiModel
 
     public string Name { get; set; } = "";
 
-    public string Kind { get; set; } = "general";
+    public string Kind { get; set; } = GameData.GeneralKind;
 
     public double Parameters { get; set; }
 
@@ -92,7 +94,7 @@ public sealed class TrainingRun
 {
     public int Id { get; set; }
 
-    public string Kind { get; set; } = "general";
+    public string Kind { get; set; } = GameData.GeneralKind;
 
     public double Parameters { get; set; }
 

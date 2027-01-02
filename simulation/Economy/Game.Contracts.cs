@@ -1,3 +1,4 @@
+using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Online;
 using TrainYourAI.Simulation.Training;
@@ -18,8 +19,8 @@ public sealed partial class Game
 
     internal static readonly (string Company, string Task, string Kind)[] ContractTemplates =
     [
-        ("Vektor Logistics", "Route assistant API", "general"),
-        ("Nordic Support AG", "Ticket triage API", "general"),
+        ("Vektor Logistics", "Route assistant API", GameData.GeneralKind),
+        ("Nordic Support AG", "Ticket triage API", GameData.GeneralKind),
         ("Kestrel DevTools", "IDE autocomplete batch", "code"),
         ("Ironclad CI", "Code review pipeline", "code"),
         ("Fable Studios", "NPC dialogue pass", "story"),
