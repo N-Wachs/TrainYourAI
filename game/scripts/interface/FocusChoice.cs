@@ -30,9 +30,6 @@ public partial class FocusChoice : Section
         _isLocked = isLocked;
     }
 
-    /// <summary>The used height, known after the first refresh.</summary>
-    public float Height { get; private set; }
-
     private Rules Game => _host.Game;
 
     private static string GetKey(Rules game, IReadOnlyList<string> chosen) =>
@@ -84,10 +81,7 @@ public partial class FocusChoice : Section
         if (hasSkipped)
         {
             Ui.AddText(this, $"Dimmed kinds are not part of {runName} and will be skipped.", 0, y + 4, _width, 15, UiStyle.SoftText);
-            y += 28;
         }
-
-        Height = y;
     }
 
     private void BuildHead(IReadOnlyList<string> chosen, bool isAll)

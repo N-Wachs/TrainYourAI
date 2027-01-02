@@ -25,7 +25,6 @@ public partial class PcInterface : Control
 
     private readonly Rules? _game;
     private readonly Dictionary<InterfacePageId, InterfacePage> _pages = [];
-    private readonly Dictionary<InterfacePageId, UiButton> _dockButtons = [];
     private readonly Dictionary<InterfacePageId, UiDot> _badges = [];
     private readonly List<Action> _updates = [];
     private readonly Dictionary<InterfacePageId, DockArrows> _dockArrows = [];
@@ -437,7 +436,6 @@ public partial class PcInterface : Control
             icon.Size = new Vector2(34, 34);
             Label name = Ui.AddText(button, id.ToString(), 0, 50, 102, 15, null, 400, HorizontalAlignment.Center);
             UiDot badge = Ui.AddDot(button, 69, 9, 13, UiStyle.Gold);
-            _dockButtons[id] = button;
             _badges[id] = badge;
             var arrows = new DockArrows { MouseFilter = MouseFilterEnum.Ignore };
             button.AddChild(arrows);

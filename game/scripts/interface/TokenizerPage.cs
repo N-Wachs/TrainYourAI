@@ -497,7 +497,7 @@ public partial class TokenizerPage : InterfacePage
         foreach (Dataset dataset in Game.State.DatasetIds.Select(Game.Data.GetDataset).OrderBy(dataset => kinds.IndexOf(dataset.Kind)).ThenBy(dataset => dataset.Supports))
         {
             bool isUsed = Selected.DatasetIds.Contains(dataset.Id);
-            var chip = new DatasetChip(Game.Data, dataset, () => Game.ToggleTokenizerDataset(Selected, dataset.Id), isUsed);
+            var chip = new DatasetChip(dataset, () => Game.ToggleTokenizerDataset(Selected, dataset.Id), isUsed);
             Ui.SetTip(chip, DatasetChip.GetKindName(Game.Data, dataset) + (isUsed && Selected.DatasetIds.Count == 1 ? ". At least one is needed, click another one first." : ""));
             section.AddChild(chip);
             chips.Add(chip);
