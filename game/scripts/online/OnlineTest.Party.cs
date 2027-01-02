@@ -132,9 +132,9 @@ public partial class OnlineTest
         }
 
         await Wait(1.5);
-        await WaitFor(() => (Hub.Host?.Package ?? Hub.Guest!.Package).Carrier != null, "somebody has it");
+        await WaitFor(() => Hub.Session!.Package.Carrier != null, "somebody has it");
         await Wait(0.3);
-        int? carrier = (Hub.Host?.Package ?? Hub.Guest!.Package).Carrier;
+        int? carrier = Hub.Session!.Package.Carrier;
         Check(carrier is 2 or 3, $"one of the two has it: {carrier}");
         Check(Garage.Package.IsCarried == (carrier == Hub.Self!.Number), "only this one carries it");
         if (carrier != Hub.Self.Number && Players.Beans.FirstOrDefault(bean => bean.Player.Number == carrier) is { } bean)

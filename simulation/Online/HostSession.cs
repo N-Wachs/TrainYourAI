@@ -9,7 +9,7 @@ namespace TrainYourAI.Simulation.Online;
 /// The host of a lobby: lets guests in, carries out their commands and tells everybody what has changed. Somebody else
 /// has to call Step of the game and has to bring the messages.
 /// </summary>
-public sealed class HostSession
+public sealed class HostSession : ILobbySession
 {
     /// <summary>The number of the host in the list of players.</summary>
     public const int HostNumber = 0;
@@ -41,7 +41,6 @@ public sealed class HostSession
     private readonly Dictionary<long, Guest> _guests = [];
     private readonly Dictionary<string, int> _wrongPasswords = [];
     private readonly HashSet<string> _removed = [];
-    private readonly OnlinePlayer _self;
     private readonly Dictionary<int, Presence> _presences = [];
     private readonly HashSet<int> _moved = [];
 
@@ -66,8 +65,8 @@ public sealed class HostSession
         _password = password == null ? null : Hash(password);
         _random = random ?? new Random();
         _sender = new StateSender(game);
-        _self = new OnlinePlayer(HostNumber, hostName, ChooseColor());
-        Players = [_self];
+        Self = new OnlinePlayer(HostNumber, hostName, ChooseColor());
+        Players = [Self];
         _packageLevel = game.State.GarageLevel;
         Plan = new TrainingPlan(game);
     }
@@ -85,6 +84,8 @@ public sealed class HostSession
     public string LobbyName { get; }
 
     public bool HasPassword => _password != null;
+
+    public OnlinePlayer Self { get; }
 
     /// <summary>Of the host and all guests, by their numbers.</summary>
     public IReadOnlyDictionary<int, Presence> Presences => _presences;
@@ -152,7 +153,7 @@ public sealed class HostSession
                 }
 
                 break;
-            case TakePackage when guest.Player is { } player:
+            case Online.TakePackage when guest.Player is { } player:
                 if (!Take(player.Number))
                 {
                     Send(peer, new PackageMessage(Package));
@@ -271,8 +272,24 @@ public sealed class HostSession
         }
     }
 
+    public void SendPresence(Presence presence) => SetPresence(HostNumber, presence);
+
+    public bool EditPlan(PlanEdit edit) => Plan.Apply(edit, HostNumber);
+
+    public void TakePackage()
+    {
+        if (!Take(HostNumber))
+        {
+            PackageChanged?.Invoke();
+        }
+    }
+
+    public void PutPackage(Spot place) => Put(HostNumber, place);
+
+    public void StartAfterwards(int machine) => StartAfterwards(machine, HostNumber);
+
     /// <returns>False if somebody else has it or there is none.</returns>
-    public bool Take(int number)
+    private bool Take(int number)
     {
         if (Package.Carrier != null || _game.State.Package.Count == 0)
         {
@@ -283,7 +300,7 @@ public sealed class HostSession
         return true;
     }
 
-    public void Put(int number, Spot place)
+    private void Put(int number, Spot place)
     {
         if (Package.Carrier == number)
         {
@@ -293,7 +310,7 @@ public sealed class HostSession
 
     /// <summary>As soon as the last player has left this machine it is switched on.</summary>
     /// <param name="player">Who wants it.</param>
-    public void StartAfterwards(int machine, int player)
+    private void StartAfterwards(int machine, int player)
     {
         if (machine >= 0 && machine < _game.State.Pcs.Count)
         {
@@ -510,7 +527,7 @@ public sealed class HostSession
 
     private void TellPlayers(long? except = null)
     {
-        Players = [_self, .. _guests.Values.Select(guest => guest.Player).OfType<OnlinePlayer>().OrderBy(player => player.Number)];
+        Players = [Self, .. _guests.Values.Select(guest => guest.Player).OfType<OnlinePlayer>().OrderBy(player => player.Number)];
         SendToAll(new PlayersChanged([.. Players]), except);
     }
 

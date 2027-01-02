@@ -187,16 +187,14 @@ public partial class GarageGame : Node3D
         _hud.Pause.LeavePressed += () => ShowOnline(_mode == OnlineMode.Host ? _online.AskClosing : _online.Leave);
         _players = new PlayersInRoom(this, hub, _hud.Tags);
         AddPausable(_players);
-        if (hub.Host is { } host)
+        if (hub.Session is { } session)
         {
-            host.PlayerJoined += TellJoined;
-            host.PlayerLeft += TellLeft;
+            session.PlayerJoined += TellJoined;
+            session.PlayerLeft += TellLeft;
         }
 
         if (hub.Guest is { } guest)
         {
-            guest.PlayerJoined += TellJoined;
-            guest.PlayerLeft += TellLeft;
             guest.Updated += FollowHost;
             guest.CommandRefused += reason =>
             {

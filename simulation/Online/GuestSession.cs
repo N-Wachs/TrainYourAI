@@ -22,7 +22,7 @@ public enum GuestState
 }
 
 /// <summary>A guest in the lobby of somebody else, with a copy of the game of the host.</summary>
-public sealed class GuestSession
+public sealed class GuestSession : ILobbySession
 {
     private const double LongestSilence = 12;
     private const double SignOfLifeSeconds = 3;
