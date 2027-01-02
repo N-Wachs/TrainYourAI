@@ -18,6 +18,9 @@ public partial class InstallView : CanvasLayer
     private readonly Simulation.Game _game;
     private readonly Dictionary<string, PartView> _targets = [];
     private readonly List<PartView> _ghosts = [];
+
+    /// <summary>In the open machine and in the inventory when a change was shown last, only for <see cref="Follow"/>.</summary>
+    private readonly List<PartId> _shownParts = [];
     private readonly StandardMaterial3D _ghostMaterial = CreateGhost(new Color("5f8cff"));
     private readonly StandardMaterial3D _replaceMaterial = CreateGlow(new Color("7ea2ff"));
     private readonly StandardMaterial3D _hoverMaterial = CreateGlow(new Color("ffffff"));
@@ -30,7 +33,6 @@ public partial class InstallView : CanvasLayer
     private PartView? _hovered;
     private PartView? _dragged;
     private PartId? _chosen;
-    private string _shownContent = "";
     private Vector2 _dragOrigin;
     private Vector2 _sway;
     private Vector2 _mouse;
@@ -164,13 +166,20 @@ public partial class InstallView : CanvasLayer
             return;
         }
 
-        string content = string.Join('|', _view!.Pc.AllParts.Concat(_game.State.Inventory));
-        if (content != _shownContent)
+        if (!GetParts().SequenceEqual(_shownParts))
         {
-            _shownContent = content;
-            _view.Sync(true);
+            RememberParts();
+            _view!.Sync(true);
             Refresh();
         }
+    }
+
+    private IEnumerable<PartId> GetParts() => _view!.Pc.AllParts.Concat(_game.State.Inventory);
+
+    private void RememberParts()
+    {
+        _shownParts.Clear();
+        _shownParts.AddRange(GetParts());
     }
 
     /// <summary>The state changed from outside, for example by a delivery.</summary>
@@ -542,6 +551,7 @@ public partial class InstallView : CanvasLayer
     {
         SetHovered(null);
         _messageSeconds = 0;
+        RememberParts();
         _view!.Sync(true);
         Changed?.Invoke();
         Refresh();

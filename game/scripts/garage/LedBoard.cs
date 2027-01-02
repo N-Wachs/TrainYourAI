@@ -17,6 +17,9 @@ public partial class LedBoard : Node3D
     private StandardMaterial3D _material = null!;
     private OmniLight3D _glow = null!;
     private double _shown;
+
+    /// <summary>The number on the texture, no number at all before the first picture.</summary>
+    private double _drawn = double.NaN;
     private double _from;
     private double _target;
     private double _countTime = CountSeconds;
@@ -121,6 +124,12 @@ public partial class LedBoard : Node3D
     /// <summary>The texture is only drawn again when something changed.</summary>
     private void ShowNumber(bool isLit)
     {
+        if (_shown == _drawn && isLit == _display.IsLit)
+        {
+            return;
+        }
+
+        _drawn = _shown;
         string text = NumberTexts.Parameters(_shown);
         if (text != _display.Text || isLit != _display.IsLit)
         {

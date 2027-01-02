@@ -8,7 +8,7 @@ public partial class PartView : Node3D
 {
     private const float FanSpeed = 24;
 
-    private readonly List<Node3D> _fans = [];
+    private readonly List<(Node3D Wheel, float Direction)> _fans = [];
     private readonly List<(BaseMaterial3D Material, float Energy)> _glows = [];
     private readonly List<GeometryInstance3D> _shapes = [];
     private readonly string _name;
@@ -25,7 +25,7 @@ public partial class PartView : Node3D
         _name = name;
         PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
         bool isModule = part.Form == PartForms.Server;
-        Model = isModule ? ServerMaterials.Load(ServerMaterials.GetModuleName(part.Kind, part.Brand, part.Tier)) : PartModels.CreatePart(part, isFirstPc);
+        Model = PartModels.CreatePart(part, isFirstPc);
         AddChild(Model);
         Collect(Model);
         _serverLights = isModule ? new ServerLights(Model) : null;
@@ -96,10 +96,8 @@ public partial class PartView : Node3D
         _fanSpeed = Mathf.MoveToward(_fanSpeed, speed, delta * (speed > _fanSpeed ? 0.8f : 0.35f));
         if (_fanSpeed > 0.001f)
         {
-            foreach (Node3D fan in _fans)
+            foreach ((Node3D fan, float direction) in _fans)
             {
-                // The blades of the second fan of a graphics card are mirrored, it turns the other way.
-                float direction = Part is { Kind: PartKinds.Gpu, Form: PartForms.Pc } && fan.Name == "Fan_2" ? 1 : -1;
                 fan.RotateObjectLocal(Vector3.Up, direction * _fanSpeed * FanSpeed * delta);
             }
         }
@@ -142,7 +140,8 @@ public partial class PartView : Node3D
     {
         if (node is Node3D fan && fan.Name.ToString().StartsWith("Fan", StringComparison.Ordinal))
         {
-            _fans.Add(fan);
+            // The blades of the second fan of a graphics card are mirrored, it turns the other way.
+            _fans.Add((fan, Part is { Kind: PartKinds.Gpu, Form: PartForms.Pc } && fan.Name == "Fan_2" ? 1 : -1));
             if (fan is GeometryInstance3D wheel)
             {
                 // A moving shadow would make every lamp draw all its shadows again in every frame.
