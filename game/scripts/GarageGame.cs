@@ -681,7 +681,7 @@ public partial class GarageGame : Node3D
                 break;
             case GameEventType.TokensTrimmed:
                 GarageSounds.Play("notification");
-                Tell("Tokenizer over its limit", $"{gameEvent.Text} lost its {MachineTexts.Count((int)gameEvent.Value, "weakest token")}", HudParts.Warning);
+                Tell("Tokenizer over its limit", $"{gameEvent.Text} lost {MachineTexts.Count((int)gameEvent.Value, "random token")}", HudParts.Warning);
                 break;
             case GameEventType.ContractArrived:
                 GarageSounds.Play("notification");

@@ -449,12 +449,15 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
         _game.Step(Game.TrimDelaySeconds * 2);
         Assert.Equal(count, Tokenizer.Tokens.Count);
 
+        // Not simply the weakest ones, otherwise this would be a way to clean up a tokenizer.
+        string[] weakest = [.. _rules.MeasureShares(Tokenizer.Tokens, Tokenizer.DatasetIds).OrderBy(entry => entry.Value).Select(entry => entry.Key)];
         _game.Step(Game.RebuildSeconds);
+        Assert.Contains(weakest.Take(count - Tokenizer.Tokens.Count), token => Tokenizer.Tokens.Contains(token));
         Assert.InRange(_game.GetUsedSlots(Tokenizer), 1, _game.TokenLimit);
     }
 
     [Fact]
-    public void LoadingOverLimitSaveTrimsWorstTokensToFit()
+    public void LoadingOverLimitSaveTrimsTokensToFit()
     {
         MakeRoom(1e7);
         int limit = _game.TokenLimit;
@@ -471,9 +474,6 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
         Tokenizer trimmed = loaded.State.Tokenizers[0];
         Assert.True(loaded.GetUsedSlots(trimmed) <= loaded.TokenLimit);
         Assert.True(trimmed.Tokens.Count > 0);
-        Assert.DoesNotContain("qqa", trimmed.Tokens);
-        Assert.DoesNotContain("qqb", trimmed.Tokens);
-        Assert.DoesNotContain("qqc", trimmed.Tokens);
         Assert.Equal(["the", "qqa", "qqb"], loaded.State.Models.Single(m => m.Id == 99).Tokens);
     }
 

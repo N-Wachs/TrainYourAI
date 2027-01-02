@@ -249,7 +249,7 @@ public sealed partial class Game
 
     /// <summary>
     /// Migration for existing saves after slot-cost or limit changes: trims any over-limit tokenizer by removing
-    /// unused tokens first, then the lowest efficiency-per-slot tokens until it fits within <see cref="TokenLimit"/>.
+    /// random tokens until it fits within <see cref="TokenLimit"/>.
     /// </summary>
     internal void TrimTokenizersToLimit()
     {
@@ -260,64 +260,15 @@ public sealed partial class Game
         }
     }
 
+    /// <summary>By chance, otherwise taking out a part for a moment would be a way to get rid of exactly the weakest tokens.</summary>
     private void TrimTokenizer(Tokenizer tokenizer, int limit)
     {
         int used = GetUsedSlots(tokenizer);
         while (used > limit && tokenizer.Tokens.Count > 0)
         {
-            Dictionary<string, double> shares = TokenizerRules.MeasureShares(tokenizer.Tokens, tokenizer.DatasetIds);
-            var costs = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-            foreach (string token in tokenizer.Tokens)
-            {
-                costs.TryAdd(token, GetTokenCost(tokenizer, token));
-            }
-
-            // 1. Drop unused tokens first (highest slot cost first).
-            List<string> useless = [.. tokenizer.Tokens
-                .Where(token => shares.GetValueOrDefault(token) <= 0)
-                .OrderByDescending(token => costs[token])
-                .ThenBy(token => token.Length)];
-            if (useless.Count > 0)
-            {
-                foreach (string token in useless)
-                {
-                    if (used <= limit)
-                    {
-                        break;
-                    }
-
-                    if (tokenizer.Tokens.Remove(token))
-                    {
-                        used -= costs[token];
-                    }
-                }
-
-                continue;
-            }
-
-            // 2. Drop the worst efficiency-per-slot tokens in small batches so shares stay accurate.
-            int excess = used - limit;
-            int batchSlots = Math.Max(1, excess / 8);
-            int removedSlots = 0;
-            List<string> weakest = [.. tokenizer.Tokens
-                .OrderBy(token => shares.GetValueOrDefault(token) / Math.Max(1, costs[token]))
-                .ThenBy(token => shares.GetValueOrDefault(token))
-                .ThenByDescending(token => costs[token])
-                .ThenBy(token => token.Length)];
-            foreach (string token in weakest)
-            {
-                if (used <= limit || (removedSlots >= batchSlots && removedSlots > 0))
-                {
-                    break;
-                }
-
-                if (tokenizer.Tokens.Remove(token))
-                {
-                    int cost = costs[token];
-                    used -= cost;
-                    removedSlots += cost;
-                }
-            }
+            int index = _random.Next(tokenizer.Tokens.Count);
+            used -= GetTokenCost(tokenizer, tokenizer.Tokens[index]);
+            tokenizer.Tokens.RemoveAt(index);
         }
     }
 

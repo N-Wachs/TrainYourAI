@@ -9,7 +9,7 @@
       { "name": "See what optimizing brings", "text": "Click a PC that optimizes tokenizers to see how much faster it has made each tokenizer since it started." },
       { "name": "Contract income per minute", "text": "Every contract offer shows what it pays per minute below the full price, so short and long contracts are easy to compare." },
       { "name": "The shop never skips a level", "text": "The shop now looks at all your PCs together. Every one of them can get the next level or catch up with the others, no matter which PC is selected." },
-      { "name": "Tokenizers keep to their limit", "text": "Other training texts or removed VRAM and RAM could leave a tokenizer with more slots than allowed. After 20 seconds it now drops its weakest tokens until it fits." }
+      { "name": "Tokenizers keep to their limit", "text": "Other training texts or removed VRAM and RAM could leave a tokenizer with more slots than allowed. After 20 seconds it now loses random tokens until it fits." }
     ]
   },
   {
