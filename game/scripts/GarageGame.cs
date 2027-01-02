@@ -26,6 +26,7 @@ public partial class GarageGame : Node3D
 
     private readonly List<MachineView> _machines = [];
     private SaveStore _store = null!;
+    private StartOptions _options = null!;
     private GameSettings _settings = null!;
     private UpdateLog _updateLog = null!;
     private VisitStore? _visits;
@@ -35,18 +36,17 @@ public partial class GarageGame : Node3D
     private GarageMood _mood = null!;
     private ComputerStation _station = null!;
     private Hud _hud = null!;
+    private GarageMessages _messages = null!;
     private double _sinceSave;
     private double _confirmLeft;
     private double _inventoryPause;
     private double _statePause;
     private float _heat;
-    private int _tokenCombo;
     private bool _savesSoon;
     private bool _isMoving;
 
     /// <summary>The garage in which the player stands. The state is already ahead when a new one was bought.</summary>
     private int _shownLevel;
-    private bool _isSelfTest;
     private bool _isQuitting;
 
     /// <summary>A change between solo and a lobby builds a new garage, so this never changes here.</summary>
@@ -118,27 +118,24 @@ public partial class GarageGame : Node3D
         }
 
         InputActions.Register();
-        string? onlineTest = OnlineTest.GetFolder();
-        _isSelfTest = OS.GetCmdlineUserArgs().Contains("selftest") || onlineTest != null;
-        MouseCapture.IsAllowed = !_isSelfTest;
-
-        // Self tests have their own folder and never touch the real save game.
-        string folder = onlineTest != null ? OnlineTest.UserFolder : _isSelfTest ? "user://selftest/" : "user://";
+        _options = StartOptions.Read();
+        MouseCapture.IsAllowed = !_options.IsTest;
+        string folder = _options.UserFolder;
         OnlineHub hub = OnlineHub.Instance;
         _mode = hub.Mode;
-        _settings = _isSelfTest && onlineTest == null ? new GameSettings() : GameSettings.Load(folder + "settings.json");
+        _settings = _options.IsSelfTest ? new GameSettings() : GameSettings.Load(folder + "settings.json");
         string standardFolder = ProjectSettings.GlobalizePath(folder);
         Directory.CreateDirectory(standardFolder);
         string saveFolder = _settings.GetSaveFolder(standardFolder);
         _hasNoSaves = _mode == OnlineMode.Solo && _settings.SaveFolder != "" && !SaveFolders.CanRead(saveFolder);
         _store = hub.Save?.Store ?? new SaveStore(saveFolder);
-        if (_isSelfTest && onlineTest == null)
+        if (_options.IsSelfTest)
         {
             _store.Delete();
         }
 
         _updateLog = SaveStore.LoadUpdateLog();
-        _visits = _isSelfTest || _mode != OnlineMode.Solo || _hasNoSaves ? null : new VisitStore(folder, _store.SavePath);
+        _visits = _options.IsTest || _mode != OnlineMode.Solo || _hasNoSaves ? null : new VisitStore(folder, _store.SavePath);
         Game = hub.Game ?? _store.LoadOrCreate(SaveStore.LoadData());
         if (_store.IsLocked && _mode == OnlineMode.Solo)
         {
@@ -146,7 +143,7 @@ public partial class GarageGame : Node3D
         }
 
         hub.Garage = this;
-        hub.Lobbies ??= onlineTest != null && !OnlineTest.UsesEpic ? new LocalLobbies(onlineTest) : new EpicLobbies(_updateLog.Current.ToString());
+        hub.Lobbies ??= _options.CreateLobbies(_updateLog.Current.ToString());
         GetTree().AutoAcceptQuit = false;
 
         // Sharper shadows inside the open PCs.
@@ -155,18 +152,18 @@ public partial class GarageGame : Node3D
         BuildViews();
         BuildOnline(hub, saveFolder);
         BuildSaveFolder(standardFolder);
-        _settings.Apply(GetViewport(), Player, !_isSelfTest);
+        ApplySettings();
         MouseCapture.Set(true);
         if (_store.Problem != null)
         {
             _hud.ShowToast(_store.Problem, null, HudParts.Warning);
         }
 
-        if (onlineTest != null)
+        if (_options.OnlineTestFolder != null)
         {
             OnlineTest.Start(this);
         }
-        else if (_isSelfTest)
+        else if (_options.IsSelfTest)
         {
             AddChild(new SelfTest(this));
         }
@@ -204,7 +201,7 @@ public partial class GarageGame : Node3D
             guest.CommandRefused += reason =>
             {
                 GarageSounds.Play("denied");
-                Tell(reason, "", HudParts.Warning);
+                _messages.Tell(reason, "", HudParts.Warning);
             };
         }
 
@@ -253,7 +250,7 @@ public partial class GarageGame : Node3D
 
     private void TellPlayer(OnlinePlayer player, string what)
     {
-        Tell($"{player.Name} {what}", "", OnlineParts.GetColor(player.Color));
+        _messages.Tell($"{player.Name} {what}", "", OnlineParts.GetColor(player.Color));
         _online.RefreshPlayers();
     }
 
@@ -267,9 +264,11 @@ public partial class GarageGame : Node3D
         }
     }
 
+    private void ApplySettings() => _settings.Apply(GetViewport(), Player, !_options.IsTest);
+
     private void SaveSettings()
     {
-        if (!_isSelfTest || OnlineTest.GetFolder() != null)
+        if (!_options.IsSelfTest)
         {
             _settings.Save();
         }
@@ -307,7 +306,7 @@ public partial class GarageGame : Node3D
                 InstallView.Follow();
             }
 
-            HandleEvents();
+            _messages.HandleEvents();
             StepMoving();
             ShowState(delta);
             StepSaving(delta);
@@ -431,7 +430,6 @@ public partial class GarageGame : Node3D
         BuildRoom();
 
         Interface = new PcInterface(Game);
-        Interface.SoundRequested += PlayInterfaceSound;
         _station = new ComputerStation(Interface) { Transform = GaragePlaces.Monitor, HasPicture = false };
         _station.Used += SitDown;
         AddPausable(_station);
@@ -480,8 +478,12 @@ public partial class GarageGame : Node3D
         _hud.Pause.ContinuePressed += () => SetPaused(false);
         _hud.Pause.QuitPressed += Quit;
         _hud.Pause.NewGamePressed += StartNewGame;
-        _hud.Pause.SettingsChanged += () => _settings.Apply(GetViewport(), Player, !_isSelfTest);
+        _hud.Pause.SettingsChanged += ApplySettings;
         _hud.Pause.SettingsDecided += SaveSettings;
+
+        _messages = new GarageMessages(this, _mood);
+        _messages.SavingWanted += () => _savesSoon = true;
+        _messages.FuseTripped += TripFuse;
     }
 
     private void AddPausable(Node node)
@@ -620,103 +622,6 @@ public partial class GarageGame : Node3D
         MachineJobType.Free => false,
         _ => throw new ArgumentOutOfRangeException(nameof(pc), pc.Job.Type, "No such job is known"),
     };
-
-    private void HandleEvents()
-    {
-        var arrived = new List<string>();
-        while (Game.TakeEvent() is { } gameEvent)
-        {
-            if (gameEvent.Type == GameEventType.PackageArrived)
-            {
-                arrived.Add(gameEvent.Text);
-            }
-            else
-            {
-                HandleEvent(gameEvent);
-            }
-        }
-
-        if (arrived.Count > 0)
-        {
-            Package.Arrive();
-            Tell("Package at the garage door", string.Join(", ", arrived), HudParts.Good);
-        }
-    }
-
-    private void HandleEvent(GameEvent gameEvent)
-    {
-        switch (gameEvent.Type)
-        {
-            case GameEventType.DownloadFinished:
-                GarageSounds.Play("notification");
-                Tell("Download finished", gameEvent.Text, HudParts.Good);
-                break;
-            case GameEventType.UpgradeInstalled:
-                GarageSounds.Play("part_snap");
-                Tell("Installed in the garage", gameEvent.Text, HudParts.Good);
-                break;
-            case GameEventType.FuseTripped:
-                TripFuse();
-                break;
-            case GameEventType.TrainingFinished:
-                GarageSounds.Play("notification");
-                Tell("Training finished", gameEvent.Text, HudParts.Good);
-                break;
-            case GameEventType.RsiGoalReached:
-                GarageSounds.Play("notification");
-                Tell("RSI goal reached", gameEvent.Text, HudParts.Good);
-                break;
-            case GameEventType.Released:
-                _savesSoon = true;
-                break;
-            case GameEventType.TrendStarted:
-                GarageSounds.Play("notification");
-                Tell("Trend", $"{gameEvent.Text} models earn twice as much for a while", HudParts.Warning);
-                break;
-            case GameEventType.NewStage:
-                GarageSounds.Play("notification");
-                _mood.Celebrate();
-                Tell("Your AI reached a new stage", gameEvent.Text, UiStyle.Accent);
-                _savesSoon = true;
-                break;
-            case GameEventType.Purchase:
-                _savesSoon = true;
-                break;
-            case GameEventType.TokensTrimmed:
-                GarageSounds.Play("notification");
-                Tell("Tokenizer over its limit", $"{gameEvent.Text} lost {MachineTexts.Count((int)gameEvent.Value, "random token")}", HudParts.Warning);
-                break;
-            case GameEventType.ContractArrived:
-                GarageSounds.Play("notification");
-                Tell("New hosting contract", $"{gameEvent.Text} offers {NumberTexts.Money(gameEvent.Value)}", UiStyle.Orange);
-                break;
-            case GameEventType.ContractCompleted:
-                GarageSounds.Play("notification");
-                Tell("Contract completed", $"{gameEvent.Text} paid {NumberTexts.Money(gameEvent.Value)}", HudParts.Good);
-                _savesSoon = true;
-                break;
-        }
-    }
-
-    /// <summary>On the monitor while sitting there, otherwise at the edge of the display.</summary>
-    private void Tell(string title, string text, Color? color = null)
-    {
-        if (MonitorView.IsActive)
-        {
-            Interface.ShowMessage(title, text);
-        }
-        else
-        {
-            _hud.ShowToast(title, text, color);
-        }
-    }
-
-    /// <summary>Every token found in a row sounds half a tone higher.</summary>
-    private void PlayInterfaceSound(string name)
-    {
-        _tokenCombo = name == "token_hit" ? Math.Min(_tokenCombo + 1, 12) : name is "token_wrong" or "token_done" ? 0 : _tokenCombo;
-        GarageSounds.Play(name, null, name == "token_hit" ? Mathf.Pow(2, (_tokenCombo - 1) / 12f) : 1);
-    }
 
     private void StepSaving(double delta)
     {
