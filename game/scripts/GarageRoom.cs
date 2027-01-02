@@ -151,6 +151,19 @@ public partial class GarageRoom : Node3D
     public void SetPower(bool isOn)
     {
         HasPower = isOn;
+        SetLamps(isOn);
+        _emergencyLamp.Visible = !isOn;
+        SetGlow("GlowEmergency", isOn ? 0.25f : 2.5f);
+        SetGlow("GlowGreen", isOn ? 1.4f : 0);
+        SetGlow("GlowRed", isOn ? 1.4f : 0);
+        SetGlow("GlowCyan", isOn ? 1.4f : 0);
+        FuseSwitch.Rotation = new Vector3(isOn ? 0 : Mathf.DegToRad(-70), 0, 0);
+        RefreshReflections();
+    }
+
+    /// <summary>Only the light of the lamps, for a blink while the power is still there.</summary>
+    public void SetLamps(bool isOn)
+    {
         foreach (SpotLight3D lamp in _lamps)
         {
             lamp.Visible = isOn;
@@ -159,18 +172,11 @@ public partial class GarageRoom : Node3D
         _fixtureLight.Visible = isOn;
 
         _deskLamp.Visible = isOn;
-        _emergencyLamp.Visible = !isOn;
         _bounceLight.LightData = isOn ? _lightOn : _lightOff;
         _environment.AmbientLightColor = isOn ? new Color("ffe0bd") : new Color("8f8fae");
         _environment.AmbientLightEnergy = isOn ? 0.30f : 0.07f;
         SetGlow("GlowLamp", isOn ? 3.2f : 0);
         SetGlow("GlowDesk", isOn ? 3.0f : 0);
-        SetGlow("GlowEmergency", isOn ? 0.25f : 2.5f);
-        SetGlow("GlowGreen", isOn ? 1.4f : 0);
-        SetGlow("GlowRed", isOn ? 1.4f : 0);
-        SetGlow("GlowCyan", isOn ? 1.4f : 0);
-        FuseSwitch.Rotation = new Vector3(isOn ? 0 : Mathf.DegToRad(-70), 0, 0);
-        RefreshReflections();
     }
 
     /// <summary>Red column of the thermometer: 0 = 0 degrees, 1 = 60 degrees.</summary>

@@ -140,10 +140,15 @@ internal static class SharedState
             {
                 property.SetValue(target, value.Deserialize(property.PropertyType, Options));
             }
-            else
+        }
+
+        // A missing value is null, and values that cannot be null are never missing. The patch does not name all of them: a full state
+        // only contains what is there, but the copy can still have something from before.
+        foreach (JsonPropertyInfo property in Options.GetTypeInfo(target.GetType()).Properties)
+        {
+            if (!full.ContainsKey(property.Name) && property is { Get: { } get, Set: { } set } && get(target) != null)
             {
-                // A missing value is null, and values that cannot be null are never missing.
-                property.SetValue(target, null);
+                set(target, null);
             }
         }
     }

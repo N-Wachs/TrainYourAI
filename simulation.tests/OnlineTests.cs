@@ -481,6 +481,21 @@ public class OnlineTests
         _table.Synchronize();
     }
 
+    /// <summary>Values that are null are not sent, also not in a full state. The copy must not keep what it had before.</summary>
+    [Fact]
+    public void AFullStateAlsoClearsValues()
+    {
+        Guest.State.Trend = new Trend { Kind = "story", SecondsLeft = 50 };
+        Guest.State.Pcs[0].Job.ModelId = 7;
+        Guest.State.Pcs[0].Job.LastToken = "old";
+        Assert.False(Guest.Apply(_table.Sender.CreateUpdate(withChecksum: true)));
+        Assert.True(Guest.Apply(_table.Sender.CreateFull()));
+        Assert.Null(Guest.State.Trend);
+        Assert.Null(Guest.State.Pcs[0].Job.ModelId);
+        Assert.Null(Guest.State.Pcs[0].Job.LastToken);
+        _table.Synchronize();
+    }
+
     [Fact]
     public void GuestsHearWhatHappens()
     {

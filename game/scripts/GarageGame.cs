@@ -53,7 +53,7 @@ public partial class GarageGame : Node3D
     private OnlineMode _mode;
     private OnlineFlow _online = null!;
     private PlayersInRoom _players = null!;
-    private bool _hasNoSaveFolder;
+    private bool _hasNoSaves;
     private bool _wasSaved = true;
 
     /// <summary>A guest has flipped the switch: these machines were on, the host decides which of them start again.</summary>
@@ -130,7 +130,7 @@ public partial class GarageGame : Node3D
         string standardFolder = ProjectSettings.GlobalizePath(folder);
         Directory.CreateDirectory(standardFolder);
         string saveFolder = _settings.GetSaveFolder(standardFolder);
-        _hasNoSaveFolder = _mode == OnlineMode.Solo && _settings.SaveFolder != "" && !SaveFolders.CanRead(saveFolder);
+        _hasNoSaves = _mode == OnlineMode.Solo && _settings.SaveFolder != "" && !SaveFolders.CanRead(saveFolder);
         _store = hub.Save?.Store ?? new SaveStore(saveFolder);
         if (_isSelfTest && onlineTest == null)
         {
@@ -138,8 +138,13 @@ public partial class GarageGame : Node3D
         }
 
         _updateLog = SaveStore.LoadUpdateLog();
-        _visits = _isSelfTest || _mode != OnlineMode.Solo || _hasNoSaveFolder ? null : new VisitStore(folder, _store.SavePath);
+        _visits = _isSelfTest || _mode != OnlineMode.Solo || _hasNoSaves ? null : new VisitStore(folder, _store.SavePath);
         Game = hub.Game ?? _store.LoadOrCreate(SaveStore.LoadData());
+        if (_store.IsLocked && _mode == OnlineMode.Solo)
+        {
+            (_hasNoSaves, _visits) = (true, null);
+        }
+
         hub.Garage = this;
         hub.Lobbies ??= onlineTest != null && !OnlineTest.UsesEpic ? new LocalLobbies(onlineTest) : new EpicLobbies(_updateLog.Current.ToString());
         GetTree().AutoAcceptQuit = false;
@@ -203,7 +208,7 @@ public partial class GarageGame : Node3D
             };
         }
 
-        if (hub.Notice is { } notice && !_hasNoSaveFolder)
+        if (hub.Notice is { } notice && !_hasNoSaves)
         {
             // Not before the garage is complete.
             hub.Notice = null;
@@ -220,7 +225,7 @@ public partial class GarageGame : Node3D
         SaveFolder = new SaveFolderFlow(this, _hud.Online, _settings, standardFolder);
         SaveFolder.Closed += () => _hud.Pause.OpenSettings();
         _hud.Pause.SaveFolderPressed += () => ShowOnline(SaveFolder.Start);
-        if (_hasNoSaveFolder)
+        if (_hasNoSaves)
         {
             Callable.From(() =>
             {
@@ -405,7 +410,7 @@ public partial class GarageGame : Node3D
         bool isSaved = _mode switch
         {
             OnlineMode.Guest => true,
-            _ when _hasNoSaveFolder => true,
+            _ when _hasNoSaves => true,
             OnlineMode.Host => OnlineHub.Instance.Save?.Save(Game) ?? true,
             _ => _store.Save(Game),
         };
@@ -688,7 +693,7 @@ public partial class GarageGame : Node3D
                 Tell("New hosting contract", $"{gameEvent.Text} offers {NumberTexts.Money(gameEvent.Value)}", UiStyle.Orange);
                 break;
             case GameEventType.ContractCompleted:
-                GarageSounds.Play("release");
+                GarageSounds.Play("notification");
                 Tell("Contract completed", $"{gameEvent.Text} paid {NumberTexts.Money(gameEvent.Value)}", HudParts.Good);
                 _savesSoon = true;
                 break;

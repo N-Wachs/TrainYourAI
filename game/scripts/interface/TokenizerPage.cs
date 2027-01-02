@@ -196,7 +196,7 @@ public partial class TokenizerPage : InterfacePage
 
     // ---------- tokenizers ----------
 
-    private string GetListKey() => string.Join('|', Game.State.Tokenizers.Select(tokenizer =>
+    private string GetListKey() => $"{Game.TokenLimit} " + string.Join('|', Game.State.Tokenizers.Select(tokenizer =>
         $"{tokenizer.Id} {tokenizer.Tokens.Count} {Game.GetUsedSlots(tokenizer)} {tokenizer.Tokens.LastOrDefault()} {string.Join(',', tokenizer.DatasetIds)}"));
 
     private void BuildList(Section section)

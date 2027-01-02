@@ -9,6 +9,9 @@ namespace TrainYourAI.Game.Garage;
 /// <summary>Reads the data of the game and keeps the save game, the one before it as a backup.</summary>
 public sealed class SaveStore
 {
+    private const int ReadAttempts = 5;
+    private const int ReadPauseMilliseconds = 100;
+
     private readonly string _folder;
     private readonly string _path;
     private readonly string _backupPath;
@@ -28,6 +31,12 @@ public sealed class SaveStore
     /// <summary>Something the player should know after loading, null if all is fine.</summary>
     public string? Problem { get; private set; }
 
+    /// <summary>
+    /// True if there is a save game, but something does not let the game read it, for example a program that synchronizes the folder.
+    /// Then nothing may be saved, otherwise a new game would take its place.
+    /// </summary>
+    public bool IsLocked { get; private set; }
+
     /// <summary>Godot reads the files, so it also works when they are packed into the exported game.</summary>
     public static GameData LoadData() => GameData.Load(file =>
     {
@@ -41,6 +50,7 @@ public sealed class SaveStore
     /// <summary>The save game, otherwise the backup, otherwise a new game. A broken file is kept aside.</summary>
     public Simulation.Game LoadOrCreate(GameData data)
     {
+        IsLocked = false;
         foreach (string path in new[] { _path, _backupPath })
         {
             if (!File.Exists(path))
@@ -57,9 +67,15 @@ public sealed class SaveStore
                     continue;
                 }
 
-                Simulation.Game game = Simulation.Game.Load(data, File.ReadAllText(path));
+                Simulation.Game game = Simulation.Game.Load(data, Read(path));
                 CheckState(game);
                 return game;
+            }
+            catch (Exception exception) when (IsLock(exception))
+            {
+                GD.PushWarning($"Save game {path} is locked: {exception.Message}");
+                IsLocked = true;
+                break;
             }
             catch (Exception exception)
             {
@@ -93,7 +109,7 @@ public sealed class SaveStore
             File.Move(newPath, _path, true);
             return true;
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (IsLock(exception))
         {
             GD.PushWarning($"Saving failed: {exception.Message}");
             return false;
@@ -128,9 +144,28 @@ public sealed class SaveStore
         _ = game.UsedWatts + game.FuseWatts + game.Temperature + game.Income;
     }
 
+    /// <summary>The file itself cannot be used. Wrong content is another problem.</summary>
+    private static bool IsLock(Exception exception) => exception is IOException or UnauthorizedAccessException;
+
+    /// <summary>Other programs often lock a file only for a moment.</summary>
+    private static string Read(string path)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return File.ReadAllText(path);
+            }
+            catch (Exception exception) when (IsLock(exception) && attempt < ReadAttempts)
+            {
+                Thread.Sleep(ReadPauseMilliseconds);
+            }
+        }
+    }
+
     private static bool IsOldVersion(string path)
     {
-        using JsonDocument save = JsonDocument.Parse(File.ReadAllText(path));
+        using JsonDocument save = JsonDocument.Parse(Read(path));
         return save.RootElement.TryGetProperty(nameof(GameState.Version), out JsonElement version) && version.GetInt32() < GameState.CurrentVersion;
     }
 
@@ -148,7 +183,7 @@ public sealed class SaveStore
         {
             File.Move(path, Path.ChangeExtension(path, $".broken_{DateTime.Now:yyyyMMdd_HHmmss}.json"), true);
         }
-        catch (IOException exception)
+        catch (Exception exception) when (IsLock(exception))
         {
             GD.PushWarning($"Broken save game stays where it is: {exception.Message}");
         }

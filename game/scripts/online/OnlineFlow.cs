@@ -279,6 +279,12 @@ public sealed class OnlineFlow
         Simulation.Game game = _choice.Save != null ? save.Store.LoadOrCreate(_garage.Game.Data)
             : _choice.IsCopy ? Simulation.Game.Load(_garage.Game.Data, _garage.Game.Save())
             : new Simulation.Game(_garage.Game.Data);
+        if (save.Store.IsLocked)
+        {
+            _window.ShowMessage("The save game cannot be read", "Another program uses it or Windows does not allow it. Nothing was changed.", [("Try again", OpenLobby), ("Back", () => ShowCreate())], 1);
+            return;
+        }
+
         bool isOpen = await _hub.Lobbies.Connect()
             && await _hub.OpenLobby(save, game, name, _settings.UserName, _choice.IsLocked ? _choice.Password : null, _version);
         if (!isOpen && IsShown(page))

@@ -8,14 +8,14 @@ namespace TrainYourAI.Simulation.Tests;
 /// <summary>Games with the real data of the project.</summary>
 public static class TestGames
 {
+    /// <summary>The folder of the repository.</summary>
+    public static string ProjectFolder { get; } = FindProjectFolder();
+
     private static readonly Lazy<GameData> LoadedData = new(() =>
     {
         string dataFolder = Path.Combine(ProjectFolder, "game", "data");
         return GameData.Load(file => File.Exists(Path.Combine(dataFolder, file)) ? File.ReadAllText(Path.Combine(dataFolder, file)) : null);
     });
-
-    /// <summary>The folder of the repository.</summary>
-    public static string ProjectFolder { get; } = FindProjectFolder();
 
     public static GameData Data => LoadedData.Value;
 

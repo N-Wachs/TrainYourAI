@@ -401,30 +401,38 @@ public partial class MarketPage : InterfacePage
         Ui.AddText(specs, "Speed needed", 12 + half + 6, 40, half, 13, UiStyle.SoftText);
         Ui.AddText(specs, $"{contract.MinTokensPerSecond:0} tok/s", 12 + half + 6, 55, half, 15, UiStyle.Orange, 600);
 
-        Pc? bestFree = Game.State.Pcs
-            .Where(pc => Game.IsFree(pc) && Game.GetContractProblem(contract, pc) == null)
-            .OrderBy(pc => pc.IsServer ? 1 : 0)
-            .ThenByDescending(pc => Game.GetTokensPerSecond(size, pc))
-            .FirstOrDefault();
-
-        string label = bestFree != null
-            ? FormattableString.Invariant($"Host on {Game.GetMachineName(bestFree)} ({Game.GetTokensPerSecond(size, bestFree):0} tok/s)")
-            : Game.State.Pcs.Any(pc => Game.IsRunning(pc) && Game.GetFit(size, pc).Fits && Game.GetTokensPerSecond(size, pc) + 0.01 >= contract.MinTokensPerSecond)
-                ? "All fast machines busy"
-                : "No PC fast enough";
-
-        UiButton assign = Ui.AddButton(card, label, 16, height - 52, width - 32, 38, () =>
+        // The speed changes with the heat, the parts and the work of the machines, so the button builds itself again.
+        var start = new Section(() => $"{DescribeHost(contract, size)} {FindBestHost(contract, size) != null}", part =>
         {
-            if (bestFree != null && Game.StartContract(contract, bestFree))
+            bool isPossible = FindBestHost(contract, size) != null;
+            UiButton assign = Ui.AddButton(part, DescribeHost(contract, size), 16, height - 52, width - 32, 38, () =>
             {
-                Host.PlaySound("buy");
-            }
-            else
-            {
-                Host.PlaySound("denied");
-            }
-        }, bestFree != null ? ButtonLook.Main : ButtonLook.Normal, 16);
-        assign.Disabled = bestFree == null;
+                bool isStarted = FindBestHost(contract, size) is { } host && Game.StartContract(contract, host);
+                Host.PlaySound(isStarted ? "buy" : "denied");
+            }, isPossible ? ButtonLook.Main : ButtonLook.Normal, 16);
+            assign.Disabled = !isPossible;
+        });
+        card.AddChild(start);
+        section.Track(start.Refresh);
+    }
+
+    /// <summary>The fastest free PC that can do it, a server only if no PC can.</summary>
+    private Pc? FindBestHost(HostingContract contract, double size) => Game.State.Pcs
+        .Where(pc => Game.IsFree(pc) && Game.GetContractProblem(contract, pc) == null)
+        .OrderBy(pc => pc.IsServer ? 1 : 0)
+        .ThenByDescending(pc => Game.GetTokensPerSecond(size, pc))
+        .FirstOrDefault();
+
+    private string DescribeHost(HostingContract contract, double size)
+    {
+        if (FindBestHost(contract, size) is { } host)
+        {
+            return FormattableString.Invariant($"Host on {Game.GetMachineName(host)} ({Game.GetTokensPerSecond(size, host):0} tok/s)");
+        }
+
+        bool isFastMachineBusy = Game.State.Pcs.Any(pc =>
+            Game.IsRunning(pc) && Game.GetFit(size, pc).Fits && Game.GetTokensPerSecond(size, pc) + 0.01 >= contract.MinTokensPerSecond);
+        return isFastMachineBusy ? "All fast machines busy" : "No PC fast enough";
     }
 
     private void BuildActiveCard(Section section, Pc pc, float y, float width, float height)
