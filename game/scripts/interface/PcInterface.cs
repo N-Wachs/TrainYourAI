@@ -44,7 +44,10 @@ public partial class PcInterface : Control
     private int? _keptModelId;
 
     private readonly HashSet<UiButton> _places = [];
-    private IReadOnlyList<OtherCursor> _here = [];
+    private bool _hasNewPlaces;
+
+    /// <summary>What the other players on this page have chosen, as it is shown at the buttons.</summary>
+    private (Color Color, string Selection)[] _shownChoices = [];
     private Func<PlanEdit, bool>? _editPlan;
     private Func<int, Color>? _getPlayerColor;
     private TrainingPlan? _plan;
@@ -112,12 +115,15 @@ public partial class PcInterface : Control
     public Color GetPlayerColor(int number) => _getPlayerColor?.Invoke(number) ?? UiStyle.Accent;
 
     /// <summary>A button with a <see cref="UiButton.PlaceName"/> shows who has chosen it.</summary>
-    public void AddPlace(UiButton button) => _places.Add(button);
+    public void AddPlace(UiButton button)
+    {
+        _places.Add(button);
+
+        // Not at once, because the lines have to lie above everything that is still added to the button.
+        _hasNewPlaces = true;
+    }
 
     public void RemovePlace(UiButton button) => _places.Remove(button);
-
-    private void ShowPlace(UiButton button) =>
-        button.ShowPlayers([.. _here.Where(other => Choices.GetNames(other.Selection).Contains(button.PlaceName)).Select(other => other.Color)]);
 
     /// <summary>The cursors of the other players who sit at the PC. Every frame in a lobby.</summary>
     public void ShowOthers(IReadOnlyList<OtherCursor> others)
@@ -135,6 +141,7 @@ public partial class PcInterface : Control
             _cursors.Remove(number);
         }
 
+        string selection = Selection;
         foreach (OtherCursor other in here)
         {
             if (!_cursors.TryGetValue(other.Number, out PlayerCursor? cursor))
@@ -143,13 +150,26 @@ public partial class PcInterface : Control
                 AddChild(cursor);
             }
 
-            cursor.Show(other.Position, Choices.ShowTheSame(other.Selection, Selection));
+            cursor.Show(other.Position, Choices.ShowTheSame(other.Selection, selection));
         }
 
-        _here = here;
+        ShowChoices([.. here.Select(other => (other.Color, other.Selection))]);
+    }
+
+    /// <summary>The lines at the buttons. Only after a change, because there are many buttons and this is called every frame.</summary>
+    private void ShowChoices((Color Color, string Selection)[] choices)
+    {
+        if (!_hasNewPlaces && choices.SequenceEqual(_shownChoices))
+        {
+            return;
+        }
+
+        _hasNewPlaces = false;
+        _shownChoices = choices;
+        (Color Color, IReadOnlyList<string> Names)[] players = [.. choices.Select(choice => (choice.Color, Choices.GetNames(choice.Selection)))];
         foreach (UiButton button in _places)
         {
-            ShowPlace(button);
+            button.ShowPlayers([.. players.Where(player => player.Names.Contains(button.PlaceName)).Select(player => player.Color)]);
         }
     }
 
