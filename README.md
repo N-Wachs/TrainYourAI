@@ -17,6 +17,9 @@ The exported Windows build checks for new releases on startup and can install up
 - `game/` - Godot 4.8 (.NET) project, scenes, scripts, data, models, and audio.
 - `blender/` - Python scripts used to build the 3D models.
 - `tools/sound/` - Scripts for synthesizing and levelling game audio.
+- `tools/epic/` - Loads the plugin for Epic Online Services.
+- `ui_drafts/` - HTML drafts of the interface.
+- `docs/` - Notes about multiplayer and finished plans.
 
 ## Building from Source
 

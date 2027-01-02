@@ -1,4 +1,4 @@
-"""Things lying around in the garage, at their final place. Used by make_room.py."""
+"""Things lying around in the garage, at their final place. Used by garages.py."""
 import math
 import random
 
@@ -356,19 +356,6 @@ def radio(m, position, angle):
             m.box((0.03, 0.004, 0.06), (x, 0.002, 0), "Rubber", 0.001)
 
 
-def right_side():
-    """Tyres, bicycle, cartons at the right wall, content of the steel rack."""
-    m = Model()
-    door_corner(m)
-    rack_content(m)
-    below_workbench(m)
-    # small things on the workbench, places of the PCs stay free
-    top = 0.85
-    coil_on_table(m, (-2.50, top, -1.86 + 0.02))
-    wall_prints(m)
-    return m
-
-
 def door_corner(m):
     """Tyres, bicycle and what stands below it."""
     # tyre stack
@@ -381,29 +368,6 @@ def door_corner(m):
     carton(m, (0.40, 0.26, 0.32), (2.68, 0.425, 1.70), -97, ("fragile", 0.20, 0.057, 0.04, 0.03), "CardboardDark")
     jerrycan(m, (2.76, 0, 2.20), -78)
     bucket(m, (2.70, 0, 2.62), angle=40)
-
-
-def rack_content(m):
-    # rack: upper board
-    cx, cz = W - 0.050 - 0.32, -0.98
-    y = 1.739
-    carton(m, (0.50, 0.32, 0.38), (cx, y, cz - 0.92), -90, ("box_moving", 0.33, 0.216, 0, 0))
-    carton(m, (0.42, 0.24, 0.34), (cx + 0.02, y, cz - 0.40), -86, ("shipping", 0.16, 0.114, -0.06, 0.01))
-    carton(m, (0.34, 0.20, 0.30), (cx + 0.02, y + 0.246, cz - 0.41), -99, None, "CardboardDark")
-    crate(m, (cx, y, cz + 0.12), (0.46, 0.26, 0.36), -92)
-    carton(m, (0.40, 0.34, 0.36), (cx + 0.01, y, cz + 0.62), -94, ("box_fan", 0.22, 0.22, 0.02, 0), "Cardboard")
-    paint_can(m, (cx - 0.10, y, cz + 0.98), 0.118, 0.25, "paint_1", -60)
-    # rack: lower board
-    y = 0.179
-    carton(m, (0.52, 0.36, 0.44), (cx, y, cz - 0.86), -90, None, "CardboardDark", False, True)
-    with m.at((cx, y + 0.17, cz - 0.86)):
-        rnd = random.Random(31)
-        for i, mat in enumerate(("PlasticBlack", "Rubber", "PlasticGrey", "PlasticBlack", "PlasticBlue", "PlasticBlack")):
-            points = [(rnd.uniform(-0.16, 0.16), rnd.uniform(0, 0.16), rnd.uniform(-0.2, 0.2)) for _ in range(9)]
-            m.tube(curve(points, 6, True), 0.005, mat, 7, True)
-    old_screen(m, (cx - 0.02, y, cz - 0.25), -84)
-    crate(m, (cx, y, cz + 0.33), (0.46, 0.30, 0.38), -88)
-    toolbox(m, (cx - 0.05, y, cz + 0.86), -95)
 
 
 def below_workbench(m):
