@@ -6,6 +6,17 @@ using TrainYourAI.Simulation.Training;
 
 namespace TrainYourAI.Simulation.Texts;
 
+/// <summary>How a part of a text about a machine is meant, the interface chooses a colour for it.</summary>
+public enum StateKind
+{
+    Neutral,
+    Good,
+    Warning,
+    Bad,
+}
+
+public readonly record struct StatePiece(string Text, StateKind Kind);
+
 /// <summary>The only place that makes the texts about machines, so the PC interface and the garage always say the same.</summary>
 public static class MachineTexts
 {
@@ -254,21 +265,26 @@ public static class MachineTexts
     }
 
     /// <summary>What the machine does at the moment, also when it is off, incomplete or waits.</summary>
-    public static string GetState(Game game, Pc pc)
+    public static string GetState(Game game, Pc pc) => string.Concat(GetStatePieces(game, pc).Select(piece => piece.Text));
+
+    /// <summary>The text of <see cref="GetState"/> in pieces. What says that the machine is free or does not work has its own kind.</summary>
+    public static IReadOnlyList<StatePiece> GetStatePieces(Game game, Pc pc)
     {
         if (!pc.IsComplete)
         {
-            return !pc.IsServer && !pc.AllParts.Any() ? "no case yet, order one in the shop" : GetMissing(game, pc);
+            return [new(!pc.IsServer && !pc.AllParts.Any() ? "no case yet, order one in the shop" : GetMissing(game, pc), StateKind.Neutral)];
         }
 
         string job = GetJob(game, pc);
+        bool isFree = pc.Job.Type == MachineJobType.Free;
         if (!game.IsRunning(pc))
         {
-            return pc.Job.Type == MachineJobType.Free ? GetOff(game) : $"{GetOff(game)}, {job} waits";
+            var off = new StatePiece(GetOff(game), StateKind.Bad);
+            return isFree ? [off] : [off, new($", {job} waits", StateKind.Neutral)];
         }
 
-        string? pause = GetPause(game, pc);
-        return pause == null ? job : $"{job}, paused, {pause}";
+        return GetPause(game, pc) is { } pause ? [new($"{job}, ", StateKind.Neutral), new($"paused, {pause}", StateKind.Warning)]
+            : [new(job, isFree ? StateKind.Good : StateKind.Neutral)];
     }
 
     private static JobTexts GetTexts(MachineJobType type) =>

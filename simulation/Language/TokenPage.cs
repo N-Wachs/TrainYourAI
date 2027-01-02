@@ -12,8 +12,10 @@ public readonly record struct TokenPlace(int Word, int Index);
 /// </summary>
 public sealed partial class TokenPage
 {
+    /// <summary>When so many of all places are found, the rest joins by itself and the pair becomes a token.</summary>
+    public const double SnapShare = 0.8;
+
     private const int TextLetters = 250;
-    private const double SnapShare = 0.8;
     private const double ComboSeconds = 2;
     private const int ComboGift = 4;
 

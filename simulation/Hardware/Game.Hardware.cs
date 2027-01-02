@@ -542,13 +542,6 @@ public sealed partial class Game
         return pc.Parts.GetValueOrDefault(kind);
     }
 
-    /// <summary>The first empty bay, otherwise the one with the weakest module of this kind, -1 if there is none.</summary>
-    private static int FindBay(Pc pc, string kind)
-    {
-        int empty = pc.Bays.IndexOf(null);
-        return empty >= 0 || !pc.GetParts(kind).Any() ? empty : pc.Bays.IndexOf(pc.GetParts(kind).MinBy(module => module.Tier));
-    }
-
     private int FindGpuSlot(Pc pc) => Enumerable.Range(0, CountGpuSlots(pc)).Where(index => pc.Gpus[index] == null).DefaultIfEmpty(-1).First();
 
     private bool BuyUpgrade(GarageLevel? level, string upgrade, GameCommand command)

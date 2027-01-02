@@ -349,6 +349,19 @@ public sealed partial class Game
 
     // ---------- tests ----------
 
+    /// <summary>The names of the tests for a model: those of its field and the ones that suit its size, from easy to difficult.</summary>
+    public List<string> ChooseTests(string kind, double parameters)
+    {
+        double size = GetSizeScore(parameters);
+        List<string> own = GetOwnFocuses(kind, parameters);
+        string[] special = [.. Balance.Kinds.SelectMany(other => other.Focuses)];
+        List<AiTest> tests = [.. Balance.Tests.Where(test => own.Contains(test.Focus))];
+        tests.AddRange(Balance.Tests.Except(tests)
+            .OrderBy(test => Math.Abs(test.Difficulty - size) + (special.Contains(test.Focus) ? 0.05 : 0))
+            .Take(TestsPerRun - tests.Count));
+        return [.. tests.OrderBy(test => test.Difficulty).Select(test => test.Name)];
+    }
+
     public double GetTestSeconds(TrainingRun run) =>
         Math.Clamp(TestLetters / Math.Max(1, GetTokensPerSecond(run.Parameters, TrainingPcs(run)) * run.LettersPerToken), 3, 45);
 
@@ -619,18 +632,6 @@ public sealed partial class Game
     }
 
     private static double GetSizeScore(double parameters) => Math.Max(0, Math.Log10(parameters) - 3) / 8.8;
-
-    private List<string> ChooseTests(string kind, double parameters)
-    {
-        double size = GetSizeScore(parameters);
-        List<string> own = GetOwnFocuses(kind, parameters);
-        string[] special = [.. Balance.Kinds.SelectMany(other => other.Focuses)];
-        List<AiTest> tests = [.. Balance.Tests.Where(test => own.Contains(test.Focus))];
-        tests.AddRange(Balance.Tests.Except(tests)
-            .OrderBy(test => Math.Abs(test.Difficulty - size) + (special.Contains(test.Focus) ? 0.05 : 0))
-            .Take(TestsPerRun - tests.Count));
-        return [.. tests.OrderBy(test => test.Difficulty).Select(test => test.Name)];
-    }
 
     private TestResult Measure(
         IReadOnlyList<string> tests, string kind, double parameters, double quality, IReadOnlyDictionary<string, double> skills, double lettersPerToken)

@@ -10,6 +10,9 @@ namespace TrainYourAI.Simulation;
 /// <summary>Jobs of the machines and the size of the garage.</summary>
 public sealed partial class Game
 {
+    /// <summary>Tokens per second at which a model counts as fast when it is chosen for a job.</summary>
+    public const double FastSpeed = 100;
+
     // ---------- machines ----------
 
     /// <summary>Complete, switched on and with power.</summary>
@@ -88,10 +91,36 @@ public sealed partial class Game
         }
 
         double tps = GetContractTokensPerSecond(model, pc);
-        return tps + 0.01 < pc.Job.ContractMinTps
-            ? $"Below speed target ({Math.Floor(tps):0} of {pc.Job.ContractMinTps:0} tok/s)"
-            : null;
+        return IsFastEnough(tps, pc.Job.ContractMinTps)
+            ? null : $"Below speed target ({Math.Floor(tps):0} of {pc.Job.ContractMinTps:0} tok/s)";
     }
+
+    /// <summary>The finished model that does a job best on this machine, whatever its speed. Null if none fits.</summary>
+    /// <param name="isForRsi">True for RSI, false for a token search.</param>
+    public AiModel? PickQualityModel(Pc pc, bool isForRsi) => State.Models
+        .Where(model => GetFit(model.Parameters, pc).Fits)
+        .OrderByDescending(model => GetJobSkill(model, isForRsi))
+        .ThenByDescending(model => model.Parameters)
+        .ThenByDescending(model => GetTokensPerSecond(model.Parameters, pc))
+        .FirstOrDefault();
+
+    /// <summary>The best model that still reaches <see cref="FastSpeed"/> on this machine, otherwise the fastest one. Null if none fits.</summary>
+    /// <param name="isForRsi">True for RSI, false for a token search.</param>
+    public AiModel? PickSpeedModel(Pc pc, bool isForRsi)
+    {
+        List<(AiModel Model, double Speed)> fitting = [.. State.Models
+            .Where(model => GetFit(model.Parameters, pc).Fits)
+            .Select(model => (model, GetTokensPerSecond(model.Parameters, pc)))];
+        bool isAnyFast = fitting.Exists(entry => entry.Speed >= FastSpeed);
+        return fitting
+            .Where(entry => !isAnyFast || entry.Speed >= FastSpeed)
+            .OrderByDescending(entry => isAnyFast ? GetJobSkill(entry.Model, isForRsi) : entry.Speed)
+            .ThenByDescending(entry => entry.Model.Parameters)
+            .Select(entry => entry.Model)
+            .FirstOrDefault();
+    }
+
+    private double GetJobSkill(AiModel model, bool isForRsi) => isForRsi ? GetHelperAccuracy(model) : GetTokenSearchChance(model);
 
     /// <summary>
     /// Why a finished model cannot do RSI on this machine, null if it can. Also possible without a running training.

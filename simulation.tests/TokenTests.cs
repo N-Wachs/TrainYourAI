@@ -756,6 +756,33 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
         }
     }
 
+    /// <summary>The interface shows how many places are needed, so the rest may neither join earlier nor later.</summary>
+    [Fact]
+    public void TheRestJoinsWhenEnoughPlacesAreFound()
+    {
+        var tokenizer = new Tokenizer { DatasetIds = [_game.State.DatasetIds[0]] };
+        var page = new TokenPage(TestGames.Data, tokenizer, new Random(1));
+        int word = page.Words.FindIndex(letters => letters.Count > 1 && letters[0] == "t" && letters[1] == "h");
+        page.Click(new TokenPlace(word, 0), true);
+        page.Click(new TokenPlace(word, 1), true);
+        int all = page.Hits + page.OpenPlaces;
+        int needed = (int)Math.Ceiling(all * TokenPage.SnapShare - 1e-9);
+        Assert.InRange(needed, 2, all - 1);
+        while (page.Hits < needed - 1)
+        {
+            // Slowly, because quick hits in a row find another place for free.
+            page.Step(10, 0);
+            page.Click(page.FindPlaces()[0], true);
+        }
+
+        Assert.Equal("th", page.Target);
+        Assert.Empty(tokenizer.Tokens);
+        page.Step(10, 0);
+        page.Click(page.FindPlaces()[0], true);
+        Assert.Equal(["th"], tokenizer.Tokens);
+        Assert.Equal(("th", all), page.LastCompleted);
+    }
+
     /// <summary>A word in single letters whose text occurs at least so many times on the page.</summary>
     private static TokenPlace FindWord(TokenPage page, int least, int most = int.MaxValue)
     {

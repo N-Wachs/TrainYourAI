@@ -44,6 +44,42 @@ public class MachineTests
     }
 
     [Fact]
+    public void AJobGetsTheBestOrTheFastestModel()
+    {
+        Pc pc = TestGames.AddMachine(_game, 4);
+        Assert.Null(_game.PickQualityModel(pc, true));
+        Assert.Null(_game.PickSpeedModel(pc, true));
+
+        double vram = _game.GetVram([pc]);
+        // The speed for a whole VRAM is 25 tok/s and more, a tenth of it is ten times as fast.
+        AiModel small = AddModel(vram / 20, 0.9);
+        AiModel middle = AddModel(vram / 15, 0.6);
+        AiModel big = AddModel(vram, 0.8);
+        AddModel(vram * 1000, 1);
+        Assert.True(_game.GetTokensPerSecond(middle.Parameters, pc) >= Game.FastSpeed);
+        Assert.True(_game.GetTokensPerSecond(big.Parameters, pc) < Game.FastSpeed);
+
+        // Quality counts for RSI, size for a token search.
+        Assert.Equal(small, _game.PickQualityModel(pc, true));
+        Assert.Equal(big, _game.PickQualityModel(pc, false));
+        Assert.Equal(small, _game.PickSpeedModel(pc, true));
+        Assert.Equal(middle, _game.PickSpeedModel(pc, false));
+
+        // Without a fast one it is the fastest.
+        _game.State.Models.RemoveAll(model => model == small || model == middle);
+        AiModel half = AddModel(vram * 0.9, 0.1);
+        Assert.Equal(half, _game.PickSpeedModel(pc, true));
+        Assert.Equal(big, _game.PickQualityModel(pc, true));
+    }
+
+    private AiModel AddModel(double parameters, double quality)
+    {
+        var model = new AiModel { Id = 100 + _game.State.Models.Count, Parameters = parameters, Quality = quality };
+        _game.State.Models.Add(model);
+        return model;
+    }
+
+    [Fact]
     public void ModelHasToFitIntoOneMachine()
     {
         TestGames.AddMachine(_game, 0);
