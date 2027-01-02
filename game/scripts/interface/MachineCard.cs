@@ -44,7 +44,7 @@ public partial class MachineCard : UiButton
 
     /// <summary>Everything that needs a new card when it changes. Dynamic progress, tokenizer rotation and last tokens update in Refresh so progress bars stay independent.</summary>
     public static string GetKey(Rules game, Pc pc) => string.Join(' ',
-        MachineTexts.GetStatus(game, pc), pc.Job.Type, pc.Job.ModelId, pc.Job.ContractId, GetPause(game, pc), game.GetVram([pc]), game.GetRam([pc]),
+        MachineTexts.GetStatus(game, pc), pc.Job.Type, pc.Job.ModelId, pc.Job.ContractId, MachineTexts.GetPause(game, pc), game.GetVram([pc]), game.GetRam([pc]),
         MachineTexts.GetMissing(game, pc), string.Join(',', pc.Bays.Select(module => $"{module?.Kind}{module?.Brand}")));
 
     public void Refresh(bool isChosen)
@@ -55,7 +55,7 @@ public partial class MachineCard : UiButton
             _empty[index].Visible = isChosen == (index == 1);
         }
 
-        bool isPaused = GetPause(_game, _pc) != null;
+        bool isPaused = MachineTexts.GetPause(_game, _pc) != null;
         Ui.Show(_title, GetTitle());
         Ui.Show(_now, GetProgress());
         if (_token != null)
@@ -191,7 +191,7 @@ public partial class MachineCard : UiButton
             return MachineTexts.GetRsiProgress(_game, _pc);
         }
 
-        if (GetPause(_game, _pc) is { } pause)
+        if (MachineTexts.GetPause(_game, _pc) is { } pause)
         {
             return $"Paused, {pause}";
         }
@@ -218,11 +218,4 @@ public partial class MachineCard : UiButton
                 throw MachineLook.CreateUnknownJob(_pc.Job.Type);
         }
     }
-
-    private static string? GetPause(Rules game, Pc pc) => pc.Job.Type switch
-    {
-        MachineJobType.TokenSearch => MachineTexts.GetSearchPause(game),
-        MachineJobType.TokenOptimize => MachineTexts.GetOptimizePause(game),
-        _ => null,
-    };
 }

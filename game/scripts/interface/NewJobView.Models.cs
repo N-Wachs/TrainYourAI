@@ -2,50 +2,20 @@ using Godot;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Texts;
 using TrainYourAI.Simulation.Training;
+using Rules = TrainYourAI.Simulation.Game;
 
 namespace TrainYourAI.Game;
 
 /// <summary>The choice of a finished model, for the jobs that need one.</summary>
 public partial class NewJobView
 {
-    private const double TargetFastSpeed = 100;
-
     private bool IsRsi => SelectedType == MachineJobType.Rsi;
 
     private AiModel? ChosenModel => _choice.PreferSpeed ? PickSpeedModel() : PickQualityModel();
 
-    private List<AiModel> GetFittingModels() => [.. Game.State.Models.Where(model => Game.GetFit(model.Parameters, _pc).Fits)];
+    private AiModel? PickQualityModel() => Game.PickQualityModel(_pc, IsRsi);
 
-    /// <summary>Largest fitting model on this machine with the highest quality/accuracy.</summary>
-    private AiModel? PickQualityModel() => GetFittingModels()
-        .OrderByDescending(model => IsRsi ? Game.GetHelperAccuracy(model) : Game.GetTokenSearchChance(model))
-        .ThenByDescending(model => model.Parameters)
-        .ThenByDescending(model => Game.GetTokensPerSecond(model.Parameters, _pc))
-        .FirstOrDefault();
-
-    /// <summary>Fast fitting model targeting ~100 tok/s (best model that still reaches 100 tok/s, or fastest fitting).</summary>
-    private AiModel? PickSpeedModel()
-    {
-        List<AiModel> fitting = GetFittingModels();
-        if (fitting.Count == 0)
-        {
-            return null;
-        }
-
-        List<AiModel> fastEnough = [.. fitting.Where(model => Game.GetTokensPerSecond(model.Parameters, _pc) >= TargetFastSpeed)];
-        if (fastEnough.Count > 0)
-        {
-            return fastEnough
-                .OrderByDescending(model => IsRsi ? Game.GetHelperAccuracy(model) : Game.GetTokenSearchChance(model))
-                .ThenByDescending(model => model.Parameters)
-                .First();
-        }
-
-        return fitting
-            .OrderByDescending(model => Game.GetTokensPerSecond(model.Parameters, _pc))
-            .ThenByDescending(model => model.Parameters)
-            .First();
-    }
+    private AiModel? PickSpeedModel() => Game.PickSpeedModel(_pc, IsRsi);
 
     /// <summary>The same for every job that needs a model: choose it, then what belongs to the job, then the button.</summary>
     /// <param name="getProblem">Short, because it stands on the button. Null if the job can start.</param>
@@ -122,7 +92,7 @@ public partial class NewJobView
             double metric = IsRsi ? Game.GetHelperAccuracy(model) : Game.GetTokenSearchChance(model);
             double tps = Game.GetTokensPerSecond(model.Parameters, _pc);
             Ui.Show(statLeft, IsRsi ? $"{Ui.Percent(metric)} accuracy" : $"{Ui.Percent(metric)} quality");
-            Ui.Show(statRight, $"{Ui.Rate(tps)} tok/s", tps >= TargetFastSpeed ? UiStyle.Good : UiStyle.SoftText);
+            Ui.Show(statRight, $"{Ui.Rate(tps)} tok/s", tps >= Rules.FastSpeed ? UiStyle.Good : UiStyle.SoftText);
         });
     }
 }

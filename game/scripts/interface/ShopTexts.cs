@@ -22,25 +22,6 @@ public static class ShopTexts
     /// <summary>$4,800 without cents.</summary>
     public static string GetPrice(double price) => NumberTexts.Money(price).Replace(".00", "", StringComparison.Ordinal);
 
-    /// <summary>In full up to 99,999 W, then "150 kW", "2.4 MW", so endless levels still fit.</summary>
-    public static string GetWatts(double watts)
-    {
-        if (watts < 100_000)
-        {
-            return Ui.Watts(watts);
-        }
-
-        string[] units = ["W", "kW", "MW", "GW", "TW", "PW"];
-        int unit = 0;
-        while (watts >= 1000 && unit < units.Length - 1)
-        {
-            watts /= 1000;
-            unit++;
-        }
-
-        return $"{Ui.Number(watts, watts >= 100 ? "0" : "0.#")} {units[unit]}";
-    }
-
     public static string GetUnlock(double parameters) => $"First train a model with {NumberTexts.Parameters(Math.Ceiling(parameters))}";
 
     /// <summary>The values of a part. If it replaces an old one, "old → new" wherever something changes.</summary>
@@ -85,13 +66,13 @@ public static class ShopTexts
                 Add("Lost per further GPU module", info => GetLoss(info.Loss));
                 break;
             case PartKinds.Psu:
-                Add("Provides", info => GetWatts(info.Provides));
+                Add("Provides", info => NumberTexts.Watts(info.Provides));
                 break;
         }
 
         if (part.Watts > 0)
         {
-            Add("Power", info => GetWatts(info.Watts));
+            Add("Power", info => NumberTexts.Watts(info.Watts));
         }
 
         return effects;

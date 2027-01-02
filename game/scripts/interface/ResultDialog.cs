@@ -73,7 +73,8 @@ public partial class ResultDialog : Control
 
     private void AddTests(Panel panel)
     {
-        IReadOnlyList<string> tests = _host.LastTests.Count > 0 ? _host.LastTests : ChooseTests();
+        // The tests are only missing after loading a game that was saved while this dialog was open.
+        IReadOnlyList<string> tests = _host.LastTests.Count > 0 ? _host.LastTests : _host.Game.ChooseTests(_model.Kind, _model.Parameters);
         AiModel? rival = _host.Game.GetRival(_model.Kind);
         TestResult now = _host.Game.Measure(tests, _model);
         TestResult? before = rival == null ? null : _host.Game.Measure(tests, rival);
@@ -88,7 +89,7 @@ public partial class ResultDialog : Control
         float y = 36;
         for (int index = 0; index < tests.Count; index++)
         {
-            AiTest test = _host.Game.Data.Balance.Tests.First(other => other.Name == tests[index]);
+            AiTest test = _host.Game.Data.GetTest(tests[index]);
             Color color = own.Contains(test.Focus) ? UiStyle.Gold : UiStyle.Text;
             Ui.AddText(panel, test.Name, 18, y, 170, 18, color);
             Ui.AddBar(panel, 194, y + 9, 170, 10, own.Contains(test.Focus) ? UiStyle.Gold : UiStyle.Accent).Value = now.Scores[index] / 100;
@@ -108,17 +109,5 @@ public partial class ResultDialog : Control
         {
             Ui.AddText(panel, Ui.Number(before.Index), 434, y + 10, 80, 18, UiStyle.SoftText, 400, HorizontalAlignment.Right);
         }
-    }
-
-    /// <summary>Only needed after loading a game that was saved while this dialog was open.</summary>
-    private List<string> ChooseTests()
-    {
-        List<string> own = _host.Game.Data.GetModelKind(_model.Kind).Focuses;
-        double size = (Math.Log10(_model.Parameters) - 3) / 8.8;
-        return [.. _host.Game.Data.Balance.Tests
-            .OrderBy(test => own.Contains(test.Focus) ? -1 : Math.Abs(test.Difficulty - size))
-            .Take(TrainYourAI.Simulation.Game.TestsPerRun)
-            .OrderBy(test => test.Difficulty)
-            .Select(test => test.Name)];
     }
 }

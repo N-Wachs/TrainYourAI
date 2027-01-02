@@ -3,6 +3,7 @@ using TrainYourAI.Simulation;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Texts;
 using TrainYourAI.Simulation.Training;
+using Rules = TrainYourAI.Simulation.Game;
 
 namespace TrainYourAI.Game;
 
@@ -101,7 +102,7 @@ public partial class NewJobView
             else
             {
                 double tps = Game.GetTokensPerSecond(size, _pc);
-                bool ok = tps + 0.01 >= contract.MinTokensPerSecond;
+                bool ok = Rules.IsFastEnough(tps, contract.MinTokensPerSecond);
                 Ui.Show(speedLabel, FormattableString.Invariant($"{Game.GetMachineName(_pc)}: {tps:0} tok/s {(ok ? "(OK)" : "(too slow)")}"), ok ? UiStyle.Good : UiStyle.Bad);
             }
         });

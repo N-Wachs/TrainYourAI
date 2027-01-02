@@ -431,7 +431,7 @@ public partial class MarketPage : InterfacePage
         }
 
         bool isFastMachineBusy = Game.State.Pcs.Any(pc =>
-            Game.IsRunning(pc) && Game.GetFit(size, pc).Fits && Game.GetTokensPerSecond(size, pc) + 0.01 >= contract.MinTokensPerSecond);
+            Game.IsRunning(pc) && Game.GetFit(size, pc).Fits && Rules.IsFastEnough(Game.GetTokensPerSecond(size, pc), contract.MinTokensPerSecond));
         return isFastMachineBusy ? "All fast machines busy" : "No PC fast enough";
     }
 
@@ -458,7 +458,7 @@ public partial class MarketPage : InterfacePage
             if (model != null)
             {
                 double tps = Game.GetContractTokensPerSecond(model, pc);
-                bool ok = Game.IsRunning(pc) && tps + 0.01 >= job.ContractMinTps;
+                bool ok = Game.IsContractMeetingSpeed(pc);
                 Ui.Show(speedLabel, FormattableString.Invariant($"{tps:0} / {job.ContractMinTps:0} tok/s"), ok ? UiStyle.Good : UiStyle.Bad);
             }
         });

@@ -317,7 +317,7 @@ public partial class RatingView : Control
     /// <summary>The last result of the test that belongs to a focus, so weak points can be found.</summary>
     private void AddTestScore(UiButton card, Focus focus, float y)
     {
-        int index = _run.Tests.FindIndex(name => Game.Data.Balance.Tests.First(test => test.Name == name).Focus == focus.Id);
+        int index = _run.Tests.FindIndex(name => Game.Data.GetTest(name).Focus == focus.Id);
         if (index < 0)
         {
             return;

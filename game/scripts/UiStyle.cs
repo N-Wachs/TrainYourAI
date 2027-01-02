@@ -82,7 +82,7 @@ public static class UiStyle
         return theme;
     }
 
-    public static Font CreateFont(int weight)
+    private static Font CreateFont(int weight)
     {
         return new SystemFont
         {

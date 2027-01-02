@@ -45,7 +45,7 @@ public partial class JobView
             double remaining = Math.Max(0, job.ContractDuration - job.ContractElapsed);
             double share = MachineLook.GetContractShare(_pc);
             double tps = Game.GetContractTokensPerSecond(model, _pc);
-            bool ok = Game.IsRunning(_pc) && tps + 0.01 >= job.ContractMinTps;
+            bool ok = Game.IsContractMeetingSpeed(_pc);
             Ui.Show(left, $"{MachineTexts.Duration(remaining)} left");
             bar.Value = share;
             Ui.Show(pct, FormattableString.Invariant($"{share * 100:0} % complete - {Game.GetMachineName(_pc)} is reserved until finished."));

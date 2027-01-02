@@ -246,7 +246,7 @@ public partial class PlanView : Control
             string name = Game.Data.GetModelKind(id).Name;
             bool isWeak = Game.GetMixQuality(_mix) < 0.999;
             Color color = isWeak ? UiStyle.Bad : UiStyle.SoftText;
-            bool isGeneral = id == "general";
+            bool isGeneral = id == GameData.GeneralKind;
             string bonus = "";
             if (!isGeneral)
             {
@@ -556,7 +556,7 @@ public partial class PlanView : Control
         }
 
         Dataset? better = Game.State.DatasetIds.Select(Game.Data.GetDataset)
-            .Where(dataset => dataset.Kind == "general" && !_plan.Contains(dataset.Id) && dataset.Supports > _dataLimit).MaxBy(dataset => dataset.Supports);
+            .Where(dataset => dataset.Kind == GameData.GeneralKind && !_plan.Contains(dataset.Id) && dataset.Supports > _dataLimit).MaxBy(dataset => dataset.Supports);
         return better != null && _limitReason == "data" ? $"{better.Name} would allow a bigger model." : "";
     }
 

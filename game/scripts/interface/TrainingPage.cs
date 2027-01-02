@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using TrainYourAI.Simulation.Data;
 
 namespace TrainYourAI.Game;
 
@@ -17,7 +18,7 @@ public partial class TrainingPage : InterfacePage
     }
 
     /// <summary>The kind whose datasets are shown for adding. Everybody has an own one.</summary>
-    public string ShownKind { get; set; } = "general";
+    public string ShownKind { get; set; } = GameData.GeneralKind;
 
     /// <summary>The plan itself is the same for everybody, only the shown kind can be different.</summary>
     public override string Selection => Game.State.Run != null ? "" : $"~kind:{ShownKind}";

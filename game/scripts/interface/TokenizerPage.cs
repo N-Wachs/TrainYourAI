@@ -653,7 +653,7 @@ public partial class TokenizerPage : InterfacePage
         section.Track(() =>
         {
             int all = page.Hits + page.OpenPlaces;
-            int needed = (int)Math.Ceiling(all * 0.8 - 1e-9);
+            int needed = (int)Math.Ceiling(all * TokenPage.SnapShare - 1e-9);
             Ui.Show(progress, $"{(barWidth < 230 ? "Find it again." : "Find the other places.")} {page.Hits} of {needed}{costNote}");
             bar.Value = (double)page.Hits / Math.Max(1, needed);
             Ui.Show(combo, page.Combo > 1 ? $"Combo {page.Combo}" : "");

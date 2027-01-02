@@ -88,7 +88,7 @@ public partial class TestView : Control
         for (int number = 0; number < _run.Tests.Count; number++)
         {
             int index = number;
-            AiTest test = Game.Data.Balance.Tests.First(other => other.Name == _run.Tests[index]);
+            AiTest test = Game.Data.GetTest(_run.Tests[index]);
             float y = top + 24 + number * RowHeight;
             bool isOwn = own.Contains(test.Focus);
             Label name = Ui.AddText(panel, test.Name, Side, y, 146, 16, isOwn ? UiStyle.Gold : UiStyle.Text);

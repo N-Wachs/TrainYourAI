@@ -203,7 +203,7 @@ public partial class ShopMachinePanel : Panel
         bar.Value = provides > 0 ? watts / provides : 0;
         y -= 30;
         Ui.AddText(section, "Power", Side, y, 80, 17);
-        string needs = ShopTexts.GetWatts(watts);
-        Ui.AddText(section, provides > 0 ? $"{(provides < 100_000 ? needs[..^2] : needs)} of {ShopTexts.GetWatts(provides)}" : needs, Side + 80, y, Inside - 80, 17, null, 400, HorizontalAlignment.Right);
+        string needs = NumberTexts.Watts(watts);
+        Ui.AddText(section, provides > 0 ? $"{(provides < 100_000 ? needs[..^2] : needs)} of {NumberTexts.Watts(provides)}" : needs, Side + 80, y, Inside - 80, 17, null, 400, HorizontalAlignment.Right);
     }
 }

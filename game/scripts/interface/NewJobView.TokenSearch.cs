@@ -51,7 +51,7 @@ public partial class NewJobView
     /// <summary>Short, because it stands on the button.</summary>
     private string? GetSearchProblem(AiModel model) =>
         MachineTexts.GetSearchPause(Game) == null ? Game.GetTokenSearchProblem(model, _pc)
-        : Game.State.Tokenizers.All(tokenizer => MachineTexts.IsFull(Game, tokenizer))
+        : Game.AreAllTokenizersFull
             ? Game.State.Tokenizers.Count == 1 ? "The tokenizer is full" : "All tokenizers are full"
             : "No useful tokens are left";
 
@@ -59,7 +59,7 @@ public partial class NewJobView
     {
         if (MachineTexts.GetSearchPause(Game) != null)
         {
-            bool allFull = Game.State.Tokenizers.All(tokenizer => MachineTexts.IsFull(Game, tokenizer));
+            bool allFull = Game.AreAllTokenizersFull;
             return (allFull
                 ? Game.State.Tokenizers.Count == 1
                     ? "Your tokenizer is full and every token is used. Delete tokens, create another tokenizer, or get more VRAM and RAM."

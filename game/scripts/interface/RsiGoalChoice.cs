@@ -1,5 +1,6 @@
 using System.Globalization;
 using Godot;
+using TrainYourAI.Simulation.Data;
 
 namespace TrainYourAI.Game;
 
@@ -185,7 +186,7 @@ public partial class RsiGoalChoice : Control
 
     private double GetRivalIndex()
     {
-        string kind = _host.Game.State.Run?.Kind ?? "general";
+        string kind = _host.Game.State.Run?.Kind ?? GameData.GeneralKind;
         return _host.Game.GetRival(kind) is { } rival ? _host.Game.GetIndex(rival) : 0;
     }
 

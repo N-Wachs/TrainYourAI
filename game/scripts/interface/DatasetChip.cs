@@ -19,5 +19,5 @@ public partial class DatasetChip : UiButton
     }
 
     public static string GetKindName(GameData data, Dataset dataset) =>
-        dataset.Kind == "general" ? "General texts" : $"Texts for {data.GetModelKind(dataset.Kind).Name} models";
+        dataset.Kind == GameData.GeneralKind ? "General texts" : $"Texts for {data.GetModelKind(dataset.Kind).Name} models";
 }

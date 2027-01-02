@@ -69,7 +69,7 @@ public partial class JobView
 
     private void BuildPause(Section section, float y)
     {
-        bool allFull = Game.State.Tokenizers.All(tokenizer => MachineTexts.IsFull(Game, tokenizer));
+        bool allFull = Game.AreAllTokenizersFull;
         bool single = Game.State.Tokenizers.Count == 1;
         Panel field = Ui.AddField(section, 0, y, _width, 112);
         string title = allFull

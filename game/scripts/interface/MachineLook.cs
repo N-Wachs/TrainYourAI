@@ -121,7 +121,7 @@ public static class MachineLook
     /// <summary>The kinds of the texts the player owns, and those that are already used by a training or a job.</summary>
     public static List<ModelKind> GetKnownKinds(Rules game, IEnumerable<string> focusIds)
     {
-        HashSet<string> used = [.. game.State.DatasetIds.Select(id => game.Data.GetDataset(id).Kind), "general"];
+        HashSet<string> used = [.. game.State.DatasetIds.Select(id => game.Data.GetDataset(id).Kind), GameData.GeneralKind];
         if (game.State.Run is { } run)
         {
             used.Add(run.Kind);
