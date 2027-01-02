@@ -237,7 +237,7 @@ public partial class PcView : MachineView
         root.AddChild(new Label3D
         {
             Text = Title,
-            Font = UiStyle.CreateFont(700),
+            Font = UiStyle.GetFont(700),
             FontSize = 96,
             OutlineSize = 0,
             PixelSize = 0.0008f,

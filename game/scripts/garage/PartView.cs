@@ -202,7 +202,7 @@ public partial class PartView : Node3D
         place.AddChild(new Label3D
         {
             Text = _name,
-            Font = UiStyle.CreateFont(700),
+            Font = UiStyle.GetFont(700),
             FontSize = 48,
             OutlineSize = 0,
             PixelSize = 0.0095f / 48,
