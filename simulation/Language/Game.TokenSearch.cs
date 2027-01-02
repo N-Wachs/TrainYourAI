@@ -68,6 +68,18 @@ public sealed partial class Game
     /// <summary>True if no tokenizer can accept new or replacement tokens at the moment.</summary>
     public bool IsTokenSearchPaused() => FindSearchTokenizer() == null;
 
+    /// <summary>True without free slots. What the player searches for by hand keeps its required slots.</summary>
+    public bool IsTokenizerFull(Tokenizer tokenizer) => GetTokenRoom(tokenizer, TokenLimit) <= 0;
+
+    public bool AreAllTokenizersFull
+    {
+        get
+        {
+            int limit = TokenLimit;
+            return State.Tokenizers.All(tokenizer => GetTokenRoom(tokenizer, limit) <= 0);
+        }
+    }
+
     /// <param name="limit">The <see cref="TokenLimit"/>. All parts are added up for it, so whoever checks several tokenizers asks only once.</param>
     private bool IsTokenSearchPaused(Tokenizer tokenizer, int limit) =>
         GetAnalysis(tokenizer, limit) is { } analysis && !CanFindToken(tokenizer, analysis, limit);
