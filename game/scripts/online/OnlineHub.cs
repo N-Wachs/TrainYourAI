@@ -47,7 +47,7 @@ public partial class OnlineHub : Node, IOnlineLink
     private SceneMultiplayer _network = null!;
     private LobbyEntry? _lobby;
     private string? _password;
-    private bool _isCanceled;
+    private CancellationTokenSource? _joining;
     private bool _isLeaving;
 
     public static OnlineHub Instance { get; private set; } = null!;
@@ -57,6 +57,9 @@ public partial class OnlineHub : Node, IOnlineLink
     public HostSession? Host { get; private set; }
 
     public GuestSession? Guest { get; private set; }
+
+    /// <summary>One of the two, for everything that is the same for a host and a guest. Null outside of a lobby.</summary>
+    public ILobbySession? Session => (ILobbySession?)Host ?? Guest;
 
     /// <summary>The game of the lobby, for the next garage.</summary>
     public Simulation.Game? Game { get; private set; }
@@ -69,11 +72,11 @@ public partial class OnlineHub : Node, IOnlineLink
 
     public GarageGame? Garage { get; set; }
 
-    public string LobbyName => Host?.LobbyName ?? Guest?.LobbyName ?? "";
+    public string LobbyName => Session?.LobbyName ?? "";
 
-    public IReadOnlyList<OnlinePlayer> Players => Host?.Players ?? Guest?.Players ?? [];
+    public IReadOnlyList<OnlinePlayer> Players => Session?.Players ?? [];
 
-    public OnlinePlayer? Self => Host != null ? Host.Players[0] : Guest?.Self;
+    public OnlinePlayer? Self => Session?.Self;
 
     public override void _Ready()
     {
@@ -106,6 +109,9 @@ public partial class OnlineHub : Node, IOnlineLink
     /// <returns>False if the lobby could not be opened, then nothing has changed.</returns>
     public async Task<bool> OpenLobby(OnlineSave save, Simulation.Game game, string lobbyName, string hostName, string? password, string version)
     {
+        // An attempt to join that is still ending must not clear this lobby.
+        _joining = null;
+
         // Before the lobby exists, so nobody can come too early.
         Host = new HostSession(game, this, version, lobbyName, hostName, password);
         bool isOpen = await Lobbies.Open(new LobbyEntry("", lobbyName, hostName, 1, game.Garage.Name, password != null, version));
@@ -137,22 +143,29 @@ public partial class OnlineHub : Node, IOnlineLink
 
     public async Task<JoinOutcome> Join(GameData data, LobbyEntry lobby, string name, string? password, string version)
     {
-        _isCanceled = false;
+        // Every attempt has its own, because a canceled one can still be on its way when the next one starts.
+        var attempt = new CancellationTokenSource();
+        _joining = attempt;
         JoinResult result = await Lobbies.Join(lobby);
         if (result != JoinResult.Connected)
         {
             return new JoinOutcome(result);
         }
 
+        if (_joining != attempt)
+        {
+            return new JoinOutcome(JoinResult.Canceled);
+        }
+
         var guest = new GuestSession(data, this, HostPeer, version, name, password);
         Guest = guest;
         ulong end = Time.GetTicksMsec() + (ulong)(AnswerSeconds * 1000);
-        while (guest.State == GuestState.Joining && Guest == guest && !_isCanceled && Time.GetTicksMsec() < end)
+        while (guest.State == GuestState.Joining && Guest == guest && !attempt.IsCancellationRequested && Time.GetTicksMsec() < end)
         {
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
 
-        if (guest.State == GuestState.Playing && Guest == guest && !_isCanceled)
+        if (guest.State == GuestState.Playing && Guest == guest && !attempt.IsCancellationRequested)
         {
             (_lobby, _password) = (lobby, password);
             Start(OnlineMode.Guest, guest.Game!, null);
@@ -160,13 +173,17 @@ public partial class OnlineHub : Node, IOnlineLink
         }
 
         await LeaveLobby();
-        Clear();
-        return new JoinOutcome(_isCanceled ? JoinResult.Canceled : JoinResult.Unreachable, guest.Refusal);
+        if (_joining == attempt)
+        {
+            Clear();
+        }
+
+        return new JoinOutcome(attempt.IsCancellationRequested ? JoinResult.Canceled : JoinResult.Unreachable, guest.Refusal);
     }
 
     public void CancelJoining()
     {
-        _isCanceled = true;
+        _joining?.Cancel();
         _ = Lobbies.Leave();
     }
 

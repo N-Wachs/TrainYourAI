@@ -78,6 +78,14 @@ public static class Ui
         return panel;
     }
 
+    /// <summary>A few words in their colour on a light shade of it.</summary>
+    /// <param name="shade">How strong the surface is, 0 to 1.</param>
+    public static void AddBadge(Control parent, string text, float x, float y, float width, float height, int size, Color color, float shade = 0.16f)
+    {
+        Panel badge = AddPanel(parent, x, y, width, height, new Color(color, shade), 8);
+        AddText(badge, text, 0, 2, width, size, color, 600, HorizontalAlignment.Center);
+    }
+
     /// <summary>A darker surface with a thin edge.</summary>
     public static Panel AddField(Control parent, float x, float y, float width, float height) =>
         AddPanel(parent, x, y, width, height, UiStyle.Field, UiStyle.PanelRadius, UiStyle.Line);
@@ -101,6 +109,21 @@ public static class Ui
         scroll.Size = new Vector2(width, height);
         scroll.AddChild(content);
         return scroll;
+    }
+
+    /// <summary>A picture that fills its place, whatever size its file has.</summary>
+    public static TextureRect AddPicture(Control parent, Texture2D picture, float x, float y, float width, float height)
+    {
+        var image = new TextureRect
+        {
+            Texture = picture,
+            Position = new Vector2(x, y),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        parent.AddChild(image);
+        image.Size = new Vector2(width, height);
+        return image;
     }
 
     public static UiDot AddDot(Control parent, float x, float y, float size, Color color)
@@ -186,6 +209,9 @@ public static class Ui
 
     public static float Measure(string text, int size, int weight = 400) =>
         UiStyle.GetFont(weight).GetStringSize(text, HorizontalAlignment.Left, -1, size).X;
+
+    /// <summary>The width of a text from <see cref="AddDisplay"/>.</summary>
+    public static float MeasureDisplay(string text, int size) => UiStyle.DisplayFont.GetStringSize(text, HorizontalAlignment.Left, -1, size).X;
 
     public static float GetLineHeight(int size) => Mathf.Ceil(size * 1.4f);
 

@@ -1,16 +1,19 @@
 # Every push to main makes a draft release with the complete game. It is only visible to players after it was published.
+# A pull request only runs the tests.
 name: Release
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: release
+  # Each pull request has its own group, otherwise it would cancel a release.
+  group: release-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -45,6 +48,7 @@ jobs:
   release:
     name: Build and draft release
     needs: test
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:

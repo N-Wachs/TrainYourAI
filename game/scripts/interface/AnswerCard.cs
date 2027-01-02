@@ -84,9 +84,6 @@ public partial class AnswerCard : Control
         _words.AddRange(PlaceWords(_text, Size.X));
     }
 
-    /// <summary>Where a word lies, for tests.</summary>
-    public Vector2 GetWordCenter(int word) => _words[word].Box.GetCenter();
-
     public void ShowTokens(double written, bool isReady)
     {
         int tokens = (int)written;

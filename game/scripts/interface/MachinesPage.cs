@@ -137,7 +137,7 @@ public partial class MachinesPage : InterfacePage
         Pc pc = Chosen;
         string name = Game.GetMachineName(pc);
         Ui.AddDisplay(section, name, side, 15, 300, 26);
-        float nameWidth = UiStyle.DisplayFont.GetStringSize(name, HorizontalAlignment.Left, -1, 26).X;
+        float nameWidth = Ui.MeasureDisplay(name, 26);
         MachineLook.AddBadge(section, Game, pc, side + nameWidth + 12, 20);
         if (!pc.IsComplete)
         {

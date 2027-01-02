@@ -21,21 +21,6 @@ public sealed class StateUpdate
 
     /// <summary>Only sometimes: the checksum of the whole state after this update.</summary>
     public ulong? Checksum { get; set; }
-
-    public byte[] Write() => JsonSerializer.SerializeToUtf8Bytes(this);
-
-    /// <summary>Null if this is no update.</summary>
-    public static StateUpdate? Read(ReadOnlySpan<byte> bytes)
-    {
-        try
-        {
-            return JsonSerializer.Deserialize<StateUpdate>(bytes);
-        }
-        catch (Exception error) when (error is JsonException or NotSupportedException)
-        {
-            return null;
-        }
-    }
 }
 
 /// <summary>

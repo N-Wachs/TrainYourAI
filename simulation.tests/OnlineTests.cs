@@ -481,6 +481,21 @@ public class OnlineTests
         _table.Synchronize();
     }
 
+    /// <summary>Values that are null are not sent, also not in a full state. The copy must not keep what it had before.</summary>
+    [Fact]
+    public void AFullStateAlsoClearsValues()
+    {
+        Guest.State.Trend = new Trend { Kind = "story", SecondsLeft = 50 };
+        Guest.State.Pcs[0].Job.ModelId = 7;
+        Guest.State.Pcs[0].Job.LastToken = "old";
+        Assert.False(Guest.Apply(_table.Sender.CreateUpdate(withChecksum: true)));
+        Assert.True(Guest.Apply(_table.Sender.CreateFull()));
+        Assert.Null(Guest.State.Trend);
+        Assert.Null(Guest.State.Pcs[0].Job.ModelId);
+        Assert.Null(Guest.State.Pcs[0].Job.LastToken);
+        _table.Synchronize();
+    }
+
     [Fact]
     public void GuestsHearWhatHappens()
     {
@@ -521,7 +536,8 @@ public class OnlineTests
     [InlineData("{\"$\":\"buy\",\"Part\":{\"Kind\":null,\"Tier\":0,\"Brand\":0}}")]
     [InlineData("{\"$\":\"train\",\"Parameters\":\"many\",\"Mix\":{},\"Tokenizer\":1,\"Pc\":0}")]
     [InlineData("{\"$\":\"switch\",\"Pc\":99999999999,\"IsOn\":true}")]
-    public void RubbishIsNoCommand(string text) => Assert.Null(GameCommand.Read(Encoding.UTF8.GetBytes(text)));
+    public void RubbishIsNoCommand(string text) =>
+        Assert.Null(OnlineMessage.Read([0, .. Encoding.UTF8.GetBytes($"{{\"$\":\"command\",\"Command\":{text}}}")], OnlineMessage.LongestFromGuest));
 
     /// <summary>Commands with random values never throw and never leave a state that cannot be played on.</summary>
     [Fact]
@@ -656,7 +672,7 @@ public class OnlineTests
     /// <summary>A host and its guests. Commands and updates only arrive when the test says so, and as bytes as in a real network.</summary>
     private sealed class Table
     {
-        private readonly Queue<(byte[] Command, int Player)> _commands = new();
+        private readonly Queue<(GameCommand Command, int Player)> _commands = new();
 
         public Table(Game host)
         {
@@ -678,22 +694,22 @@ public class OnlineTests
         {
             int player = Guests.Count + 1;
             Guests.Add(Game.CreateCopy(
-                TestGames.Data, StateUpdate.Read(Sender.CreateFull().Write())!, command => _commands.Enqueue((command.Write(), player))));
+                TestGames.Data, TestGames.Transfer(new StateMessage(Sender.CreateFull())).Update, command => _commands.Enqueue((command, player))));
         }
 
         public void Synchronize()
         {
             while (_commands.TryDequeue(out var next))
             {
-                GameCommand command = GameCommand.Read(next.Command)!;
+                GameCommand command = TestGames.Transfer(new CommandMessage(next.Command)).Command;
                 if (Host.Execute(command, next.Player))
                 {
                     Done.Add(command.GetType());
                 }
             }
 
-            byte[] update = Sender.CreateUpdate(withChecksum: true).Write();
-            Assert.All(Guests, guest => Assert.True(guest.Apply(StateUpdate.Read(update)!), "the copy is different"));
+            var update = new StateMessage(Sender.CreateUpdate(withChecksum: true));
+            Assert.All(Guests, guest => Assert.True(guest.Apply(TestGames.Transfer(update).Update), "the copy is different"));
             Assert.All(Guests, guest => Assert.Equal(Host.GetSharedChecksum(), guest.GetSharedChecksum()));
         }
 

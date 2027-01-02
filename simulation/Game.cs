@@ -184,7 +184,7 @@ public sealed partial class Game
         (string Name, double Price) best = ("", double.PositiveInfinity);
         if (GetBestDataLimit() <= BestVram * 1.01)
         {
-            Dataset? dataset = GetOfferedDatasets().Where(d => d.Kind == "general" && d.Supports > GetBestDataLimit()).OrderBy(d => d.Price).FirstOrDefault();
+            Dataset? dataset = GetOfferedDatasets().Where(d => d.Kind == GameData.GeneralKind && d.Supports > GetBestDataLimit()).OrderBy(d => d.Price).FirstOrDefault();
             if (dataset != null)
             {
                 best = (dataset.Name, dataset.Price);

@@ -32,6 +32,15 @@ public partial class PlanView : Control
     private MemoryZones _zones = null!;
     private UiButton? _limitButton;
 
+    // What follows from the plan, see Measure.
+    private readonly Dictionary<Tokenizer, double> _lettersPerToken = [];
+    private IReadOnlyDictionary<string, double> _mix = new Dictionary<string, double>();
+    private double _size;
+    private double _limit;
+    private double _dataLimit;
+    private string _limitReason = "";
+    private Tokenizer _tokenizer = null!;
+
     public PlanView(PcInterface host, TrainingPage page)
     {
         _host = host;
@@ -52,12 +61,28 @@ public partial class PlanView : Control
     public void Refresh()
     {
         _plan.Update();
+        Measure();
         foreach (Section section in _sections)
         {
             section.Refresh();
         }
 
-        UpdateNumbers();
+        ShowNumbers();
+    }
+
+    /// <summary>
+    /// Nearly every text needs the same values, so they are determined once before all of them. Above all the tokenizers:
+    /// as long as nobody has chosen one, all have to be measured to find the best.
+    /// </summary>
+    private void Measure()
+    {
+        _mix = _plan.CreateMix();
+        _size = _plan.GetSize();
+        _limit = _plan.GetLimit();
+        _dataLimit = Game.GetDataLimit(_mix);
+        _limitReason = _limit >= _plan.GetMemoryLimit() ? "memory" : _limit >= _dataLimit ? "data" : "storage";
+        _lettersPerToken.Clear();
+        _tokenizer = Game.State.Tokenizers.Find(tokenizer => tokenizer.Id == _plan.TokenizerId) ?? Game.State.Tokenizers.MaxBy(GetLettersPerToken)!;
     }
 
     // ---------- changes ----------
@@ -143,10 +168,14 @@ public partial class PlanView : Control
         panel.AddChild(_zones);
         _slider = new UiSlider { Position = new Vector2(Side, 273), Size = new Vector2(Inside, 38), KnobSize = KnobSize };
         Connect(_slider, TrainingPlan.SizeSlider);
-        _slider.Moved += _ => UpdateNumbers();
+        _slider.Moved += _ =>
+        {
+            Measure();
+            ShowNumbers();
+        };
         panel.AddChild(_slider);
 
-        var more = new Section(() => $"{GetLimitReason()} {_plan.Machine?.Form}", BuildLimit);
+        var more = new Section(() => $"{_limitReason} {_plan.Machine?.Form}", BuildLimit);
         panel.AddChild(more);
         _sections.Add(more);
     }
@@ -158,7 +187,7 @@ public partial class PlanView : Control
         _limitButton = null;
         if (_plan.Machine is { } pc)
         {
-            (string text, string category) = GetLimitReason() switch
+            (string text, string category) = _limitReason switch
             {
                 "data" => ("Get more data", ShopPage.DataCategory),
                 "storage" => (pc.IsServer ? "Get storage" : "Get a bigger SSD", PartKinds.Ssd),
@@ -169,13 +198,7 @@ public partial class PlanView : Control
         }
     }
 
-    private bool IsAtLimit() => _plan.Machine != null && (_plan.SizeShare >= 0.999 || _plan.GetLimit() < Rules.SmallestModel);
-
-    private string GetLimitReason()
-    {
-        double limit = _plan.GetLimit();
-        return limit >= _plan.GetMemoryLimit() ? "memory" : limit >= Game.GetDataLimit(_plan.CreateMix()) ? "data" : "storage";
-    }
+    private bool IsAtLimit() => _plan.Machine != null && (_plan.SizeShare >= 0.999 || _limit < Rules.SmallestModel);
 
     /// <summary>Only show the shop shortcut under the slider when the slider hits 100 %.</summary>
     private void ShowFit()
@@ -219,16 +242,15 @@ public partial class PlanView : Control
         Label after = Ui.AddText(panel, "", 0, y, 500, size, UiStyle.SoftText);
         _updates.Add(() =>
         {
-            IReadOnlyDictionary<string, double> mix = _plan.CreateMix();
-            string id = Game.GetKindOfMix(mix);
+            string id = Game.GetKindOfMix(_mix);
             string name = Game.Data.GetModelKind(id).Name;
-            bool isWeak = Game.GetMixQuality(mix) < 0.999;
+            bool isWeak = Game.GetMixQuality(_mix) < 0.999;
             Color color = isWeak ? UiStyle.Bad : UiStyle.SoftText;
-            bool isGeneral = id == "general";
+            bool isGeneral = id == GameData.GeneralKind;
             string bonus = "";
             if (!isGeneral)
             {
-                double current = Game.GetKindValue(id, mix) - 1;
+                double current = Game.GetKindValue(id, _mix) - 1;
                 double max = Game.Data.GetModelKind(id).Value - 1;
                 string currentText = Ui.Percent(current);
                 string maxText = Ui.Percent(max);
@@ -299,7 +321,7 @@ public partial class PlanView : Control
                 Ui.SetTip(name, $"{dataset.Name}, {text}");
                 if (enough != null)
                 {
-                    bool isLimit = limit <= Game.GetDataLimit(_plan.CreateMix()) * 1.001 && GetLimitReason() == "data";
+                    bool isLimit = limit <= _dataLimit * 1.001 && _limitReason == "data";
                     Ui.Show(enough, text, isLimit ? UiStyle.Gold : UiStyle.SoftText);
                 }
             });
@@ -384,32 +406,32 @@ public partial class PlanView : Control
     private void BuildFacts(Panel panel)
     {
         AddFact(panel, 0, "Memory", "One parameter needs 1 KB, so 1M parameters need 1 GB. What fits in the VRAM runs at full speed, the part in the RAM is 5 times slower.",
-            GetMemoryText, () => IsAtLimit() && GetLimitReason() == "memory" ? UiStyle.Bad : UiStyle.Text);
+            GetMemoryText, () => IsAtLimit() && _limitReason == "memory" ? UiStyle.Bad : UiStyle.Text);
         AddFact(panel, 1, "Speed", "", () =>
         {
-            if (_plan.Machine is not { } pc || _plan.GetSize() is not (> 0 and var size))
+            if (_plan.Machine is not { } pc || _size <= 0)
             {
                 return "nothing";
             }
 
-            double slower = Game.GetSlowness(size, pc);
+            double slower = Game.GetSlowness(_size, pc);
             return slower > 1.005 ? $"{Ui.Number(slower)} times slower" : "full speed";
         });
         AddFact(panel, 2, "Answers with", "Tokens per second. A good tokenizer puts more letters into every token.", () =>
             $"{(GetSpeed() > 0 ? Ui.Rate(GetSpeed()) : "0")} tok/s");
         AddFact(panel, 3, "You wait about", "How long you wait for the answers before you can rate them. Bigger models are better, but slower.", () =>
         {
-            double letters = GetSpeed() * GetLettersPerToken(GetTokenizer());
+            double letters = GetSpeed() * GetLettersPerToken(_tokenizer);
             return letters <= 0 ? "no answers" : $"{Ui.Number(GetAnswerLetters() / letters, GetAnswerLetters() / letters < 10 ? "0.0" : "0")} s per answer";
         });
         AddFact(panel, 4, "Can reach", "How well a model of this size can speak at best.", () =>
-            _plan.GetSize() > 0 ? Speech.Stages[(int)Speech.GetStage(_plan.GetSize()) - 1].Name : "nothing");
+            _size > 0 ? Speech.Stages[(int)Speech.GetStage(_size) - 1].Name : "nothing");
         AddFact(panel, 5, "Data", "Biggest model that your chosen dataset mix supports.",
-            () => $"max {MachineTexts.Parameters(Game.GetDataLimit(_plan.CreateMix()))}",
-            () => IsAtLimit() && GetLimitReason() == "data" ? UiStyle.Bad : UiStyle.Text);
+            () => $"max {MachineTexts.Parameters(_dataLimit)}",
+            () => IsAtLimit() && _limitReason == "data" ? UiStyle.Bad : UiStyle.Text);
         AddFact(panel, 6, "Storage", "A finished model needs as much storage as memory: 1 KB for each parameter.", () =>
-            $"{(_plan.GetSize() > 0 ? $"{MachineTexts.Memory(_plan.GetSize())} of " : "")}{MachineTexts.Memory(Math.Max(0, Game.StorageFree))} free",
-            () => IsAtLimit() && GetLimitReason() == "storage" ? UiStyle.Bad : UiStyle.Text);
+            $"{(_size > 0 ? $"{MachineTexts.Memory(_size)} of " : "")}{MachineTexts.Memory(Math.Max(0, Game.StorageFree))} free",
+            () => IsAtLimit() && _limitReason == "storage" ? UiStyle.Bad : UiStyle.Text);
 
         Ui.AddTipText(panel, "Tokenizer", "The model gets its own copy. A tokenizer helps most with the texts it was made for.", FactsSide, 217, 19, UiStyle.Text, 600);
         Ui.AddText(panel, "speed with this mix", RightWidth - FactsSide - 200, 218, 200, 16, UiStyle.SoftText, 400, HorizontalAlignment.Right);
@@ -435,8 +457,12 @@ public partial class PlanView : Control
         if (_plan.Machine is not { } pc)
         {
             _host.OpenPage(InterfacePageId.Machines);
+            return;
         }
-        else if (!Game.StartTraining(_plan.GetSize(), _plan.CreateMix(), GetTokenizer(), pc))
+
+        // The plan could have changed since the last refresh.
+        Measure();
+        if (!Game.StartTraining(_size, _mix, _tokenizer, pc))
         {
             _host.PlaySound("denied");
         }
@@ -470,7 +496,7 @@ public partial class PlanView : Control
             Label speed = Ui.AddText(card, "", FactsInside - 16 - 80, 19, 80, 20, null, 600, HorizontalAlignment.Right);
             section.Track(() =>
             {
-                card.SetSelected(GetTokenizer() == tokenizer);
+                card.SetSelected(_tokenizer == tokenizer);
                 double letters = GetLettersPerToken(tokenizer);
                 Ui.Show(speed, $"{Ui.Number(letters, "0.00")}x", letters > 1.005 ? UiStyle.Good : UiStyle.SoftText);
             });
@@ -480,26 +506,30 @@ public partial class PlanView : Control
         section.CustomMinimumSize = new Vector2(FactsInside, y - 8);
     }
 
-    private Tokenizer GetTokenizer() => Game.State.Tokenizers.Find(tokenizer => tokenizer.Id == _plan.TokenizerId)
-        ?? Game.State.Tokenizers.MaxBy(GetLettersPerToken)!;
+    private double GetLettersPerToken(Tokenizer tokenizer)
+    {
+        if (!_lettersPerToken.TryGetValue(tokenizer, out double letters))
+        {
+            _lettersPerToken[tokenizer] = letters = Game.TokenizerRules.MeasureMix(tokenizer.Tokens, _mix);
+        }
 
-    private double GetLettersPerToken(Tokenizer tokenizer) => Game.TokenizerRules.MeasureMix(tokenizer.Tokens, _plan.CreateMix());
+        return letters;
+    }
 
-    private double GetSpeed() => _plan.GetSize() > 0 && _plan.Machine is { } pc ? Game.GetTokensPerSecond(_plan.GetSize(), pc) : 0;
+    private double GetSpeed() => _size > 0 && _plan.Machine is { } pc ? Game.GetTokensPerSecond(_size, pc) : 0;
 
     /// <summary>Usual length of an answer: small models say less.</summary>
-    private double GetAnswerLetters() => Speech.GetStage(Math.Max(Rules.SmallestModel, _plan.GetSize())) < 3 ? 160 : 380;
+    private double GetAnswerLetters() => Speech.GetStage(Math.Max(Rules.SmallestModel, _size)) < 3 ? 160 : 380;
 
     private string GetMemoryText()
     {
-        double size = _plan.GetSize();
-        if (size <= 0)
+        if (_size <= 0)
         {
             return "nothing";
         }
 
-        double ram = Math.Max(0, 1 - GetVram() / size);
-        return ram < 0.005 ? $"{MachineTexts.Memory(size)} VRAM" : $"{MachineTexts.Memory(size * (1 - ram))} + {MachineTexts.Memory(size * ram)} RAM";
+        double ram = Math.Max(0, 1 - GetVram() / _size);
+        return ram < 0.005 ? $"{MachineTexts.Memory(_size)} VRAM" : $"{MachineTexts.Memory(_size * (1 - ram))} + {MachineTexts.Memory(_size * ram)} RAM";
     }
 
     private string? GetProblem()
@@ -515,29 +545,27 @@ public partial class PlanView : Control
         }
 
         return Game.StorageFree < Rules.SmallestModel ? "The storage is full. Delete a model or get a bigger SSD."
-            : Game.GetStartProblem(Math.Max(Rules.SmallestModel, _plan.GetSize()), _plan.CreateMix(), pc);
+            : Game.GetStartProblem(Math.Max(Rules.SmallestModel, _size), _mix, pc);
     }
 
     private string GetHint()
     {
-        if (GetTokenizer().Tokens.Count == 0)
+        if (_tokenizer.Tokens.Count == 0)
         {
             return "Find some tokens in the Tokenizer first, then the model answers faster.";
         }
 
-        IReadOnlyDictionary<string, double> mix = _plan.CreateMix();
         Dataset? better = Game.State.DatasetIds.Select(Game.Data.GetDataset)
-            .Where(dataset => dataset.Kind == "general" && !_plan.Contains(dataset.Id) && dataset.Supports > Game.GetDataLimit(mix)).MaxBy(dataset => dataset.Supports);
-        return better != null && GetLimitReason() == "data" ? $"{better.Name} would allow a bigger model." : "";
+            .Where(dataset => dataset.Kind == GameData.GeneralKind && !_plan.Contains(dataset.Id) && dataset.Supports > _dataLimit).MaxBy(dataset => dataset.Supports);
+        return better != null && _limitReason == "data" ? $"{better.Name} would allow a bigger model." : "";
     }
 
-    private void UpdateNumbers()
+    private void ShowNumbers()
     {
-        double limit = _plan.GetLimit();
         double vram = GetVram();
-        _digits.ShowNumber(_plan.GetSize());
+        _digits.ShowNumber(_size);
         ShowHolder(_slider, TrainingPlan.SizeSlider);
-        _slider.IsLocked = limit < Rules.SmallestModel;
+        _slider.IsLocked = _limit < Rules.SmallestModel;
         if (!_slider.IsDragged)
         {
             _slider.Value = _slider.IsLocked ? 0 : _plan.SizeShare;
@@ -545,7 +573,7 @@ public partial class PlanView : Control
 
         if (_plan.Machine is { } pc)
         {
-            _zones.ShowBorder(limit <= vram * 1.001 ? 1 : _plan.GetShareOf(vram), KnobSize, MachineTexts.Memory(vram), MachineTexts.Memory(Game.GetRam([pc])));
+            _zones.ShowBorder(_limit <= vram * 1.001 ? 1 : _plan.GetShareOf(vram), KnobSize, MachineTexts.Memory(vram), MachineTexts.Memory(Game.GetRam([pc])));
         }
         else
         {

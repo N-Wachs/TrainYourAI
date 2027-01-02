@@ -44,8 +44,17 @@ public sealed class SaveFolderFlow
     public void ShowMissing()
     {
         _isMissing = true;
-        _window.ShowMessage("Your saves cannot be found", $"This folder is not there:\n{Show(Current)}\n\nIf it is on another drive, connect it and try again.",
-            [("Try again", _garage.Rebuild), ("Choose another folder", Choose), ("Use the standard folder", () => TryChange(_standard)), ("Quit", _garage.Quit)], 0, 560);
+        List<(string, Action)> buttons = [("Try again", _garage.Rebuild), ("Choose another folder", Choose)];
+        if (_settings.SaveFolder != "")
+        {
+            buttons.Add(("Use the standard folder", () => TryChange(_standard)));
+        }
+
+        buttons.Add(("Quit", _garage.Quit));
+        (string title, string text) = _garage.Store.IsLocked
+            ? ("Your save game cannot be read", $"Another program uses it or Windows does not allow it:\n{Show(Current)}\n\nNothing was changed. Close the other program and try again.")
+            : ("Your saves cannot be found", $"This folder is not there:\n{Show(Current)}\n\nIf it is on another drive, connect it and try again.");
+        _window.ShowMessage(title, text, [.. buttons], 0, 560);
         _window.BlockGoingBack();
     }
 

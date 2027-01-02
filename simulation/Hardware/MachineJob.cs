@@ -63,6 +63,9 @@ public sealed class MachineJob
     public double ContractMinTps { get; set; }
 
     public double ContractPayout { get; set; }
+
+    /// <summary>For every switch over the types. So a new type is noticed everywhere it was forgotten, instead of counting as another one.</summary>
+    internal static ArgumentOutOfRangeException CreateUnknown(MachineJobType type) => new(nameof(type), type, "unknown job of a machine");
 }
 
 /// <summary>Whether a model fits into one machine. All values in parameters.</summary>

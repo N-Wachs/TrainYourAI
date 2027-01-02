@@ -25,6 +25,9 @@ public partial class PlayerFrame : Control
         }
     }
 
+    /// <summary>The own choice has changed, the lines of the others stay.</summary>
+    public void SetInset(int inset) => Show(_colors, inset, _radius);
+
     public override void _Draw()
     {
         for (int index = 0; index < _colors.Length; index++)

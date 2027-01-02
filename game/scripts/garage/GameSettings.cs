@@ -50,7 +50,7 @@ public sealed class GameSettings
                 settings = JsonSerializer.Deserialize<GameSettings>(File.ReadAllText(realPath)) ?? settings;
             }
         }
-        catch (Exception exception) when (exception is JsonException or IOException)
+        catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
         {
             GD.PushWarning($"Settings cannot be read: {exception.Message}");
         }
@@ -66,7 +66,10 @@ public sealed class GameSettings
     {
         try
         {
-            File.WriteAllText(_path!, JsonSerializer.Serialize(this));
+            // Written completely before the old one is replaced. Without its settings the game would not find the save folder.
+            string newPath = _path! + ".new";
+            File.WriteAllText(newPath, JsonSerializer.Serialize(this));
+            File.Move(newPath, _path!, true);
             return true;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -89,7 +92,12 @@ public sealed class GameSettings
             return;
         }
 
-        DisplayServer.WindowSetVsyncMode(HasVsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
+        DisplayServer.VSyncMode wantedVsync = HasVsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled;
+        if (DisplayServer.WindowGetVsyncMode() != wantedVsync)
+        {
+            DisplayServer.WindowSetVsyncMode(wantedVsync);
+        }
+
         DisplayServer.WindowMode wanted = IsFullScreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed;
         DisplayServer.WindowMode current = DisplayServer.WindowGetMode();
         bool isFullScreen = current is DisplayServer.WindowMode.Fullscreen or DisplayServer.WindowMode.ExclusiveFullscreen;

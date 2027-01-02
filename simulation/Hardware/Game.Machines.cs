@@ -10,6 +10,9 @@ namespace TrainYourAI.Simulation;
 /// <summary>Jobs of the machines and the size of the garage.</summary>
 public sealed partial class Game
 {
+    /// <summary>Tokens per second at which a model counts as fast when it is chosen for a job.</summary>
+    public const double FastSpeed = 100;
+
     // ---------- machines ----------
 
     /// <summary>Complete, switched on and with power.</summary>
@@ -54,72 +57,70 @@ public sealed partial class Game
     public AiModel? GetJobModel(Pc pc) => pc.Job.ModelId is { } id ? State.Models.Find(model => model.Id == id) : null;
 
     /// <summary>Why the job of a machine does not go on at the moment. Null if it works or has no job.</summary>
-    public string? GetJobProblem(Pc pc)
+    public string? GetJobProblem(Pc pc) => pc.Job.Type switch
     {
-        if (pc.Job.Type == MachineJobType.Free)
+        MachineJobType.Free => null,
+        MachineJobType.Training => GetMachineProblem(pc, State.Run?.Parameters ?? 0),
+        MachineJobType.Rsi => GetMachineProblem(pc, GetJobModel(pc)?.Parameters ?? 0) ?? GetRsiJobProblem(pc),
+        MachineJobType.TokenSearch => GetMachineProblem(pc, GetJobModel(pc)?.Parameters ?? 0)
+            ?? (MachineTexts.GetSearchPause(this) is { } pause ? MachineTexts.StartSentence(pause) : null),
+        MachineJobType.TokenOptimize => GetTokenOptimizeProblem(pc),
+        MachineJobType.Contract => GetMachineProblem(pc, GetJobModel(pc) is { } hosted ? GetReleasedParameters(hosted) : 0) ?? GetContractJobProblem(pc),
+        _ => throw MachineJob.CreateUnknown(pc.Job.Type),
+    };
+
+    /// <summary>Only for a machine that could work.</summary>
+    private string? GetRsiJobProblem(Pc pc)
+    {
+        if (State.Run is not { } run)
         {
-            return null;
+            return "Waits for the next training";
         }
 
-        if (pc.Job.Type == MachineJobType.TokenOptimize)
-        {
-            if (!IsRunning(pc))
-            {
-                return GetPowerProblem(pc) ?? $"{GetMachineName(pc)} is switched off";
-            }
-
-            if (State.Tokenizers.Count == 0)
-            {
-                return "No tokenizer exists";
-            }
-
-            return IsTokenOptimizePaused()
-                ? State.Tokenizers.Count == 1 ? "The tokenizer is already optimized" : "All tokenizers are already optimized"
-                : null;
-        }
-
-        double parameters = pc.Job.Type switch
-        {
-            MachineJobType.Training => State.Run?.Parameters ?? 0,
-            MachineJobType.Contract => GetJobModel(pc) is { } hosted ? GetReleasedParameters(hosted) : 0,
-            _ => GetJobModel(pc)?.Parameters ?? 0,
-        };
-        if (GetMachineProblem(pc, parameters) is { } problem)
-        {
-            return problem;
-        }
-
-        switch (pc.Job.Type)
-        {
-            case MachineJobType.Rsi:
-                if (State.Run is not { } run)
-                {
-                    return "Waits for the next training";
-                }
-
-                return IsRsiGoalReached ? FormattableString.Invariant($"Goal reached (index {pc.Job.TargetIndex:0.#})")
-                    : GetRsiFocuses(run, pc.Job).Count == 0 ? "The model in training has none of the chosen focuses"
-                    : TrainingMachine is { } trains && GetJobProblem(trains) != null ? "The training is paused" : null;
-            case MachineJobType.TokenSearch:
-                return IsTokenSearchPaused()
-                    ? State.Tokenizers.All(tokenizer => GetFreeSlots(tokenizer) <= 0)
-                        ? State.Tokenizers.Count == 1 ? "The tokenizer is full" : "All tokenizers are full"
-                        : "No useful tokens are left"
-                    : null;
-            case MachineJobType.Contract:
-                if (GetJobModel(pc) is not { } contractModel)
-                {
-                    return "The model was deleted";
-                }
-
-                double tps = GetContractTokensPerSecond(contractModel, pc);
-                return tps + 0.01 < pc.Job.ContractMinTps
-                    ? $"Below speed target ({Math.Floor(tps):0} of {pc.Job.ContractMinTps:0} tok/s)"
-                    : null;
-            default:
-                return null;
-        }
+        return IsRsiGoalReached ? FormattableString.Invariant($"Goal reached (index {pc.Job.TargetIndex:0.#})")
+            : GetRsiFocuses(run, pc.Job).Count == 0 ? "The model in training has none of the chosen focuses"
+            : TrainingMachine is { } trains && GetJobProblem(trains) != null ? "The training is paused" : null;
     }
+
+    /// <summary>Only for a machine that could work.</summary>
+    private string? GetContractJobProblem(Pc pc)
+    {
+        if (GetJobModel(pc) is not { } model)
+        {
+            return "The model was deleted";
+        }
+
+        double tps = GetContractTokensPerSecond(model, pc);
+        return IsFastEnough(tps, pc.Job.ContractMinTps)
+            ? null : $"Below speed target ({Math.Floor(tps):0} of {pc.Job.ContractMinTps:0} tok/s)";
+    }
+
+    /// <summary>The finished model that does a job best on this machine, whatever its speed. Null if none fits.</summary>
+    /// <param name="isForRsi">True for RSI, false for a token search.</param>
+    public AiModel? PickQualityModel(Pc pc, bool isForRsi) => State.Models
+        .Where(model => GetFit(model.Parameters, pc).Fits)
+        .OrderByDescending(model => GetJobSkill(model, isForRsi))
+        .ThenByDescending(model => model.Parameters)
+        .ThenByDescending(model => GetTokensPerSecond(model.Parameters, pc))
+        .FirstOrDefault();
+
+    /// <summary>The best model that still reaches <see cref="FastSpeed"/> on this machine, otherwise the fastest one. Null if none fits.</summary>
+    /// <param name="isForRsi">True for RSI, false for a token search.</param>
+    public AiModel? PickSpeedModel(Pc pc, bool isForRsi)
+    {
+        List<(AiModel Model, double Speed)> fitting = [.. State.Models
+            .Where(model => GetFit(model.Parameters, pc).Fits)
+            .Select(model => (model, GetTokensPerSecond(model.Parameters, pc)))];
+        bool isAnyFast = fitting.Exists(entry => entry.Speed >= FastSpeed);
+        return fitting
+            .Where(entry => !isAnyFast || entry.Speed >= FastSpeed)
+            .OrderByDescending(entry => isAnyFast ? GetJobSkill(entry.Model, isForRsi) : entry.Speed)
+            .ThenByDescending(entry => entry.Model.Parameters)
+            .Select(entry => entry.Model)
+            .FirstOrDefault();
+    }
+
+    private double GetJobSkill(AiModel model, bool isForRsi) => isForRsi ? GetHelperAccuracy(model) : GetTokenSearchChance(model);
 
     /// <summary>
     /// Why a finished model cannot do RSI on this machine, null if it can. Also possible without a running training.
@@ -213,16 +214,19 @@ public sealed partial class Game
     /// <summary>Ends RSI, token search, CPU optimizer or a hosting contract. A training only ends with FinishTraining.</summary>
     public void StopJob(Pc pc)
     {
-        if (pc.Job.Type is MachineJobType.Rsi or MachineJobType.TokenSearch or MachineJobType.TokenOptimize or MachineJobType.Contract)
+        bool canStop = pc.Job.Type switch
         {
-            if (Send(new StopJob(State.Pcs.IndexOf(pc), pc.Job.Type, pc.Job.ModelId, pc.Job.ContractId)))
-            {
-                return;
-            }
-
-            pc.Job = new MachineJob();
-            TidyJobs();
+            MachineJobType.Free or MachineJobType.Training => false,
+            MachineJobType.Rsi or MachineJobType.TokenSearch or MachineJobType.TokenOptimize or MachineJobType.Contract => true,
+            _ => throw MachineJob.CreateUnknown(pc.Job.Type),
+        };
+        if (!canStop || Send(new StopJob(State.Pcs.IndexOf(pc), pc.Job.Type, pc.Job.ModelId, pc.Job.ContractId)))
+        {
+            return;
         }
+
+        pc.Job = new MachineJob();
+        TidyJobs();
     }
 
     // ---------- garage ----------
@@ -293,14 +297,7 @@ public sealed partial class Game
         return pc.Job.Type != MachineJobType.Free && pc.Job.Type != type ? GetBusyText(pc) : GetMachineProblem(pc, model.Parameters);
     }
 
-    private string GetBusyText(Pc pc) => $"{GetMachineName(pc)} is busy with " + pc.Job.Type switch
-    {
-        MachineJobType.Training => "the training",
-        MachineJobType.Rsi => "RSI",
-        MachineJobType.TokenOptimize => "CPU token optimization",
-        MachineJobType.Contract => "a hosting contract",
-        _ => "a token search",
-    };
+    private string GetBusyText(Pc pc) => $"{GetMachineName(pc)} is busy with {MachineTexts.GetJobObject(pc.Job.Type)}";
 
     /// <summary>Ends jobs whose model, tokenizer or training is gone.</summary>
     private void TidyJobs()
@@ -309,12 +306,13 @@ public sealed partial class Game
         {
             bool isLost = pc.Job.Type switch
             {
+                MachineJobType.Free => false,
                 MachineJobType.Training => pc != TrainingMachine,
-                MachineJobType.Rsi => GetJobModel(pc) == null,
-                MachineJobType.TokenSearch => GetJobModel(pc) == null,
+                MachineJobType.Rsi or MachineJobType.TokenSearch => GetJobModel(pc) == null,
                 MachineJobType.TokenOptimize => State.Tokenizers.Count == 0,
                 MachineJobType.Contract => GetJobModel(pc) is not { WasReleased: true },
-                _ => false,
+                // Only in a save game of a newer version. Without the job it can still be played.
+                _ => true,
             };
             if (isLost)
             {
@@ -340,14 +338,22 @@ public sealed partial class Game
 
     private void StepTokenSearches(double seconds)
     {
+        int limit = TokenLimit;
         foreach (Pc pc in State.Pcs)
         {
-            if (pc.Job.Type == MachineJobType.TokenSearch && GetJobModel(pc) is { } model && GetMachineProblem(pc, model.Parameters) == null
-                && FindSearchTokenizer(pc.Job.TokenizerId) is { } tokenizer)
+            if (pc.Job.Type != MachineJobType.TokenSearch || GetJobModel(pc) is not { } model || GetMachineProblem(pc, model.Parameters) != null)
             {
-                pc.Job.TokenizerId = tokenizer.Id;
-                StepTokenSearch(pc, pc.Job, model, tokenizer, seconds);
+                continue;
             }
+
+            if (FindSearchTokenizer(pc.Job.TokenizerId, limit) is not { } tokenizer)
+            {
+                // If one machine has nothing to search for, the others have nothing either.
+                return;
+            }
+
+            pc.Job.TokenizerId = tokenizer.Id;
+            StepTokenSearch(pc, pc.Job, model, tokenizer, seconds);
         }
     }
 }

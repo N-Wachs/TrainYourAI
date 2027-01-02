@@ -201,7 +201,7 @@ public partial class Hud : CanvasLayer
         string state = MachineTexts.GetState(_game, machine.Pc);
         string[] middle = line[name.Length..^state.Length].Split(" - ");
         _lineText.Clear();
-        _lineText.PushFont(UiStyle.CreateFont(600), LineSize);
+        _lineText.PushFont(UiStyle.GetFont(600), LineSize);
         _lineText.AddText(name);
         _lineText.Pop();
         for (int index = 0; index < middle.Length; index++)
@@ -214,35 +214,29 @@ public partial class Hud : CanvasLayer
             _lineText.AddText(middle[index]);
         }
 
-        AddState(state, machine.Pc.IsComplete);
+        foreach (StatePiece piece in MachineTexts.GetStatePieces(_game, machine.Pc))
+        {
+            AddPiece(piece);
+        }
     }
 
-    /// <summary>The first or the last words of the state get a colour if they say that the machine does not work.</summary>
-    private void AddState(string state, bool isComplete)
+    private void AddPiece(StatePiece piece)
     {
-        int pause = state.IndexOf("paused, ", StringComparison.Ordinal);
-        int comma = state.IndexOf(',');
-        if (!isComplete)
+        Color? color = piece.Kind switch
         {
-            _lineText.AddText(state);
-        }
-        else if (state == "Free")
+            StateKind.Neutral => null,
+            StateKind.Good => HudParts.Good,
+            StateKind.Warning => HudParts.Warning,
+            StateKind.Bad => HudParts.Bad,
+            _ => throw new ArgumentOutOfRangeException(nameof(piece), piece.Kind, "No such state is known"),
+        };
+        if (color is { } own)
         {
-            AddColored(state, HudParts.Good);
-        }
-        else if (pause > 0)
-        {
-            _lineText.AddText(state[..pause]);
-            AddColored(state[pause..], HudParts.Warning);
-        }
-        else if (state.StartsWith("Switched off", StringComparison.Ordinal) || state.StartsWith("No power", StringComparison.Ordinal))
-        {
-            AddColored(comma < 0 ? state : state[..comma], HudParts.Bad);
-            _lineText.AddText(comma < 0 ? "" : state[comma..]);
+            AddColored(piece.Text, own);
         }
         else
         {
-            _lineText.AddText(state);
+            _lineText.AddText(piece.Text);
         }
     }
 
@@ -313,7 +307,7 @@ public partial class Hud : CanvasLayer
             AutowrapMode = TextServer.AutowrapMode.Off,
             MouseFilter = Control.MouseFilterEnum.Ignore,
         };
-        _lineText.AddThemeFontOverride("normal_font", UiStyle.CreateFont(400));
+        _lineText.AddThemeFontOverride("normal_font", UiStyle.GetFont(400));
         _lineText.AddThemeFontSizeOverride("normal_font_size", LineSize);
         _lineText.AddThemeColorOverride("default_color", UiStyle.Text);
         _line.AddChild(_lineText);

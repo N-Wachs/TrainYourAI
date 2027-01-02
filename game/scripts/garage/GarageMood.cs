@@ -87,10 +87,15 @@ public partial class GarageMood(Simulation.Game game) : Node3D
     {
         IsPowerOn = !game.State.IsFuseTripped;
         bool isLit = IsPowerOn && !IsFlickering(delta);
-        if (isLit != _wasLit)
+        if (IsPowerOn != _room.HasPower)
+        {
+            _wasLit = IsPowerOn;
+            _room.SetPower(IsPowerOn);
+        }
+        else if (isLit != _wasLit)
         {
             _wasLit = isLit;
-            _room.SetPower(isLit);
+            _room.SetLamps(isLit);
         }
 
         if (_hum != null)

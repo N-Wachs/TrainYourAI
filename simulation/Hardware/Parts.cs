@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using TrainYourAI.Simulation.Data;
 
 namespace TrainYourAI.Simulation.Hardware;
@@ -44,7 +45,22 @@ public sealed record PartInfo(
 /// <summary>Turns a product into its values. Tiers after the end of the list are calculated, so there is always a next one.</summary>
 public sealed class PartCatalog(GameData data)
 {
+    /// <summary>Products never change, and the rules ask for them hundreds of times per frame. Several threads may ask at the same time.</summary>
+    private readonly ConcurrentDictionary<PartId, PartInfo> _known = new();
+
     public PartInfo Get(PartId id)
+    {
+        // Every other form counts as a PC. Such a wrong product is not remembered, somebody could send any number of them.
+        if (id.Form is not (PartForms.Pc or PartForms.Server))
+        {
+            return Create(id);
+        }
+
+        // A kind, tier or brand that does not exist throws before anything is remembered.
+        return _known.TryGetValue(id, out PartInfo? known) ? known : _known.GetOrAdd(id, Create(id));
+    }
+
+    private PartInfo Create(PartId id)
     {
         PartKind kind = data.GetKind(id.Kind, id.Form);
         Brand brand = kind.Brands[id.Brand];
@@ -104,6 +120,8 @@ public sealed class Pc
     /// <summary>Free bays of a server, power and network are extra.</summary>
     public const int BayCount = 5;
 
+    private static readonly string[] NeededByServer = [PartKinds.Psu, PartKinds.Network, PartKinds.Gpu];
+
     /// <summary>One of <see cref="PartForms"/>.</summary>
     public string Form { get; set; } = PartForms.Pc;
 
@@ -122,7 +140,33 @@ public sealed class Pc
 
     public static Pc CreateServer() => new() { Form = PartForms.Server, Gpus = [], Bays = [.. new PartId?[BayCount]] };
 
-    public IEnumerable<PartId> AllParts => Parts.Values.Concat(Gpus.OfType<PartId>()).Concat(Bays.OfType<PartId>());
+    public IEnumerable<PartId> AllParts
+    {
+        get
+        {
+            // Asked many times per frame, so without the detour over several lists.
+            foreach (PartId part in Parts.Values)
+            {
+                yield return part;
+            }
+
+            foreach (PartId? gpu in Gpus)
+            {
+                if (gpu != null)
+                {
+                    yield return gpu;
+                }
+            }
+
+            foreach (PartId? module in Bays)
+            {
+                if (module != null)
+                {
+                    yield return module;
+                }
+            }
+        }
+    }
 
     public bool IsServer => Form == PartForms.Server;
 
@@ -131,7 +175,7 @@ public sealed class Pc
 
     /// <summary>A server runs with power, network and one GPU module, a PC needs all eight kinds.</summary>
     public IEnumerable<string> MissingKinds => IsServer
-        ? new[] { PartKinds.Psu, PartKinds.Network, PartKinds.Gpu }.Where(kind => !GetParts(kind).Any())
+        ? NeededByServer.Where(kind => !GetParts(kind).Any())
         : PartKinds.All.Where(kind => kind == PartKinds.Gpu ? Gpus.All(gpu => gpu == null) : !Parts.ContainsKey(kind));
 
     public bool IsComplete => !MissingKinds.Any();
@@ -140,6 +184,9 @@ public sealed class Pc
 /// <summary>Something on its way to the garage, or a download.</summary>
 public sealed class Order
 {
+    public const string Fuse = "fuse";
+    public const string Cooling = "cooling";
+
     public int Id { get; set; }
 
     public required string Name { get; set; }
@@ -148,7 +195,7 @@ public sealed class Order
 
     public string? DatasetId { get; set; }
 
-    /// <summary>"fuse" or "cooling" for the next level of the garage technology.</summary>
+    /// <summary><see cref="Fuse"/> or <see cref="Cooling"/> for the next level of the garage technology.</summary>
     public string? Upgrade { get; set; }
 
     public double SecondsLeft { get; set; }

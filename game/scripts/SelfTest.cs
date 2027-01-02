@@ -702,6 +702,15 @@ public partial class SelfTest : Node
             && loaded.State.Pcs[1].Gpus[0] == before.Pcs[1].Gpus[0], "loading brings everything back");
 
         _game.Save();
+        using (new FileStream(_game.Store.SavePath, FileMode.Open, System.IO.FileAccess.Read, FileShare.None))
+        {
+            _game.Store.LoadOrCreate(Rules.Data);
+            Check(_game.Store.IsLocked, "a locked save game is noticed");
+        }
+
+        loaded = _game.Store.LoadOrCreate(Rules.Data);
+        Check(!_game.Store.IsLocked && loaded.State.Money == before.Money, "and is still there afterwards");
+
         File.WriteAllText(_game.Store.SavePath, "{ broken");
         loaded = _game.Store.LoadOrCreate(Rules.Data);
         Check(loaded.State.Pcs.Count == before.Pcs.Count, "a broken save game is replaced by the backup");

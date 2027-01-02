@@ -159,14 +159,14 @@ public partial class RatingView : Control
         {
             Focus focus = Game.Data.GetFocus(id);
             Label name = Ui.AddDisplay(section, focus.Name, Side, 14, 400, 30);
-            float nameWidth = UiStyle.DisplayFont.GetStringSize(focus.Name, HorizontalAlignment.Left, -1, 30).X;
+            float nameWidth = Ui.MeasureDisplay(focus.Name, 30);
             Ui.AddText(section, focus.About, Side + nameWidth + 16, 23, 480 - nameWidth / 2, 19, UiStyle.SoftText);
             Ui.AddText(section, model, Side + 140, 70, 440, 17, UiStyle.SoftText);
         }
         else
         {
             Ui.AddDisplay(section, "What should it practise next?", Side, 14, 700, 30);
-            Ui.AddText(section, model + ". Every choice brings 5 ratings.", Side, 58, 760, 17, UiStyle.SoftText);
+            Ui.AddText(section, $"{model}. Every choice brings {Rules.RatingsPerFocus} ratings.", Side, 58, 760, 17, UiStyle.SoftText);
         }
     }
 
@@ -317,7 +317,7 @@ public partial class RatingView : Control
     /// <summary>The last result of the test that belongs to a focus, so weak points can be found.</summary>
     private void AddTestScore(UiButton card, Focus focus, float y)
     {
-        int index = _run.Tests.FindIndex(name => Game.Data.Balance.Tests.First(test => test.Name == name).Focus == focus.Id);
+        int index = _run.Tests.FindIndex(name => Game.Data.GetTest(name).Focus == focus.Id);
         if (index < 0)
         {
             return;
@@ -460,13 +460,7 @@ public partial class RatingView : Control
     {
         UiButton button = Ui.AddButton(section, "", x, card.Position.Y + card.Size.Y + 18, Inside / 2 - 8, 84, () => { }, ButtonLook.RaisedCard, 24, "", 20);
         button.Pressed += () => LeaveAfter(card, () => Game.RateGoodOrBad(isGood), button);
-        var icon = new TextureRect
-        {
-            Texture = picture, Position = new Vector2(Inside / 4 - 88, 20), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, Modulate = color,
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
-        button.AddChild(icon);
-        icon.Size = new Vector2(44, 44);
+        Ui.AddPicture(button, picture, Inside / 4 - 88, 20, 44, 44).Modulate = color;
         Ui.AddDisplay(button, text, Inside / 4 - 28, 21, 130, 30, color);
         button.Disabled = true;
         button.Modulate = new Color(1, 1, 1, 0.4f);
@@ -622,7 +616,7 @@ public partial class RatingView : Control
         if (isWriting)
         {
             Ui.Show(_speed, $"{Ui.Rate(GetTokensPerSecond())} tok/s");
-            float x = _speed.Position.X + UiStyle.DisplayFont.GetStringSize(_speed.Text, HorizontalAlignment.Left, -1, 30).X + 10;
+            float x = _speed.Position.X + Ui.MeasureDisplay(_speed.Text, 30) + 10;
             _cursor.Position = new Vector2(x, _cursor.Position.Y);
         }
     }

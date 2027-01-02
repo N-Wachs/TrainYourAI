@@ -1,4 +1,4 @@
-"""Shell, door, desks, racks and technology of the garage, all at their final place. Used by make_room.py."""
+"""Door, desks, racks and technology of the garage, all at their final place. Used by garages.py."""
 import math
 import random
 
@@ -11,57 +11,6 @@ DOOR_HALF = 1.45
 DOOR_HEIGHT = 2.2
 HATCH = (-0.75, 0.09, 0.60, 0.40)  # middle x, bottom, width, height
 DOOR_Z = 3.465  # inner surface of the door
-
-
-# ---------- shell ----------
-
-def shell():
-    m = Model()
-
-    def wall(mat, start, along, length, normal_up=False):
-        """Rectangle with texture coordinates in metres, u from the left as seen from inside, v from the floor."""
-        parts = 8
-        for i in range(parts):
-            u1, u2 = length * i / parts, length * (i + 1) / parts
-            for j in range(3):
-                v1, v2 = H * j / 3, H * (j + 1) / 3
-                corner = [Vector(start) + Vector(along) * u + Vector((0, v, 0)) for u, v in ((u1, v1), (u2, v1), (u2, v2), (u1, v2))]
-                m.quad(corner, mat, [(u1, v1), (u2, v1), (u2, v2), (u1, v2)])
-
-    wall("Wall_Back", (-W, 0, -D), (1, 0, 0), 2 * W)
-    wall("Wall_Left", (-W, 0, D), (0, 0, -1), 2 * D)
-    wall("Wall_Right", (W, 0, -D), (0, 0, 1), 2 * D)
-    wall("Wall_Door", (W, 0, D), (-1, 0, 0), 2 * W)
-    for i in range(6):
-        for j in range(7):
-            x1, z1 = -W + i, -D + j
-            # floor: u = x from the left, v = 0 at the door
-            m.quad([(x1, 0, z1 + 1), (x1 + 1, 0, z1 + 1), (x1 + 1, 0, z1), (x1, 0, z1)], "Floor",
-                   [(i, 6 - j), (i + 1, 6 - j), (i + 1, 7 - j), (i, 7 - j)])
-            m.quad([(x1, H, z1), (x1 + 1, H, z1), (x1 + 1, H, z1 + 1), (x1, H, z1 + 1)], "Ceiling",
-                   [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)])
-
-    # steel beams under the ceiling
-    for z in (-1.55, 1.25):
-        t, b, h, web = 0.012, 0.075, 0.15, 0.007
-        top = H + 0.002
-        outline = [(-b, top), (-b, top - t), (-web, top - t - 0.006), (-web, top - h + t + 0.006), (-b, top - h + t), (-b, top - h),
-                   (b, top - h), (b, top - h + t), (web, top - h + t + 0.006), (web, top - t - 0.006), (b, top - t), (b, top)]
-        m.extrude(outline, 2 * W, (0, 0, z), "PaintBeam", "x")
-        for x in (-W + 0.006, W - 0.006):
-            m.box((0.012, 0.24, 0.22), (x, H - 0.10, z), "PaintBeam", 0.002)
-            for dy in (-0.19, -0.01):
-                for dz in (-0.085, 0.085):
-                    m.screw((x - math.copysign(0.006, x), H + dy - 0.005, z + dz), (0, -90 if x > 0 else 90, 0), 0.009, "RustySteel", True)
-
-    # skirting of cement along the walls, slightly uneven
-    outline = [(0, 0), (0.014, 0), (0.012, 0.07), (0.004, 0.082), (0, 0.083)]
-    m.extrude([(-D + a, b) for a, b in outline], 2 * W, (0, 0, 0), "Concrete", "x")
-    m.extrude([(-W + a, b) for a, b in outline], 2 * D, (0, 0, 0), "Concrete", "z")
-    m.extrude([(W - a, b) for a, b in outline], 2 * D, (0, 0, 0), "Concrete", "z")
-    for side in (-1, 1):
-        m.extrude([(D - a, b) for a, b in outline], W - DOOR_HALF - 0.13, (side * (W + DOOR_HALF + 0.13) / 2, 0, 0), "Concrete", "x")
-    return m
 
 
 # ---------- pipes, cables, sockets ----------

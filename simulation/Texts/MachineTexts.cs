@@ -6,9 +6,31 @@ using TrainYourAI.Simulation.Training;
 
 namespace TrainYourAI.Simulation.Texts;
 
+/// <summary>How a part of a text about a machine is meant, the interface chooses a colour for it.</summary>
+public enum StateKind
+{
+    Neutral,
+    Good,
+    Warning,
+    Bad,
+}
+
+public readonly record struct StatePiece(string Text, StateKind Kind);
+
 /// <summary>The only place that makes the texts about machines, so the PC interface and the garage always say the same.</summary>
 public static class MachineTexts
 {
+    /// <summary>The short texts of every job.</summary>
+    private static readonly Dictionary<MachineJobType, JobTexts> Jobs = new()
+    {
+        [MachineJobType.Free] = new("Free", "no job", "nothing"),
+        [MachineJobType.Training] = new("Training", "training", "the training"),
+        [MachineJobType.Rsi] = new("RSI", "RSI", "RSI"),
+        [MachineJobType.TokenSearch] = new("Token search", "token search", "a token search"),
+        [MachineJobType.TokenOptimize] = new("Optimize", "optimizing", "CPU token optimization"),
+        [MachineJobType.Contract] = new("Contract", "hosting", "a hosting contract"),
+    };
+
     // ---------- numbers ----------
 
     /// <summary>Like <see cref="NumberTexts.Memory"/>, but without zeros at the end: "6 GB", "5.2 GB".</summary>
@@ -50,23 +72,20 @@ public static class MachineTexts
     {
         string detail = pc.Job.Type switch
         {
+            MachineJobType.Free => "",
             MachineJobType.Training => GetRunName(game),
             MachineJobType.TokenOptimize => game.GetOptimizeTokenizer(pc)?.Name ?? "All tokenizers",
             MachineJobType.Contract => pc.Job.ContractCompany,
-            _ => game.GetJobModel(pc)?.Name ?? "",
+            MachineJobType.Rsi or MachineJobType.TokenSearch => game.GetJobModel(pc)?.Name ?? "",
+            _ => throw MachineJob.CreateUnknown(pc.Job.Type),
         };
         return pc.Job.Type == MachineJobType.Free ? GetJobName(pc) : $"{GetJobName(pc)}: {detail}";
     }
 
-    public static string GetJobName(Pc pc) => pc.Job.Type switch
-    {
-        MachineJobType.Training => "Training",
-        MachineJobType.Rsi => "RSI",
-        MachineJobType.TokenSearch => "Token search",
-        MachineJobType.TokenOptimize => "Optimize",
-        MachineJobType.Contract => "Contract",
-        _ => "Free",
-    };
+    public static string GetJobName(Pc pc) => GetTexts(pc.Job.Type).Name;
+
+    /// <summary>For a sentence: "the training", "a hosting contract".</summary>
+    internal static string GetJobObject(MachineJobType type) => GetTexts(type).Object;
 
     /// <summary>One or two words: "Free", "RSI", "Switched off", "No power" or "Not complete".</summary>
     public static string GetStatus(Game game, Pc pc) => !pc.IsComplete ? "Not complete" : game.IsRunning(pc) ? GetJobName(pc) : GetOff(game);
@@ -96,7 +115,8 @@ public static class MachineTexts
             MachineJobType.TokenOptimize => $"{name} is busy: optimizing tokenizers on CPU. Stop the job on the Machines page first.",
             MachineJobType.Contract => $"{name} is busy: hosting {game.GetJobModel(pc)?.Name} for {pc.Job.ContractCompany}.",
             MachineJobType.Training => $"{name} is busy with the training of {GetRunName(game)}.",
-            _ => "",
+            MachineJobType.Free => "",
+            _ => throw MachineJob.CreateUnknown(pc.Job.Type),
         };
     }
 
@@ -154,7 +174,7 @@ public static class MachineTexts
     /// <summary>Why automatic token search cannot find anything across all tokenizers. Null if at least one has room.</summary>
     public static string? GetSearchPause(Game game) =>
         !game.IsTokenSearchPaused() ? null
-        : game.State.Tokenizers.All(tokenizer => IsFull(game, tokenizer))
+        : game.AreAllTokenizersFull
             ? game.State.Tokenizers.Count == 1 ? "the tokenizer is full" : "all tokenizers are full"
             : "no useful tokens are left";
 
@@ -163,17 +183,28 @@ public static class MachineTexts
         !game.IsTokenOptimizePaused() ? null
         : game.State.Tokenizers.Count == 1 ? "the tokenizer is optimized" : "all tokenizers are optimized";
 
+    /// <summary>Why the job of a running machine has nothing to do at the moment, like "the tokenizer is full". Null if it goes on.</summary>
+    public static string? GetPause(Game game, Pc pc) => pc.Job.Type switch
+    {
+        MachineJobType.TokenSearch => GetSearchPause(game),
+        MachineJobType.TokenOptimize => GetOptimizePause(game),
+        MachineJobType.Free or MachineJobType.Training or MachineJobType.Rsi or MachineJobType.Contract => null,
+        _ => throw MachineJob.CreateUnknown(pc.Job.Type),
+    };
+
     /// <summary>What the player searches for by hand keeps its required slots.</summary>
-    public static bool IsFull(Game game, Tokenizer tokenizer) =>
-        game.GetUsedSlots(tokenizer) + (game.GetTokenPage(tokenizer) is { Target: not null } page ? game.GetTokenCost(tokenizer, page.Target) : 0) >= game.TokenLimit;
+    public static bool IsFull(Game game, Tokenizer tokenizer) => game.IsTokenizerFull(tokenizer);
 
     /// <summary>Where a finished model works: "RSI on PC 1, hosting on PC 3". Empty if it has no job.</summary>
     public static string GetWorkplaces(Game game, AiModel model)
     {
         string text = string.Join(", ", game.State.Pcs.Where(pc => pc.Job.ModelId == model.Id)
-            .Select(pc => $"{(pc.Job.Type switch { MachineJobType.Rsi => "RSI", MachineJobType.Contract => "hosting", _ => "token search" })} on {game.GetMachineName(pc)}"));
-        return text.Length == 0 ? "" : char.ToUpperInvariant(text[0]) + text[1..];
+            .Select(pc => $"{GetTexts(pc.Job.Type).Work} on {game.GetMachineName(pc)}"));
+        return StartSentence(text);
     }
+
+    /// <summary>With a capital letter at the start.</summary>
+    internal static string StartSentence(string text) => text.Length == 0 ? "" : char.ToUpperInvariant(text[0]) + text[1..];
 
     /// <summary>"4m 18s" or "42s"</summary>
     public static string Duration(double seconds)
@@ -234,27 +265,30 @@ public static class MachineTexts
     }
 
     /// <summary>What the machine does at the moment, also when it is off, incomplete or waits.</summary>
-    public static string GetState(Game game, Pc pc)
+    public static string GetState(Game game, Pc pc) => string.Concat(GetStatePieces(game, pc).Select(piece => piece.Text));
+
+    /// <summary>The text of <see cref="GetState"/> in pieces. What says that the machine is free or does not work has its own kind.</summary>
+    public static IReadOnlyList<StatePiece> GetStatePieces(Game game, Pc pc)
     {
         if (!pc.IsComplete)
         {
-            return !pc.IsServer && !pc.AllParts.Any() ? "no case yet, order one in the shop" : GetMissing(game, pc);
+            return [new(!pc.IsServer && !pc.AllParts.Any() ? "no case yet, order one in the shop" : GetMissing(game, pc), StateKind.Neutral)];
         }
 
         string job = GetJob(game, pc);
+        bool isFree = pc.Job.Type == MachineJobType.Free;
         if (!game.IsRunning(pc))
         {
-            return pc.Job.Type == MachineJobType.Free ? GetOff(game) : $"{GetOff(game)}, {job} waits";
+            var off = new StatePiece(GetOff(game), StateKind.Bad);
+            return isFree ? [off] : [off, new($", {job} waits", StateKind.Neutral)];
         }
 
-        string? pause = pc.Job.Type switch
-        {
-            MachineJobType.TokenSearch => GetSearchPause(game),
-            MachineJobType.TokenOptimize => GetOptimizePause(game),
-            _ => null,
-        };
-        return pause == null ? job : $"{job}, paused, {pause}";
+        return GetPause(game, pc) is { } pause ? [new($"{job}, ", StateKind.Neutral), new($"paused, {pause}", StateKind.Warning)]
+            : [new(job, isFree ? StateKind.Good : StateKind.Neutral)];
     }
+
+    private static JobTexts GetTexts(MachineJobType type) =>
+        Jobs.TryGetValue(type, out JobTexts? texts) ? texts : throw MachineJob.CreateUnknown(type);
 
     private static string GetOff(Game game) => game.State.IsFuseTripped ? "No power" : "Switched off";
 
@@ -274,4 +308,9 @@ public static class MachineTexts
 
         return text[..end].TrimEnd('0').TrimEnd('.') + text[end..];
     }
+
+    /// <param name="Name">The job itself: "Token search".</param>
+    /// <param name="Work">What a model does: "hosting" on PC 3.</param>
+    /// <param name="Object">What a machine is busy with: "a token search".</param>
+    private sealed record JobTexts(string Name, string Work, string Object);
 }

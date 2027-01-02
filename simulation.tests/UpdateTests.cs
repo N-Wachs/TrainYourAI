@@ -6,7 +6,7 @@ namespace TrainYourAI.Simulation.Tests;
 
 public class UpdateTests
 {
-    private static readonly UpdateLog Log = UpdateLog.Load(File.ReadAllText(FindLog()));
+    private static readonly UpdateLog Log = UpdateLog.Load(File.ReadAllText(Path.Combine(TestGames.ProjectFolder, "game", "data", "update_log.json")));
 
     [Fact]
     public void TheNewestVersionIsAlwaysFirst()
@@ -86,16 +86,4 @@ public class UpdateTests
             },
         },
     })!.AsObject();
-
-    private static string FindLog()
-    {
-        string? folder = AppContext.BaseDirectory;
-        string file;
-        while (!File.Exists(file = Path.Combine(folder!, "game", "data", "update_log.json")))
-        {
-            folder = Path.GetDirectoryName(folder);
-        }
-
-        return file;
-    }
 }

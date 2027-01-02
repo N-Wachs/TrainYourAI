@@ -1,4 +1,5 @@
 using TrainYourAI.Simulation.Hardware;
+using Rules = TrainYourAI.Simulation.Game;
 
 namespace TrainYourAI.Game;
 
@@ -16,14 +17,10 @@ public static class RackBays
     /// Where the next module of this kind goes: into the first free bay, otherwise it replaces the weakest one of its kind.
     /// -1 if the rack is full without one.
     /// </summary>
-    public static int FindTarget(Pc server, string kind)
+    public static int FindTarget(Pc server, string kind) => kind switch
     {
-        if (kind is PartKinds.Psu or PartKinds.Network)
-        {
-            return kind == PartKinds.Psu ? Power : Network;
-        }
-
-        int free = server.Bays.IndexOf(null);
-        return free >= 0 || server.GetParts(kind).MinBy(module => module.Tier) is not { } weakest ? free : server.Bays.IndexOf(weakest);
-    }
+        PartKinds.Psu => Power,
+        PartKinds.Network => Network,
+        _ => Rules.FindBay(server, kind),
+    };
 }

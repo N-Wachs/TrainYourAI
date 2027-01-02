@@ -1,8 +1,8 @@
 # TrainYourAI - Game Plan
 
-"TrainYourAI" is the working title. Status: the game is complete, update 1 (December 2026) is built in. How and why it was changed is in `PLAN_UPDATE_1.md`. `ui_drafts/` shows the approved look, its rules can be older than this plan.
+"TrainYourAI" is the working title. Status: the game is complete and published, this plan describes version 1.5.3. All exact numbers are in `game/data/`, if they differ from this plan the data is right. The finished plans of update 1 and of multiplayer are in `docs/archive/`. `ui_drafts/` shows the approved look, its rules can be older than this plan.
 
-Contents: 1 Concept, 2 Core loop, 3 The AI, 4 Training and parameters, 5 Money, 6 Hardware, 7 Power and heat, 8 Garage and controls, 9 PC interface, 10 Balancing, 11 Art and sound, 12 Technology, 13 Phases, 14 Risks, 15 Not planned
+Contents: 1 Concept, 2 Core loop, 3 The AI, 4 Training and parameters, 5 Money, 6 Hardware, 7 Power and heat, 8 Garage and controls, 9 PC interface, 10 Balancing, 11 Art and sound, 12 Technology, 13 Multiplayer, 14 Risks, 15 Not planned
 
 ---
 
@@ -23,7 +23,7 @@ An arcade-like incremental game in first person. You sit in a closed garage with
 | Training | The player rates the answers of the model. Without ratings it learns nothing. No time limit, the size sets the ceiling |
 | Kind of a model | The mix of datasets decides it. There is no base model that is specialized later |
 | Finished models | Never change again. They belong together with a copy of their tokenizer |
-| Machines | A machine is a PC or a server. A model has to fit into one machine, memory is never added up. Every machine has one job: training, RSI or token search |
+| Machines | A machine is a PC or a server. A model has to fit into one machine, memory is never added up. Every machine has one job: training, RSI, token search, optimizing tokenizers or a contract |
 | Memory | VRAM, or VRAM and RAM. The part in the RAM runs 5 times slower. The market does not care |
 | Storage | Every model needs storage on the SSDs, as much as it has parameters. At first three models fit |
 | RSI | On a free machine a finished model rates for the player, who can still rate as well |
@@ -82,10 +82,12 @@ Stages 1 to 4 are generated (stage 3 and 4 with a small word model that learned 
 3. Find the other places. At 80 % the rest snaps together and `th` becomes a token. Quick hits build a combo, every fourth one finds a further place for free. The CPU searches along.
 4. `th` + `e` can become `the` afterwards. The longest known token always wins, so `th` can be deleted without losing `the`.
 
-- **Limit:** `10 * (memory of all machines / 20 MB) ^ 0.28`: 10 tokens at the start, about 100 with 100 GB, 1,000 with 300 TB, at most 5,000. Every token can be deleted and replaced, a new text is available at any time.
-- **Whole words:** from a limit of 100 tokens on, a whole word can be marked in one go.
+- **Limit:** `8 * (memory of all machines / 20 MB) ^ 0.28` slots: 8 at the start, at most 4,000. A token needs 1 to 20 slots, the more often it appears in the texts, the more. A tokenizer over its limit loses random tokens after 20 seconds. Every token can be deleted and replaced, a new text is available at any time.
+- **Generations:** from 150 slots on tokens can have two words (Gen 2, Phrase), from 600 on up to four (Gen 3, Macro).
+- **Whole words:** from a limit of 80 slots on, a whole word can be marked in one go.
 - **Value:** letters per token, really measured with the texts of a dataset. This is how much faster a model answers, from 1.0 to almost 4.
 - **Token search:** a finished model on a free machine tries again and again. One attempt takes 2 s with 100 tok/s (faster models proportionally less, without a limit), 5 s with 50, 10 s with 25, 80 s with 10, 200 s with 5 and at most 600 s (`searchTimes` in `balance.json`). The chance is 80 % for the biggest model and 15 points less for every tenfold smaller one, at least 20 %. Bigger models find better tokens. In a full tokenizer it replaces tokens that are never used, otherwise it pauses.
+- **Optimizing:** any machine can improve the tokenizers with its CPU, without a model. Every 35 to 240 seconds it replaces rare or inefficient tokens by better ones. It pauses when nothing can be improved.
 - **Fitting:** it is measured with the mix of the model, so a tokenizer for code helps little with cooking recipes.
 - Up to 12 tokenizers, each with a subtitle: datasets and speed.
 - A model takes a copy. Later changes only help new models.
@@ -100,7 +102,7 @@ Stages 1 to 4 are generated (stage 3 and 4 with a small word model that learned 
 - **Size:** 1,000 parameters up to the limit of the memory of this machine, data and free storage. A mark shows where the VRAM ends.
 - **Datasets:** ordinary ones like books, forums or open-source code, later paid ones like closed-source code. They are mixed in percent.
 - **Data limit:** a dataset that supports 5B parameters is enough for 10B if it makes up half of the mix.
-- **Kind:** when 40 % or more come from one field, the model becomes a specialist of this field, otherwise General. The value factor is full from 60 % on. With less than 20 % general texts it never learns to speak properly (quality down to 70 %).
+- **Kind:** when 40 % or more come from one field, the model becomes a specialist of this field, otherwise General. The value factor is full from 70 % on. With less than 20 % general texts it never learns to speak properly (quality down to 70 %).
 - Datasets with a strong character can be heard: a lot of "Angry Forum Posts" makes the AI rude.
 
 | Kind | Texts available from | Value |
@@ -137,7 +139,7 @@ Every kind gets new datasets without end, the kinds take turns. Below 30M parame
 
 The player can test the model at any time, similar to the Artificial Analysis Intelligence Index. Six tests are chosen by size and kind, the result shows percent for each test and one **AI Index**, compared with the last test and with the best finished model. The training pauses for 3 to 45 seconds, depending on the answer speed.
 
-The names of the later tests are real (GSM8K, Global-MMLU, AA-Omniscience, AutomationBench, AA-Briefcase, Terminal-Bench, FrontierCode, HLE-Diamond, CritPt), the scores are made up. If the game is ever published, the names have to be checked or replaced.
+The names of the later tests are real (GSM8K, Global-MMLU, AA-Omniscience, AutomationBench, AA-Briefcase, Terminal-Bench, FrontierCode, HLE-Diamond, CritPt), the scores are made up. The game is published with these names. Whether they stay or are replaced is not decided yet.
 
 ### RSI
 
@@ -146,6 +148,7 @@ A finished model rates on a free machine and has to fit into it. It picks the ri
 - The player chooses what it practises: any number of focuses, or all. It always takes the weakest of them.
 - It starts to read when the trained model has written all answers. How long it reads depends on its speed on this machine, 0.2 to 40 seconds.
 - The player can still rate, whoever is first counts.
+- It can start a test after a chosen number of ratings, and it pauses when a test reaches the chosen Target Index.
 - The job stays on the machine and continues with the next training.
 
 ### Finishing
@@ -173,6 +176,7 @@ Start value per second: `5.2 * 0.35 * sqrt((parameters + 15,000) / 1000) * kind 
 - **Novelty:** 1.8 times as big as the last release brings the full value, the same size still 70 %, clearly weaker ones cannot be released.
 - **Trends:** every 6 to 8 minutes one kind earns double for 2 minutes.
 - A model on sale runs from the SSD. If it is deleted, its release ends.
+- **Contracts:** from garage 2 on companies ask for a published model. It is hosted on a free machine for 5 to 10 minutes and needs a minimum speed, the money comes at the end. At most 4 offers are open at the same time.
 - Viral moments were removed, because rating works the same way.
 - Electricity costs at most 35 % of the income. The balance never falls below 0.
 
@@ -345,11 +349,10 @@ A small operating system, reduced to a few apps. **It is first built as HTML, CS
 | App | Content |
 |---|---|
 | Training | Planning (machine, size, datasets, tokenizer), rating, tests, finishing |
-| Machines | All PCs and servers with their jobs, starting and stopping RSI and token search |
+| Machines | All PCs and servers with their jobs, starting and stopping RSI, token search, optimizing and contracts |
 | Tokenizer | All tokenizers, finding, sorting and deleting tokens |
 | Models | Finished models, storage, deleting |
-| Market | Quantize and release, what is on sale |
-| Chat | "Ask AI" sends a random question to a finished model. No typing |
+| Market | Quantize and release, what is on sale, contracts |
 | Shop | Parts of PCs and servers with pictures of the real models, datasets, garage, places, fuse and cooling, own parts |
 
 - The top bar is always visible: money, income per second, parameters of the biggest model, power, temperature.
@@ -421,31 +424,12 @@ About 45 models. Every model is checked as rendered pictures from close up befor
 - Godot 4.8 .NET (already in the neighbouring folder `../Godot_v4.8-stable_mono_win64/`), C#, net10.0, Forward Plus. This matches the CarGame project.
 - Game logic is separated from Godot, as in Fabrikant: testable, and balancing can run without starting the game.
 
-```
-TrainYourAI/
-  PLAN.md
-  CLAUDE.md, AGENTS.md, GEMINI.md    identical notes for agents
-  TrainYourAI.sln
-  simulation/                        game rules, plain C#, never references Godot
-    GameState.cs                     running game, all player commands go through it
-    Training/                        training runs, models, limits, answer speed, quantizing
-    Language/                        tokenizer, token model, prewritten answers
-    Economy/                         money, releases, market, trends
-    Hardware/                        PCs, parts, orders, power, heat
-    SaveGame/
-  simulation.tests/                  xUnit tests and the scripted player
-  game/                              Godot project
-    data/                            all numbers and texts as JSON
-      corpus/                        texts for the tokenizer and the model
-    scenes/  scripts/  models/  sounds/
-  blender/                           Blender sources
-  ui_drafts/                         HTML drafts
-```
+The folders and the most important classes are described in `CLAUDE.md`.
 
 ### Rules
 
 - All prices, limits and texts are in `game/data/`, not in the code.
-- The simulation runs in fixed steps of 0.1 seconds. The display smooths the counters in between.
+- The simulation runs once per frame with the time that has passed.
 - Parameters and money are `double`, which is enough for the endless part.
 - Tokenizer and model are calculated on a background thread, the result is cached.
 - Randomness uses a seed, so tests are repeatable.
@@ -461,29 +445,9 @@ TrainYourAI/
 
 ---
 
-## 13. Phases
+## 13. Multiplayer
 
-Every phase ends with something the user can try out. The next phase starts only after approval.
-
-### Phase 0: Setup
-- Git, solution, the three projects, `.gitignore`, agent notes
-- **Done when:** the empty Godot project starts and an example test passes
-
-### Phase 1: Garage as a rough version
-- Room from simple boxes, walking, using objects
-- Camera movement to the monitor with a test picture and back
-- **Done when:** walking and sitting down feel good
-
-### Phase 2 to 5: the whole game in one go
-- Decided by the user on 2026-12-27: rules, interface, realistic garage, PC parts, delivery and installing, sounds and saving are built together
-- **Done when:** the game can be played from the first start to 300B without errors. Then the user plays it and says what is fun and what is not
-
-### Phase 6: Look, sound, balancing
-- All remaining models (further parts, cases, cooling) in the approved style of phase 2b
-- Light, effects, sounds, music
-- Balancing with the measured times of the user
-- Pause menu, settings (volume, mouse, resolution)
-- **Done when:** a full playthrough takes 3 to 5 hours and feels complete
+Up to four players share one garage, its money and its models. One of them hosts, the others join through Epic Online Services. Everybody can do everything, only the host can remove players. Online saves are separate from the solo game. All decisions are in `docs/archive/PLAN_UPDATE_1_5.md`, how it is built is in `docs/ONLINE.md`.
 
 ---
 
@@ -504,4 +468,4 @@ Every phase ends with something the user can try out. The next phase starts only
 
 ## 15. Not planned
 
-To keep it simple, the following are left out: house and outside world, employees, competitors, day cycle, offline progress, restart with bonuses (prestige), free placement of furniture, real AI services over the internet, multiplayer, German translation.
+To keep it simple, the following are left out: house and outside world, employees, competitors, day cycle, offline progress, restart with bonuses (prestige), free placement of furniture, real AI services over the internet, German translation.

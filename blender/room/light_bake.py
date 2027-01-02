@@ -101,7 +101,7 @@ def _save(name, picture, size, folder):
 
 
 def bake(objects, moving, samples=256, size=1024, lamps=(LAMP,), desk_lamp=DESK, folder=FOLDER, window_samples=1):
-    """lamps and desk_lamp: position, size, energy and colour in units of Godot. The defaults belong to room.glb.
+    """lamps and desk_lamp: position, size, energy and colour in units of Godot.
     window_samples: so many times more samples for the evening light, its small windows make the most grain in large rooms."""
     os.makedirs(folder, exist_ok=True)
     scene = bpy.context.scene

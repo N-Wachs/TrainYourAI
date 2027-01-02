@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.5.4",
+    "date": "2027-01-02",
+    "title": "Safer saves and many small fixes",
+    "features": [
+      { "name": "Locked saves are safe", "text": "If another program blocks your save game, the game now tells you and waits instead of starting a new garage." },
+      { "name": "Contracts that fit", "text": "Coding, Multilingual and Researcher models now get offers from companies of their field, and the button of an offer follows the current speed of your PCs." },
+      { "name": "More reliable lobbies", "text": "Canceling a join no longer disturbs the next one, and the game of a guest repairs itself completely." },
+      { "name": "Flickering lights", "text": "The fuse lever stays where it is when the lamps flicker, and a finished contract has a sound again." }
+    ]
+  },
+  {
     "version": "1.5.3",
     "date": "2027-01-02",
     "title": "Calmer teamwork and clearer numbers",

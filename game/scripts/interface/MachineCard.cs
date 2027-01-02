@@ -44,7 +44,7 @@ public partial class MachineCard : UiButton
 
     /// <summary>Everything that needs a new card when it changes. Dynamic progress, tokenizer rotation and last tokens update in Refresh so progress bars stay independent.</summary>
     public static string GetKey(Rules game, Pc pc) => string.Join(' ',
-        MachineTexts.GetStatus(game, pc), pc.Job.Type, pc.Job.ModelId, pc.Job.ContractId, GetPause(game, pc), game.GetVram([pc]), game.GetRam([pc]),
+        MachineTexts.GetStatus(game, pc), pc.Job.Type, pc.Job.ModelId, pc.Job.ContractId, MachineTexts.GetPause(game, pc), game.GetVram([pc]), game.GetRam([pc]),
         MachineTexts.GetMissing(game, pc), string.Join(',', pc.Bays.Select(module => $"{module?.Kind}{module?.Brand}")));
 
     public void Refresh(bool isChosen)
@@ -55,7 +55,7 @@ public partial class MachineCard : UiButton
             _empty[index].Visible = isChosen == (index == 1);
         }
 
-        bool isPaused = GetPause(_game, _pc) != null;
+        bool isPaused = MachineTexts.GetPause(_game, _pc) != null;
         Ui.Show(_title, GetTitle());
         Ui.Show(_now, GetProgress());
         if (_token != null)
@@ -72,14 +72,7 @@ public partial class MachineCard : UiButton
 
         if (_bar != null)
         {
-            _bar.Value = !_game.IsRunning(_pc) || isPaused ? 0 : _pc.Job.Type switch
-            {
-                MachineJobType.Training => (_game.State.Run?.LastTest?.Index ?? 0) / 100,
-                MachineJobType.Rsi => MachineLook.GetRsiShare(_game, _pc),
-                MachineJobType.TokenOptimize => MachineLook.GetOptimizeShare(_game, _pc),
-                MachineJobType.Contract => MachineLook.GetContractShare(_pc),
-                _ => MachineLook.GetSearchShare(_game, _pc),
-            };
+            _bar.Value = !_game.IsRunning(_pc) || isPaused ? 0 : MachineLook.GetJobShare(_game, _pc);
         }
     }
 
@@ -156,20 +149,23 @@ public partial class MachineCard : UiButton
         {
             MachineJobType.Free => "No job",
             MachineJobType.Training => $"{MachineTexts.GetRunName(_game)}, {MachineTexts.Parameters(_game.State.Run?.Parameters ?? 0)} parameters",
+            // While it is off the badge does not say which job it has.
+            MachineJobType.Rsi => _game.IsRunning(_pc) ? _game.GetJobModel(_pc)?.Name ?? "" : MachineTexts.GetJob(_game, _pc),
             MachineJobType.TokenSearch => _game.IsRunning(_pc) ? GetTokenizerName(_game, _pc) : $"{MachineTexts.GetJobName(_pc)}: {GetTokenizerName(_game, _pc)}",
             MachineJobType.TokenOptimize => _game.IsRunning(_pc) ? $"All tokenizers ({GetTokenizerName(_game, _pc)})" : $"{MachineTexts.GetJobName(_pc)}: {GetTokenizerName(_game, _pc)}",
             MachineJobType.Contract => $"{_pc.Job.ContractCompany} - {_game.GetJobModel(_pc)?.Name ?? ""}",
-            // While it is off the badge does not say which job it has.
-            _ => _game.IsRunning(_pc) ? _game.GetJobModel(_pc)?.Name ?? "" : MachineTexts.GetJob(_game, _pc),
+            _ => throw MachineLook.CreateUnknownJob(_pc.Job.Type),
         };
     }
 
-    private static string GetTokenizerName(Rules game, Pc pc) =>
-        pc.Job.Type == MachineJobType.TokenOptimize
-            ? game.GetOptimizeTokenizer(pc)?.Name ?? "All tokenizers"
-        : pc.Job.Type != MachineJobType.TokenSearch ? ""
-        : game.GetSearchTokenizer(pc)?.Name
-            ?? (game.State.Tokenizers.Count == 1 ? game.State.Tokenizers[0].Name : "All tokenizers");
+    private static string GetTokenizerName(Rules game, Pc pc) => pc.Job.Type switch
+    {
+        MachineJobType.Free or MachineJobType.Training or MachineJobType.Rsi or MachineJobType.Contract => "",
+        MachineJobType.TokenSearch => game.GetSearchTokenizer(pc)?.Name
+            ?? (game.State.Tokenizers.Count == 1 ? game.State.Tokenizers[0].Name : "All tokenizers"),
+        MachineJobType.TokenOptimize => game.GetOptimizeTokenizer(pc)?.Name ?? "All tokenizers",
+        _ => throw MachineLook.CreateUnknownJob(pc.Job.Type),
+    };
 
     private string GetProgress()
     {
@@ -195,7 +191,7 @@ public partial class MachineCard : UiButton
             return MachineTexts.GetRsiProgress(_game, _pc);
         }
 
-        if (GetPause(_game, _pc) is { } pause)
+        if (MachineTexts.GetPause(_game, _pc) is { } pause)
         {
             return $"Paused, {pause}";
         }
@@ -205,30 +201,21 @@ public partial class MachineCard : UiButton
             return problem;
         }
 
-        if (_pc.Job.Type == MachineJobType.Training)
+        switch (_pc.Job.Type)
         {
-            return _game.State.Run is not { } run ? ""
-                : $"{MachineTexts.Count(run.RatingCount, "rating")}, {(run.LastTest is { } test ? $"AI Index {Ui.Number(test.Index)}" : "not tested yet")}";
+            case MachineJobType.Training:
+                return _game.State.Run is not { } run ? ""
+                    : $"{MachineTexts.Count(run.RatingCount, "rating")}, {(run.LastTest is { } test ? $"AI Index {Ui.Number(test.Index)}" : "not tested yet")}";
+            case MachineJobType.Contract:
+                double left = Math.Max(0, _pc.Job.ContractDuration - _pc.Job.ContractElapsed);
+                return $"{MachineTexts.Duration(left)} left - {MachineTexts.Price(_pc.Job.ContractPayout)}";
+            case MachineJobType.TokenOptimize:
+                return _pc.Job.LastToken == null ? "Scanning tokenizers..." : FormattableString.Invariant($"{_pc.Job.Found:N0} swapped, last");
+            case MachineJobType.TokenSearch:
+                return _pc.Job.LastToken == null ? "Nothing found yet" : FormattableString.Invariant($"{_pc.Job.Found:N0} found, last");
+            default:
+                // A free machine and RSI already have their text from above.
+                throw MachineLook.CreateUnknownJob(_pc.Job.Type);
         }
-
-        if (_pc.Job.Type == MachineJobType.Contract)
-        {
-            double left = Math.Max(0, _pc.Job.ContractDuration - _pc.Job.ContractElapsed);
-            return $"{MachineTexts.Duration(left)} left - {MachineTexts.Price(_pc.Job.ContractPayout)}";
-        }
-
-        if (_pc.Job.Type == MachineJobType.TokenOptimize)
-        {
-            return _pc.Job.LastToken == null ? "Scanning tokenizers..." : FormattableString.Invariant($"{_pc.Job.Found:N0} swapped, last");
-        }
-
-        return _pc.Job.LastToken == null ? "Nothing found yet" : FormattableString.Invariant($"{_pc.Job.Found:N0} found, last");
     }
-
-    private static string? GetPause(Rules game, Pc pc) => pc.Job.Type switch
-    {
-        MachineJobType.TokenSearch => MachineTexts.GetSearchPause(game),
-        MachineJobType.TokenOptimize => MachineTexts.GetOptimizePause(game),
-        _ => null,
-    };
 }

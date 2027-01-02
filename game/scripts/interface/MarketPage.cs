@@ -401,30 +401,38 @@ public partial class MarketPage : InterfacePage
         Ui.AddText(specs, "Speed needed", 12 + half + 6, 40, half, 13, UiStyle.SoftText);
         Ui.AddText(specs, $"{contract.MinTokensPerSecond:0} tok/s", 12 + half + 6, 55, half, 15, UiStyle.Orange, 600);
 
-        Pc? bestFree = Game.State.Pcs
-            .Where(pc => Game.IsFree(pc) && Game.GetContractProblem(contract, pc) == null)
-            .OrderBy(pc => pc.IsServer ? 1 : 0)
-            .ThenByDescending(pc => Game.GetTokensPerSecond(size, pc))
-            .FirstOrDefault();
-
-        string label = bestFree != null
-            ? FormattableString.Invariant($"Host on {Game.GetMachineName(bestFree)} ({Game.GetTokensPerSecond(size, bestFree):0} tok/s)")
-            : Game.State.Pcs.Any(pc => Game.IsRunning(pc) && Game.GetFit(size, pc).Fits && Game.GetTokensPerSecond(size, pc) + 0.01 >= contract.MinTokensPerSecond)
-                ? "All fast machines busy"
-                : "No PC fast enough";
-
-        UiButton assign = Ui.AddButton(card, label, 16, height - 52, width - 32, 38, () =>
+        // The speed changes with the heat, the parts and the work of the machines, so the button builds itself again.
+        var start = new Section(() => $"{DescribeHost(contract, size)} {FindBestHost(contract, size) != null}", part =>
         {
-            if (bestFree != null && Game.StartContract(contract, bestFree))
+            bool isPossible = FindBestHost(contract, size) != null;
+            UiButton assign = Ui.AddButton(part, DescribeHost(contract, size), 16, height - 52, width - 32, 38, () =>
             {
-                Host.PlaySound("buy");
-            }
-            else
-            {
-                Host.PlaySound("denied");
-            }
-        }, bestFree != null ? ButtonLook.Main : ButtonLook.Normal, 16);
-        assign.Disabled = bestFree == null;
+                bool isStarted = FindBestHost(contract, size) is { } host && Game.StartContract(contract, host);
+                Host.PlaySound(isStarted ? "buy" : "denied");
+            }, isPossible ? ButtonLook.Main : ButtonLook.Normal, 16);
+            assign.Disabled = !isPossible;
+        });
+        card.AddChild(start);
+        section.Track(start.Refresh);
+    }
+
+    /// <summary>The fastest free PC that can do it, a server only if no PC can.</summary>
+    private Pc? FindBestHost(HostingContract contract, double size) => Game.State.Pcs
+        .Where(pc => Game.IsFree(pc) && Game.GetContractProblem(contract, pc) == null)
+        .OrderBy(pc => pc.IsServer ? 1 : 0)
+        .ThenByDescending(pc => Game.GetTokensPerSecond(size, pc))
+        .FirstOrDefault();
+
+    private string DescribeHost(HostingContract contract, double size)
+    {
+        if (FindBestHost(contract, size) is { } host)
+        {
+            return FormattableString.Invariant($"Host on {Game.GetMachineName(host)} ({Game.GetTokensPerSecond(size, host):0} tok/s)");
+        }
+
+        bool isFastMachineBusy = Game.State.Pcs.Any(pc =>
+            Game.IsRunning(pc) && Game.GetFit(size, pc).Fits && Rules.IsFastEnough(Game.GetTokensPerSecond(size, pc), contract.MinTokensPerSecond));
+        return isFastMachineBusy ? "All fast machines busy" : "No PC fast enough";
     }
 
     private void BuildActiveCard(Section section, Pc pc, float y, float width, float height)
@@ -433,8 +441,7 @@ public partial class MarketPage : InterfacePage
         AiModel? model = Game.GetJobModel(pc);
         Panel card = Ui.AddPanel(section, 0, y, width, height, UiStyle.Field, 14, new Color(UiStyle.Orange, 0.45f));
         Ui.AddText(card, job.ContractCompany, 16, 12, width - 130, 18, null, 600);
-        Panel badge = Ui.AddPanel(card, width - 108, 10, 92, 26, new Color(UiStyle.Orange, 0.16f), 8);
-        Ui.AddText(badge, Game.GetMachineName(pc), 0, 2, 92, 15, UiStyle.Orange, 600, HorizontalAlignment.Center);
+        Ui.AddBadge(card, Game.GetMachineName(pc), width - 108, 10, 92, 26, 15, UiStyle.Orange);
 
         Label modelLabel = Ui.AddText(card, model == null ? "" : $"{model.Name} ({MachineTexts.Memory(Game.GetReleasedParameters(model))})", 16, 42, width - 180, 15, UiStyle.SoftText);
         Label speedLabel = Ui.AddText(card, "", width - 170, 42, 154, 15, UiStyle.Good, 600, HorizontalAlignment.Right);
@@ -451,7 +458,7 @@ public partial class MarketPage : InterfacePage
             if (model != null)
             {
                 double tps = Game.GetContractTokensPerSecond(model, pc);
-                bool ok = Game.IsRunning(pc) && tps + 0.01 >= job.ContractMinTps;
+                bool ok = Game.IsContractMeetingSpeed(pc);
                 Ui.Show(speedLabel, FormattableString.Invariant($"{tps:0} / {job.ContractMinTps:0} tok/s"), ok ? UiStyle.Good : UiStyle.Bad);
             }
         });

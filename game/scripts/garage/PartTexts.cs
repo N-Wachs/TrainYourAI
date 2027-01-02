@@ -16,7 +16,8 @@ public static class PartTexts
         PartKinds.Gpu => $"{NumberTexts.Memory(part.Memory)} VRAM, {Ui.Watts(part.Watts)}",
         PartKinds.Ssd => $"{NumberTexts.Memory(part.Memory)} storage",
         PartKinds.Network => $"{part.Loss.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} % loss per GPU",
-        _ => $"Up to {Ui.Watts(part.Provides)}",
+        PartKinds.Psu => $"Up to {Ui.Watts(part.Provides)}",
+        _ => throw new ArgumentException($"No text is known for a {part.Id.Kind}"),
     };
 
     /// <summary>Why the simulation does not allow to take a part out.</summary>

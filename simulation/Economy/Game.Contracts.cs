@@ -1,3 +1,4 @@
+using TrainYourAI.Simulation.Data;
 using TrainYourAI.Simulation.Hardware;
 using TrainYourAI.Simulation.Online;
 using TrainYourAI.Simulation.Training;
@@ -16,20 +17,20 @@ public sealed partial class Game
     private const double ContractRefreshSeconds = 45;
     private const double ContractOfferLifetime = 540;
 
-    private static readonly (string Company, string Task, string? Kind)[] ContractTemplates =
+    internal static readonly (string Company, string Task, string Kind)[] ContractTemplates =
     [
-        ("Vektor Logistics", "Route assistant API", "general"),
-        ("Nordic Support AG", "Ticket triage API", "general"),
-        ("Kestrel DevTools", "IDE autocomplete batch", "coding"),
-        ("Ironclad CI", "Code review pipeline", "coding"),
+        ("Vektor Logistics", "Route assistant API", GameData.GeneralKind),
+        ("Nordic Support AG", "Ticket triage API", GameData.GeneralKind),
+        ("Kestrel DevTools", "IDE autocomplete batch", "code"),
+        ("Ironclad CI", "Code review pipeline", "code"),
         ("Fable Studios", "NPC dialogue pass", "story"),
         ("Loom Publishing", "Draft copy helper", "story"),
-        ("Polyglot Cloud", "Live translation relay", "multilingual"),
-        ("Meridian Docs", "Multilingual support", "multilingual"),
+        ("Polyglot Cloud", "Live translation relay", "languages"),
+        ("Meridian Docs", "Multilingual support", "languages"),
         ("Campus Spark", "Study tutor backend", "homework"),
         ("Apex Desk", "Executive inbox helper", "assistant"),
-        ("Helios BioLabs", "Paper summary cluster", "research"),
-        ("Strata Analytics", "Literature synthesis", "research"),
+        ("Helios BioLabs", "Paper summary cluster", "researcher"),
+        ("Strata Analytics", "Literature synthesis", "researcher"),
         ("CareLine Clinic", "Triage note assistant", "medicine"),
         ("MedBridge Systems", "Clinical coding batch", "medicine"),
     ];
@@ -49,6 +50,9 @@ public sealed partial class Game
     /// <summary>Tokens per second this machine achieves when hosting a published model at its released quantized size.</summary>
     public double GetContractTokensPerSecond(AiModel model, Pc pc) =>
         GetTokensPerSecond(GetReleasedParameters(model), pc);
+
+    /// <summary>Whether a machine with this speed is fast enough for a contract. Hardly visible differences do not count.</summary>
+    public static bool IsFastEnough(double tokensPerSecond, double needed) => tokensPerSecond + 0.01 >= needed;
 
     /// <summary>Why a machine cannot start this hosting contract, null if it can.</summary>
     public string? GetContractProblem(HostingContract contract, Pc pc)
@@ -81,9 +85,8 @@ public sealed partial class Game
         }
 
         double tps = GetTokensPerSecond(size, pc);
-        return tps + 0.01 < contract.MinTokensPerSecond
-            ? $"Too slow ({Math.Floor(tps):0} of {contract.MinTokensPerSecond:0} tok/s)"
-            : null;
+        return IsFastEnough(tps, contract.MinTokensPerSecond)
+            ? null : $"Too slow ({Math.Floor(tps):0} of {contract.MinTokensPerSecond:0} tok/s)";
     }
 
     /// <summary>Assigns a free machine to host the requested published model for the contract duration.</summary>
@@ -123,7 +126,7 @@ public sealed partial class Game
             return false;
         }
 
-        return GetContractTokensPerSecond(model, pc) + 0.01 >= pc.Job.ContractMinTps;
+        return IsFastEnough(GetContractTokensPerSecond(model, pc), pc.Job.ContractMinTps);
     }
 
     private void StepContracts(double seconds)
@@ -225,7 +228,7 @@ public sealed partial class Game
         double rawPayout = Math.Max(150, baseValue * duration * rateFactor);
         double payout = PartCatalog.RoundPrice(rawPayout);
 
-        (string Company, string Task, string? Kind)[] matching =
+        (string Company, string Task, string Kind)[] matching =
             [.. ContractTemplates.Where(template => template.Kind == chosen.Kind)];
         (string company, string task, _) = matching.Length > 0
             ? matching[_random.Next(matching.Length)]

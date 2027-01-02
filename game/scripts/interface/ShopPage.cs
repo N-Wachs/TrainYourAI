@@ -150,13 +150,9 @@ public partial class ShopPage : InterfacePage
 
     public static void AddPicture(Control parent, Texture2D picture, Rect2 box)
     {
-        var image = new TextureRect
-        {
-            Texture = picture, Position = box.Position, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.LinearWithMipmaps, MouseFilter = MouseFilterEnum.Ignore,
-        };
-        parent.AddChild(image);
-        image.Size = box.Size;
+        TextureRect image = Ui.AddPicture(parent, picture, box.Position.X, box.Position.Y, box.Size.X, box.Size.Y);
+        image.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+        image.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
     }
 
     /// <summary>A server has no case and a PC has no network unit.</summary>
@@ -301,22 +297,10 @@ public partial class ShopPage : InterfacePage
 
     // ---------- parts and modules ----------
 
-    /// <summary>What a new part of the open category would replace in this machine, null if it only fills a gap.</summary>
-    private PartId? FindReplaced(Pc machine)
-    {
-        if (_form == PartForms.Server)
-        {
-            return RackBays.FindTarget(machine, Category) is var bay and >= 0 ? RackBays.GetModule(machine, bay) : null;
-        }
-
-        return Category != PartKinds.Gpu ? machine.Parts.GetValueOrDefault(Category)
-            : Game.HasGap(machine, PartKinds.Gpu) ? null : machine.Gpus.OfType<PartId>().MinBy(gpu => gpu.Tier);
-    }
-
     /// <summary>The machine a part of this tier is for: the chosen one, or another one if the chosen one already has something as good.</summary>
     private Pc FindUser(int tier)
     {
-        bool Helps(Pc pc) => FindReplaced(pc) is not { } old || old.Tier < tier;
+        bool Helps(Pc pc) => Game.FindReplaced(pc, Category) is not { } old || old.Tier < tier;
         return Helps(Machine) ? Machine : Game.State.Pcs.Find(pc => pc.Form == _form && Helps(pc)) ?? Machine;
     }
 
@@ -340,7 +324,7 @@ public partial class ShopPage : InterfacePage
         foreach (int tier in tiers)
         {
             Pc user = FindUser(tier);
-            PartId? old = FindReplaced(user);
+            PartId? old = Game.FindReplaced(user, Category);
             for (int start = 0; start < brands; start += columns)
             {
                 PartId[] row = [.. Enumerable.Range(start, Math.Min(columns, brands - start)).Select(brand => new PartId(Category, tier, brand, _form))];
@@ -405,7 +389,7 @@ public partial class ShopPage : InterfacePage
 
         string name = Game.GetMachineName(user);
         bool isForOther = user != Machine;
-        if (GetWarning(Game.Parts.Get(id), oldId == null ? null : Game.Parts.Get(oldId), user) is { } warning)
+        if (Game.GetBuyWarning(id, user) is { } warning)
         {
             return (isForOther && !warning.StartsWith(name, StringComparison.Ordinal) ? $"{name}: {warning}" : warning, UiStyle.Bad);
         }
@@ -421,46 +405,6 @@ public partial class ShopPage : InterfacePage
 
         return text.Length > 0 ? (text, UiStyle.Gold) : null;
     }
-
-    private string? GetWarning(PartInfo part, PartInfo? old, Pc machine)
-    {
-        if (machine.IsServer && !HasBayAnywhere)
-        {
-            return "No rack has a bay for it";
-        }
-
-        if (part.Id.Kind == PartKinds.Gpu && !machine.IsServer && !machine.Parts.ContainsKey(PartKinds.Board))
-        {
-            return "Needs a motherboard first";
-        }
-
-        double now = Game.GetPcWatts(machine);
-        if (part.Id.Kind == PartKinds.Psu)
-        {
-            return part.Provides < now ? $"{Game.GetMachineName(machine)} needs {ShopTexts.GetWatts(now)}" : null;
-        }
-
-        double added = part.Watts - (old?.Watts ?? 0);
-        if (added > 0 && machine.Parts.TryGetValue(PartKinds.Psu, out PartId? psu) && now + added > Game.Parts.Get(psu).Provides)
-        {
-            return $"{Game.Data.GetKind(PartKinds.Psu, _form).Name} too weak for {ShopTexts.GetWatts(now + added)}";
-        }
-
-        double all = Game.State.Pcs.Sum(Game.GetPcWatts) + added;
-        if (added > 0 && all > Game.FuseWatts)
-        {
-            return $"Fuse too small for {ShopTexts.GetWatts(all)}";
-        }
-
-        if (part.Id.Kind == PartKinds.Board && machine.Parts.TryGetValue(PartKinds.Case, out PartId? pcCase) && part.Slots > Game.Parts.Get(pcCase).Fits)
-        {
-            return $"The case has only room for {Game.Parts.Get(pcCase).Fits} GPUs";
-        }
-
-        return null;
-    }
-
-    private bool HasBayAnywhere => Game.State.Pcs.Any(pc => pc.IsServer && RackBays.FindTarget(pc, Category) >= 0);
 
     /// <summary>Where a new module of the open category goes.</summary>
     private (string Text, Color Color) GetBayText()
@@ -552,7 +496,7 @@ public partial class ShopPage : InterfacePage
         float y = (garages.Count + 1) / 2 * (garageHeight + Gap);
         AddPlaceCard(section, new Rect2(0, y, width, height));
         AddUpgradeCard(section, new Rect2(width + Gap, y, width, height), "Fuse", Game.Fuse, Game.NextFuse,
-            () => $"All machines use {ShopTexts.GetWatts(Game.UsedWatts)}", "fuse", Game.BuyFuse);
+            () => $"All machines use {NumberTexts.Watts(Game.UsedWatts)}", "fuse", Game.BuyFuse);
         AddUpgradeCard(section, new Rect2(2 * (width + Gap), y, width, height), "Cooling", Game.Cooling, Game.NextCooling,
             () => $"The garage has {Game.Temperature:0} °C now", "cooling", Game.BuyCooling);
         return y + height;
@@ -612,7 +556,7 @@ public partial class ShopPage : InterfacePage
 
     private void AddUpgradeCard(Section section, Rect2 box, string title, GarageLevel now, GarageLevel? next, Func<string> getUse, string id, Func<bool> buy)
     {
-        Panel card = AddSmallCard(section, box, title, next == null ? ShopTexts.GetWatts(now.Watts) : $"{ShopTexts.GetWatts(now.Watts)} \u2192 {ShopTexts.GetWatts(next.Watts)}");
+        Panel card = AddSmallCard(section, box, title, next == null ? NumberTexts.Watts(now.Watts) : $"{NumberTexts.Watts(now.Watts)} \u2192 {NumberTexts.Watts(next.Watts)}");
         Ui.AddText(card, next?.Name ?? now.Name, 18, 77, box.Size.X - 36, 16, UiStyle.SoftText);
         Label use = Ui.AddText(card, "", 18, 103, box.Size.X - 36, 16, UiStyle.SoftText);
         section.Track(() => Ui.Show(use, getUse()));

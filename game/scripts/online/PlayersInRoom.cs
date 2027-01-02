@@ -37,9 +37,8 @@ public partial class PlayersInRoom : Node3D
 
     private bool IsOnline => _hub.Mode != OnlineMode.Solo && _hub.Self != null;
 
-    private IReadOnlyDictionary<int, Presence> Presences => _hub.Host?.Presences ?? _hub.Guest!.Presences;
-
-    private PackageState SharedPackage => _hub.Host?.Package ?? _hub.Guest!.Package;
+    /// <summary>Only there if <see cref="IsOnline"/>.</summary>
+    private ILobbySession Session => _hub.Session!;
 
     public override void _Ready()
     {
@@ -57,19 +56,14 @@ public partial class PlayersInRoom : Node3D
         }
 
         _tags.ShowOwn(_hub.Self);
-        _garage.Interface.SharePlan(_hub.Host?.Plan ?? _hub.Guest!.Plan!, EditPlan, _hub.Self!.Number, GetColor);
+        _garage.Interface.SharePlan(Session.Plan!, EditPlan, _hub.Self!.Number, GetColor);
         _garage.Package.TakeWanted += TakePackage;
         _garage.Package.WasPutDown += PutPackage;
+        Session.PackageChanged += FollowPackage;
         if (_hub.Host is { } host)
         {
-            host.PackageChanged += FollowPackage;
             host.StartFailed += problem => _garage.Hud.ShowToast(problem, null, HudParts.Warning);
             host.IsInRoom = spot => Math.Abs(spot.X) < _garage.Room.Plan.Size.X / 2 && Math.Abs(spot.Z) < _garage.Room.Plan.Size.Z / 2;
-        }
-
-        if (_hub.Guest is { } guest)
-        {
-            guest.PackageChanged += FollowPackage;
         }
 
         FollowPackage();
@@ -131,9 +125,7 @@ public partial class PlayersInRoom : Node3D
         }
 
         _sinceSent = 0;
-        Presence presence = DescribeSelf();
-        _hub.Host?.SetPresence(HostSession.HostNumber, presence);
-        _hub.Guest?.SendPresence(presence);
+        Session.SendPresence(DescribeSelf());
     }
 
     /// <summary>Names of the others who work on this machine, null if nobody does.</summary>
@@ -148,12 +140,7 @@ public partial class PlayersInRoom : Node3D
         return names.Length == 0 ? null : string.Join(" and ", names);
     }
 
-    public void StartAfterwards(MachineView view)
-    {
-        int machine = _garage.Game.State.Pcs.IndexOf(view.Pc);
-        _hub.Host?.StartAfterwards(machine, HostSession.HostNumber);
-        _hub.Guest?.StartAfterwards(machine);
-    }
+    public void StartAfterwards(MachineView view) => _hub.Session?.StartAfterwards(GetNumber(view));
 
     private bool EditPlan(PlanEdit edit)
     {
@@ -163,7 +150,7 @@ public partial class PlayersInRoom : Node3D
             SendNow();
         }
 
-        return _hub.Host?.Plan.Apply(edit, HostSession.HostNumber) ?? _hub.Guest!.EditPlan(edit);
+        return Session.EditPlan(edit);
     }
 
     private Color GetColor(int number) => _hub.Players.FirstOrDefault(player => player.Number == number) is { } player ? OnlineParts.GetColor(player.Color) : Colors.White;
@@ -210,7 +197,7 @@ public partial class PlayersInRoom : Node3D
         Vector3? workplace = _garage.InstallView.View?.GlobalPosition ?? (_garage.MonitorView.IsActive ? _garage.Station.GlobalPosition : null);
         foreach (OnlinePlayer player in _hub.Players.Where(player => player.Number != _hub.Self!.Number))
         {
-            if (!Presences.TryGetValue(player.Number, out Presence? presence))
+            if (!Session.Presences.TryGetValue(player.Number, out Presence? presence))
             {
                 continue;
             }
@@ -266,27 +253,10 @@ public partial class PlayersInRoom : Node3D
 
     // ---------- package ----------
 
-    private void TakePackage()
-    {
-        if (_hub.Host is { } host)
-        {
-            if (!host.Take(HostSession.HostNumber))
-            {
-                FollowPackage();
-            }
-        }
-        else
-        {
-            _hub.Guest!.TakePackage();
-        }
-    }
+    private void TakePackage() => _hub.Session?.TakePackage();
 
-    private void PutPackage(Transform3D place)
-    {
-        var spot = new Spot(place.Origin.X, place.Origin.Y, place.Origin.Z, place.Basis.GetEuler().Y);
-        _hub.Host?.Put(HostSession.HostNumber, spot);
-        _hub.Guest?.PutPackage(spot);
-    }
+    private void PutPackage(Transform3D place) =>
+        _hub.Session?.PutPackage(new Spot(place.Origin.X, place.Origin.Y, place.Origin.Z, place.Basis.GetEuler().Y));
 
     /// <summary>All packages lie at the door after moving. Somebody can have taken this one in the last moment.</summary>
     public void FollowAfterMoving()
@@ -296,7 +266,7 @@ public partial class PlayersInRoom : Node3D
             return;
         }
 
-        if (SharedPackage.Carrier == _hub.Self!.Number)
+        if (Session.Package.Carrier == _hub.Self!.Number)
         {
             PutPackage(_garage.Package.GlobalTransform);
         }
@@ -308,7 +278,7 @@ public partial class PlayersInRoom : Node3D
 
     private void FollowPackage()
     {
-        PackageState package = SharedPackage;
+        PackageState package = Session.Package;
         int? carrier = package.Carrier;
         bool isMine = carrier == _hub.Self!.Number;
         if (_garage.Package.Follow(package.Place is { } spot ? new Transform3D(new Basis(Vector3.Up, spot.Yaw), new Vector3(spot.X, spot.Y, spot.Z)) : null,

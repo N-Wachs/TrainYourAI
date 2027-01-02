@@ -49,7 +49,7 @@ public static class HudParts
     public static Label CreateText(string text, int size = 20, int weight = 400, Color? color = null)
     {
         var label = new Label { Text = text, MouseFilter = Control.MouseFilterEnum.Ignore };
-        label.AddThemeFontOverride("font", UiStyle.CreateFont(weight));
+        label.AddThemeFontOverride("font", UiStyle.GetFont(weight));
         label.AddThemeFontSizeOverride("font_size", size);
         label.AddThemeColorOverride("font_color", color ?? UiStyle.Text);
         return label;

@@ -310,9 +310,15 @@ public sealed partial class Game
 
     private void StepTokenizer(double seconds)
     {
+        if (_pages.Count == 0)
+        {
+            return;
+        }
+
+        double searchSpeed = SearchSpeed;
         foreach (TokenPage page in _pages.Values)
         {
-            page.Step(seconds, SearchSpeed);
+            page.Step(seconds, searchSpeed);
         }
     }
 

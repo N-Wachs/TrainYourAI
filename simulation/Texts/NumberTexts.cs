@@ -57,6 +57,25 @@ public static class NumberTexts
         return value.ToString(digits, CultureInfo.InvariantCulture) + " " + units[unit];
     }
 
+    /// <summary>In full up to 99,999 W, then "150 kW", "2.4 MW", so endless levels still fit.</summary>
+    public static string Watts(double watts)
+    {
+        if (watts < 100_000)
+        {
+            return watts.ToString("N0", CultureInfo.InvariantCulture) + " W";
+        }
+
+        string[] units = ["W", "kW", "MW", "GW", "TW", "PW"];
+        int unit = 0;
+        while (watts >= 1000 && unit < units.Length - 1)
+        {
+            watts /= 1000;
+            unit++;
+        }
+
+        return watts.ToString(watts >= 100 ? "0" : "0.#", CultureInfo.InvariantCulture) + " " + units[unit];
+    }
+
     /// <summary>$12.50, $4,800, $2.41M</summary>
     public static string Money(double amount)
     {

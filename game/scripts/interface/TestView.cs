@@ -22,6 +22,11 @@ public partial class TestView : Control
     private readonly List<Action> _updates = [];
     private Section _rsi = null!;
 
+    // Every row of the tests needs these, so they are fetched once for each refresh.
+    private AiModel? _rival;
+    private TestResult? _rivalScores;
+    private TestResult? _newScores;
+
     public TestView(PcInterface host, TrainingRun run)
     {
         _host = host;
@@ -43,6 +48,9 @@ public partial class TestView : Control
 
     public void Refresh()
     {
+        _rival = Game.GetRival(_run.Kind);
+        _rivalScores = _rival == null ? null : Game.Measure(_run.Tests, _rival);
+        _newScores = _run.IsTesting ? Game.Measure(_run) : null;
         foreach (Action update in _updates)
         {
             update();
@@ -63,7 +71,7 @@ public partial class TestView : Control
         {
             Ui.Show(index, _run.LastTest is { } test ? Ui.Number(test.Index) : "?");
             Ui.Show(last, _run.PreviousTest is { } previous ? $"last test {Ui.Number(previous.Index)}" : "");
-            Ui.Show(rivalText, GetRival() is { } rival ? $"{rival.Name} {Ui.Number(Game.GetIndex(rival))}" : "");
+            Ui.Show(rivalText, _rival is { } rival ? $"{rival.Name} {Ui.Number(Game.GetIndex(rival))}" : "");
         });
     }
 
@@ -74,13 +82,13 @@ public partial class TestView : Control
         AddColumn(panel, "Now", 246, top);
         AddColumn(panel, "Last", 292, top);
         Label rivalTitle = AddColumn(panel, "Rival", ViewWidth - Side, top);
-        _updates.Add(() => rivalTitle.Visible = GetRival() != null);
+        _updates.Add(() => rivalTitle.Visible = _rival != null);
 
         List<string> own = Game.Data.GetModelKind(_run.Kind).Focuses;
         for (int number = 0; number < _run.Tests.Count; number++)
         {
             int index = number;
-            AiTest test = Game.Data.Balance.Tests.First(other => other.Name == _run.Tests[index]);
+            AiTest test = Game.Data.GetTest(_run.Tests[index]);
             float y = top + 24 + number * RowHeight;
             bool isOwn = own.Contains(test.Focus);
             Label name = Ui.AddText(panel, test.Name, Side, y, 146, 16, isOwn ? UiStyle.Gold : UiStyle.Text);
@@ -97,7 +105,7 @@ public partial class TestView : Control
                 Ui.Show(now, isBusy ? "..." : FormatScore(score));
                 TestResult? before = _run.IsTesting ? _run.LastTest : _run.PreviousTest;
                 Ui.Show(last, FormatScore(before?.Scores[index]));
-                Ui.Show(rival, GetRival() is { } model ? FormatScore(Game.Measure(_run.Tests, model).Scores[index]) : "");
+                Ui.Show(rival, FormatScore(_rivalScores?.Scores[index]));
             });
         }
 
@@ -117,10 +125,8 @@ public partial class TestView : Control
 
         double done = (1 - _run.TestSecondsLeft / Math.Max(0.01, _run.TestSecondsTotal)) * _run.Tests.Count;
         isBusy = index == (int)done;
-        return index < (int)done ? Game.Measure(_run).Scores[index] : null;
+        return index < (int)done ? _newScores?.Scores[index] : null;
     }
-
-    private AiModel? GetRival() => Game.GetRival(_run.Kind);
 
     private static string FormatScore(double? score) => score is { } value ? Ui.Number(value, value < 9.95 ? "0.0" : "0") : "";
 
@@ -224,8 +230,7 @@ public partial class TestView : Control
     {
         Panel panel = Ui.AddPanel(section, 0, 0, Inside, 184, UiStyle.Field, UiStyle.PanelRadius, UiStyle.Good);
         Ui.AddTipText(panel, "RSI", "Recursive self-improvement: paused because the model reached your target index.", RsiSide, 11, 18, UiStyle.Good, 600);
-        Panel badge = Ui.AddPanel(panel, RsiSide + 42, 11, 118, 24, new Color(UiStyle.Good, 0.18f), 8);
-        Ui.AddText(badge, "GOAL REACHED", 0, 2, badge.Size.X, 13, UiStyle.Good, 600, HorizontalAlignment.Center);
+        Ui.AddBadge(panel, "GOAL REACHED", RsiSide + 42, 11, 118, 24, 13, UiStyle.Good, 0.18f);
         Ui.AddText(panel, $"{model.Name} on {Game.GetMachineName(pc)}", RsiSide + 166, 13, Inside - RsiSide - 166 - RsiSide, 15, UiStyle.SoftText, 400, HorizontalAlignment.Right);
         Ui.AddText(panel, $"Index {Ui.Number(reached.Index)} reached your goal of {Ui.Number(pc.Job.TargetIndex, "0.#")}", RsiSide, 46, RsiInside, 18, UiStyle.Text, 600);
         Ui.AddParagraph(panel, "RSI is paused. Finish the model or raise the goal.", RsiSide, 76, RsiInside, 16, UiStyle.SoftText);

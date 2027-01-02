@@ -46,11 +46,6 @@ def side_frame(z, side, off=0.0007):
     return m if side > 0 else m @ np.diag([1, 1, -1, 1.0])
 
 
-def top_frame(h):
-    """On the upper edge, seen from the open side of the case: local x = Z, y = Y."""
-    return face_frame(h)
-
-
 def memento_1(geo, z):
     stick(geo, z, "PcbGreen", 0.0315)
     chips(geo, z, 1)
