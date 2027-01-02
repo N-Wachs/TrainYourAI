@@ -572,12 +572,99 @@ public partial class SelfTest : Node
         _game.Interface.OpenMachine(pcs[1]);
         await Wait(1);
         await TakePicture("page_Machines_search");
+        Rules.StopJob(pcs[1]);
+        tokenizer.Tokens.RemoveRange(0, tokenizer.Tokens.Count / 2);
+        await Wait(1);
+        Check(Rules.StartTokenOptimize(pcs[1]), $"PC 2 optimizes {Rules.GetTokenOptimizeProblem(pcs[1])}");
+        for (int step = 0; step < 100 && pcs[1].Job.Found == 0; step++)
+        {
+            Rules.Step(5);
+            await Wait(0.03);
+        }
+
+        Check(pcs[1].Job.SpeedGains.Count > 0, "the gain of the optimizer is known");
+        await Wait(1);
+        await TakePicture("page_Machines_optimize");
+        Rules.StopJob(pcs[1]);
+        await TestContractOffers(helper);
+        await TestShopOffers();
+        await TestResultOnlyInTraining();
 
         await PressKey(Key.Escape);
         await Wait(0.9);
         Rules.StopJob(pcs[2]);
         Rules.StopJob(pcs[1]);
         Check(Rules.IsFree(pcs[2]) && Rules.IsFree(pcs[1]), "both jobs can be stopped");
+    }
+
+    private async Task TestContractOffers(Simulation.Training.AiModel model)
+    {
+        bool wasReleased = model.WasReleased;
+        model.WasReleased = true;
+        Rules.State.Contracts.Clear();
+        Rules.State.Contracts.Add(new HostingContract { Id = 9101, Company = "Vektor Logistics", Task = "Parcel questions", ModelId = model.Id, Duration = 300, Payout = 5400, ExpiresIn = 500, MinTokensPerSecond = 1 });
+        Rules.State.Contracts.Add(new HostingContract { Id = 9102, Company = "Hafenbote", Task = "Summaries of the news", ModelId = model.Id, Duration = 600, Payout = 61.5, ExpiresIn = 500, MinTokensPerSecond = 1 });
+        await Wait(0.5);
+        string tab = JobChoice.GetPlaceName(MachineJobType.Contract);
+        await Click(ToWindow(GetBoxOnScreen(FindOnScreen<UiButton>().First(button => button.PlaceName == tab)).GetCenter()), MouseButton.Left);
+        await Wait(1);
+        Check(FindOnScreen<Label>().Any(label => label.Text == "$1,080 /min"), "a contract offer shows the money per minute");
+        await TakePicture("page_Machines_contracts");
+        _game.Interface.OpenContracts();
+        await Wait(1);
+        await TakePicture("page_Market_contracts");
+        Rules.State.Contracts.Clear();
+        model.WasReleased = wasReleased;
+    }
+
+    /// <summary>One PC is a tier behind: its next GPU is offered, also while a better PC is chosen.</summary>
+    private async Task TestShopOffers()
+    {
+        GameState state = Rules.State;
+        (double best, int fuse) = (state.BestParameters, state.FuseLevel);
+        List<Pc> pcs = state.Pcs.FindAll(pc => !pc.IsServer);
+        PartId?[][] before = [.. pcs.Select(pc => pc.Gpus.ToArray())];
+        state.BestParameters = Rules.GetUnlockSize(new PartId(PartKinds.Gpu, 16, 0)) * 1.001;
+        state.FuseLevel = 60;
+        for (int index = 0; index < pcs.Count; index++)
+        {
+            for (int slot = 0; slot < Rules.CountGpuSlots(pcs[index]); slot++)
+            {
+                pcs[index].Gpus[slot] = new PartId(PartKinds.Gpu, index == 1 ? 12 : 13, 0);
+            }
+        }
+
+        _game.Interface.OpenShop(PartKinds.Gpu, pcs[0]);
+        await Wait(1);
+        string wanted = Rules.Parts.Get(new PartId(PartKinds.Gpu, 13, 0)).Name;
+        Check(FindOnScreen<Label>().Any(label => label.Text == wanted), "the shop offers the next GPU of a PC that is not chosen");
+        Check(FindOnScreen<Label>().Any(label => label.Text.Contains("PC 2", StringComparison.Ordinal) && label.Text != "PC 2"), "the shop tells which PC needs it");
+        await TakePicture("page_Shop_next_tier");
+        for (int index = 0; index < pcs.Count; index++)
+        {
+            for (int slot = 0; slot < before[index].Length; slot++)
+            {
+                pcs[index].Gpus[slot] = before[index][slot];
+            }
+        }
+
+        (state.BestParameters, state.FuseLevel) = (best, fuse);
+    }
+
+    private async Task TestResultOnlyInTraining()
+    {
+        Rules.State.FinishedModel = new Simulation.Training.AiModel { Id = 9201, Name = "General 8", Parameters = 1e6, Quality = 0.8, Mix = new() { [Rules.State.DatasetIds[0]] = 1 } };
+        await Wait(0.5);
+        Check(!FindOnScreen<ResultDialog>().Any(), "the result of a training does not open on other pages");
+        await TakePicture("result_other_page");
+        _game.Interface.OpenPage(InterfacePageId.Training);
+        await Wait(1);
+        Check(FindOnScreen<ResultDialog>().Any(), "the result of a training opens on the training page");
+        await TakePicture("result_training_page");
+        await Click(ToWindow(new Vector2(67, 121 + 88 * (int)InterfacePageId.Machines)), MouseButton.Left);
+        await Wait(0.5);
+        Check(_game.Interface.CurrentPage == InterfacePageId.Machines, "the dock works while the result is open");
+        Rules.DiscardFinishedModel();
     }
 
     private IEnumerable<T> FindOnScreen<T>() where T : Control =>

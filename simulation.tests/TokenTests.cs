@@ -402,6 +402,57 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.True(phraseSpeed > wordOnlySpeed * 1.05);
     }
 
+    /// <summary>
+    /// A token costs more slots when its texts are a bigger part of all texts. So a full tokenizer gets over its limit when one of
+    /// its datasets is removed. That was the reason for "450 of 430 slots".
+    /// </summary>
+    [Fact]
+    public void RemovingADatasetDoesNotLeaveATokenizerOverItsLimit()
+    {
+        MakeRoomForLimit(400);
+        _game.State.DatasetIds = ["assistant1", "code2"];
+        Tokenizer.DatasetIds = ["assistant1", "code2"];
+        FillWithRealTokens();
+        int limit = _game.TokenLimit;
+        string[] tokens = [.. Tokenizer.Tokens];
+        Assert.InRange(_game.GetUsedSlots(Tokenizer), 1, limit);
+
+        // Only tried out: nothing is lost.
+        _game.ToggleTokenizerDataset(Tokenizer, "code2");
+        Assert.True(_game.GetUsedSlots(Tokenizer) > limit);
+        _game.Step(Game.TrimDelaySeconds / 2);
+        _game.ToggleTokenizerDataset(Tokenizer, "code2");
+        _game.Step(Game.TrimDelaySeconds);
+        Assert.Equal(tokens, Tokenizer.Tokens);
+
+        _game.ToggleTokenizerDataset(Tokenizer, "code2");
+        int used = _game.GetUsedSlots(Tokenizer);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        _game.Step(Game.TrimDelaySeconds);
+        int removed = tokens.Length - Tokenizer.Tokens.Count;
+        output.WriteLine($"{used} of {limit} slots, {removed} tokens removed in {watch.ElapsedMilliseconds} ms");
+        Assert.InRange(_game.GetUsedSlots(Tokenizer), 1, limit);
+        Assert.Contains(TakeEvents(), gameEvent => gameEvent.Type == GameEventType.TokensTrimmed && gameEvent.Value == removed);
+    }
+
+    [Fact]
+    public void LessMemoryTrimsATokenizerButLeavesTimeToRebuild()
+    {
+        MakeRoomForLimit(400);
+        FillWithRealTokens();
+        _game.Step(1);
+        int count = Tokenizer.Tokens.Count;
+        PartId card = _game.State.Pcs[0].Gpus[0]!;
+        _game.State.Pcs[0].Gpus[0] = new PartId(PartKinds.Gpu, 0, 0);
+        _game.State.Inventory.Add(card);
+        Assert.True(_game.GetUsedSlots(Tokenizer) > _game.TokenLimit);
+        _game.Step(Game.TrimDelaySeconds * 2);
+        Assert.Equal(count, Tokenizer.Tokens.Count);
+
+        _game.Step(Game.RebuildSeconds);
+        Assert.InRange(_game.GetUsedSlots(Tokenizer), 1, _game.TokenLimit);
+    }
+
     [Fact]
     public void LoadingOverLimitSaveTrimsWorstTokensToFit()
     {
@@ -671,6 +722,17 @@ public class TokenTests(Xunit.Abstractions.ITestOutputHelper output)
         for (double time = 0; time < seconds - 1e-9 && isDone?.Invoke() != true; time += step)
         {
             _game.StepTokenSearch(_game.State.Pcs[0], job, model, Tokenizer, Math.Min(step, seconds - time));
+        }
+    }
+
+    private void FillWithRealTokens()
+    {
+        foreach (TokenCandidate candidate in _rules.FindCandidates([], Tokenizer.DatasetIds, 2000, TokenizerGen.Subword))
+        {
+            if (candidate.Cost <= _game.GetFreeSlots(Tokenizer))
+            {
+                Tokenizer.Tokens.Add(candidate.Token);
+            }
         }
     }
 

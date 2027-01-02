@@ -28,6 +28,7 @@ public class PcJobsTests
         Assert.Equal(MachineJobType.TokenOptimize, pc.Job.Type);
 
         // Step until one pass finishes and analysis has had time to complete.
+        double speedBefore = game.GetTokenizerSpeed(tokenizer);
         double cycle = game.GetTokenOptimizeSeconds(pc);
         for (int step = 0; step < 30 && pc.Job.Found == 0; step++)
         {
@@ -40,6 +41,8 @@ public class PcJobsTests
         Assert.NotEmpty(pc.Job.RecentSwaps);
         Assert.StartsWith("qz", pc.Job.RecentSwaps[0].Removed, StringComparison.Ordinal);
         Assert.False(string.IsNullOrEmpty(pc.Job.LastToken));
+        Assert.True(pc.Job.SpeedGains[tokenizer.Id] > 1);
+        Assert.Equal(game.GetTokenizerSpeed(tokenizer) / speedBefore, pc.Job.SpeedGains[tokenizer.Id], 6);
     }
 
     [Fact]

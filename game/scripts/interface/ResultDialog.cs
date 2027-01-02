@@ -5,7 +5,7 @@ using TrainYourAI.Simulation.Training;
 
 namespace TrainYourAI.Game;
 
-/// <summary>The result of a training: compare the new model and decide whether to keep it.</summary>
+/// <summary>The result of a training: compare the new model and decide whether to keep it. Covers the training page, the dock stays free.</summary>
 public partial class ResultDialog : Control
 {
     private const float DialogWidth = 1120;
@@ -18,14 +18,14 @@ public partial class ResultDialog : Control
     {
         _host = host;
         _model = model;
-        Size = new Vector2(1600, 900);
+        Size = new Vector2(InterfacePage.PageWidth, InterfacePage.PageHeight);
         MouseFilter = MouseFilterEnum.Stop;
     }
 
     public override void _Ready()
     {
         AddChild(new ColorRect { Color = new Color(0, 0, 0, 0.6f), Size = Size, MouseFilter = MouseFilterEnum.Ignore });
-        Panel window = Ui.AddPanel(this, (1600 - DialogWidth) / 2, (900 - DialogHeight) / 2, DialogWidth, DialogHeight, UiStyle.Face, 24);
+        Panel window = Ui.AddPanel(this, (Size.X - DialogWidth) / 2, (Size.Y - DialogHeight) / 2, DialogWidth, DialogHeight, UiStyle.Face, 24);
         window.PivotOffset = window.Size / 2;
         window.Scale = Vector2.One * 0.93f;
         window.Modulate = new Color(1, 1, 1, 0);

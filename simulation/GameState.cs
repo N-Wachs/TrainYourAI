@@ -140,6 +140,8 @@ public enum GameEventType
     ContractArrived,
     /// <summary>A hosted company contract finished and paid out.</summary>
     ContractCompleted,
+    /// <summary>A tokenizer used more slots than allowed and has lost its weakest tokens. The text is its name, the value their number.</summary>
+    TokensTrimmed,
 }
 
 /// <summary>Something that happened, for messages, sounds and light.</summary>

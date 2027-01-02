@@ -23,6 +23,7 @@ public partial class NewJobView : Control
     private readonly JobChoice _choice;
     private readonly float _width;
     private readonly Section _content;
+    private RsiGoalChoice? _goals;
 
     public NewJobView(PcInterface host, Pc pc, JobChoice choice, float width)
     {
@@ -107,6 +108,7 @@ public partial class NewJobView : Control
 
     private void Build(Section section)
     {
+        _goals = null;
         float y = BuildTabs(section);
         if (SelectedType == MachineJobType.TokenOptimize)
         {
@@ -393,6 +395,7 @@ public partial class NewJobView : Control
         Ui.AddText(card, contract.Company, 14, 10, 260, 18, null, 600);
         Ui.AddText(card, contract.Task, 14, 33, 350, 15, UiStyle.SoftText);
         Ui.AddText(card, MachineTexts.Price(contract.Payout), _width - 170, 10, 156, 20, UiStyle.Good, 600, HorizontalAlignment.Right);
+        Ui.AddText(card, MachineTexts.GetContractRate(contract), _width - 170, 35, 156, 15, UiStyle.SoftText, 400, HorizontalAlignment.Right);
 
         double size = Game.GetReleasedParameters(model);
         Ui.AddDot(card, 14, 59, 10, UiStyle.GetKindColor(model.Kind));
@@ -426,10 +429,16 @@ public partial class NewJobView : Control
         Label reads = Ui.AddText(section, "", 0, y, _width, 16, UiStyle.SoftText);
         var goals = new RsiGoalChoice(_host, _width, () => _choice.TestEvery, () => _choice.TargetIndex, (testEvery, targetIndex) =>
         {
-            _choice.TestEvery = testEvery;
-            _choice.TargetIndex = targetIndex;
+            _choice.TestEvery = testEvery ?? _choice.TestEvery;
+            _choice.TargetIndex = targetIndex ?? _choice.TargetIndex;
+            if (targetIndex > 0 && _choice.TestEvery == 0)
+            {
+                _choice.TestEvery = Rules.TestEveryForTarget;
+            }
+
             return true;
         }) { Position = new Vector2(0, y + 28) };
+        _goals = goals;
         section.AddChild(goals);
         var focuses = new FocusChoice(_host, _width, () => _choice.FocusIds, chosen =>
         {
@@ -553,7 +562,11 @@ public partial class NewJobView : Control
 
     private void Start()
     {
-        bool isStarted = SelectedType switch
+        // The number in the field counts even without Enter.
+        _goals?.Commit();
+
+        // Another player could have been faster, the job of this machine must not be replaced.
+        bool isStarted = Game.IsFree(_pc) && SelectedType switch
         {
             MachineJobType.TokenOptimize => Game.StartTokenOptimize(_pc),
             MachineJobType.Contract => ChosenContract != null && Game.StartContract(ChosenContract, _pc),

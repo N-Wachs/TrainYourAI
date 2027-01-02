@@ -23,6 +23,7 @@ namespace TrainYourAI.Simulation.Online;
 [JsonDerivedType(typeof(SwitchPc), "switch")]
 [JsonDerivedType(typeof(ResetFuse), "resetFuse")]
 [JsonDerivedType(typeof(StartRsi), "startRsi")]
+[JsonDerivedType(typeof(ChangeRsi), "changeRsi")]
 [JsonDerivedType(typeof(StartTokenSearch), "startSearch")]
 [JsonDerivedType(typeof(StartTokenOptimize), "startOptimize")]
 [JsonDerivedType(typeof(StartContract), "startContract")]
@@ -112,6 +113,9 @@ public sealed record ResetFuse : GameCommand;
 // ---------- jobs, models and market ----------
 
 public sealed record StartRsi(int Model, int Pc, List<string> Focuses, int TestEvery, double TargetIndex) : GameCommand;
+
+/// <summary>Only what the player has changed, null for everything else. So two players do not undo the changes of each other.</summary>
+public sealed record ChangeRsi(int Pc, int Model, List<string>? Focuses, int? TestEvery, double? TargetIndex) : GameCommand;
 
 public sealed record StartTokenSearch(int Model, int Pc) : GameCommand;
 

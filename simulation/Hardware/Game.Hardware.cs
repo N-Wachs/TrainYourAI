@@ -77,6 +77,36 @@ public sealed partial class Game
         return tier;
     }
 
+    /// <summary>
+    /// The tiers the shop shows, from low to high. It looks at all machines of this form together, so every one of them can get the
+    /// next tier and can catch up with the others. Besides there are always the newest tiers, and the next one that is still locked.
+    /// </summary>
+    public IReadOnlyList<int> GetOfferedTiers(string kind, string form = PartForms.Pc)
+    {
+        const int newest = 3;
+        int highest = GetHighestTier(kind, form);
+        List<Pc> machines = State.Pcs.FindAll(pc => pc.Form == form);
+        List<int> installed = [.. machines.SelectMany(pc => pc.GetParts(kind)).Select(part => part.Tier).Distinct()];
+        bool hasGap = installed.Count == 0 || machines.Exists(pc => HasGap(pc, kind));
+        int lowest = hasGap ? 0 : installed.Min() + 1;
+        if (Parts.CountTiers(kind, form) != int.MaxValue)
+        {
+            return [.. Enumerable.Range(0, highest + 1).Where(tier => tier >= lowest)];
+        }
+
+        return [.. installed.Concat(installed.Select(tier => tier + 1))
+            .Concat(Enumerable.Range(highest - newest + 1, newest + 1))
+            .Where(tier => tier >= lowest && tier <= highest + 1)
+            .Distinct()
+            .Order()];
+    }
+
+    /// <summary>True if a part of this kind fits in without replacing another one.</summary>
+    public bool HasGap(Pc pc, string kind) =>
+        pc.IsServer && PartKinds.Modules.Contains(kind) ? pc.Bays.Contains(null)
+        : kind == PartKinds.Gpu ? FindGpuSlot(pc) >= 0
+        : !pc.Parts.ContainsKey(kind);
+
     /// <summary>The model the player needs first, before the shop offers this part. 0 if it is offered from the start.</summary>
     public double GetUnlockSize(PartId part)
     {

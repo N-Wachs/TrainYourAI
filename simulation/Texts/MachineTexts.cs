@@ -21,6 +21,13 @@ public static class MachineTexts
     public static string Price(double amount) =>
         amount < 1000 ? NumberTexts.Money(amount).Replace(".00", "", StringComparison.Ordinal) : CutZeros(NumberTexts.Money(amount));
 
+    /// <summary>"$12.50 /min", makes contracts of different length comparable.</summary>
+    public static string GetContractRate(HostingContract contract) => $"{Price(contract.Payout * 60 / Math.Max(1, contract.Duration))} /min";
+
+    /// <summary>"+4.2 %"</summary>
+    /// <param name="gain">0.042 for 4.2 % faster.</param>
+    public static string GetSpeedGain(double gain) => string.Create(CultureInfo.InvariantCulture, $"{gain * 100:+0.0;-0.0;0.0} %");
+
     /// <summary>"1 rating", "4,096 ratings"</summary>
     public static string Count(int count, string name) => $"{count.ToString("N0", CultureInfo.InvariantCulture)} {name}{(count == 1 ? "" : "s")}";
 

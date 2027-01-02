@@ -301,30 +301,33 @@ public partial class ShopPage : InterfacePage
 
     // ---------- parts and modules ----------
 
-    private bool HasFreeGpuSlot => Enumerable.Range(0, Game.CountGpuSlots(Machine)).Any(slot => Machine.Gpus[slot] == null);
-
-    /// <summary>What a new part of the open category would replace, null if it only fills a gap.</summary>
-    private PartId? FindReplaced()
+    /// <summary>What a new part of the open category would replace in this machine, null if it only fills a gap.</summary>
+    private PartId? FindReplaced(Pc machine)
     {
         if (_form == PartForms.Server)
         {
-            return RackBays.FindTarget(Machine, Category) is var bay and >= 0 ? RackBays.GetModule(Machine, bay) : null;
+            return RackBays.FindTarget(machine, Category) is var bay and >= 0 ? RackBays.GetModule(machine, bay) : null;
         }
 
-        return Category != PartKinds.Gpu ? Machine.Parts.GetValueOrDefault(Category) : HasFreeGpuSlot ? null : Machine.Gpus.OfType<PartId>().MinBy(gpu => gpu.Tier);
+        return Category != PartKinds.Gpu ? machine.Parts.GetValueOrDefault(Category)
+            : Game.HasGap(machine, PartKinds.Gpu) ? null : machine.Gpus.OfType<PartId>().MinBy(gpu => gpu.Tier);
+    }
+
+    /// <summary>The machine a part of this tier is for: the chosen one, or another one if the chosen one already has something as good.</summary>
+    private Pc FindUser(int tier)
+    {
+        bool Helps(Pc pc) => FindReplaced(pc) is not { } old || old.Tier < tier;
+        return Helps(Machine) ? Machine : Game.State.Pcs.Find(pc => pc.Form == _form && Helps(pc)) ?? Machine;
     }
 
     private float BuildParts(Section section)
     {
-        PartId? old = FindReplaced();
         int highest = Game.GetHighestTier(Category, _form);
-        bool isEndless = Kind.Growth != null;
-        int first = isEndless ? Math.Max(old == null ? 0 : old.Tier + 1, highest - (_form == PartForms.Server ? 1 : 2)) : old == null ? 0 : old.Tier + 1;
-        int last = isEndless ? highest + 1 : highest;
-        if (first > last)
+        IReadOnlyList<int> tiers = Game.GetOfferedTiers(Category, _form);
+        if (tiers.Count == 0)
         {
             Panel best = AddCard(section, 0, 0, OffersWidth, 84);
-            Ui.AddText(best, $"{Game.GetMachineName(Machine)} already has the best one there is{(isEndless ? " at the moment" : "")}.", 24, 26, OffersWidth - 48, 20, null, 600);
+            Ui.AddText(best, $"{(Game.State.Pcs.Count(pc => pc.Form == _form) == 1 ? $"{Game.GetMachineName(Machine)} already has" : $"All your {(_form == PartForms.Server ? "servers" : "PCs")} already have")} the best one there is.", 24, 26, OffersWidth - 48, 20, null, 600);
             return 84;
         }
 
@@ -334,16 +337,18 @@ public partial class ShopPage : InterfacePage
         int columns = isFlat ? 2 : brands;
         float width = (OffersWidth - (columns - 1) * Gap) / columns;
         float y = 0;
-        for (int tier = first; tier <= last; tier++)
+        foreach (int tier in tiers)
         {
+            Pc user = FindUser(tier);
+            PartId? old = FindReplaced(user);
             for (int start = 0; start < brands; start += columns)
             {
                 PartId[] row = [.. Enumerable.Range(start, Math.Min(columns, brands - start)).Select(brand => new PartId(Category, tier, brand, _form))];
-                bool hasNotes = row.Any(id => GetNote(id, old, tier > highest) != null);
+                bool hasNotes = row.Any(id => GetNote(id, old, user, tier > highest) != null);
                 float height = 0;
                 for (int column = 0; column < row.Length; column++)
                 {
-                    height = AddPartCard(section, row[column], old, tier > highest, hasNotes, column * (width + Gap), y, width, isFlat);
+                    height = AddPartCard(section, row[column], old, user, tier > highest, hasNotes, column * (width + Gap), y, width, isFlat);
                 }
 
                 y += height + Gap;
@@ -353,7 +358,7 @@ public partial class ShopPage : InterfacePage
         return y - Gap;
     }
 
-    private float AddPartCard(Section section, PartId id, PartId? oldId, bool isLocked, bool hasNotes, float x, float y, float width, bool isFlat)
+    private float AddPartCard(Section section, PartId id, PartId? oldId, Pc user, bool isLocked, bool hasNotes, float x, float y, float width, bool isFlat)
     {
         PartInfo part = Game.Parts.Get(id);
         List<(string Name, string Value)> effects = ShopTexts.GetEffects(part, oldId == null ? null : Game.Parts.Get(oldId));
@@ -379,7 +384,7 @@ public partial class ShopPage : InterfacePage
             top += EffectHeight;
         }
 
-        if (GetNote(id, oldId, isLocked) is var (note, color))
+        if (GetNote(id, oldId, user, isLocked) is var (note, color))
         {
             Label label = Ui.AddText(card, note, textX, top, textWidth, 16, color);
             label.MouseFilter = MouseFilterEnum.Pass;
@@ -391,28 +396,34 @@ public partial class ShopPage : InterfacePage
     }
 
     /// <summary>A warning, or how many of these the player has already. A warning never blocks the purchase.</summary>
-    private (string Text, Color Color)? GetNote(PartId id, PartId? oldId, bool isLocked)
+    private (string Text, Color Color)? GetNote(PartId id, PartId? oldId, Pc user, bool isLocked)
     {
         if (isLocked)
         {
             return null;
         }
 
-        if (GetWarning(Game.Parts.Get(id), oldId == null ? null : Game.Parts.Get(oldId)) is { } warning)
+        string name = Game.GetMachineName(user);
+        bool isForOther = user != Machine;
+        if (GetWarning(Game.Parts.Get(id), oldId == null ? null : Game.Parts.Get(oldId), user) is { } warning)
         {
-            return (warning, UiStyle.Bad);
+            return (isForOther && !warning.StartsWith(name, StringComparison.Ordinal) ? $"{name}: {warning}" : warning, UiStyle.Bad);
         }
 
         int onWay = Game.State.Orders.Count(order => order.Part == id);
         int owned = Game.State.Package.Concat(Game.State.Inventory).Count(other => other == id);
         string text = onWay > 0 ? $"{onWay} on the way" : owned > 0 ? $"{owned} in your parts"
-            : id is { Kind: PartKinds.Gpu, Form: PartForms.Pc } && HasFreeGpuSlot && Machine.Gpus.Any(gpu => gpu != null) ? "For a free slot" : "";
+            : id is { Kind: PartKinds.Gpu, Form: PartForms.Pc } && oldId == null && user.Gpus.Any(gpu => gpu != null) ? "For a free slot" : "";
+        if (isForOther)
+        {
+            text = text.Length == 0 ? $"For {name}" : $"{name}: {char.ToLowerInvariant(text[0])}{text[1..]}";
+        }
+
         return text.Length > 0 ? (text, UiStyle.Gold) : null;
     }
 
-    private string? GetWarning(PartInfo part, PartInfo? old)
+    private string? GetWarning(PartInfo part, PartInfo? old, Pc machine)
     {
-        Pc machine = Machine;
         if (machine.IsServer && !HasBayAnywhere)
         {
             return "No rack has a bay for it";

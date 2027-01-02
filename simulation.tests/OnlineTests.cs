@@ -116,7 +116,19 @@ public class OnlineTests
         Assert.True(Guest.StartRsi(model, pc, [], 5, 50));
         _table.Synchronize();
         Assert.Equal((MachineJobType.Rsi, 5, 50), (pc.Job.Type, pc.Job.TestEvery, pc.Job.TargetIndex));
+
+        // The host changes something else before the guest has seen it, both changes stay.
+        Assert.True(Host.ChangeRsi(Host.State.Pcs[0], testEvery: 20));
+        Assert.True(Guest.ChangeRsi(pc, targetIndex: 70));
+        _table.Synchronize();
+        Assert.Equal((20, 70), (pc.Job.TestEvery, pc.Job.TargetIndex));
+
+        // A start that comes too late does not replace the RSI of somebody else.
+        Assert.False(Host.Execute(new StartRsi(model.Id, 0, [], 0, 0), 1));
+        Assert.Equal((20, 70), (Host.State.Pcs[0].Job.TestEvery, Host.State.Pcs[0].Job.TargetIndex));
         Guest.StopJob(pc);
+        _table.Synchronize();
+        Assert.False(Host.ChangeRsi(Host.State.Pcs[0], testEvery: 5));
         _table.Synchronize();
         Assert.True(Guest.StartTokenSearch(model, pc));
         _table.Synchronize();
@@ -555,6 +567,7 @@ public class OnlineTests
                 _ => Number(),
             }
             : type == typeof(int?) ? random.Next(2) == 0 ? null : Number()
+            : type == typeof(double?) ? random.Next(2) == 0 ? null : Real()
             : type == typeof(bool) ? random.Next(2) == 0
             : type == typeof(double) ? Real()
             : type == typeof(string) ? Word()

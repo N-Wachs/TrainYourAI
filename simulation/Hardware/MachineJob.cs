@@ -46,6 +46,9 @@ public sealed class MachineJob
     /// <summary>CPU optimizer: most recent swaps (newest first).</summary>
     public List<TokenSwap> RecentSwaps { get; set; } = [];
 
+    /// <summary>CPU optimizer: how many times faster each tokenizer (by id) got through the swaps of this job, 1.05 for 5 %.</summary>
+    public Dictionary<int, double> SpeedGains { get; set; } = [];
+
     /// <summary>Hosting contract: id of the accepted contract.</summary>
     public int? ContractId { get; set; }
 

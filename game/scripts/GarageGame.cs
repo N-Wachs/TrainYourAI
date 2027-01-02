@@ -679,6 +679,10 @@ public partial class GarageGame : Node3D
             case GameEventType.Purchase:
                 _savesSoon = true;
                 break;
+            case GameEventType.TokensTrimmed:
+                GarageSounds.Play("notification");
+                Tell("Tokenizer over its limit", $"{gameEvent.Text} lost its {MachineTexts.Count((int)gameEvent.Value, "weakest token")}", HudParts.Warning);
+                break;
             case GameEventType.ContractArrived:
                 GarageSounds.Play("notification");
                 Tell("New hosting contract", $"{gameEvent.Text} offers {NumberTexts.Money(gameEvent.Value)}", UiStyle.Orange);

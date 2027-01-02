@@ -162,6 +162,34 @@ public sealed partial class Game
         return true;
     }
 
+    /// <summary>Changes the running RSI of this machine. Null leaves a setting as it is.</summary>
+    public bool ChangeRsi(Pc pc, IReadOnlyList<string>? focusIds = null, int? testEvery = null, double? targetIndex = null)
+    {
+        if (pc.Job.Type != MachineJobType.Rsi || GetJobModel(pc) is not { } model || GetRsiProblem(model, pc) != null)
+        {
+            return false;
+        }
+
+        if (Send(new ChangeRsi(State.Pcs.IndexOf(pc), model.Id, focusIds?.ToList(), testEvery, targetIndex)))
+        {
+            return true;
+        }
+
+        if (focusIds != null)
+        {
+            pc.Job.FocusIds = [.. focusIds.Distinct()];
+        }
+
+        pc.Job.TestEvery = Math.Max(0, testEvery ?? pc.Job.TestEvery);
+        pc.Job.TargetIndex = Math.Max(0, targetIndex ?? pc.Job.TargetIndex);
+        if (targetIndex > 0 && pc.Job.TestEvery == 0)
+        {
+            pc.Job.TestEvery = TestEveryForTarget;
+        }
+
+        return true;
+    }
+
     /// <summary>Why a finished model cannot search for tokens on this machine, null if it can.</summary>
     public string? GetTokenSearchProblem(AiModel model, Pc pc) =>
         GetStartJobProblem(model, pc, MachineJobType.TokenSearch);

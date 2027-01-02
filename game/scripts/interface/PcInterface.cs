@@ -31,8 +31,6 @@ public partial class PcInterface : Control
     private readonly Dictionary<InterfacePageId, DockArrows> _dockArrows = [];
     private readonly Dictionary<int, PlayerCursor> _cursors = [];
     private Section _orders = null!;
-    private Section _dialog = null!;
-    private Control _dialogLayer = null!;
     private MessageBox _messages = null!;
     private TipBox _tips = null!;
     private StreakFlame _flame = null!;
@@ -247,10 +245,6 @@ public partial class PcInterface : Control
         Ui.SetTip(_flame, "Your streak: good ratings in a row. It is only for your pride, the model does not learn faster from it.");
         AddChild(_flame);
 
-        _dialogLayer = new Control { Size = Size, MouseFilter = MouseFilterEnum.Ignore };
-        AddChild(_dialogLayer);
-        _dialog = new Section(() => $"{Game.State.FinishedModel?.Id}", BuildDialog);
-        _dialogLayer.AddChild(_dialog);
         _messages = new MessageBox();
         AddChild(_messages);
         _tips = new TipBox();
@@ -305,7 +299,6 @@ public partial class PcInterface : Control
         _orders.Refresh();
         _pages[CurrentPage].Refresh();
         UpdateFlame();
-        _dialog.Refresh();
     }
 
     private void UpdateFlame()
@@ -464,7 +457,8 @@ public partial class PcInterface : Control
     private bool HasNews(InterfacePageId id) => id switch
     {
         InterfacePageId.Tokenizer => Game.State.Tokenizers.All(tokenizer => tokenizer.Tokens.Count == 0),
-        InterfacePageId.Training => Game.State is { Run: null, FinishedModel: null, Models.Count: 0 } && Game.State.Tokenizers.Any(tokenizer => tokenizer.Tokens.Count > 0),
+        InterfacePageId.Training => Game.State.FinishedModel != null
+            || (Game.State is { Run: null, Models.Count: 0 } && Game.State.Tokenizers.Any(tokenizer => tokenizer.Tokens.Count > 0)),
         _ => false,
     };
 
@@ -498,16 +492,6 @@ public partial class PcInterface : Control
             float width = Ui.Measure(order.Name, 17) + 4;
             Ui.AddText(section, order.Name, right - 46 - width, 862, width, 17, UiStyle.SoftText);
             right -= 46 + width + 20;
-        }
-    }
-
-    private void BuildDialog(Section section)
-    {
-        _dialogLayer.MouseFilter = MouseFilterEnum.Ignore;
-        if (Game.State.FinishedModel is { } model)
-        {
-            _dialogLayer.MouseFilter = MouseFilterEnum.Stop;
-            section.AddChild(new ResultDialog(this, model));
         }
     }
 }

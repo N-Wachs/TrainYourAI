@@ -15,6 +15,35 @@ public class MachineTests
     // ---------- one model, one machine ----------
 
     [Fact]
+    public void TheShopOffersTheNextTierForEveryPc()
+    {
+        _game.State.BestParameters = _game.GetUnlockSize(new PartId(PartKinds.Gpu, 16, 0)) * 1.001;
+        Assert.Equal(16, _game.GetHighestTier(PartKinds.Gpu));
+        FillGpus(First, 12);
+        Assert.Equal([13, 14, 15, 16, 17], _game.GetOfferedTiers(PartKinds.Gpu));
+
+        // A PC that is further does not hide what the other one needs.
+        Pc second = TestGames.AddMachine(_game, 13, 1);
+        FillGpus(second, 13);
+        Assert.Equal([13, 14, 15, 16, 17], _game.GetOfferedTiers(PartKinds.Gpu));
+
+        // A very old card can be replaced step by step or at once, without all the tiers between.
+        First.Gpus[0] = new PartId(PartKinds.Gpu, 3, 0);
+        Assert.Equal([4, 12, 13, 14, 15, 16, 17], _game.GetOfferedTiers(PartKinds.Gpu).Union([12]).Order());
+        FillGpus(First, 16);
+        FillGpus(second, 16);
+        Assert.Equal([17], _game.GetOfferedTiers(PartKinds.Gpu));
+    }
+
+    private void FillGpus(Pc pc, int tier)
+    {
+        for (int slot = 0; slot < _game.CountGpuSlots(pc); slot++)
+        {
+            pc.Gpus[slot] = new PartId(PartKinds.Gpu, tier, 0);
+        }
+    }
+
+    [Fact]
     public void ModelHasToFitIntoOneMachine()
     {
         TestGames.AddMachine(_game, 0);

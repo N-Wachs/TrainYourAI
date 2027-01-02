@@ -141,7 +141,7 @@ public partial class JobView : Control
         y += 52;
 
         var goals = new RsiGoalChoice(_host, _width, () => _pc.Job.TestEvery, () => _pc.Job.TargetIndex,
-            (testEvery, targetIndex) => Game.StartRsi(model, _pc, _pc.Job.FocusIds, testEvery, targetIndex), !Game.IsRunning(_pc))
+            (testEvery, targetIndex) => Game.ChangeRsi(_pc, null, testEvery, targetIndex), !Game.IsRunning(_pc))
         {
             Position = new Vector2(0, y),
         };
@@ -149,7 +149,7 @@ public partial class JobView : Control
         y += RsiGoalChoice.ControlHeight + 8;
 
         var focuses = new FocusChoice(_host, _width, () => _pc.Job.FocusIds,
-            chosen => Game.StartRsi(model, _pc, chosen, _pc.Job.TestEvery, _pc.Job.TargetIndex), !Game.IsRunning(_pc)) { Position = new Vector2(0, y) };
+            chosen => Game.ChangeRsi(_pc, chosen), !Game.IsRunning(_pc)) { Position = new Vector2(0, y) };
         section.AddChild(focuses);
         Ui.AddButton(section, "Stop RSI", 0, ButtonY, _width, ButtonHeight, () => Game.StopJob(_pc), ButtonLook.Normal, 21);
         section.Track(() =>
@@ -350,10 +350,38 @@ public partial class JobView : Control
             full.SetColor(isFull ? UiStyle.Gold : UiStyle.Accent);
             Ui.Show(texts, $"{MachineLook.GetTexts(Game, tokenizer)} - rotates across all {Game.State.Tokenizers.Count} tokenizers");
         });
+        BuildGains(section, y + 120, job);
 
         float half = (_width - 12) / 2;
         Ui.AddButton(section, "Open the tokenizer", 0, ButtonY, half, ButtonHeight, () => _host.OpenTokenizer(tokenizer));
         Ui.AddButton(section, "Stop optimizer", half + 12, ButtonY, half, ButtonHeight, () => Game.StopJob(_pc));
+    }
+
+    /// <summary>How much faster each tokenizer got through the swaps of this machine since its job started.</summary>
+    private void BuildGains(Section section, float y, MachineJob job)
+    {
+        const float rowStep = 26;
+        Panel field = Ui.AddField(section, 0, y, _width, ButtonY - 14 - y);
+        Ui.AddText(field, "Faster since this job started", 18, 10, _width - 36, 17, null, 600);
+        Section list = new(() => string.Join(' ', Game.State.Tokenizers.Select(tokenizer => tokenizer.Id)), rows =>
+        {
+            float rowY = 0;
+            foreach (Tokenizer tokenizer in Game.State.Tokenizers)
+            {
+                Ui.AddText(rows, tokenizer.Name, 0, rowY, 300, 16);
+                Label gain = Ui.AddText(rows, "", _width - 236, rowY, 190, 16, null, 600, HorizontalAlignment.Right);
+                rows.Track(() =>
+                {
+                    double faster = job.SpeedGains.GetValueOrDefault(tokenizer.Id, 1) - 1;
+                    Ui.Show(gain, MachineTexts.GetSpeedGain(faster), faster > 0 ? UiStyle.Good : UiStyle.SoftText);
+                });
+                rowY += rowStep;
+            }
+
+            rows.CustomMinimumSize = new Vector2(_width - 40, rowY);
+        });
+        Ui.AddScroll(field, 18, 38, _width - 24, field.Size.Y - 46, list);
+        section.Track(list.Refresh);
     }
 
     private void BuildSwaps(Section section, MachineJob job)
