@@ -41,7 +41,7 @@ public partial class ModelsPage : InterfacePage
         Ui.AddDisplay(section, MachineTexts.Memory(Game.StorageUsed), 24, 38, 220, 30);
         float width = Ui.MeasureDisplay(MachineTexts.Memory(Game.StorageUsed), 30);
         Ui.AddText(section, $"of {MachineTexts.Memory(Game.StorageTotal)} used, {MachineTexts.Memory(Game.StorageFree)} free", 24 + width + 12, 46, 420, 19, UiStyle.SoftText);
-        Ui.AddButton(section, "Get an SSD", PageWidth - 24 - 150, 28, 150, 44, () => Host.OpenShop("ssd"));
+        Ui.AddButton(section, "Get an SSD", PageWidth - 24 - 150, 28, 150, 44, () => Host.OpenShop(PartKinds.Ssd));
 
         var parts = Game.State.Models.OrderByDescending(model => model.Parameters)
             .Select(model => (model.Parameters / Game.StorageTotal, UiStyle.GetKindColor(model.Kind))).ToList();

@@ -22,6 +22,11 @@ public partial class TestView : Control
     private readonly List<Action> _updates = [];
     private Section _rsi = null!;
 
+    // Every row of the tests needs these, so they are fetched once for each refresh.
+    private AiModel? _rival;
+    private TestResult? _rivalScores;
+    private TestResult? _newScores;
+
     public TestView(PcInterface host, TrainingRun run)
     {
         _host = host;
@@ -43,6 +48,9 @@ public partial class TestView : Control
 
     public void Refresh()
     {
+        _rival = Game.GetRival(_run.Kind);
+        _rivalScores = _rival == null ? null : Game.Measure(_run.Tests, _rival);
+        _newScores = _run.IsTesting ? Game.Measure(_run) : null;
         foreach (Action update in _updates)
         {
             update();
@@ -63,7 +71,7 @@ public partial class TestView : Control
         {
             Ui.Show(index, _run.LastTest is { } test ? Ui.Number(test.Index) : "?");
             Ui.Show(last, _run.PreviousTest is { } previous ? $"last test {Ui.Number(previous.Index)}" : "");
-            Ui.Show(rivalText, GetRival() is { } rival ? $"{rival.Name} {Ui.Number(Game.GetIndex(rival))}" : "");
+            Ui.Show(rivalText, _rival is { } rival ? $"{rival.Name} {Ui.Number(Game.GetIndex(rival))}" : "");
         });
     }
 
@@ -74,7 +82,7 @@ public partial class TestView : Control
         AddColumn(panel, "Now", 246, top);
         AddColumn(panel, "Last", 292, top);
         Label rivalTitle = AddColumn(panel, "Rival", ViewWidth - Side, top);
-        _updates.Add(() => rivalTitle.Visible = GetRival() != null);
+        _updates.Add(() => rivalTitle.Visible = _rival != null);
 
         List<string> own = Game.Data.GetModelKind(_run.Kind).Focuses;
         for (int number = 0; number < _run.Tests.Count; number++)
@@ -97,7 +105,7 @@ public partial class TestView : Control
                 Ui.Show(now, isBusy ? "..." : FormatScore(score));
                 TestResult? before = _run.IsTesting ? _run.LastTest : _run.PreviousTest;
                 Ui.Show(last, FormatScore(before?.Scores[index]));
-                Ui.Show(rival, GetRival() is { } model ? FormatScore(Game.Measure(_run.Tests, model).Scores[index]) : "");
+                Ui.Show(rival, FormatScore(_rivalScores?.Scores[index]));
             });
         }
 
@@ -117,10 +125,8 @@ public partial class TestView : Control
 
         double done = (1 - _run.TestSecondsLeft / Math.Max(0.01, _run.TestSecondsTotal)) * _run.Tests.Count;
         isBusy = index == (int)done;
-        return index < (int)done ? Game.Measure(_run).Scores[index] : null;
+        return index < (int)done ? _newScores?.Scores[index] : null;
     }
-
-    private AiModel? GetRival() => Game.GetRival(_run.Kind);
 
     private static string FormatScore(double? score) => score is { } value ? Ui.Number(value, value < 9.95 ? "0.0" : "0") : "";
 

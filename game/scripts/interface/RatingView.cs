@@ -166,7 +166,7 @@ public partial class RatingView : Control
         else
         {
             Ui.AddDisplay(section, "What should it practise next?", Side, 14, 700, 30);
-            Ui.AddText(section, model + ". Every choice brings 5 ratings.", Side, 58, 760, 17, UiStyle.SoftText);
+            Ui.AddText(section, $"{model}. Every choice brings {Rules.RatingsPerFocus} ratings.", Side, 58, 760, 17, UiStyle.SoftText);
         }
     }
 
