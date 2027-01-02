@@ -480,11 +480,8 @@ public partial class GarageGame : Node3D
         _hud.Pause.ContinuePressed += () => SetPaused(false);
         _hud.Pause.QuitPressed += Quit;
         _hud.Pause.NewGamePressed += StartNewGame;
-        _hud.Pause.SettingsChanged += () =>
-        {
-            _settings.Apply(GetViewport(), Player, !_isSelfTest);
-            SaveSettings();
-        };
+        _hud.Pause.SettingsChanged += () => _settings.Apply(GetViewport(), Player, !_isSelfTest);
+        _hud.Pause.SettingsDecided += SaveSettings;
     }
 
     private void AddPausable(Node node)
