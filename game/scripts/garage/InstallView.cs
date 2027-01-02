@@ -512,12 +512,7 @@ public partial class InstallView : CanvasLayer
         }
 
         // Several of the same kind go one after the other into the free places.
-        // For a guest the part only leaves the inventory with the next update.
-        int onTheWay = _game.IsCopy ? 1 : 0;
-        bool hasMore = _game.State.Inventory.Count(other => other == part) > onTheWay && (pc.IsServer
-            ? PartKinds.Modules.Contains(part.Kind) && pc.Bays.Count(bay => bay == null) > onTheWay
-            : part.Kind == PartKinds.Gpu && pc.Gpus.Take(_game.CountGpuSlots(pc)).Count(gpu => gpu == null) > onTheWay);
-        _chosen = hasMore ? part : null;
+        _chosen = _game.CanInstallAnother(pc, part) ? part : null;
         ShowChange();
         if (pc.IsComplete && _game.GetPowerProblem(pc) == null)
         {
@@ -565,7 +560,7 @@ public partial class InstallView : CanvasLayer
         {
             foreach (PartId part in _game.State.Inventory.Where(part => part.Kind == kind && part.Form == pc.Form).OrderByDescending(part => part.Tier))
             {
-                if (_game.GetInstallProblem(pc, part) != null || FindUseful(pc, part) is not { } slot)
+                if (_game.GetInstallProblem(pc, part) != null || _game.FindUsefulSlot(pc, part) is not { } slot)
                 {
                     continue;
                 }
@@ -584,33 +579,6 @@ public partial class InstallView : CanvasLayer
         {
             ShowMessage("Everything useful is installed", 1.5);
         }
-    }
-
-    /// <summary>The slot or bay in which a part would be better than now, null if there is none.</summary>
-    private int? FindUseful(Pc pc, PartId part)
-    {
-        if (pc.IsServer && PartKinds.Modules.Contains(part.Kind))
-        {
-            int emptyBay = pc.Bays.IndexOf(null);
-            int weakestBay = Enumerable.Range(0, pc.Bays.Count).Where(bay => pc.Bays[bay]?.Kind == part.Kind && pc.Bays[bay]!.Tier < part.Tier)
-                .OrderBy(bay => pc.Bays[bay]!.Tier).DefaultIfEmpty(-1).First();
-            return emptyBay >= 0 ? emptyBay : weakestBay >= 0 ? weakestBay : null;
-        }
-
-        if (part.Kind != PartKinds.Gpu)
-        {
-            return !pc.Parts.TryGetValue(part.Kind, out PartId? old) || old.Tier < part.Tier ? -1 : null;
-        }
-
-        int[] slots = [.. Enumerable.Range(0, _game.CountGpuSlots(pc))];
-        int free = slots.Where(slot => pc.Gpus[slot] == null).DefaultIfEmpty(-1).First();
-        if (free >= 0)
-        {
-            return free;
-        }
-
-        int weakest = slots.MinBy(slot => pc.Gpus[slot]!.Tier);
-        return pc.Gpus[weakest]!.Tier < part.Tier ? weakest : null;
     }
 
     private void ShowTargets()
