@@ -620,7 +620,8 @@ public partial class GarageGame : Node3D
         MachineJobType.TokenSearch => Game.GetJobProblem(pc) == null,
         MachineJobType.TokenOptimize => Game.GetJobProblem(pc) == null,
         MachineJobType.Contract => Game.IsContractMeetingSpeed(pc),
-        _ => false,
+        MachineJobType.Free => false,
+        _ => throw new ArgumentOutOfRangeException(nameof(pc), pc.Job.Type, "No such job is known"),
     };
 
     private void HandleEvents()

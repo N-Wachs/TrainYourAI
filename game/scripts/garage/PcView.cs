@@ -106,7 +106,8 @@ public partial class PcView : MachineView
             PartKinds.Cpu => "Slot_Cpu",
             PartKinds.Cooler => "Slot_Cooler",
             PartKinds.Ram => "Slot_Ram",
-            _ => $"Slot_Gpu{PartView.GetSlot(key) + 1}",
+            _ when key.StartsWith(PartKinds.Gpu, StringComparison.Ordinal) => $"Slot_Gpu{PartView.GetSlot(key) + 1}",
+            _ => throw new ArgumentException($"No place is known for {key}"),
         };
         return holder.FindNode(name) ?? holder;
     }

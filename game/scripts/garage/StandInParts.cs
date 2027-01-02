@@ -21,7 +21,8 @@ public static class StandInParts
             new(-0.055f, -0.018f, GetGpuLength(part) / 2),
             new[] { new Color("5f86d9"), new Color("d9603f"), new Color("58b3a5"), new Color("8a7fb0") }[Math.Min(part.Brand, 3)]),
         PartKinds.Ssd => CreateSimple(new(0.008f, 0.07f, 0.1f), new(-0.004f, 0, 0), new Color("d9a441")),
-        _ => CreateSimple(new(0.15f, 0.086f, 0.14f), new(0, 0.043f, 0.07f), Dark),
+        PartKinds.Psu => CreateSimple(new(0.15f, 0.086f, 0.14f), new(0, 0.043f, 0.07f), Dark),
+        _ => throw new ArgumentException($"No shape is known for a {part.Kind}"),
     };
 
     private static float GetGpuLength(PartId part) => new[] { 0.176f, 0.248f, 0.308f, 0.32f }[PartModels.GetGeneration(part.Kind, part.Tier) - 1];
