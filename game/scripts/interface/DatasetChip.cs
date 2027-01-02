@@ -8,7 +8,7 @@ public partial class DatasetChip : UiButton
 {
     private const int TextSize = 17;
 
-    public DatasetChip(GameData data, Dataset dataset, Action action, bool isUsed)
+    public DatasetChip(Dataset dataset, Action action, bool isUsed)
         : base("", action, isUsed ? ButtonLook.RaisedCard : ButtonLook.FieldCard, TextSize)
     {
         float textWidth = Ui.Measure(dataset.Name, TextSize) + 3;

@@ -172,6 +172,7 @@ public partial class UiButton : Button
         Color? edge = (isCard && isOn) || isColoredQuiet ? accent : null;
         int borderWidth = isColoredQuiet ? 2 : 3;
         _edgeWidth = edge == null ? 0 : borderWidth;
+        _frame?.SetInset(_edgeWidth);
         SetBox("normal", normal, radius, edge, borderWidth);
         SetBox("hover", hover, radius, edge, borderWidth);
         SetBox("pressed", hover, radius, edge, borderWidth);

@@ -49,9 +49,6 @@ public partial class TokenPaper : Control
     /// <summary>A click marks a whole word, not a single token.</summary>
     public bool MarksWords { get; set; }
 
-    /// <summary>Where a token is drawn, for tests.</summary>
-    public IReadOnlyList<(Rect2 Box, TokenPlace Place, string Token)> Cells => _cells;
-
     public void ShowPage(TokenPage page)
     {
         _page = page;

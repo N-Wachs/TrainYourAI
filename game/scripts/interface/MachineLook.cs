@@ -12,17 +12,22 @@ namespace TrainYourAI.Game;
 public static class MachineLook
 {
     public const float FactHeight = 69;
+    public const float FactSpace = 10;
 
     private const int BadgeSize = 16;
 
+    /// <summary>For the end of every switch: a new job shall be noticed there instead of looking like one of the others.</summary>
+    public static Exception CreateUnknownJob(MachineJobType job) => new InvalidOperationException($"The interface does not know the job {job}");
+
     public static Color GetJobColor(MachineJobType job) => job switch
     {
+        MachineJobType.Free => UiStyle.Good,
         MachineJobType.Training => UiStyle.Accent,
         MachineJobType.Rsi => UiStyle.Gold,
         MachineJobType.TokenSearch => UiStyle.Teal,
         MachineJobType.TokenOptimize => UiStyle.Violet,
         MachineJobType.Contract => UiStyle.Orange,
-        _ => UiStyle.Good,
+        _ => throw CreateUnknownJob(job),
     };
 
     /// <summary>Soft for machines that do not run.</summary>
@@ -33,12 +38,8 @@ public static class MachineLook
     public static float GetBadgeWidth(Rules game, Pc pc) => Ui.Measure(MachineTexts.GetStatus(game, pc), BadgeSize, 600) + 24;
 
     /// <summary>A small coloured field with the status of the machine.</summary>
-    public static void AddBadge(Control parent, Rules game, Pc pc, float x, float y)
-    {
-        Color color = GetStatusColor(game, pc);
-        Panel badge = Ui.AddPanel(parent, x, y, GetBadgeWidth(game, pc), 27, new Color(color, 0.15f), 8);
-        Ui.AddText(badge, MachineTexts.GetStatus(game, pc), 0, 2, badge.Size.X, BadgeSize, color, 600, HorizontalAlignment.Center);
-    }
+    public static void AddBadge(Control parent, Rules game, Pc pc, float x, float y) =>
+        Ui.AddBadge(parent, MachineTexts.GetStatus(game, pc), x, y, GetBadgeWidth(game, pc), 27, BadgeSize, GetStatusColor(game, pc), 0.15f);
 
     /// <summary>The line that says whether a model fits.</summary>
     public static Label AddFit(Control parent, float x, float y, float width) => Ui.AddText(parent, "", x, y, width, 18, null, 600);
@@ -62,6 +63,19 @@ public static class MachineLook
         return Ui.AddText(field, value, 14, 32, width - 24, 20, null, 600);
     }
 
+    /// <summary>Three facts next to each other over the whole width. Returns their values.</summary>
+    /// <param name="secondTip">Explains the one in the middle.</param>
+    public static (Label First, Label Second, Label Third) AddFacts(
+        Control parent, float y, float width, string first, string second, string third, string secondTip = "")
+    {
+        float factWidth = GetFactWidth(width);
+        float step = factWidth + FactSpace;
+        return (AddFact(parent, 0, y, factWidth, first), AddFact(parent, step, y, factWidth, second, secondTip), AddFact(parent, 2 * step, y, factWidth, third));
+    }
+
+    /// <summary>The width of one of three facts.</summary>
+    public static float GetFactWidth(float width) => (width - 2 * FactSpace) / 3;
+
     /// <summary>"Everything Ever Written + 2"</summary>
     public static string GetTexts(Rules game, Tokenizer tokenizer) => TokenizerPage.GetDatasetNames(game, tokenizer);
 
@@ -71,6 +85,18 @@ public static class MachineLook
 
     /// <summary>Tokens that are never used any more, a full tokenizer replaces them first.</summary>
     public static int CountUseless(Rules game, Tokenizer tokenizer) => game.GetTokenShares(tokenizer).Count(token => token.Value <= 0);
+
+    /// <summary>The bar below a job, 0 to 1: how far the current step is, for a training the AI Index.</summary>
+    public static double GetJobShare(Rules game, Pc pc) => pc.Job.Type switch
+    {
+        MachineJobType.Free => 0,
+        MachineJobType.Training => (game.State.Run?.LastTest?.Index ?? 0) / 100,
+        MachineJobType.Rsi => GetRsiShare(game, pc),
+        MachineJobType.TokenSearch => GetSearchShare(game, pc),
+        MachineJobType.TokenOptimize => GetOptimizeShare(game, pc),
+        MachineJobType.Contract => GetContractShare(pc),
+        _ => throw CreateUnknownJob(pc.Job.Type),
+    };
 
     /// <summary>How much of the answers RSI has read, 0 to 1. It can only start when the trained model has written all of them.</summary>
     public static double GetRsiShare(Rules game, Pc pc)
@@ -83,10 +109,10 @@ public static class MachineLook
         return Math.Min(1, run.HelperReading / game.GetRsiReadingSeconds(model, pc, task));
     }
 
-    public static double GetSearchShare(Rules game, Pc pc) =>
+    private static double GetSearchShare(Rules game, Pc pc) =>
         game.GetJobModel(pc) is { } model ? pc.Job.Seconds / game.GetTokenSearchSeconds(model, pc) : 0;
 
-    public static double GetOptimizeShare(Rules game, Pc pc) =>
+    private static double GetOptimizeShare(Rules game, Pc pc) =>
         Math.Clamp(pc.Job.Seconds / Math.Max(1, game.GetTokenOptimizeSeconds(pc)), 0, 1);
 
     public static double GetContractShare(Pc pc) =>

@@ -150,13 +150,9 @@ public partial class ShopPage : InterfacePage
 
     public static void AddPicture(Control parent, Texture2D picture, Rect2 box)
     {
-        var image = new TextureRect
-        {
-            Texture = picture, Position = box.Position, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.LinearWithMipmaps, MouseFilter = MouseFilterEnum.Ignore,
-        };
-        parent.AddChild(image);
-        image.Size = box.Size;
+        TextureRect image = Ui.AddPicture(parent, picture, box.Position.X, box.Position.Y, box.Size.X, box.Size.Y);
+        image.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+        image.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
     }
 
     /// <summary>A server has no case and a PC has no network unit.</summary>

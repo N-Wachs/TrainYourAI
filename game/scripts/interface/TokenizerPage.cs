@@ -407,35 +407,22 @@ public partial class TokenizerPage : InterfacePage
         speed.MouseFilter = MouseFilterEnum.Pass;
         Ui.SetTip(speed, "How much faster a model answers with this tokenizer, if it learns from the same texts.");
         Label letters = Ui.AddText(section, "", MainWidth - Side - 220, 46, 220, 16, UiStyle.SoftText, 400, HorizontalAlignment.Right);
+        TokenizerGen? shownGen = null;
         section.Track(() =>
         {
             int used = Game.GetUsedSlots(Selected);
             Ui.Show(count, Ui.Number(used, "N0"));
             Ui.Show(limit, $"of {CountSlots(Game.TokenLimit)}");
-            float x = Side + UiStyle.DisplayFont.GetStringSize(count.Text, HorizontalAlignment.Left, -1, 44).X + 13;
+            float x = Side + Ui.MeasureDisplay(count.Text, 44) + 13;
             limit.Position = new Vector2(x, limit.Position.Y);
             limit.Size = new Vector2(Ui.Measure(limit.Text, 19) + 2, limit.Size.Y);
 
-            TokenizerGen gen = Game.TokenizerGen;
-            Color genColor = gen switch
-            {
-                TokenizerGen.Macro => UiStyle.Violet,
-                TokenizerGen.Phrase => UiStyle.Teal,
-                _ => UiStyle.SoftText,
-            };
-            string genLabel = TokenizerRules.GetGenName(gen);
-            float badgeWidth = Ui.Measure(genLabel, 14, 600) + 18;
             genBadge.Position = new Vector2(limit.Position.X + limit.Size.X + 10, 17);
-            genBadge.Size = new Vector2(badgeWidth, 26);
-            genBadge.AddThemeStyleboxOverride("panel", UiStyle.GetBox(new Color(genColor, 0.16f), 8));
-            genText.Size = new Vector2(badgeWidth, 22);
-            Ui.Show(genText, genLabel, genColor);
-            Ui.SetTip(genBadge, gen switch
+            if (shownGen != Game.TokenizerGen)
             {
-                TokenizerGen.Macro => "Gen 3 Macro BPE unlocked: tokens can merge up to 4 words across spaces.",
-                TokenizerGen.Phrase => $"Gen 2 Phrase BPE unlocked: tokens can merge up to 2 words across spaces. Gen 3 Macro unlocks at {Ui.Number(TokenizerRules.MacroGenLimit, "N0")} slots.",
-                _ => $"Gen 1 Subword BPE: letters, subwords and single words. Gen 2 Phrase BPE unlocks at {Ui.Number(TokenizerRules.PhraseGenLimit, "N0")} slots.",
-            });
+                shownGen = Game.TokenizerGen;
+                ShowGen(genBadge, genText, Game.TokenizerGen);
+            }
 
             bar.Position = new Vector2(x, bar.Position.Y);
             bar.Size = new Vector2(Math.Max(60, MainWidth - Side - 210 - x), bar.Size.Y);
@@ -444,6 +431,28 @@ public partial class TokenizerPage : InterfacePage
             double value = Game.GetTokenizerSpeed(Selected);
             Ui.Show(speed, GetSpeedText(value), value > 1.005 ? UiStyle.Good : UiStyle.SoftText);
             Ui.Show(letters, $"{Ui.Number(value, "0.00")} l/tok - {CountTokens(Selected.Tokens.Count)}");
+        });
+    }
+
+    private static void ShowGen(Panel badge, Label text, TokenizerGen gen)
+    {
+        Color color = gen switch
+        {
+            TokenizerGen.Macro => UiStyle.Violet,
+            TokenizerGen.Phrase => UiStyle.Teal,
+            _ => UiStyle.SoftText,
+        };
+        string name = TokenizerRules.GetGenName(gen);
+        float width = Ui.Measure(name, 14, 600) + 18;
+        badge.Size = new Vector2(width, 26);
+        badge.AddThemeStyleboxOverride("panel", UiStyle.GetBox(new Color(color, 0.16f), 8));
+        text.Size = new Vector2(width, 22);
+        Ui.Show(text, name, color);
+        Ui.SetTip(badge, gen switch
+        {
+            TokenizerGen.Macro => "Gen 3 Macro BPE unlocked: tokens can merge up to 4 words across spaces.",
+            TokenizerGen.Phrase => $"Gen 2 Phrase BPE unlocked: tokens can merge up to 2 words across spaces. Gen 3 Macro unlocks at {Ui.Number(TokenizerRules.MacroGenLimit, "N0")} slots.",
+            _ => $"Gen 1 Subword BPE: letters, subwords and single words. Gen 2 Phrase BPE unlocks at {Ui.Number(TokenizerRules.PhraseGenLimit, "N0")} slots.",
         });
     }
 
@@ -497,7 +506,7 @@ public partial class TokenizerPage : InterfacePage
         foreach (Dataset dataset in Game.State.DatasetIds.Select(Game.Data.GetDataset).OrderBy(dataset => kinds.IndexOf(dataset.Kind)).ThenBy(dataset => dataset.Supports))
         {
             bool isUsed = Selected.DatasetIds.Contains(dataset.Id);
-            var chip = new DatasetChip(Game.Data, dataset, () => Game.ToggleTokenizerDataset(Selected, dataset.Id), isUsed);
+            var chip = new DatasetChip(dataset, () => Game.ToggleTokenizerDataset(Selected, dataset.Id), isUsed);
             Ui.SetTip(chip, DatasetChip.GetKindName(Game.Data, dataset) + (isUsed && Selected.DatasetIds.Count == 1 ? ". At least one is needed, click another one first." : ""));
             section.AddChild(chip);
             chips.Add(chip);

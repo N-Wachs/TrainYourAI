@@ -59,10 +59,10 @@ public static class UiStyle
 
     public static Theme CreateTheme()
     {
-        var theme = new Theme { DefaultFont = CreateFont(400), DefaultFontSize = 20 };
+        var theme = new Theme { DefaultFont = GetFont(400), DefaultFontSize = 20 };
         theme.SetColor("font_color", "Label", Text);
 
-        theme.SetFont("font", "Button", CreateFont(600));
+        theme.SetFont("font", "Button", GetFont(600));
         foreach (string state in new[] { "font_color", "font_hover_color", "font_pressed_color" })
         {
             theme.SetColor(state, "Button", Text);

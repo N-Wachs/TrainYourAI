@@ -25,7 +25,6 @@ public partial class PcInterface : Control
 
     private readonly Rules? _game;
     private readonly Dictionary<InterfacePageId, InterfacePage> _pages = [];
-    private readonly Dictionary<InterfacePageId, UiButton> _dockButtons = [];
     private readonly Dictionary<InterfacePageId, UiDot> _badges = [];
     private readonly List<Action> _updates = [];
     private readonly Dictionary<InterfacePageId, DockArrows> _dockArrows = [];
@@ -45,7 +44,10 @@ public partial class PcInterface : Control
     private int? _keptModelId;
 
     private readonly HashSet<UiButton> _places = [];
-    private IReadOnlyList<OtherCursor> _here = [];
+    private bool _hasNewPlaces;
+
+    /// <summary>What the other players on this page have chosen, as it is shown at the buttons.</summary>
+    private (Color Color, string Selection)[] _shownChoices = [];
     private Func<PlanEdit, bool>? _editPlan;
     private Func<int, Color>? _getPlayerColor;
     private TrainingPlan? _plan;
@@ -113,12 +115,15 @@ public partial class PcInterface : Control
     public Color GetPlayerColor(int number) => _getPlayerColor?.Invoke(number) ?? UiStyle.Accent;
 
     /// <summary>A button with a <see cref="UiButton.PlaceName"/> shows who has chosen it.</summary>
-    public void AddPlace(UiButton button) => _places.Add(button);
+    public void AddPlace(UiButton button)
+    {
+        _places.Add(button);
+
+        // Not at once, because the lines have to lie above everything that is still added to the button.
+        _hasNewPlaces = true;
+    }
 
     public void RemovePlace(UiButton button) => _places.Remove(button);
-
-    private void ShowPlace(UiButton button) =>
-        button.ShowPlayers([.. _here.Where(other => Choices.GetNames(other.Selection).Contains(button.PlaceName)).Select(other => other.Color)]);
 
     /// <summary>The cursors of the other players who sit at the PC. Every frame in a lobby.</summary>
     public void ShowOthers(IReadOnlyList<OtherCursor> others)
@@ -136,6 +141,7 @@ public partial class PcInterface : Control
             _cursors.Remove(number);
         }
 
+        string selection = Selection;
         foreach (OtherCursor other in here)
         {
             if (!_cursors.TryGetValue(other.Number, out PlayerCursor? cursor))
@@ -144,13 +150,26 @@ public partial class PcInterface : Control
                 AddChild(cursor);
             }
 
-            cursor.Show(other.Position, Choices.ShowTheSame(other.Selection, Selection));
+            cursor.Show(other.Position, Choices.ShowTheSame(other.Selection, selection));
         }
 
-        _here = here;
+        ShowChoices([.. here.Select(other => (other.Color, other.Selection))]);
+    }
+
+    /// <summary>The lines at the buttons. Only after a change, because there are many buttons and this is called every frame.</summary>
+    private void ShowChoices((Color Color, string Selection)[] choices)
+    {
+        if (!_hasNewPlaces && choices.SequenceEqual(_shownChoices))
+        {
+            return;
+        }
+
+        _hasNewPlaces = false;
+        _shownChoices = choices;
+        (Color Color, IReadOnlyList<string> Names)[] players = [.. choices.Select(choice => (choice.Color, Choices.GetNames(choice.Selection)))];
         foreach (UiButton button in _places)
         {
-            ShowPlace(button);
+            button.ShowPlayers([.. players.Where(player => player.Names.Contains(button.PlaceName)).Select(player => player.Color)]);
         }
     }
 
@@ -412,7 +431,7 @@ public partial class PcInterface : Control
 
     private static void PlaceBehind(Label label, Label number)
     {
-        float width = UiStyle.DisplayFont.GetStringSize(number.Text, HorizontalAlignment.Left, -1, 28).X;
+        float width = Ui.MeasureDisplay(number.Text, 28);
         float x = number.Position.X + width + 13;
         if (Mathf.Abs(label.Position.X - x) > 0.5f)
         {
@@ -426,18 +445,9 @@ public partial class PcInterface : Control
         foreach (InterfacePageId id in Enum.GetValues<InterfacePageId>())
         {
             UiButton button = Ui.AddButton(this, "", 16, y, 102, 82, () => OpenPage(id), ButtonLook.Dock, 15, radius: 14);
-            var icon = new TextureRect
-            {
-                Texture = Pictures.GetIcon(id),
-                Position = new Vector2(34, 12),
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                MouseFilter = MouseFilterEnum.Ignore,
-            };
-            button.AddChild(icon);
-            icon.Size = new Vector2(34, 34);
+            TextureRect icon = Ui.AddPicture(button, Pictures.GetIcon(id), 34, 12, 34, 34);
             Label name = Ui.AddText(button, id.ToString(), 0, 50, 102, 15, null, 400, HorizontalAlignment.Center);
             UiDot badge = Ui.AddDot(button, 69, 9, 13, UiStyle.Gold);
-            _dockButtons[id] = button;
             _badges[id] = badge;
             var arrows = new DockArrows { MouseFilter = MouseFilterEnum.Ignore };
             button.AddChild(arrows);
