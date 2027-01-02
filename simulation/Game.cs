@@ -67,6 +67,7 @@ public sealed partial class Game
         StepOrders(seconds);
         StepPower();
         TidyJobs();
+        StepTokenLimits(seconds);
         StepTokenizer(seconds);
         StepTokenSearches(seconds);
         StepTokenOptimizers(seconds);

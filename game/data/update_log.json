@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.5.3",
+    "date": "2027-01-02",
+    "title": "Calmer teamwork and clearer numbers",
+    "features": [
+      { "name": "Training result only in Training", "text": "The window to keep or throw away a finished model only opens in the Training app and no longer interrupts players who are doing something else." },
+      { "name": "RSI settings stay as they are", "text": "Auto-test and Target Index are no longer reset when several players have the same PC open. A typed Target Index now also counts without pressing Enter." },
+      { "name": "See what optimizing brings", "text": "Click a PC that optimizes tokenizers to see how much faster it has made each tokenizer since it started." },
+      { "name": "Contract income per minute", "text": "Every contract offer shows what it pays per minute below the full price, so short and long contracts are easy to compare." },
+      { "name": "The shop never skips a level", "text": "The shop now looks at all your PCs together. Every one of them can get the next level or catch up with the others, no matter which PC is selected." },
+      { "name": "Tokenizers keep to their limit", "text": "Other training texts or removed VRAM and RAM could leave a tokenizer with more slots than allowed. After 20 seconds it now loses random tokens until it fits." }
+    ]
+  },
+  {
     "version": "1.5.2",
     "date": "2027-01-01",
     "title": "Plan a training together",

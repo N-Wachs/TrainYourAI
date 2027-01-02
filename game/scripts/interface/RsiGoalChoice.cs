@@ -13,7 +13,7 @@ public partial class RsiGoalChoice : Control
     private readonly PcInterface _host;
     private readonly Func<int> _getTestEvery;
     private readonly Func<double> _getTargetIndex;
-    private readonly Func<int, double, bool> _apply;
+    private readonly Func<int?, double?, bool> _apply;
     private readonly bool _isLocked;
     private readonly Dictionary<int, UiButton> _intervalButtons = [];
 
@@ -22,12 +22,16 @@ public partial class RsiGoalChoice : Control
     private UiButton _plus = null!;
     private LineEdit _indexField = null!;
 
+    /// <summary>The player has typed something that is not taken over yet.</summary>
+    private bool _isEdited;
+
+    /// <param name="apply">Gets how often to test and the target index, null for what the player has not changed.</param>
     public RsiGoalChoice(
         PcInterface host,
         float width,
         Func<int> getTestEvery,
         Func<double> getTargetIndex,
-        Func<int, double, bool> apply,
+        Func<int?, double?, bool> apply,
         bool isLocked = false)
     {
         _host = host;
@@ -56,7 +60,7 @@ public partial class RsiGoalChoice : Control
         _minus.Disabled = _isLocked || (targetIndex <= 0 && defaultIndex <= 0);
         _plus.Disabled = _isLocked;
         _indexField.Editable = !_isLocked;
-        if (!_indexField.HasFocus())
+        if (!_isEdited)
         {
             _indexField.PlaceholderText = defaultIndex > 0 ? defaultIndex.ToString("0.#", CultureInfo.InvariantCulture) : "index";
             string wanted = targetIndex > 0 ? targetIndex.ToString("0.#", CultureInfo.InvariantCulture) : "";
@@ -125,31 +129,58 @@ public partial class RsiGoalChoice : Control
         focused.BorderColor = UiStyle.Accent;
         field.AddThemeStyleboxOverride("normal", normal);
         field.AddThemeStyleboxOverride("focus", focused);
-        field.TextSubmitted += _ => CommitField();
-        field.FocusExited += CommitField;
+        field.TextChanged += _ => _isEdited = true;
+        field.TextSubmitted += _ => Commit();
+
+        // Also happens when the field is removed because the job has changed. Then it must not change anything any more.
+        field.FocusExited += () => Callable.From(CommitIfShown).CallDeferred();
         return field;
     }
 
-    private void CommitField()
+    /// <summary>Takes over what the player has typed. Without typing nothing happens, somebody else could have changed the value.</summary>
+    public void Commit()
     {
-        string raw = _indexField.Text.Trim().Replace(',', '.');
-        if (raw.Length == 0)
+        if (!_isEdited)
         {
-            SetTarget(0);
             return;
         }
 
-        if (double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
+        double? typed = ReadField();
+        _isEdited = false;
+        if (typed is { } target)
         {
-            SetTarget(Math.Clamp(Math.Round(value, 1), 0, 999));
+            SetTarget(target);
         }
 
         Refresh();
     }
 
+    private void CommitIfShown()
+    {
+        if (IsInstanceValid(this) && IsInsideTree())
+        {
+            Commit();
+        }
+    }
+
+    /// <returns>0 for an empty field, null if it is no number.</returns>
+    private double? ReadField()
+    {
+        string raw = _indexField.Text.Trim().Replace(',', '.');
+        if (raw.Length == 0)
+        {
+            return 0;
+        }
+
+        return double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) && double.IsFinite(value)
+            ? Math.Clamp(Math.Round(value, 1), 0, 999)
+            : null;
+    }
+
     private void SetInterval(int interval)
     {
-        ApplyChoice(interval, _getTargetIndex());
+        Commit();
+        ApplyChoice(interval, null);
     }
 
     private double GetRivalIndex()
@@ -167,7 +198,7 @@ public partial class RsiGoalChoice : Control
 
     private void StepTarget(double delta)
     {
-        double current = _getTargetIndex();
+        double current = (_isEdited ? ReadField() : null) ?? _getTargetIndex();
         double start = current > 0 ? current : GetDefaultTargetBase();
         double next = Math.Clamp(Math.Round(start + delta, 1), 0, 999);
         SetTarget(next);
@@ -175,16 +206,11 @@ public partial class RsiGoalChoice : Control
 
     private void SetTarget(double target)
     {
-        int testEvery = _getTestEvery();
-        if (target > 0 && testEvery == 0)
-        {
-            testEvery = 10;
-        }
-
-        ApplyChoice(testEvery, target);
+        _isEdited = false;
+        ApplyChoice(null, target);
     }
 
-    private void ApplyChoice(int testEvery, double targetIndex)
+    private void ApplyChoice(int? testEvery, double? targetIndex)
     {
         if (!_apply(testEvery, targetIndex))
         {

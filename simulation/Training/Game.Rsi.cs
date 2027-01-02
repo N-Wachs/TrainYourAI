@@ -7,6 +7,9 @@ namespace TrainYourAI.Simulation;
 /// <summary>RSI: a finished model rates the answers instead of the player. Starting and stopping is in Game.Machines.cs.</summary>
 public sealed partial class Game
 {
+    /// <summary>A target index needs tests. This is used when the player has not chosen how often.</summary>
+    public const int TestEveryForTarget = 10;
+
     private const double ShortestReading = 0.2;
     private const double LongestReading = 40;
 

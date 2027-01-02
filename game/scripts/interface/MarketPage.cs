@@ -383,6 +383,7 @@ public partial class MarketPage : InterfacePage
         Ui.AddText(card, contract.Company, 16, 12, width - 160, 18, null, 600);
         Ui.AddText(card, contract.Task, 16, 35, width - 160, 15, UiStyle.SoftText);
         Ui.AddText(card, MachineTexts.Price(contract.Payout), width - 150, 12, 134, 20, UiStyle.Good, 600, HorizontalAlignment.Right);
+        Ui.AddText(card, MachineTexts.GetContractRate(contract), width - 150, 37, 134, 15, UiStyle.SoftText, 400, HorizontalAlignment.Right);
 
         double size = Game.GetReleasedParameters(model);
         Panel specs = Ui.AddPanel(card, 16, 64, width - 32, 74, UiStyle.Face, 10);

@@ -195,9 +195,12 @@ public sealed partial class Game
         }
 
         job.Attempts++;
+        double speedBefore = GetTokenizerSpeed(tokenizer);
         bool changed = TryOptimizeTokenizer(job, tokenizer, analysis);
         if (changed)
         {
+            // Only the own swaps count, the player and other machines can change the same tokenizer meanwhile.
+            job.SpeedGains[tokenizer.Id] = job.SpeedGains.GetValueOrDefault(tokenizer.Id, 1) * GetTokenizerSpeed(tokenizer) / speedBefore;
             UpdateKnowledge(tokenizer);
             GetTokenPage(tokenizer)?.ShowFoundToken();
         }

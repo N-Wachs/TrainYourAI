@@ -12,7 +12,19 @@ public sealed partial class Game
     /// <summary>From this slot limit on whole words can be marked in one go.</summary>
     public const int WordMarkLimit = 80;
 
+    /// <summary>So long a tokenizer may be over its limit. Trying out datasets or moving parts must not cost tokens at once.</summary>
+    public const double TrimDelaySeconds = 20;
+
+    /// <summary>So long a GPU or RAM may lie in the garage on its way into another machine before tokens are lost.</summary>
+    public const double RebuildSeconds = 300;
+
     private const double SearchPerTokenRate = 0.1;
+
+    /// <summary>For every tokenizer over its limit (by id) for how many seconds already.</summary>
+    private readonly Dictionary<int, double> _overLimitSeconds = [];
+
+    private int _lastTokenLimit;
+    private double _secondsSinceLessMemory = double.PositiveInfinity;
 
     private readonly ConditionalWeakTable<Tokenizer, UsedSlots> _usedSlots = [];
 
@@ -237,77 +249,64 @@ public sealed partial class Game
 
     /// <summary>
     /// Migration for existing saves after slot-cost or limit changes: trims any over-limit tokenizer by removing
-    /// unused tokens first, then the lowest efficiency-per-slot tokens until it fits within <see cref="TokenLimit"/>.
+    /// random tokens until it fits within <see cref="TokenLimit"/>.
     /// </summary>
     internal void TrimTokenizersToLimit()
     {
         int limit = TokenLimit;
         foreach (Tokenizer tokenizer in State.Tokenizers)
         {
-            int used = GetUsedSlots(tokenizer);
-            if (used <= limit || tokenizer.Tokens.Count == 0)
+            TrimTokenizer(tokenizer, limit);
+        }
+    }
+
+    /// <summary>By chance, otherwise taking out a part for a moment would be a way to get rid of exactly the weakest tokens.</summary>
+    private void TrimTokenizer(Tokenizer tokenizer, int limit)
+    {
+        int used = GetUsedSlots(tokenizer);
+        while (used > limit && tokenizer.Tokens.Count > 0)
+        {
+            int index = _random.Next(tokenizer.Tokens.Count);
+            used -= GetTokenCost(tokenizer, tokenizer.Tokens[index]);
+            tokenizer.Tokens.RemoveAt(index);
+        }
+    }
+
+    /// <summary>
+    /// A token costs more slots with other datasets, and less memory means fewer slots. So a full tokenizer can get over its limit
+    /// without a new token. After a part was taken out there is more time, if it still lies in the garage to be installed again.
+    /// </summary>
+    private void StepTokenLimits(double seconds)
+    {
+        int limit = TokenLimit;
+        _secondsSinceLessMemory = limit < _lastTokenLimit ? 0 : _secondsSinceLessMemory + seconds;
+        _lastTokenLimit = limit;
+        int allowed = _secondsSinceLessMemory < RebuildSeconds ? GetLimitWithSpareParts() : limit;
+        foreach (Tokenizer tokenizer in State.Tokenizers)
+        {
+            if (GetUsedSlots(tokenizer) <= allowed)
+            {
+                _overLimitSeconds.Remove(tokenizer.Id);
+                continue;
+            }
+
+            double time = _overLimitSeconds.GetValueOrDefault(tokenizer.Id) + seconds;
+            _overLimitSeconds[tokenizer.Id] = time;
+            if (time < TrimDelaySeconds)
             {
                 continue;
             }
 
-            while (used > limit && tokenizer.Tokens.Count > 0)
-            {
-                Dictionary<string, double> shares = TokenizerRules.MeasureShares(tokenizer.Tokens, tokenizer.DatasetIds);
-                var costs = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-                foreach (string token in tokenizer.Tokens)
-                {
-                    costs.TryAdd(token, GetTokenCost(tokenizer, token));
-                }
-
-                // 1. Drop unused tokens first (highest slot cost first).
-                List<string> useless = [.. tokenizer.Tokens
-                    .Where(token => shares.GetValueOrDefault(token) <= 0)
-                    .OrderByDescending(token => costs[token])
-                    .ThenBy(token => token.Length)];
-                if (useless.Count > 0)
-                {
-                    foreach (string token in useless)
-                    {
-                        if (used <= limit)
-                        {
-                            break;
-                        }
-
-                        if (tokenizer.Tokens.Remove(token))
-                        {
-                            used -= costs[token];
-                        }
-                    }
-
-                    continue;
-                }
-
-                // 2. Drop the worst efficiency-per-slot tokens in small batches so shares stay accurate.
-                int excess = used - limit;
-                int batchSlots = Math.Max(1, excess / 8);
-                int removedSlots = 0;
-                List<string> weakest = [.. tokenizer.Tokens
-                    .OrderBy(token => shares.GetValueOrDefault(token) / Math.Max(1, costs[token]))
-                    .ThenBy(token => shares.GetValueOrDefault(token))
-                    .ThenByDescending(token => costs[token])
-                    .ThenBy(token => token.Length)];
-                foreach (string token in weakest)
-                {
-                    if (used <= limit || (removedSlots >= batchSlots && removedSlots > 0))
-                    {
-                        break;
-                    }
-
-                    if (tokenizer.Tokens.Remove(token))
-                    {
-                        int cost = costs[token];
-                        used -= cost;
-                        removedSlots += cost;
-                    }
-                }
-            }
+            _overLimitSeconds.Remove(tokenizer.Id);
+            int before = tokenizer.Tokens.Count;
+            TrimTokenizer(tokenizer, limit);
+            GetTokenPage(tokenizer)?.Refresh();
+            Report(GameEventType.TokensTrimmed, tokenizer.Name, before - tokenizer.Tokens.Count);
         }
     }
+
+    private int GetLimitWithSpareParts() => TokenizerRules.GetTokenLimit(GetVram(State.Pcs) + GetRam(State.Pcs)
+        + State.Inventory.Where(part => part.Kind is PartKinds.Gpu or PartKinds.Ram).Sum(part => Parts.Get(part).Memory));
 
     private void StepTokenizer(double seconds)
     {

@@ -2,15 +2,18 @@ using System.Runtime.CompilerServices;
 
 namespace TrainYourAI.Game;
 
-/// <summary>Plans a training, or shows the one that is running.</summary>
+/// <summary>Plans a training, or shows the one that is running and its result.</summary>
 public partial class TrainingPage : InterfacePage
 {
     private readonly Section _content;
+    private readonly Section _result;
 
     public TrainingPage(PcInterface host) : base(host)
     {
         _content = new Section(() => Game.State.Run is { } run ? $"run {RuntimeHelpers.GetHashCode(run)}" : "plan", Build);
         AddChild(_content);
+        _result = new Section(() => $"{Game.State.FinishedModel?.Id}", BuildResult);
+        AddChild(_result);
     }
 
     /// <summary>The kind whose datasets are shown for adding. Everybody has an own one.</summary>
@@ -19,7 +22,20 @@ public partial class TrainingPage : InterfacePage
     /// <summary>The plan itself is the same for everybody, only the shown kind can be different.</summary>
     public override string Selection => Game.State.Run != null ? "" : $"~kind:{ShownKind}";
 
-    public override void Refresh() => _content.Refresh();
+    public override void Refresh()
+    {
+        _content.Refresh();
+        _result.Refresh();
+    }
+
+    /// <summary>Only on this page, so it does not disturb other players who are doing something else.</summary>
+    private void BuildResult(Section section)
+    {
+        if (Game.State.FinishedModel is { } model)
+        {
+            section.AddChild(new ResultDialog(Host, model));
+        }
+    }
 
     private void Build(Section section)
     {

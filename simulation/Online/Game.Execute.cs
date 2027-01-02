@@ -31,11 +31,14 @@ public sealed partial class Game
         SwitchPc change => FindPc(change.Pc) is { } pc && SwitchPc(pc, change.IsOn),
         ResetFuse _ => State.IsFuseTripped && Do(ResetFuse),
 
-        StartRsi start => FindPc(start.Pc) is { } pc && FindModel(start.Model) is { } model && double.IsFinite(start.TargetIndex)
+        StartRsi start => FindPc(start.Pc) is { } pc && IsFree(pc) && FindModel(start.Model) is { } model && double.IsFinite(start.TargetIndex)
             && start.Focuses.All(id => Balance.Focuses.Any(focus => focus.Id == id))
             && StartRsi(model, pc, start.Focuses, start.TestEvery, start.TargetIndex),
-        StartTokenSearch start => FindPc(start.Pc) is { } pc && FindModel(start.Model) is { } model && StartTokenSearch(model, pc),
-        StartTokenOptimize start => FindPc(start.Pc) is { } pc && StartTokenOptimize(pc),
+        ChangeRsi change => FindPc(change.Pc) is { } pc && pc.Job.ModelId == change.Model && double.IsFinite(change.TargetIndex ?? 0)
+            && (change.Focuses ?? []).All(id => Balance.Focuses.Any(focus => focus.Id == id))
+            && ChangeRsi(pc, change.Focuses, change.TestEvery, change.TargetIndex),
+        StartTokenSearch start => FindPc(start.Pc) is { } pc && IsFree(pc) && FindModel(start.Model) is { } model && StartTokenSearch(model, pc),
+        StartTokenOptimize start => FindPc(start.Pc) is { } pc && IsFree(pc) && StartTokenOptimize(pc),
         StartContract start => FindPc(start.Pc) is { } pc && State.Contracts.Find(contract => contract.Id == start.Contract) is { } contract
             && StartContract(contract, pc),
         StopJob stop => FindPc(stop.Pc) is { } pc && pc.Job.Type == stop.Type && pc.Job.ModelId == stop.Model && pc.Job.ContractId == stop.Contract
