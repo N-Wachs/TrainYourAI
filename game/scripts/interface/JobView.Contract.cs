@@ -30,9 +30,7 @@ public partial class JobView
         Label pct = Ui.AddText(field, "", 18, 64, _width - 36, 15, UiStyle.SoftText);
         y += 106;
 
-        Label speedFact = MachineLook.AddFact(section, 0, y, FactWidth, "Speed / Required");
-        Label payoutFact = MachineLook.AddFact(section, FactWidth + Space, y, FactWidth, "Contract payout");
-        Label rateFact = MachineLook.AddFact(section, 2 * (FactWidth + Space), y, FactWidth, "Rate equivalent");
+        (Label speedFact, Label payoutFact, Label rateFact) = MachineLook.AddFacts(section, y, _width, "Speed / Required", "Contract payout", "Rate equivalent");
         y += MachineLook.FactHeight + 16;
 
         Panel sla = Ui.AddField(section, 0, y, _width, 108);

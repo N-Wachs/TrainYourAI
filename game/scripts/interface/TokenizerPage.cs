@@ -412,7 +412,7 @@ public partial class TokenizerPage : InterfacePage
             int used = Game.GetUsedSlots(Selected);
             Ui.Show(count, Ui.Number(used, "N0"));
             Ui.Show(limit, $"of {CountSlots(Game.TokenLimit)}");
-            float x = Side + UiStyle.DisplayFont.GetStringSize(count.Text, HorizontalAlignment.Left, -1, 44).X + 13;
+            float x = Side + Ui.MeasureDisplay(count.Text, 44) + 13;
             limit.Position = new Vector2(x, limit.Position.Y);
             limit.Size = new Vector2(Ui.Measure(limit.Text, 19) + 2, limit.Size.Y);
 

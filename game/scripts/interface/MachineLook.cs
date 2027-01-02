@@ -12,6 +12,7 @@ namespace TrainYourAI.Game;
 public static class MachineLook
 {
     public const float FactHeight = 69;
+    public const float FactSpace = 10;
 
     private const int BadgeSize = 16;
 
@@ -37,12 +38,8 @@ public static class MachineLook
     public static float GetBadgeWidth(Rules game, Pc pc) => Ui.Measure(MachineTexts.GetStatus(game, pc), BadgeSize, 600) + 24;
 
     /// <summary>A small coloured field with the status of the machine.</summary>
-    public static void AddBadge(Control parent, Rules game, Pc pc, float x, float y)
-    {
-        Color color = GetStatusColor(game, pc);
-        Panel badge = Ui.AddPanel(parent, x, y, GetBadgeWidth(game, pc), 27, new Color(color, 0.15f), 8);
-        Ui.AddText(badge, MachineTexts.GetStatus(game, pc), 0, 2, badge.Size.X, BadgeSize, color, 600, HorizontalAlignment.Center);
-    }
+    public static void AddBadge(Control parent, Rules game, Pc pc, float x, float y) =>
+        Ui.AddBadge(parent, MachineTexts.GetStatus(game, pc), x, y, GetBadgeWidth(game, pc), 27, BadgeSize, GetStatusColor(game, pc), 0.15f);
 
     /// <summary>The line that says whether a model fits.</summary>
     public static Label AddFit(Control parent, float x, float y, float width) => Ui.AddText(parent, "", x, y, width, 18, null, 600);
@@ -65,6 +62,19 @@ public static class MachineLook
 
         return Ui.AddText(field, value, 14, 32, width - 24, 20, null, 600);
     }
+
+    /// <summary>Three facts next to each other over the whole width. Returns their values.</summary>
+    /// <param name="secondTip">Explains the one in the middle.</param>
+    public static (Label First, Label Second, Label Third) AddFacts(
+        Control parent, float y, float width, string first, string second, string third, string secondTip = "")
+    {
+        float factWidth = GetFactWidth(width);
+        float step = factWidth + FactSpace;
+        return (AddFact(parent, 0, y, factWidth, first), AddFact(parent, step, y, factWidth, second, secondTip), AddFact(parent, 2 * step, y, factWidth, third));
+    }
+
+    /// <summary>The width of one of three facts.</summary>
+    public static float GetFactWidth(float width) => (width - 2 * FactSpace) / 3;
 
     /// <summary>"Everything Ever Written + 2"</summary>
     public static string GetTexts(Rules game, Tokenizer tokenizer) => TokenizerPage.GetDatasetNames(game, tokenizer);

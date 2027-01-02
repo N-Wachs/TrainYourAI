@@ -22,17 +22,13 @@ public partial class NewJobView
         foreach ((string text, Color color) in tags)
         {
             float tagWidth = Ui.Measure(text, 15, 600) + 22;
-            Panel pill = Ui.AddPanel(info, tagX, 46, tagWidth, 27, new Color(color, 0.16f), 8);
-            Ui.AddText(pill, text, 0, 2, tagWidth, 15, color, 600, HorizontalAlignment.Center);
+            Ui.AddBadge(info, text, tagX, 46, tagWidth, 27, 15, color);
             tagX += tagWidth + 8;
         }
 
         y += 98;
 
-        float factWidth = (_width - 20) / 3;
-        Label cycle = MachineLook.AddFact(section, 0, y, factWidth, "One pass takes");
-        Label factor = MachineLook.AddFact(section, factWidth + 10, y, factWidth, "CPU factor");
-        Label rare = MachineLook.AddFact(section, 2 * (factWidth + 10), y, factWidth, "Rare tokens");
+        (Label cycle, Label factor, Label rare) = MachineLook.AddFacts(section, y, _width, "One pass takes", "CPU factor", "Rare tokens");
         y += MachineLook.FactHeight + 14;
 
         float tokBoxHeight = WarningY - y - 10;

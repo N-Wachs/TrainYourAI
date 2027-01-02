@@ -14,9 +14,7 @@ public partial class JobView
         }
 
         y = BuildModel(section, y, MachineTexts.GetRunName(Game), $"{MachineTexts.Parameters(run.Parameters)} parameters, {Game.Data.GetModelKind(run.Kind).Name}", run.Parameters);
-        Label index = MachineLook.AddFact(section, 0, y, FactWidth, "AI Index");
-        Label ratings = MachineLook.AddFact(section, FactWidth + Space, y, FactWidth, "Ratings");
-        Label rater = MachineLook.AddFact(section, 2 * (FactWidth + Space), y, FactWidth, "Rated by");
+        (Label index, Label ratings, Label rater) = MachineLook.AddFacts(section, y, _width, "AI Index", "Ratings", "Rated by");
         section.Track(() =>
         {
             Ui.Show(index, run.LastTest is { } test ? Ui.Number(test.Index) : "?");

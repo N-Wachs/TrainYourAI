@@ -39,7 +39,7 @@ public partial class ModelsPage : InterfacePage
     {
         Ui.AddTipText(section, "Storage", "All SSDs of all machines together. A model needs 1 KB for each parameter, so 1M parameters need 1 GB.", 24, 16, 17);
         Ui.AddDisplay(section, MachineTexts.Memory(Game.StorageUsed), 24, 38, 220, 30);
-        float width = UiStyle.DisplayFont.GetStringSize(MachineTexts.Memory(Game.StorageUsed), HorizontalAlignment.Left, -1, 30).X;
+        float width = Ui.MeasureDisplay(MachineTexts.Memory(Game.StorageUsed), 30);
         Ui.AddText(section, $"of {MachineTexts.Memory(Game.StorageTotal)} used, {MachineTexts.Memory(Game.StorageFree)} free", 24 + width + 12, 46, 420, 19, UiStyle.SoftText);
         Ui.AddButton(section, "Get an SSD", PageWidth - 24 - 150, 28, 150, 44, () => Host.OpenShop("ssd"));
 

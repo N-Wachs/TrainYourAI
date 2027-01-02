@@ -14,8 +14,9 @@ public partial class JobView
         Ui.AddText(section, $"{MachineTexts.Parameters(model.Parameters)} parameters", left, y + 7, _width - left, 19, UiStyle.SoftText);
         y += 44;
 
-        Label accuracy = MachineLook.AddFact(section, 0, y, FactWidth, "Finds the best answer", NewJobView.AccuracyTip);
-        Panel field = Ui.AddPanel(section, FactWidth + Space, y, _width - FactWidth - Space, MachineLook.FactHeight, UiStyle.Field, 12);
+        float factWidth = MachineLook.GetFactWidth(_width);
+        Label accuracy = MachineLook.AddFact(section, 0, y, factWidth, "Finds the best answer", NewJobView.AccuracyTip);
+        Panel field = Ui.AddPanel(section, factWidth + MachineLook.FactSpace, y, _width - factWidth - MachineLook.FactSpace, MachineLook.FactHeight, UiStyle.Field, 12);
         Label works = Ui.AddText(field, "", 14, 9, field.Size.X - 24, 16, UiStyle.SoftText);
         Label progress = Ui.AddText(field, "", 14, 32, field.Size.X - 24, 20, null, 600);
         y += MachineLook.FactHeight + 11;

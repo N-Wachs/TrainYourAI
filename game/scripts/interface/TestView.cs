@@ -224,8 +224,7 @@ public partial class TestView : Control
     {
         Panel panel = Ui.AddPanel(section, 0, 0, Inside, 184, UiStyle.Field, UiStyle.PanelRadius, UiStyle.Good);
         Ui.AddTipText(panel, "RSI", "Recursive self-improvement: paused because the model reached your target index.", RsiSide, 11, 18, UiStyle.Good, 600);
-        Panel badge = Ui.AddPanel(panel, RsiSide + 42, 11, 118, 24, new Color(UiStyle.Good, 0.18f), 8);
-        Ui.AddText(badge, "GOAL REACHED", 0, 2, badge.Size.X, 13, UiStyle.Good, 600, HorizontalAlignment.Center);
+        Ui.AddBadge(panel, "GOAL REACHED", RsiSide + 42, 11, 118, 24, 13, UiStyle.Good, 0.18f);
         Ui.AddText(panel, $"{model.Name} on {Game.GetMachineName(pc)}", RsiSide + 166, 13, Inside - RsiSide - 166 - RsiSide, 15, UiStyle.SoftText, 400, HorizontalAlignment.Right);
         Ui.AddText(panel, $"Index {Ui.Number(reached.Index)} reached your goal of {Ui.Number(pc.Job.TargetIndex, "0.#")}", RsiSide, 46, RsiInside, 18, UiStyle.Text, 600);
         Ui.AddParagraph(panel, "RSI is paused. Finish the model or raise the goal.", RsiSide, 76, RsiInside, 16, UiStyle.SoftText);

@@ -44,9 +44,8 @@ public partial class JobView
             y += 91;
         }
 
-        Label takes = MachineLook.AddFact(section, 0, y, FactWidth, "One attempt takes");
-        Label quality = MachineLook.AddFact(section, FactWidth + Space, y, FactWidth, "Token quality", NewJobView.QualityTip);
-        Label found = MachineLook.AddFact(section, 2 * (FactWidth + Space), y, FactWidth, "Found so far");
+        (Label takes, Label quality, Label found) = MachineLook.AddFacts(
+            section, y, _width, "One attempt takes", "Token quality", "Found so far", NewJobView.QualityTip);
         section.Track(() =>
         {
             Ui.Show(takes, MachineTexts.GetAttempt(Game, model, _pc));
@@ -60,21 +59,8 @@ public partial class JobView
         finds.Position = new Vector2(0, y + 35);
         y += 113;
 
-        Ui.AddText(section, tokenizer.Name, 0, y, _width, 19, null, 600);
-        Label tokens = Ui.AddText(section, "", 0, y + 36, 300, 19);
-        Label letters = Ui.AddText(section, "", _width - 300, y + 36, 300, 19, UiStyle.Good, 400, HorizontalAlignment.Right);
-        UiBar full = Ui.AddBar(section, 0, y + 72, _width);
-        Label texts = Ui.AddText(section, "", 0, y + 92, _width, 17, UiStyle.SoftText);
-        section.Track(() =>
-        {
-            bool isFull = MachineTexts.IsFull(Game, tokenizer);
-            Ui.Show(tokens, MachineLook.GetTokenCount(Game, tokenizer));
-            Ui.Show(letters, $"{Ui.Number(Game.GetTokenizerSpeed(tokenizer), "0.00")} letters per token");
-            full.Value = (double)Game.GetUsedSlots(tokenizer) / Math.Max(1, Game.TokenLimit);
-            full.SetColor(isFull ? UiStyle.Gold : UiStyle.Accent);
-            string replaces = isFull && pause == null ? $". Replaces unused tokens first, {MachineLook.CountUseless(Game, tokenizer)} are left." : "";
-            Ui.Show(texts, MachineLook.GetTexts(Game, tokenizer) + replaces);
-        });
+        BuildTokenizer(section, y, tokenizer, 19, 36, 72, 92, () =>
+            MachineTexts.IsFull(Game, tokenizer) && pause == null ? $". Replaces unused tokens first, {MachineLook.CountUseless(Game, tokenizer)} are left." : "");
 
         float half = (_width - 12) / 2;
         Ui.AddButton(section, "Open the tokenizer", 0, ButtonY, half, ButtonHeight, () => _host.OpenTokenizer(tokenizer));

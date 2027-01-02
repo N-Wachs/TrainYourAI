@@ -1,5 +1,6 @@
 using Godot;
 using TrainYourAI.Simulation.Hardware;
+using TrainYourAI.Simulation.Language;
 using TrainYourAI.Simulation.Texts;
 using TrainYourAI.Simulation.Training;
 using Rules = TrainYourAI.Simulation.Game;
@@ -9,7 +10,6 @@ namespace TrainYourAI.Game;
 /// <summary>The running job of a machine with its live values, and the buttons to stop or change it.</summary>
 public partial class JobView : Control
 {
-    private const float Space = 10;
     private const float ButtonY = 694;
     private const float ButtonHeight = 56;
 
@@ -29,8 +29,6 @@ public partial class JobView : Control
     }
 
     private Rules Game => _host.Game;
-
-    private float FactWidth => (_width - 2 * Space) / 3;
 
     public void Refresh() => _content.Refresh();
 
@@ -101,5 +99,26 @@ public partial class JobView : Control
         Label fit = MachineLook.AddFit(section, 0, y + 42, _width);
         section.Track(() => MachineLook.ShowFit(fit, Game, parameters, _pc));
         return y + 80;
+    }
+
+    /// <summary>The tokenizer on which the machine works: how full and how good it is, and its texts.</summary>
+    /// <param name="valueY">Distance from the name, just like the bar and the texts.</param>
+    /// <param name="getNote">What is written behind the names of the texts.</param>
+    private void BuildTokenizer(
+        Section section, float y, Tokenizer tokenizer, int textSize, float valueY, float barY, float textsY, Func<string> getNote)
+    {
+        Ui.AddText(section, tokenizer.Name, 0, y, _width, 19, null, 600);
+        Label tokens = Ui.AddText(section, "", 0, y + valueY, 300, textSize);
+        Label letters = Ui.AddText(section, "", _width - 300, y + valueY, 300, textSize, UiStyle.Good, 400, HorizontalAlignment.Right);
+        UiBar full = Ui.AddBar(section, 0, y + barY, _width);
+        Label texts = Ui.AddText(section, "", 0, y + textsY, _width, textSize - 2, UiStyle.SoftText);
+        section.Track(() =>
+        {
+            Ui.Show(tokens, MachineLook.GetTokenCount(Game, tokenizer));
+            Ui.Show(letters, $"{Ui.Number(Game.GetTokenizerSpeed(tokenizer), "0.00")} letters per token");
+            full.Value = (double)Game.GetUsedSlots(tokenizer) / Math.Max(1, Game.TokenLimit);
+            full.SetColor(MachineTexts.IsFull(Game, tokenizer) ? UiStyle.Gold : UiStyle.Accent);
+            Ui.Show(texts, MachineLook.GetTexts(Game, tokenizer) + getNote());
+        });
     }
 }

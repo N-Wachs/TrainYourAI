@@ -441,8 +441,7 @@ public partial class MarketPage : InterfacePage
         AiModel? model = Game.GetJobModel(pc);
         Panel card = Ui.AddPanel(section, 0, y, width, height, UiStyle.Field, 14, new Color(UiStyle.Orange, 0.45f));
         Ui.AddText(card, job.ContractCompany, 16, 12, width - 130, 18, null, 600);
-        Panel badge = Ui.AddPanel(card, width - 108, 10, 92, 26, new Color(UiStyle.Orange, 0.16f), 8);
-        Ui.AddText(badge, Game.GetMachineName(pc), 0, 2, 92, 15, UiStyle.Orange, 600, HorizontalAlignment.Center);
+        Ui.AddBadge(card, Game.GetMachineName(pc), width - 108, 10, 92, 26, 15, UiStyle.Orange);
 
         Label modelLabel = Ui.AddText(card, model == null ? "" : $"{model.Name} ({MachineTexts.Memory(Game.GetReleasedParameters(model))})", 16, 42, width - 180, 15, UiStyle.SoftText);
         Label speedLabel = Ui.AddText(card, "", width - 170, 42, 154, 15, UiStyle.Good, 600, HorizontalAlignment.Right);

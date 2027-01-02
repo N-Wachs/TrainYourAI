@@ -431,7 +431,7 @@ public partial class PcInterface : Control
 
     private static void PlaceBehind(Label label, Label number)
     {
-        float width = UiStyle.DisplayFont.GetStringSize(number.Text, HorizontalAlignment.Left, -1, 28).X;
+        float width = Ui.MeasureDisplay(number.Text, 28);
         float x = number.Position.X + width + 13;
         if (Mathf.Abs(label.Position.X - x) > 0.5f)
         {
@@ -445,15 +445,7 @@ public partial class PcInterface : Control
         foreach (InterfacePageId id in Enum.GetValues<InterfacePageId>())
         {
             UiButton button = Ui.AddButton(this, "", 16, y, 102, 82, () => OpenPage(id), ButtonLook.Dock, 15, radius: 14);
-            var icon = new TextureRect
-            {
-                Texture = Pictures.GetIcon(id),
-                Position = new Vector2(34, 12),
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                MouseFilter = MouseFilterEnum.Ignore,
-            };
-            button.AddChild(icon);
-            icon.Size = new Vector2(34, 34);
+            TextureRect icon = Ui.AddPicture(button, Pictures.GetIcon(id), 34, 12, 34, 34);
             Label name = Ui.AddText(button, id.ToString(), 0, 50, 102, 15, null, 400, HorizontalAlignment.Center);
             UiDot badge = Ui.AddDot(button, 69, 9, 13, UiStyle.Gold);
             _badges[id] = badge;

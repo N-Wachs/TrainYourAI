@@ -49,9 +49,7 @@ public partial class JobView
             y += 98;
         }
 
-        Label takes = MachineLook.AddFact(section, 0, y, FactWidth, "One pass takes");
-        Label swapped = MachineLook.AddFact(section, FactWidth + Space, y, FactWidth, "Tokens swapped");
-        Label rare = MachineLook.AddFact(section, 2 * (FactWidth + Space), y, FactWidth, "Rare left");
+        (Label takes, Label swapped, Label rare) = MachineLook.AddFacts(section, y, _width, "One pass takes", "Tokens swapped", "Rare left");
         section.Track(() =>
         {
             Ui.Show(takes, FormattableString.Invariant($"{Math.Round(Game.GetTokenOptimizeSeconds(_pc)):0} s"));
@@ -65,20 +63,7 @@ public partial class JobView
         swaps.Position = new Vector2(0, y + 32);
         y += 116;
 
-        Ui.AddText(section, tokenizer.Name, 0, y, _width, 19, null, 600);
-        Label tokens = Ui.AddText(section, "", 0, y + 34, 300, 18);
-        Label letters = Ui.AddText(section, "", _width - 300, y + 34, 300, 18, UiStyle.Good, 400, HorizontalAlignment.Right);
-        UiBar full = Ui.AddBar(section, 0, y + 66, _width);
-        Label texts = Ui.AddText(section, "", 0, y + 84, _width, 16, UiStyle.SoftText);
-        section.Track(() =>
-        {
-            bool isFull = MachineTexts.IsFull(Game, tokenizer);
-            Ui.Show(tokens, MachineLook.GetTokenCount(Game, tokenizer));
-            Ui.Show(letters, $"{Ui.Number(Game.GetTokenizerSpeed(tokenizer), "0.00")} letters per token");
-            full.Value = (double)Game.GetUsedSlots(tokenizer) / Math.Max(1, Game.TokenLimit);
-            full.SetColor(isFull ? UiStyle.Gold : UiStyle.Accent);
-            Ui.Show(texts, $"{MachineLook.GetTexts(Game, tokenizer)} - rotates across all {Game.State.Tokenizers.Count} tokenizers");
-        });
+        BuildTokenizer(section, y, tokenizer, 18, 34, 66, 84, () => $" - rotates across all {Game.State.Tokenizers.Count} tokenizers");
         BuildGains(section, y + 120, job);
 
         float half = (_width - 12) / 2;

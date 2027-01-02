@@ -9,10 +9,7 @@ public partial class NewJobView
 {
     private void BuildSearch(Section section, float y)
     {
-        float width = (_width - 20) / 3;
-        Label takes = MachineLook.AddFact(section, 0, y, width, "One attempt takes");
-        Label quality = MachineLook.AddFact(section, width + 10, y, width, "Token quality", QualityTip);
-        Label rate = MachineLook.AddFact(section, 2 * (width + 10), y, width, "About");
+        (Label takes, Label quality, Label rate) = MachineLook.AddFacts(section, y, _width, "One attempt takes", "Token quality", "About", QualityTip);
         y += MachineLook.FactHeight + 14;
         Label multi = Ui.AddParagraph(section, "", 0, y, _width, 16, UiStyle.SoftText);
         Label hint = Ui.AddParagraph(section, "", 0, y, _width, 16);
